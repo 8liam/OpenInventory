@@ -39,6 +39,7 @@ const item: ItemView = {
   collections: [],
   accountId: "1",
   note: null,
+  inspectLink: null,
 };
 
 test("finds an item by identity, market name, attachments and location", () => {

@@ -162,6 +162,7 @@ function make(id: string, loc: string, seed: Seed, price: number, rand: () => nu
     collections: [],
     accountId: MOCK_ACCOUNT_ID,
     note: null,
+    inspectLink: null,
   };
 }
 

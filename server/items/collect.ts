@@ -2,6 +2,7 @@ import { INVENTORY_LOCATION_ID, type ItemView } from "../../src/lib/items/item.t
 import type { PriceBook } from "../prices/prices.ts";
 import type { GcItem, StorageGateway } from "../steam/steam.types.ts";
 import type { Catalog, SkinFacts } from "./catalog.types.ts";
+import { buildInspectLink } from "./inspect-link.ts";
 
 export const INVENTORY_LOCATION_NAME = "Inventory";
 
@@ -35,6 +36,7 @@ export function collectItems(
         collections: skin?.collectionNames ?? [],
         accountId,
         note: notes.get(view.id) ?? null,
+        inspectLink: buildInspectLink(raw, accountId),
       },
     };
   };

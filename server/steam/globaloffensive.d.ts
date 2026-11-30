@@ -12,10 +12,20 @@ declare module "globaloffensive" {
     readonly casket_id?: string;
     readonly casket_contained_item_count?: number;
     readonly quality?: number;
+    readonly rarity?: number;
     readonly kill_eater_value?: number;
+    readonly kill_eater_score_type?: number;
     readonly tradable_after?: Date;
     readonly attribute?: readonly { readonly def_index: number; readonly value_bytes?: Buffer }[];
-    readonly stickers?: readonly { readonly sticker_id: number }[];
+    readonly stickers?: readonly {
+      readonly sticker_id: number;
+      readonly slot?: number;
+      readonly wear?: number | null;
+      readonly scale?: number | null;
+      readonly rotation?: number | null;
+      readonly offset_x?: number | null;
+      readonly offset_y?: number | null;
+    }[];
   }
 
   export default class GlobalOffensive extends EventEmitter {

@@ -35,6 +35,7 @@ function item(id: string, overrides: Partial<ItemView> = {}): ItemView {
     collections: [],
     accountId: "1",
     note: null,
+    inspectLink: null,
     ...overrides,
   };
 }
