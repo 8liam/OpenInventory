@@ -18,7 +18,7 @@ const item: ItemView = {
   wearName: "Field-Tested",
   isStatTrak: false,
   isSouvenir: false,
-  stickers: [{ name: "Crown Foil", imageUrl: null }],
+  stickers: [{ name: "Crown Foil", imageUrl: null, marketHashName: null, price: null }],
   charms: [
     {
       name: "Little Monster",
@@ -39,6 +39,7 @@ const item: ItemView = {
   collections: [],
   accountId: "1",
   note: null,
+  inspectLink: null,
 };
 
 test("finds an item by identity, market name, attachments and location", () => {

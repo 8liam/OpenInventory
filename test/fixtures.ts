@@ -31,6 +31,7 @@ export function makeItem(overrides: Partial<ItemView> = {}): ItemView {
     collections: [],
     accountId: STEAM_ID_A,
     note: null,
+    inspectLink: null,
     ...overrides,
   };
 }

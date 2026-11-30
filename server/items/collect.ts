@@ -2,6 +2,7 @@ import { INVENTORY_LOCATION_ID, type ItemView } from "../../src/lib/items/item.t
 import type { PriceBook } from "../prices/prices.ts";
 import type { GcItem, StorageGateway } from "../steam/steam.types.ts";
 import type { Catalog, SkinFacts } from "./catalog.types.ts";
+import { buildInspectLink } from "./inspect-link.ts";
 
 export const INVENTORY_LOCATION_NAME = "Inventory";
 
@@ -25,12 +26,17 @@ export function collectItems(
       view: {
         ...view,
         price: priceOf(view.marketHashName),
+        stickers: view.stickers.map((sticker) => ({
+          ...sticker,
+          price: priceOf(sticker.marketHashName),
+        })),
         charms: view.charms.map((charm) => ({ ...charm, price: priceOf(charm.marketHashName) })),
         locationId,
         locationName,
         collections: skin?.collectionNames ?? [],
         accountId,
         note: notes.get(view.id) ?? null,
+        inspectLink: buildInspectLink(raw, accountId),
       },
     };
   };

@@ -260,7 +260,16 @@ export async function loadCatalog(db: CatalogCache): Promise<Catalog> {
   function stickerViews(item: GcItem): StickerView[] {
     return (item.stickers ?? []).flatMap((sticker: GcSticker) => {
       const record = stickerByKit.get(sticker.sticker_id);
-      return record ? [{ name: record.name, imageUrl: sizedImage(record.image) }] : [];
+      return record
+        ? [
+            {
+              name: record.name,
+              imageUrl: sizedImage(record.image),
+              marketHashName: record.market_hash_name ?? record.name,
+              price: null,
+            },
+          ]
+        : [];
     });
   }
 

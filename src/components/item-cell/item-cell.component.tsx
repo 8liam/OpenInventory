@@ -12,6 +12,7 @@ import { AccountName } from "~/components/account-name/account-name.component";
 import { HighlightDisclosure } from "~/components/highlight-disclosure/highlight-disclosure.component";
 import { itemHighlights } from "~/lib/items/highlights";
 import { charmTooltipDetail } from "~/lib/items/charm-tooltip";
+import { stickerTooltipDetail } from "~/lib/items/sticker-tooltip";
 import { ITEM_CELL } from "./item-cell.config";
 import type { ItemCellProps } from "./item-cell.types";
 
@@ -37,7 +38,12 @@ export function ItemCell({
   const attachments = hasAttachments && (
     <span className={ITEM_CELL.attachmentsClass}>
       {stickers.map((sticker, index) => (
-        <Tooltip key={`${sticker.name}-${index}`} name={sticker.name} imageUrl={sticker.imageUrl}>
+        <Tooltip
+          key={`${sticker.name}-${index}`}
+          name={sticker.name}
+          imageUrl={sticker.imageUrl}
+          detail={stickerTooltipDetail(sticker, currency)}
+        >
           <img
             src={sticker.imageUrl ?? undefined}
             alt={sticker.name}

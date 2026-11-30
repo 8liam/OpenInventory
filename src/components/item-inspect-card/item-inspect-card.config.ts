@@ -1,9 +1,15 @@
+import {
+  BUTTON_BASE_CLASS,
+  BUTTON_SIZE_CLASS,
+  BUTTON_VARIANT_CLASS,
+} from "~/components/button/button.config";
 import { ITEM_THUMB_BACKDROP } from "~/components/item-thumb/item-thumb.config";
 
 export const ITEM_INSPECT_CARD = {
   imageSize: 176,
   attachmentSize: 40,
   placeholderIconSize: 28,
+  linkIconSize: 14,
   empty: "—",
   labels: {
     statTrak: "StatTrak",
@@ -16,12 +22,14 @@ export const ITEM_INSPECT_CARD = {
     charms: "Charms",
     pattern: "Pattern",
     price: "Price",
+    stickersValue: "Stickers value",
     charmsValue: "Charms value",
     collections: "Collections",
     location: "Location",
     tradeLock: "Tradable after",
     note: "Note",
     noImage: "No image available",
+    inspectInGame: "Inspect in game",
     rangeSeparator: " to ",
     listSeparator: ", ",
     metaSeparator: " · ",
@@ -34,6 +42,8 @@ export const ITEM_INSPECT_CARD = {
     heroImage: "size-44 max-w-full object-contain",
     placeholder:
       "flex flex-col items-center gap-2 rounded-sm bg-card px-2 py-1 text-xs text-foreground",
+    /** An anchor dressed as the small secondary button: it navigates, so it must not be a <button>. */
+    inspectLink: `${BUTTON_BASE_CLASS} ${BUTTON_VARIANT_CLASS.secondary} ${BUTTON_SIZE_CLASS.small} w-fit`,
     identity: "flex min-w-0 flex-col gap-2",
     customName: "break-words text-sm text-muted-foreground",
     badges: "flex flex-wrap items-center gap-1.5",

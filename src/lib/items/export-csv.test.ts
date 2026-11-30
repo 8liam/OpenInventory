@@ -17,7 +17,7 @@ const item: ItemView = {
   wearName: "Field-Tested",
   isStatTrak: false,
   isSouvenir: false,
-  stickers: [{ name: "Sticker A", imageUrl: null }],
+  stickers: [{ name: "Sticker A", imageUrl: null, marketHashName: null, price: null }],
   charms: [],
   pattern: null,
   videoUrl: null,
@@ -29,6 +29,7 @@ const item: ItemView = {
   collections: [],
   accountId: "1",
   note: null,
+  inspectLink: null,
 };
 
 test("exports filtered item fields with spreadsheet-safe escaping", () => {
