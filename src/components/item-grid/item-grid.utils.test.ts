@@ -30,6 +30,7 @@ function item(id: string, name: string, price: number | null, wear: number | nul
     collections: [],
     accountId: "1",
     note: null,
+    inspectLink: null,
   };
 }
 

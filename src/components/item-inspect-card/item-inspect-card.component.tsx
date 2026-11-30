@@ -1,4 +1,4 @@
-import { ImageOff } from "lucide-react";
+import { ExternalLink, ImageOff } from "lucide-react";
 import { Chip } from "~/components/chip/chip.component";
 import { FloatBar } from "~/components/float-bar/float-bar.component";
 import { ItemThumbBackdrop } from "~/components/item-thumb/item-thumb.component";
@@ -104,6 +104,13 @@ export function ItemInspectCard({ item, currency, now }: ItemInspectCardProps) {
           )}
         </div>
       </div>
+
+      {item.inspectLink !== null && (
+        <a href={item.inspectLink} className={classes.inspectLink}>
+          <ExternalLink size={ITEM_INSPECT_CARD.linkIconSize} aria-hidden />
+          {labels.inspectInGame}
+        </a>
+      )}
 
       {wear !== null && (
         <section className={classes.section} aria-label={labels.float}>

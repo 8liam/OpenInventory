@@ -98,6 +98,18 @@ describe("ItemInspectCard", () => {
     assert.ok(screen.queryByText(labels.stickersValue) === null);
   });
 
+  test("an item with an inspect link gets an Inspect in game anchor", () => {
+    const link = "steam://run/730//+csgo_econ_action_preview%20ABCD";
+    render(<ItemInspectCard item={makeItem({ inspectLink: link })} now={NOW} />);
+    const anchor = screen.getByRole("link", { name: labels.inspectInGame });
+    assert.equal(anchor.getAttribute("href"), link);
+  });
+
+  test("without an inspect link there is no anchor", () => {
+    render(<ItemInspectCard item={makeItem({ inspectLink: null })} now={NOW} />);
+    assert.ok(screen.queryByRole("link", { name: labels.inspectInGame }) === null);
+  });
+
   test("a trade lock in the future shows the date; a past one does not", () => {
     const locked = makeItem({ tradableAfter: NOW + 86_400_000 });
     const { rerender } = render(<ItemInspectCard item={locked} now={NOW} />);
