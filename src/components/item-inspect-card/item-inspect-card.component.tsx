@@ -3,6 +3,7 @@ import { Chip } from "~/components/chip/chip.component";
 import { FloatBar } from "~/components/float-bar/float-bar.component";
 import { ItemThumbBackdrop } from "~/components/item-thumb/item-thumb.component";
 import { attachedCharmsValue } from "~/lib/items/charm-value";
+import { appliedStickersValue } from "~/lib/items/sticker-value";
 import { floatRangeSpan, isOnScale, wearBandFor } from "~/lib/items/float-bar";
 import { formatDateTime, formatFloatExact, formatMoney } from "~/utils/format";
 import { cn } from "~/utils/cn";
@@ -17,6 +18,7 @@ export function ItemInspectCard({ item, currency, now }: ItemInspectCardProps) {
   const band = wearBandFor(item.wear);
   const wearName = item.wearName ?? band?.label ?? null;
   const charmsValue = attachedCharmsValue(item);
+  const stickersValue = appliedStickersValue(item);
   const locked = item.tradableAfter !== null && item.tradableAfter > now;
   const wear = isOnScale(item.wear) ? item.wear : null;
   const range = floatRangeSpan(item.minWear, item.maxWear);
@@ -25,6 +27,15 @@ export function ItemInspectCard({ item, currency, now }: ItemInspectCardProps) {
   const facts: readonly Fact[] = [
     ...(item.price !== null && currency !== undefined
       ? [{ label: labels.price, value: formatMoney(item.price, currency), strong: true }]
+      : []),
+    ...(stickersValue !== null && currency !== undefined
+      ? [
+          {
+            label: labels.stickersValue,
+            value: formatMoney(stickersValue, currency),
+            strong: false,
+          },
+        ]
       : []),
     ...(charmsValue !== null && currency !== undefined
       ? [{ label: labels.charmsValue, value: formatMoney(charmsValue, currency), strong: false }]
@@ -151,6 +162,11 @@ export function ItemInspectCard({ item, currency, now }: ItemInspectCardProps) {
                 <span className={classes.attachmentText}>
                   <span className={classes.attachmentName}>{sticker.name}</span>
                 </span>
+                {sticker.price !== null && currency !== undefined && (
+                  <span className={classes.attachmentPrice}>
+                    {formatMoney(sticker.price, currency)}
+                  </span>
+                )}
               </li>
             ))}
           </ol>

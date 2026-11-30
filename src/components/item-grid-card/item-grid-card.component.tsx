@@ -11,6 +11,7 @@ import {
 } from "~/components/item-highlights/item-highlights.component";
 import { splitItemName } from "~/components/item-label/item-label.utils";
 import { charmTooltipDetail } from "~/lib/items/charm-tooltip";
+import { stickerTooltipDetail } from "~/lib/items/sticker-tooltip";
 import { attachedCharmsValue } from "~/lib/items/charm-value";
 import { COPY } from "~/lib/copy/copy.config";
 import { cn } from "~/utils/cn";
@@ -131,6 +132,7 @@ export function ItemGridCard({
                   key={`${sticker.name}-${stickerIndex}`}
                   name={sticker.name}
                   imageUrl={sticker.imageUrl}
+                  detail={stickerTooltipDetail(sticker, currency)}
                 >
                   <img
                     src={sticker.imageUrl ?? undefined}

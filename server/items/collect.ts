@@ -25,6 +25,10 @@ export function collectItems(
       view: {
         ...view,
         price: priceOf(view.marketHashName),
+        stickers: view.stickers.map((sticker) => ({
+          ...sticker,
+          price: priceOf(sticker.marketHashName),
+        })),
         charms: view.charms.map((charm) => ({ ...charm, price: priceOf(charm.marketHashName) })),
         locationId,
         locationName,

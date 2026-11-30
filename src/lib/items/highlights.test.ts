@@ -78,7 +78,7 @@ describe("itemHighlights", () => {
       item({
         wear: 0.5,
         paintSeed: null,
-        stickers: [{ name: "Crown (Foil)", imageUrl: null }],
+        stickers: [{ name: "Crown (Foil)", imageUrl: null, marketHashName: null, price: null }],
       }),
     );
     assert.deepEqual(labels(result), ["Sticker craft"]);

@@ -3,6 +3,10 @@ import type { TRADE_UP_FINDER } from "../storage/storage.config.ts";
 export type StickerView = {
   readonly name: string;
   readonly imageUrl: string | null;
+  /** Market listing name used to price the sticker, when it has one. */
+  readonly marketHashName: string | null;
+  /** What the sticker sells for on its own, in the chosen currency; null when unpriced. */
+  readonly price: number | null;
 };
 
 /** A charm attached to a weapon (or, for a loose charm, the charm itself). */

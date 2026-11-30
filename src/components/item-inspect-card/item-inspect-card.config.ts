@@ -16,6 +16,7 @@ export const ITEM_INSPECT_CARD = {
     charms: "Charms",
     pattern: "Pattern",
     price: "Price",
+    stickersValue: "Stickers value",
     charmsValue: "Charms value",
     collections: "Collections",
     location: "Location",

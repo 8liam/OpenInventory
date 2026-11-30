@@ -54,7 +54,7 @@ describe("ItemInspectCard", () => {
 
   test("stickers and charms are listed, charms with pattern and price", () => {
     const item = makeItem({
-      stickers: [{ name: "Sticker | Crown", imageUrl: null }],
+      stickers: [{ name: "Sticker | Crown", imageUrl: null, marketHashName: null, price: null }],
       charms: [
         {
           name: "Charm | Lil Ava",
@@ -71,6 +71,31 @@ describe("ItemInspectCard", () => {
     assert.ok(screen.getByText(/Lil Ava/));
     assert.ok(screen.getByText(new RegExp(`${labels.pattern} #77`)));
     assert.ok(screen.getAllByText(formatMoney(3, "USD")).length >= 1);
+  });
+
+  test("priced stickers show their price and a combined stickers value", () => {
+    const sticker = (name: string, price: number | null) => ({
+      name,
+      imageUrl: null,
+      marketHashName: name,
+      price,
+    });
+    const item = makeItem({
+      stickers: [sticker("Sticker | Crown", 10), sticker("Sticker | Titan", 2.75)],
+    });
+    render(<ItemInspectCard item={item} currency="USD" now={NOW} />);
+    assert.ok(screen.getByText(formatMoney(10, "USD")));
+    assert.ok(screen.getByText(formatMoney(2.75, "USD")));
+    assert.ok(screen.getByText(labels.stickersValue));
+    assert.ok(screen.getByText(formatMoney(12.75, "USD")));
+  });
+
+  test("unpriced stickers add no stickers value fact", () => {
+    const item = makeItem({
+      stickers: [{ name: "Sticker | Crown", imageUrl: null, marketHashName: null, price: null }],
+    });
+    render(<ItemInspectCard item={item} currency="USD" now={NOW} />);
+    assert.ok(screen.queryByText(labels.stickersValue) === null);
   });
 
   test("a trade lock in the future shows the date; a past one does not", () => {

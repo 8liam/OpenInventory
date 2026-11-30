@@ -91,6 +91,14 @@ const CURATED: readonly Seed[] = [
   { name: "FAMAS | Meow 36 (Battle-Scarred)", price: 0.04, wear: 0.8082, loc: "random" },
 ];
 
+/** What a sticker sells for alone, taken from the curated stickers; unlisted ones stay unpriced. */
+const STICKER_PRICES = new Map(
+  CURATED.filter((seed) => seed.name.startsWith("Sticker |")).map((seed) => [
+    seed.name,
+    seed.price,
+  ]),
+);
+
 const FILLER_SKINS = [
   "AK-47 | Redline (Field-Tested)",
   "AWP | Asiimov (Field-Tested)",
@@ -137,7 +145,12 @@ function make(id: string, loc: string, seed: Seed, price: number, rand: () => nu
     wearName: wear === null ? null : wearNameOf(wear),
     isStatTrak: seed.name.startsWith("StatTrak"),
     isSouvenir: false,
-    stickers: (seed.stickers ?? []).map((s) => ({ name: s, imageUrl: itemImage(s) })),
+    stickers: (seed.stickers ?? []).map((s) => ({
+      name: s,
+      imageUrl: itemImage(s),
+      marketHashName: s,
+      price: STICKER_PRICES.get(s) ?? null,
+    })),
     charms: [],
     pattern: null,
     tradableAfter: null,

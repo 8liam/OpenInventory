@@ -35,7 +35,9 @@ describe("ItemHighlights", () => {
       wear: 0.0004,
       minWear: 0,
       maxWear: 1,
-      stickers: [{ name: "Sticker | Crown (Foil)", imageUrl: null }],
+      stickers: [
+        { name: "Sticker | Crown (Foil)", imageUrl: null, marketHashName: null, price: null },
+      ],
     });
     render(<ItemHighlights item={item} visible={1} />);
     assert.ok(screen.getByText(COPY.items.moreHighlights(1)));

@@ -30,7 +30,13 @@ describe("canInspect", () => {
   });
   it("is true for stickers or charms", () => {
     assert.equal(
-      canInspect(item({ stickers: [{ name: "Sticker | Crown", imageUrl: null }] })),
+      canInspect(
+        item({
+          stickers: [
+            { name: "Sticker | Crown", imageUrl: null, marketHashName: null, price: null },
+          ],
+        }),
+      ),
       true,
     );
     assert.equal(
