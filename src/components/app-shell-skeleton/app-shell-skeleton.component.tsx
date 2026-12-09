@@ -1,6 +1,6 @@
 import { Logo } from "~/components/logo/logo.component";
 import { LoadingRegion } from "~/components/loading-region/loading-region.component";
-import { NAV_ITEMS } from "~/components/app-shell/app-shell.config";
+import { APP_SHELL, NAV_ITEMS } from "~/components/app-shell/app-shell.config";
 import { Skeleton } from "~/components/skeleton/skeleton.component";
 import { COPY } from "~/lib/copy/copy.config";
 
@@ -45,10 +45,10 @@ export function AppShellSkeleton() {
         {NAV_ITEMS.map(({ key }) => (
           <span
             key={key}
-            className="flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] text-muted-foreground max-[360px]:tracking-tight"
+            className="flex min-w-0 flex-1 flex-col items-center gap-0.5 py-2 text-[10px] text-muted-foreground max-[360px]:tracking-tight max-[380px]:text-[9px]"
           >
             <Skeleton className="size-[18px]" />
-            {COPY.nav[key]}
+            <span className={APP_SHELL.tabLabelClass}>{COPY.nav[key]}</span>
           </span>
         ))}
       </nav>

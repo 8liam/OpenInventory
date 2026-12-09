@@ -200,7 +200,7 @@ export function useStorageSnapshot(): StorageSnapshot {
   }, [app, selected]);
 }
 
-async function readError(response: Response): Promise<string> {
+export async function readError(response: Response): Promise<string> {
   const body = (await response.json().catch(() => undefined)) as ApiError | undefined;
   return body?.error ?? `Request failed (${response.status})`;
 }
