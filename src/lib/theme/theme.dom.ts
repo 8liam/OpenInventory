@@ -1,3 +1,4 @@
+import { chartTokens } from "./chart-palette.ts";
 import { DARK_MEDIA_QUERY, THEME_DOM, THEME_TOKENS } from "./theme.config.ts";
 import { getPalette, pickVariant, resolveColorScheme } from "./theme.ts";
 import type { ColorScheme, PaletteId } from "./theme.types.ts";
@@ -12,6 +13,10 @@ export function applyTheme(colorScheme: ColorScheme, paletteId: PaletteId): void
   const variant = pickVariant(getPalette(paletteId), scheme);
   for (const token of THEME_TOKENS) {
     root.style.setProperty(`${THEME_DOM.tokenPrefix}${token}`, variant[token]);
+  }
+  for (const [property, value] of Object.entries(chartTokens(paletteId, scheme))) {
+    if (value === null) root.style.removeProperty(property);
+    else root.style.setProperty(property, value);
   }
   root.style.setProperty(THEME_DOM.colorSchemeProperty, scheme);
   root.dataset.theme = scheme;

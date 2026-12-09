@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { monotonePath } from "~/utils/smooth-path";
-import { formatCompactMoney, formatDate, formatDateTime, formatMoney } from "~/utils/format";
+import { formatCompactMoneyTicks, formatDate, formatDateTime, formatMoney } from "~/utils/format";
 import { VALUE_CHART } from "./value-chart.config";
 import type { ValueChartProps } from "./value-chart.types";
 
@@ -66,6 +66,20 @@ export function ValueChart({ points, currency }: ValueChartProps) {
   const xTicks = geometry
     ? Math.min(VALUE_CHART.maxXTicks, Math.max(1, Math.floor(geometry.plotW / tickSpacing)))
     : VALUE_CHART.maxXTicks;
+  const yValues = geometry
+    ? Array.from(
+        { length: VALUE_CHART.yTicks + 1 },
+        (_, i) => geometry.lo + ((geometry.hi - geometry.lo) * i) / VALUE_CHART.yTicks,
+      )
+    : [];
+  const yLabels = formatCompactMoneyTicks(yValues, currency);
+  // A short date-only span lands several ticks on one day; only the first of each is kept.
+  const xLabels = geometry
+    ? Array.from({ length: xTicks + 1 }, (_, i) => {
+        const t = geometry.t0 + ((geometry.t1 - geometry.t0) * i) / xTicks;
+        return { i, t, label: formatTick(t) };
+      }).filter((tick, i, all) => tick.label !== all[i - 1]?.label)
+    : [];
   const active = hover === undefined ? undefined : points[hover];
   const last = points[points.length - 1];
   const dotX = active && geometry ? geometry.x(active.takenAt) : undefined;
@@ -81,8 +95,7 @@ export function ValueChart({ points, currency }: ValueChartProps) {
           aria-label="Value over time"
           className="touch-pan-y"
         >
-          {Array.from({ length: VALUE_CHART.yTicks + 1 }, (_, i) => {
-            const value = geometry.lo + ((geometry.hi - geometry.lo) * i) / VALUE_CHART.yTicks;
+          {yValues.map((value, i) => {
             const y = Math.round(geometry.y(value)) + 0.5;
             return (
               <g key={i}>
@@ -103,27 +116,24 @@ export function ValueChart({ points, currency }: ValueChartProps) {
                   fill="var(--muted-foreground)"
                   className="font-mono tabular-nums"
                 >
-                  {formatCompactMoney(value, currency)}
+                  {yLabels[i]}
                 </text>
               </g>
             );
           })}
-          {Array.from({ length: xTicks + 1 }, (_, i) => {
-            const t = geometry.t0 + ((geometry.t1 - geometry.t0) * i) / xTicks;
-            return (
-              <text
-                key={i}
-                x={geometry.x(t)}
-                y={height - 6}
-                textAnchor={i === 0 ? "start" : i === xTicks ? "end" : "middle"}
-                fontSize={VALUE_CHART.axisFontSize}
-                fill="var(--muted-foreground)"
-                className="font-mono tabular-nums"
-              >
-                {formatTick(t)}
-              </text>
-            );
-          })}
+          {xLabels.map(({ i, t, label }) => (
+            <text
+              key={i}
+              x={geometry.x(t)}
+              y={height - 6}
+              textAnchor={i === 0 ? "start" : i === xTicks ? "end" : "middle"}
+              fontSize={VALUE_CHART.axisFontSize}
+              fill="var(--muted-foreground)"
+              className="font-mono tabular-nums"
+            >
+              {label}
+            </text>
+          ))}
           <path
             d={geometry.area}
             fill={VALUE_CHART.areaColor}

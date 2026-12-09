@@ -1,4 +1,5 @@
 import {
+  COMPACT_FRACTION_DIGITS,
   FLOAT_EXACT_MAX_FRACTION_DIGITS,
   FLOAT_EXACT_MAX_SIGNIFICANT_DIGITS,
   FLOAT_FRACTION_DIGITS,
@@ -42,13 +43,29 @@ export function formatMoneyParts(amount: number, currency: string): MoneyParts {
 }
 
 /** Short form for chart axes, e.g. $1.2K. */
-export function formatCompactMoney(amount: number, currency: string): string {
-  return getFormatter(`compact:${currency}`, {
+export function formatCompactMoney(
+  amount: number,
+  currency: string,
+  maximumFractionDigits: number = COMPACT_FRACTION_DIGITS.default,
+): string {
+  return getFormatter(`compact:${currency}:${maximumFractionDigits}`, {
     style: "currency",
     currency,
     notation: "compact",
-    maximumFractionDigits: 1,
+    maximumFractionDigits,
   }).format(amount);
+}
+
+/** Compact labels for one axis, with only as much precision as it takes to tell them apart. */
+export function formatCompactMoneyTicks(values: readonly number[], currency: string): string[] {
+  let digits: number = COMPACT_FRACTION_DIGITS.default;
+  const format = () => values.map((value) => formatCompactMoney(value, currency, digits));
+  let labels = format();
+  while (new Set(labels).size < labels.length && digits < COMPACT_FRACTION_DIGITS.max) {
+    digits += 1;
+    labels = format();
+  }
+  return labels;
 }
 
 export function formatPercentPlain(ratio: number): string {
