@@ -1,4 +1,5 @@
 import { ExternalLink, ImageOff } from "lucide-react";
+import { AttachmentImage } from "~/components/attachment-image/attachment-image.component";
 import { Chip } from "~/components/chip/chip.component";
 import { FloatBar } from "~/components/float-bar/float-bar.component";
 import { ItemThumbBackdrop } from "~/components/item-thumb/item-thumb.component";
@@ -73,12 +74,10 @@ export function ItemInspectCard({ item, currency, now }: ItemInspectCardProps) {
             <span>{labels.noImage}</span>
           </div>
         ) : (
-          <img
+          <AttachmentImage
             src={item.imageUrl}
-            alt=""
-            width={imageSize}
-            height={imageSize}
-            decoding="async"
+            name=""
+            size={imageSize}
             className={classes.heroImage}
           />
         )}
@@ -156,13 +155,10 @@ export function ItemInspectCard({ item, currency, now }: ItemInspectCardProps) {
                 {sticker.imageUrl === null ? (
                   <span aria-hidden className={classes.attachmentPlaceholder} />
                 ) : (
-                  <img
+                  <AttachmentImage
                     src={sticker.imageUrl}
-                    alt=""
-                    width={ITEM_INSPECT_CARD.attachmentSize}
-                    height={ITEM_INSPECT_CARD.attachmentSize}
-                    loading="lazy"
-                    decoding="async"
+                    name=""
+                    size={ITEM_INSPECT_CARD.attachmentSize}
                     className={classes.attachmentImage}
                   />
                 )}
@@ -189,13 +185,10 @@ export function ItemInspectCard({ item, currency, now }: ItemInspectCardProps) {
                 {charm.imageUrl === null ? (
                   <span aria-hidden className={classes.attachmentPlaceholder} />
                 ) : (
-                  <img
+                  <AttachmentImage
                     src={charm.imageUrl}
-                    alt=""
-                    width={ITEM_INSPECT_CARD.attachmentSize}
-                    height={ITEM_INSPECT_CARD.attachmentSize}
-                    loading="lazy"
-                    decoding="async"
+                    name=""
+                    size={ITEM_INSPECT_CARD.attachmentSize}
                     className={classes.attachmentImage}
                   />
                 )}

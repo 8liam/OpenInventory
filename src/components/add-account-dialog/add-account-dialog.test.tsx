@@ -72,6 +72,19 @@ describe("AddAccountDialog", () => {
     );
   });
 
+  test("cancelling a failed sign-in clears its error on the server", async () => {
+    render(<AddAccountDialog />);
+    const base = appSnapshot([accountState(STEAM_ID_A)]);
+    await api.push(
+      withLogin(base, { login: { status: AUTH_STATUS.error, message: "QR login timed out" } }),
+    );
+    await act(async () => useAddAccountDialog.getState().openReauth(STEAM_ID_A));
+    await setupUser().click(screen.getByRole("button", { name: copy.cancel }));
+    await waitFor(() =>
+      assert.ok(api.calls.some((call) => call.path === STORAGE_API.accountLoginCancel)),
+    );
+  });
+
   test("a finished sign-in closes the dialog and records the outcome", async () => {
     render(<AddAccountDialog />);
     const base = appSnapshot([accountState(STEAM_ID_A)]);

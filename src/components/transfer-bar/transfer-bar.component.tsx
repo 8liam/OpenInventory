@@ -78,6 +78,18 @@ export function TransferBar({ selected, units, accountName, busy, onClear }: Tra
   const selectedOption = options.find((o) => o.id === destination);
   const validDestination = selectedOption !== undefined && !selectedOption.disabled;
 
+  // A move is chosen for one account and source, so a different selection starts it over.
+  const scope = `${accountId ?? ""}:${from ?? ""}`;
+  const [moveScope, setMoveScope] = useState(scope);
+  if (moveScope !== scope) {
+    setMoveScope(scope);
+    setDestination("");
+    setConfirming(false);
+    setError(undefined);
+  } else if (confirming && !submitting && !validDestination) {
+    setConfirming(false);
+  }
+
   async function submit() {
     if (accountId === undefined || from === undefined || !validDestination) return;
     setSubmitting(true);

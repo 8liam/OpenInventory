@@ -5,8 +5,9 @@ import { COPY } from "~/lib/copy/copy.config";
 import { installFakeApi, type FakeApi } from "~test/fake-api";
 import { makeItem } from "~test/fixtures";
 import { renderWithRouter } from "~test/router";
-import { screen } from "~test/ui";
+import { fireEvent, screen, setupUser } from "~test/ui";
 import { ItemCell } from "./item-cell.component";
+import { ITEM_CELL } from "./item-cell.config";
 
 describe("ItemCell", () => {
   let api: FakeApi;
@@ -42,6 +43,59 @@ describe("ItemCell", () => {
       screen.getByRole("link", { name: COPY.terminal.viewOffer }).getAttribute("href"),
       "/terminals",
     );
+  });
+
+  for (const [label, item] of [
+    ["item", makeItem({ videoUrl: "v.webm" })],
+    [
+      "charm",
+      makeItem({
+        charms: [
+          {
+            name: "Reel",
+            marketHashName: "Charm | Reel",
+            price: null,
+            imageUrl: "c.png",
+            pattern: null,
+            videoUrl: "v.webm",
+          },
+        ],
+      }),
+    ],
+  ] as const) {
+    test(`the ${label} highlight player never reaches the row`, async () => {
+      let rowClicks = 0;
+      const { container } = await renderWithRouter(
+        <div onClick={() => void (rowClicks += 1)}>
+          <ItemCell item={item} />
+        </div>,
+      );
+      await setupUser().click(screen.getByRole("button", { name: /Play|Watch/i }));
+      const dialog = container.querySelector("dialog");
+      assert.ok(dialog);
+      // A cancelled backdrop click also keeps a surrounding label from toggling its checkbox.
+      assert.equal(fireEvent.click(dialog), false);
+      assert.equal(rowClicks, 0);
+    });
+  }
+
+  test("a sticker whose image fails keeps its name and size", async () => {
+    const item = makeItem({
+      stickers: [
+        {
+          name: "Crown (Foil)",
+          marketHashName: "Sticker | Crown (Foil)",
+          price: null,
+          imageUrl: "s.png",
+        },
+      ],
+    });
+    await renderWithRouter(<ItemCell item={item} />);
+    fireEvent.error(screen.getByRole("img", { name: "Crown (Foil)" }));
+    const fallback = screen.getByRole("img", { name: "Crown (Foil)" });
+    assert.notEqual(fallback.tagName, "IMG");
+    assert.equal(fallback.style.width, `${ITEM_CELL.stickerSize}px`);
+    assert.equal(fallback.style.height, `${ITEM_CELL.stickerSize}px`);
   });
 
   test("a plain item has no terminal link", async () => {

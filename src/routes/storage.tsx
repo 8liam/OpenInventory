@@ -22,8 +22,10 @@ import {
   useSingleAccountLabel,
 } from "~/lib/accounts/account-scope.hooks";
 import { useRestoreFocusOnRecovery } from "~/lib/storage/recovered-focus.hooks";
+import { useStaleData } from "~/lib/storage/stale-data.store";
 import { postJson, useRemoteData, useStorageSnapshot } from "~/lib/storage/storage.client";
 import { STORAGE_API } from "~/lib/storage/storage.config";
+import type { StorageUnit } from "~/lib/storage/storage.types";
 import { STORAGE_PAGE } from "~/lib/storage/storage-page.config";
 import { useItemViewMode } from "~/lib/items/view-mode.store";
 import { usePriceQuery, useSettings } from "~/lib/settings/settings.store";
@@ -63,8 +65,19 @@ function StoragePage() {
 
   const dataLoading = data.status === "loading";
   // A unit the GC has not handed over yet counts as loading only while units are actually loading.
-  const unitPending = (unit: { readonly loaded: boolean }) =>
-    dataLoading || (!unit.loaded && snapshot.loadingUnits);
+  // A loaded unit that reports items we do not have is waiting for the refetch, but only while
+  // the response on screen predates the latest push. A newer one that is still empty is the answer
+  // (the GC can time out and hand over nothing).
+  const response = data.status === "ready" ? data.data : undefined;
+  const [arrival, setArrival] = useState({ response, revision: snapshot.revision });
+  if (arrival.response !== response) setArrival({ response, revision: snapshot.revision });
+  // A failed refetch keeps the old response, so it must end the wait too (the banner offers Retry).
+  const { staleLoads } = useStaleData();
+  const outdated = arrival.revision !== snapshot.revision && staleLoads.length === 0;
+  const unitPending = (unit: StorageUnit) =>
+    dataLoading ||
+    (!unit.loaded && snapshot.loadingUnits) ||
+    (outdated && unit.loaded && unit.itemCount > 0 && !byUnit.has(unit.id));
   const selected = snapshot.units.find((u) => u.id === selectedId) ?? snapshot.units[0];
   const selectedItems = selected ? (byUnit.get(selected.id) ?? []) : [];
   const pickedItems = selectedItems.filter((item) => picked.has(itemRowKey(item)));
@@ -189,6 +202,7 @@ function StoragePage() {
                   items={selectedItems}
                   currency={currency}
                   showLocation={false}
+                  scrollKey={selected?.id}
                   selected={picked}
                   onSelectionChange={setPicked}
                 />

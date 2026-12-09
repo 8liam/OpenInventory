@@ -72,6 +72,28 @@ describe("TransferStatus", () => {
     assert.ok(await screen.findByText(TRANSFER_STATUS.cancelling, { exact: false }));
   });
 
+  test("a new transfer after a cancelled one can be cancelled again", async () => {
+    render(<TransferStatus />);
+    await api.push(appSnapshot([withTransfer(STEAM_ID_A, RUNNING)]));
+    await setupUser().click(screen.getByRole("button", { name: TRANSFER_STATUS.cancel }));
+    await api.push(appSnapshot([withTransfer(STEAM_ID_A, { ...FINISHED, cancelled: true })]));
+    await api.push(appSnapshot([withTransfer(STEAM_ID_A, RUNNING)]));
+    const button = screen.getByRole("button", { name: TRANSFER_STATUS.cancel });
+    assert.equal((button as HTMLButtonElement).disabled, false);
+  });
+
+  test("a failed cancel request leaves Cancel usable", async () => {
+    api.respond(STORAGE_API.transferCancel, () => ({ status: 500, body: { error: "no" } }));
+    render(<TransferStatus />);
+    await api.push(appSnapshot([withTransfer(STEAM_ID_A, RUNNING)]));
+    await setupUser().click(screen.getByRole("button", { name: TRANSFER_STATUS.cancel }));
+    await waitFor(() => {
+      const button = screen.getByRole("button", { name: TRANSFER_STATUS.cancel });
+      assert.equal((button as HTMLButtonElement).disabled, false);
+    });
+    assert.ok(screen.getByText(TRANSFER_STATUS.cancelFailed));
+  });
+
   test("a finished transfer shows the result, its failures and Dismiss", async () => {
     render(<TransferStatus />);
     await api.push(appSnapshot([withTransfer(STEAM_ID_A, FINISHED)]));

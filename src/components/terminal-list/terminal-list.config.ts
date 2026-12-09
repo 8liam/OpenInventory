@@ -2,6 +2,8 @@ export const TERMINAL_LIST = {
   imageSize: 48,
   dayMs: 86_400_000,
   hourMs: 3_600_000,
+  /** How often the expiry countdowns are recomputed. */
+  tickMs: 60_000,
   classes: {
     root: "flex flex-col gap-4",
     activeList: "flex flex-col divide-y",

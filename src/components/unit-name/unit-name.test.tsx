@@ -61,6 +61,19 @@ describe("UnitName", () => {
     assert.ok(screen.getByText("Unit A"));
   });
 
+  for (const keys of ["{Escape}", "{Enter}", "x{Enter}"]) {
+    test(`closing with ${keys} returns focus to the edit button`, async () => {
+      render(<UnitName name="Unit A" onRename={async () => {}} />);
+      const user = setupUser();
+      screen.getByRole("button", { name: UNIT_NAME.editLabel }).focus();
+      await user.keyboard("{Enter}");
+      await user.keyboard(keys);
+      await waitFor(() =>
+        assert.equal(document.activeElement?.getAttribute("aria-label"), UNIT_NAME.editLabel),
+      );
+    });
+  }
+
   test("a failed rename keeps the editor open with the error", async () => {
     render(
       <UnitName

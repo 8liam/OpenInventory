@@ -50,6 +50,10 @@ function TransferBanner({ account, named }: TransferBannerProps) {
   const accountId = { accountId: account.steamId };
   const owner = named ? <p className={classes.owner}>{accountName(account)}</p> : null;
   const [cancelling, setCancelling] = useState(false);
+  const [cancelFailed, setCancelFailed] = useState(false);
+  // The banner outlives each transfer, so a finished one must not leave the next stuck cancelling.
+  if (cancelling && transfer.status !== "running") setCancelling(false);
+  if (cancelFailed && transfer.status !== "running") setCancelFailed(false);
   if (transfer.status === "idle") return null;
 
   const percent = transfer.total > 0 ? (transfer.done / transfer.total) * 100 : 0;
@@ -89,12 +93,17 @@ function TransferBanner({ account, named }: TransferBannerProps) {
             disabled={cancelling}
             onClick={() => {
               setCancelling(true);
-              void postJson(STORAGE_API.transferCancel, accountId);
+              setCancelFailed(false);
+              void postJson(STORAGE_API.transferCancel, accountId).catch(() => {
+                setCancelling(false);
+                setCancelFailed(true);
+              });
             }}
           >
             {cancelling ? TRANSFER_STATUS.cancelling : TRANSFER_STATUS.cancel}
           </Button>
         </div>
+        {cancelFailed && <p className={classes.failed}>{TRANSFER_STATUS.cancelFailed}</p>}
         <Conveyor
           fromName={transfer.fromName}
           toName={transfer.toName}
@@ -122,13 +131,7 @@ function TransferBanner({ account, named }: TransferBannerProps) {
             {transfer.cancelled && ` · ${TRANSFER_STATUS.cancelled}`}
           </span>
         </p>
-        <Button
-          small
-          onClick={() => {
-            setCancelling(false);
-            void postJson(STORAGE_API.transferDismiss, accountId);
-          }}
-        >
+        <Button small onClick={() => void postJson(STORAGE_API.transferDismiss, accountId)}>
           {TRANSFER_STATUS.dismiss}
         </Button>
       </div>

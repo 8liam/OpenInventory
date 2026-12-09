@@ -81,7 +81,10 @@ function TradeUpPage() {
   const finderPath = useScopedPath(
     `${STORAGE_API.tradeUpFinder}?rarity=${rarity}&statTrak=${finderStatTrak}&includeStorage=${includeStorage}&${priceQuery}`,
   );
-  const finder = useRemoteData<TradeUpFinderResponse>(finderPath, snapshot.revision);
+  // Contracts found under other filters must not stay open-able while new ones load.
+  const finder = useRemoteData<TradeUpFinderResponse>(finderPath, snapshot.revision, {
+    keepPreviousPath: false,
+  });
   useRestoreFocusOnRecovery(candidates.status);
   useRestoreFocusOnRecovery(odds.status);
   useRestoreFocusOnRecovery(finder.status);

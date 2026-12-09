@@ -1,3 +1,4 @@
+import { ImageOff } from "lucide-react";
 import { useState } from "react";
 import { isImageLoaded, markImageLoaded } from "~/lib/images/image-preload";
 import { cn } from "~/utils/cn";
@@ -23,6 +24,8 @@ export function ItemThumb({
   className,
 }: ItemThumbProps) {
   const [loadedUrl, setLoadedUrl] = useState<string>();
+  const [failedUrl, setFailedUrl] = useState<string>();
+  const failed = imageUrl !== null && failedUrl === imageUrl;
   // A URL decoded earlier (or preloaded) shows at once instead of fading in again.
   const loaded = imageUrl !== null && (loadedUrl === imageUrl || isImageLoaded(imageUrl));
   return (
@@ -36,7 +39,7 @@ export function ItemThumb({
           style={{ background: rarityColor }}
         />
       )}
-      {imageUrl && !loaded && (
+      {imageUrl && !loaded && !failed && (
         <span aria-hidden className="skeleton absolute inset-0 rounded-[inherit] opacity-60" />
       )}
       {imageUrl && (
@@ -51,10 +54,12 @@ export function ItemThumb({
             markImageLoaded(imageUrl);
             setLoadedUrl(imageUrl);
           }}
-          onError={() => setLoadedUrl(imageUrl)}
+          onError={() => setFailedUrl(imageUrl)}
+          hidden={failed}
           className={cn(ITEM_THUMB.classes.image, loaded ? "opacity-100" : "opacity-0")}
         />
       )}
+      {failed && <ImageOff aria-hidden className={ITEM_THUMB.classes.fallback} />}
     </div>
   );
 }
