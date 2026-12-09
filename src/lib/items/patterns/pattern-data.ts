@@ -1,4 +1,5 @@
 import { PATTERN_FILES } from "../../../../data/index.generated.ts";
+import { DATA_PARSE_PARAMS } from "./pattern-file.config.ts";
 import { describeIssues } from "./pattern-file.utils.ts";
 import { patternFileSchema, type PatternFile } from "./pattern-file.schema.ts";
 import type { PatternTable, PhaseTable } from "./pattern-tiers.types.ts";
@@ -6,7 +7,7 @@ import type { PatternTable, PhaseTable } from "./pattern-tiers.types.ts";
 /** Every community data file, validated. A bad file fails here with the file named in the error. */
 export function loadPatternFiles(raw: readonly unknown[] = PATTERN_FILES): readonly PatternFile[] {
   return raw.map((file, index) => {
-    const parsed = patternFileSchema.safeParse(file);
+    const parsed = patternFileSchema.safeParse(file, DATA_PARSE_PARAMS);
     if (parsed.success) return parsed.data;
     const name =
       typeof file === "object" && file !== null && "weapon" in file && "finish" in file
