@@ -1,3 +1,4 @@
+import { AttachmentImage } from "~/components/attachment-image/attachment-image.component";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { TOOLTIP } from "./tooltip.config";
@@ -79,11 +80,10 @@ export function Tooltip({ name, imageUrl, detail, children }: TooltipProps) {
             className={TOOLTIP.bubbleClass}
           >
             {imageUrl && (
-              <img
+              <AttachmentImage
                 src={imageUrl}
-                alt=""
-                width={TOOLTIP.imageSize}
-                height={TOOLTIP.imageSize}
+                name=""
+                size={TOOLTIP.imageSize}
                 className={TOOLTIP.imageClass}
               />
             )}

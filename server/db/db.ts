@@ -203,6 +203,7 @@ export function openDatabase(dataDir: string): Database {
   const putCache = db.prepare(
     "INSERT INTO cache (key, value, fetched_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, fetched_at = excluded.fetched_at",
   );
+  const rewriteCache = db.prepare("UPDATE cache SET value = ? WHERE key = ?");
   const putUnit = db.prepare(
     "INSERT INTO unit_contents (steam_id, unit_id, item_count, items_json, loaded_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(steam_id, unit_id) DO UPDATE SET item_count = excluded.item_count, items_json = excluded.items_json, loaded_at = excluded.loaded_at",
   );
@@ -283,6 +284,9 @@ export function openDatabase(dataDir: string): Database {
     },
     setCache(key, value) {
       putCache.run(key, value, Date.now());
+    },
+    replaceCacheValue(key, value) {
+      rewriteCache.run(value, key);
     },
     saveUnit(steamId, unitId, itemCount, items) {
       putUnit.run(steamId, unitId, itemCount, JSON.stringify(items), Date.now());

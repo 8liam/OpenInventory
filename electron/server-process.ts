@@ -1,24 +1,10 @@
 import { app, utilityProcess } from "electron";
-import { createServer } from "node:net";
 import { join } from "node:path";
-import { ENV } from "../server/server.config.ts";
-import { SERVER_HOST, SERVER_PROCESS } from "./electron.config.ts";
-import type { RunningServer } from "./electron.types.ts";
-
-function freePort(): Promise<number> {
-  return new Promise((resolve, reject) => {
-    const probe = createServer();
-    probe.once("error", reject);
-    probe.listen(0, SERVER_HOST, () => {
-      const address = probe.address();
-      probe.close(() =>
-        typeof address === "object" && address
-          ? resolve(address.port)
-          : reject(new Error("Could not allocate a port")),
-      );
-    });
-  });
-}
+import { COMPRESSION_OFF, ENV } from "../server/server.config.ts";
+import { SERVER_HOST, SERVER_PROCESS, SERVER_RESTART } from "./electron.config.ts";
+import type { RunningServer, StartServerOptions } from "./electron.types.ts";
+import { resolveServerPort } from "./server-port.ts";
+import { superviseServer } from "./server-supervisor.ts";
 
 async function waitUntilServing(url: string, hasExited: () => boolean): Promise<void> {
   const deadline = Date.now() + SERVER_PROCESS.startupTimeoutMs;
@@ -34,31 +20,36 @@ async function waitUntilServing(url: string, hasExited: () => boolean): Promise<
   throw new Error("Timed out waiting for the server to start");
 }
 
-/** Runs the bundled OpenInventory API + web app in an isolated process on a free local port. */
-export async function startServer(): Promise<RunningServer> {
-  const port = await freePort();
+/** Runs the bundled OpenInventory API + web app in an isolated process on a local port kept across launches. */
+export async function startServer({
+  onSpawn,
+  onGiveUp,
+}: StartServerOptions): Promise<RunningServer> {
+  const port = await resolveServerPort(app.getPath("userData"), SERVER_HOST);
   const root = app.getAppPath();
   const url = `http://${SERVER_HOST}:${port}`;
-  let exited = false;
-  const child = utilityProcess.fork(join(root, ...SERVER_PROCESS.entry), [], {
-    serviceName: SERVER_PROCESS.serviceName,
-    stdio: "inherit",
-    env: {
-      ...process.env,
-      [ENV.host]: SERVER_HOST,
-      [ENV.port]: String(port),
-      [ENV.dataDir]: join(app.getPath("userData"), SERVER_PROCESS.dataSubdir),
-      [ENV.webDir]: join(root, ...SERVER_PROCESS.webDir),
-    },
+  // Restarts reuse the port, so the open window reconnects to the same URL.
+  const spawn = () =>
+    utilityProcess.fork(join(root, ...SERVER_PROCESS.entry), [], {
+      serviceName: SERVER_PROCESS.serviceName,
+      stdio: "inherit",
+      env: {
+        ...process.env,
+        [ENV.host]: SERVER_HOST,
+        [ENV.port]: String(port),
+        [ENV.dataDir]: join(app.getPath("userData"), SERVER_PROCESS.dataSubdir),
+        [ENV.webDir]: join(root, ...SERVER_PROCESS.webDir),
+        [ENV.compression]: COMPRESSION_OFF,
+      },
+    });
+  const supervised = superviseServer({
+    spawn,
+    waitUntilServing: (hasExited) => waitUntilServing(url, hasExited),
+    policy: SERVER_RESTART,
+    onGiveUp,
   });
-  child.once("exit", () => {
-    exited = true;
-  });
-  try {
-    await waitUntilServing(url, () => exited);
-  } catch (error) {
-    child.kill();
-    throw error;
-  }
-  return { url, stop: () => void child.kill() };
+  // The first process is already forked here, so work done now overlaps its startup.
+  onSpawn(url);
+  const { stop } = await supervised;
+  return { url, stop };
 }

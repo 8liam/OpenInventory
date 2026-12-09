@@ -4,11 +4,12 @@ import {
   APP_NAME,
   DESKTOP_UA_TOKEN,
   MAC_WINDOW,
+  SERVER_STRINGS,
   UPDATER_STRINGS,
   WEB_PREFERENCES,
   WINDOW,
 } from "./electron.config.ts";
-import { isAppUrl, isSafeExternalUrl } from "./navigation.ts";
+import { isAppUrl, isInspectLink, isSafeExternalUrl } from "./navigation.ts";
 import type { RunningServer } from "./electron.types.ts";
 import { startServer } from "./server-process.ts";
 import { initAutoUpdate } from "./updater.ts";
@@ -16,7 +17,7 @@ import { initAutoUpdate } from "./updater.ts";
 let server: RunningServer | undefined;
 let mainWindow: BrowserWindow | undefined;
 
-function openWindow(url: string): void {
+function createWindow(url: string): BrowserWindow {
   const isMac = process.platform === "darwin";
   const window = new BrowserWindow({
     ...WINDOW,
@@ -38,8 +39,9 @@ function openWindow(url: string): void {
   });
   // Anything that isn't the local app opens in the user's browser.
   // Only web links are handed to the OS; other schemes would launch arbitrary handlers.
+  // The single exception is the CS2 inspect link.
   const openExternally = (target: string) => {
-    if (isSafeExternalUrl(target)) void shell.openExternal(target);
+    if (isSafeExternalUrl(target) || isInspectLink(target)) void shell.openExternal(target);
   };
   window.webContents.setWindowOpenHandler(({ url: target }) => {
     openExternally(target);
@@ -51,7 +53,11 @@ function openWindow(url: string): void {
       openExternally(target);
     }
   });
-  void window.loadURL(url);
+  return window;
+}
+
+function openWindow(url: string): void {
+  void createWindow(url).loadURL(url);
 }
 
 if (!app.requestSingleInstanceLock()) {
@@ -64,20 +70,40 @@ if (!app.requestSingleInstanceLock()) {
   });
 
   app.on("window-all-closed", () => app.quit());
-  app.on("before-quit", () => server?.stop());
+  // A quit during boot has no server handle yet; the startup code stops it once it has one.
+  let quitting = false;
+  app.on("before-quit", () => {
+    quitting = true;
+    server?.stop();
+  });
   app.on("activate", () => {
     if (server && BrowserWindow.getAllWindows().length === 0) openWindow(server.url);
   });
 
   void app.whenReady().then(async () => {
+    // The window is created while the server boots and loads the app once it answers.
+    let window: BrowserWindow | undefined;
     try {
-      server = await startServer();
+      server = await startServer({
+        onSpawn: (url) => {
+          window = createWindow(url);
+        },
+        onGiveUp: () => {
+          dialog.showErrorBox(APP_NAME, SERVER_STRINGS.stopped);
+          app.quit();
+        },
+      });
     } catch (error) {
+      if (quitting) return;
       dialog.showErrorBox(APP_NAME, `${UPDATER_STRINGS.startupFailed}\n\n${String(error)}`);
       app.quit();
       return;
     }
-    openWindow(server.url);
+    if (quitting) {
+      server.stop();
+      return;
+    }
+    if (window && !window.isDestroyed()) void window.loadURL(server.url);
     initAutoUpdate();
   });
 }

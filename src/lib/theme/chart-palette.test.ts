@@ -5,64 +5,75 @@ import { test } from "node:test";
 import { contrastRatio } from "../../utils/contrast.ts";
 import { deltaE, simulateDeficiency, toOklab } from "../../utils/color-distance.ts";
 import { CHART_PALETTE } from "./chart-palette.config.ts";
-import { categoricalColor, dataColor, wearColor } from "./chart-palette.ts";
+import { categoricalColor, chartTokens, dataColor, wearColor } from "./chart-palette.ts";
+import { PALETTE_LIST } from "./palettes.config.ts";
 
 const { categorical, wear, cards, accent, limits } = CHART_PALETTE;
 const THEMES = ["dark", "light"] as const;
-const DEFICIENCIES = ["deuteranopia", "protanopia"] as const;
-/** CS2's own rarity hues (Consumer to Contraband), as the inventory data carries them. */
-const RARITY_HUES = ["#b0c3d9", "#5e98d9", "#4b69ff", "#8847ff", "#d32ce6", "#eb4b4b", "#e4ae39"];
-const LIGHT_DARK = /^light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\)$/;
+const RARITY_HUES = CHART_PALETTE.rarityHues;
+const LIGHT_DARK = /light-dark\((#[0-9a-f]{6}), (#[0-9a-f]{6})\)/;
 
 /** Neighbours in a donut, including the last slice back round to the first. */
 function ringPairs<T>(list: readonly T[]): [T, T][] {
   return list.map((item, index) => [item, list[(index + 1) % list.length] as T]);
 }
 
-for (const theme of THEMES) {
-  const card = cards[theme];
+for (const palette of PALETTE_LIST) {
+  for (const theme of THEMES) {
+    const card = palette[theme].card;
+    const tokens = chartTokens(palette.id, theme);
+    const series = (name: "chart" | "wear", length: number): string[] =>
+      Array.from({ length }, (_, index) => tokens[`--${name}-${index + 1}`] ?? "");
+    const colors = {
+      categorical: series("chart", categorical[theme].length),
+      wear: series("wear", wear[theme].length),
+    };
+    const label = `${palette.id} ${theme}`;
 
-  test(`${theme} chart colours clear ${limits.contrast}:1 on the card`, () => {
-    for (const color of [...categorical[theme], ...wear[theme]]) {
-      const ratio = contrastRatio(color, card);
-      assert.ok(ratio >= limits.contrast, `${color} on ${card}: ${ratio.toFixed(2)}`);
-    }
-  });
+    test(`${label} chart colours clear ${limits.contrast}:1 on the card`, () => {
+      for (const color of [...colors.categorical, ...colors.wear]) {
+        const ratio = contrastRatio(color, card);
+        assert.ok(ratio >= limits.contrast, `${color} on ${card}: ${ratio.toFixed(2)}`);
+      }
+    });
 
-  test(`${theme} neighbouring categories stay apart, with and without colour vision`, () => {
-    for (const [a, b] of ringPairs(categorical[theme])) {
-      const distance = deltaE(a, b);
-      assert.ok(distance >= limits.adjacentDeltaE, `${a} vs ${b}: ΔE ${distance.toFixed(3)}`);
-      for (const deficiency of DEFICIENCIES) {
-        const seen = deltaE(simulateDeficiency(a, deficiency), simulateDeficiency(b, deficiency));
+    test(`${label} neighbouring categories stay apart, with and without colour vision`, () => {
+      for (const [a, b] of ringPairs(colors.categorical)) {
+        const distance = deltaE(a, b);
+        assert.ok(distance >= limits.adjacentDeltaE, `${a} vs ${b}: ΔE ${distance.toFixed(3)}`);
+        for (const deficiency of CHART_PALETTE.deficiencies) {
+          const seen = deltaE(simulateDeficiency(a, deficiency), simulateDeficiency(b, deficiency));
+          assert.ok(
+            seen >= limits.adjacentDeficiencyDeltaE,
+            `${a} vs ${b} (${deficiency}): ΔE ${seen.toFixed(3)}`,
+          );
+        }
+      }
+    });
+
+    test(`${label} wear ramp steps apart and fades toward the card`, () => {
+      const ramp = colors.wear;
+      for (let step = 1; step < ramp.length; step += 1) {
+        const [previous, current] = [ramp[step - 1] ?? "", ramp[step] ?? ""];
+        const distance = deltaE(previous, current);
+        assert.ok(distance >= limits.wearStepDeltaE, `${previous} vs ${current}: ${distance}`);
         assert.ok(
-          seen >= limits.adjacentDeficiencyDeltaE,
-          `${a} vs ${b} (${deficiency}): ΔE ${seen.toFixed(3)}`,
+          contrastRatio(current, card) < contrastRatio(previous, card),
+          `${current} should sit closer to the card than ${previous}`,
         );
       }
-    }
-  });
+    });
 
-  test(`${theme} wear ramp steps apart and fades toward the card`, () => {
-    const ramp = wear[theme];
-    for (let step = 1; step < ramp.length; step += 1) {
-      const [previous, current] = [ramp[step - 1] ?? "", ramp[step] ?? ""];
-      const distance = deltaE(previous, current);
-      assert.ok(distance >= limits.wearStepDeltaE, `${previous} vs ${current}: ${distance}`);
-      assert.ok(
-        contrastRatio(current, card) < contrastRatio(previous, card),
-        `${current} should sit closer to the card than ${previous}`,
-      );
-    }
-  });
+    test(`${label} no chart colour passes for the accent lime`, () => {
+      for (const color of [...colors.categorical, ...colors.wear]) {
+        const distance = deltaE(color, accent);
+        assert.ok(distance >= limits.accentDeltaE, `${color}: ΔE ${distance.toFixed(3)}`);
+      }
+    });
+  }
+}
 
-  test(`${theme} no chart colour passes for the accent lime`, () => {
-    for (const color of [...categorical[theme], ...wear[theme]]) {
-      const distance = deltaE(color, accent);
-      assert.ok(distance >= limits.accentDeltaE, `${color}: ΔE ${distance.toFixed(3)}`);
-    }
-  });
-
+for (const theme of THEMES) {
   test(`${theme} CSS tokens match the config`, () => {
     const css = readFileSync(new URL("../../index.css", import.meta.url), "utf8").replace(
       /\r\n/g,
@@ -83,6 +94,31 @@ for (const theme of THEMES) {
     }
   });
 }
+
+test("the default palette keeps the base chart colours and sets no rarity overrides", () => {
+  for (const theme of THEMES) {
+    assert.deepEqual(chartTokens("default", theme), {
+      ...Object.fromEntries(categorical[theme].map((value, i) => [`--chart-${i + 1}`, value])),
+      ...Object.fromEntries(wear[theme].map((value, i) => [`--wear-${i + 1}`, value])),
+      ...Object.fromEntries(RARITY_HUES.map((hue) => [`--data-${hue.slice(1)}`, null])),
+    });
+  }
+});
+
+test("rarity hues clear the floor on every palette card", () => {
+  for (const palette of PALETTE_LIST) {
+    for (const theme of THEMES) {
+      const tokens = chartTokens(palette.id, theme);
+      for (const hue of RARITY_HUES) {
+        const fallback = LIGHT_DARK.exec(dataColor(hue));
+        const base = fallback?.[theme === "light" ? 1 : 2] ?? hue;
+        const color = tokens[`--data-${hue.slice(1)}`] ?? base;
+        const ratio = contrastRatio(color, palette[theme].card);
+        assert.ok(ratio >= limits.contrast, `${palette.id} ${theme} ${hue}: ${ratio.toFixed(2)}`);
+      }
+    }
+  }
+});
 
 test("categorical and wear helpers hand out tokens, cycling and clamping", () => {
   assert.equal(categoricalColor(0), "var(--chart-1)");

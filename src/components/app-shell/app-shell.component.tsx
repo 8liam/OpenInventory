@@ -40,29 +40,66 @@ const ICONS: Record<
 export function AppShell() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   return (
-    <AuthGate>
-      <InventoryPrefetch />
-      <AddAccountDialog />
-      <div
-        aria-hidden
-        className="fixed inset-x-0 top-0 z-50 hidden h-6 [-webkit-app-region:drag] desktop-mac:block"
-      />
-      <a
-        href={`#${APP_SHELL.mainId}`}
-        className={APP_SHELL.skipLinkClass}
-        onClick={(event) => {
-          event.preventDefault();
-          document.getElementById(APP_SHELL.mainId)?.focus();
-        }}
-      >
-        {APP_SHELL.skipLink}
-      </a>
-      <div className="flex h-dvh flex-col md:flex-row">
-        <aside className={APP_SHELL.sidebarClass}>
-          <div className="px-4 py-4 desktop-mac:pt-12">
-            <Logo />
+    <>
+      {/* Outside the gate, so loading, error and sign-in screens can drag the window too. */}
+      <div aria-hidden className={APP_SHELL.dragStripClass} />
+      <AuthGate>
+        <InventoryPrefetch />
+        <AddAccountDialog />
+        <a
+          href={`#${APP_SHELL.mainId}`}
+          className={APP_SHELL.skipLinkClass}
+          onClick={(event) => {
+            event.preventDefault();
+            document.getElementById(APP_SHELL.mainId)?.focus();
+          }}
+        >
+          {APP_SHELL.skipLink}
+        </a>
+        <div className="flex h-dvh flex-col md:flex-row">
+          <aside className={APP_SHELL.sidebarClass}>
+            <div className="px-4 py-4 desktop-mac:pt-12">
+              <Logo />
+            </div>
+            <nav className={APP_SHELL.sidebarNavClass}>
+              {NAV_ITEMS.map(({ to, key, icon }) => {
+                const Icon = ICONS[icon];
+                return (
+                  <Link
+                    key={to}
+                    to={to}
+                    preload="intent"
+                    activeOptions={{ exact: to === "/" }}
+                    className={APP_SHELL.sidebarLinkClass}
+                  >
+                    <Icon size={15} strokeWidth={1.75} />
+                    {COPY.nav[key]}
+                  </Link>
+                );
+              })}
+            </nav>
+            <AccountSwitcher className="border-t px-3 py-3" />
+          </aside>
+
+          <header className="flex shrink-0 items-center justify-between gap-3 border-b px-4 py-2.5 md:hidden">
+            <Logo compactBelow360 />
+            <AccountSwitcher className="min-w-0 flex-1" />
+          </header>
+
+          {/* Pages scroll their own content; main scrolls only what can't shrink further (a short window). */}
+          <div className={APP_SHELL.contentClass}>
+            <main id={APP_SHELL.mainId} tabIndex={-1} className={APP_SHELL.mainClass}>
+              <LoginOutcome />
+              <StaleBanner />
+              <SyncError />
+              <AccountGate pathname={pathname}>
+                <Outlet />
+              </AccountGate>
+            </main>
+            <TransferStatus />
           </div>
-          <nav className={APP_SHELL.sidebarNavClass}>
+
+          <nav className={APP_SHELL.tabBarClass} aria-label="Primary">
             {NAV_ITEMS.map(({ to, key, icon }) => {
               const Icon = ICONS[icon];
               return (
@@ -71,55 +108,18 @@ export function AppShell() {
                   to={to}
                   preload="intent"
                   activeOptions={{ exact: to === "/" }}
-                  className={APP_SHELL.sidebarLinkClass}
+                  className={APP_SHELL.tabLinkClass}
                 >
-                  <Icon size={15} strokeWidth={1.75} />
-                  {COPY.nav[key]}
+                  <span className={APP_SHELL.tabIconClass}>
+                    <Icon size={17} strokeWidth={1.75} />
+                  </span>
+                  <span className={APP_SHELL.tabLabelClass}>{COPY.nav[key]}</span>
                 </Link>
               );
             })}
           </nav>
-          <AccountSwitcher className="border-t px-3 py-3" />
-        </aside>
-
-        <header className="flex shrink-0 items-center justify-between gap-3 border-b px-4 py-2.5 md:hidden">
-          <Logo compactBelow360 />
-          <AccountSwitcher className="min-w-0 flex-1" />
-        </header>
-
-        {/* Pages scroll their own content; main scrolls only what can't shrink further (a short window). */}
-        <div className={APP_SHELL.contentClass}>
-          <main id={APP_SHELL.mainId} tabIndex={-1} className={APP_SHELL.mainClass}>
-            <LoginOutcome />
-            <StaleBanner />
-            <SyncError />
-            <AccountGate pathname={pathname}>
-              <Outlet />
-            </AccountGate>
-          </main>
-          <TransferStatus />
         </div>
-
-        <nav className={APP_SHELL.tabBarClass} aria-label="Primary">
-          {NAV_ITEMS.map(({ to, key, icon }) => {
-            const Icon = ICONS[icon];
-            return (
-              <Link
-                key={to}
-                to={to}
-                preload="intent"
-                activeOptions={{ exact: to === "/" }}
-                className={APP_SHELL.tabLinkClass}
-              >
-                <span className={APP_SHELL.tabIconClass}>
-                  <Icon size={17} strokeWidth={1.75} />
-                </span>
-                <span className={APP_SHELL.tabLabelClass}>{COPY.nav[key]}</span>
-              </Link>
-            );
-          })}
-        </nav>
-      </div>
-    </AuthGate>
+      </AuthGate>
+    </>
   );
 }

@@ -153,3 +153,7 @@ export type StaleDataState = {
   readonly lastSnapshotAt: number | null;
   readonly staleLoads: readonly StaleLoad[];
 };
+export type RemoteDataOptions = {
+  /** False shows loading while another path loads, instead of the previous path's data. */
+  readonly keepPreviousPath?: boolean;
+};

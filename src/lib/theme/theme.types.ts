@@ -8,6 +8,9 @@ export type PaletteId = (typeof PALETTE_IDS)[number];
 /** A missing token is a compile error. */
 export type ThemeVariant = Readonly<Record<ThemeToken, string>>;
 
+/** Custom property name to value; `null` removes the property. */
+export type ChartTokens = Readonly<Record<string, string | null>>;
+
 export type Palette = {
   readonly id: PaletteId;
   readonly name: string;

@@ -1,6 +1,7 @@
 import { Check, Pencil, X } from "lucide-react";
-import { useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { STORAGE_LIMITS } from "~/lib/storage/storage.config";
+import { restoreLostFocus } from "~/utils/restore-focus";
 import { UNIT_NAME } from "./unit-name.config";
 import type { UnitNameProps } from "./unit-name.types";
 
@@ -11,7 +12,18 @@ export function UnitName({ name, onRename }: UnitNameProps) {
   const [draft, setDraft] = useState<string>();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string>();
+  const editButton = useRef<HTMLButtonElement>(null);
+  const wasEditing = useRef(false);
   const editing = draft !== undefined;
+
+  // Closing the editor removes the focused field; hand focus back to the button that opened it.
+  useEffect(() => {
+    if (editing) wasEditing.current = true;
+    else if (wasEditing.current) {
+      wasEditing.current = false;
+      restoreLostFocus(editButton.current);
+    }
+  }, [editing]);
 
   function stop() {
     setDraft(undefined);
@@ -44,6 +56,7 @@ export function UnitName({ name, onRename }: UnitNameProps) {
       <div className="flex min-w-0 items-center gap-1">
         <p className="truncate font-medium">{name}</p>
         <button
+          ref={editButton}
           type="button"
           aria-label={UNIT_NAME.editLabel}
           title={UNIT_NAME.editLabel}

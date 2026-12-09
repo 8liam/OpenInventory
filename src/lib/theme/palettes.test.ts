@@ -69,6 +69,30 @@ for (const palette of PALETTE_LIST) {
       }
     });
 
+    test(`${label} status and card text are readable`, () => {
+      const pairs = [
+        ...(["background", "card"] as const).flatMap((surface) =>
+          (["success", "destructive", "warning"] as const).map(
+            (token) => [token, surface, MIN_CONTRAST.text] as const,
+          ),
+        ),
+        ["foreground", "card", MIN_CONTRAST.text],
+        ["accent-strong", "card", MIN_CONTRAST.text],
+        ["muted-foreground", "card", MIN_CONTRAST.mutedText],
+        ["accent-foreground", "accent", MIN_CONTRAST.text],
+      ] as const;
+      const failures = pairs.flatMap(([text, surface, floor]) => {
+        const ratio = contrastRatio(variant[text], variant[surface]);
+        return ratio >= floor ? [] : [`${text} on ${surface} ${ratio.toFixed(2)}`];
+      });
+      assert.deepEqual(failures, [], `${label}: ${failures.join(", ")}`);
+    });
+
+    test(`${label} white text is readable on the solid destructive button`, () => {
+      const ratio = contrastRatio("#ffffff", variant["destructive-solid"]);
+      assert.ok(ratio >= MIN_CONTRAST.text, `${label} destructive-solid ${ratio.toFixed(2)}`);
+    });
+
     test(`${label} rarity dots stand out against their tinted tile`, () => {
       const baseTint = thumbnailTint(scheme, "base");
       const dotTint = thumbnailTint(scheme, "dot");

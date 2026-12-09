@@ -1,7 +1,7 @@
 /* oxlint-disable typescript/no-floating-promises -- node:test registers suites synchronously */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { compareSortValues, fitLayout } from "./data-table.utils.ts";
+import { cachedSort, compareSortValues, fitLayout } from "./data-table.utils.ts";
 
 const FULL = [
   { id: "item", width: "4fr", minWidth: 200 },
@@ -41,5 +41,25 @@ describe("compareSortValues", () => {
   it("puts missing values last in both directions", () => {
     assert.deepEqual(sorted([2, null, 10, 1], 1), [1, 2, 10, null]);
     assert.deepEqual(sorted([2, null, 10, 1], -1), [10, 2, 1, null]);
+  });
+});
+
+describe("cachedSort", () => {
+  const rows = [3, 1, 2].map((price) => ({ price }));
+  const sortAll = (all: readonly { price: number }[]) => [...all].sort((a, b) => a.price - b.price);
+  const prices = (all: readonly { price: number }[]) => all.map((row) => row.price).join(",");
+
+  it("orders a narrowed list without sorting it again", () => {
+    const ranks = new Map<{ price: number }, number>();
+    cachedSort(rows, ranks, sortAll);
+    const narrowed = cachedSort(rows.slice(0, 2), ranks, () => assert.fail("sorted again"));
+    assert.equal(prices(narrowed), "1,3");
+  });
+
+  it("sorts again for an unknown or repeated row", () => {
+    const ranks = new Map<{ price: number }, number>();
+    cachedSort(rows.slice(0, 2), ranks, sortAll);
+    assert.equal(prices(cachedSort(rows, ranks, sortAll)), "1,2,3");
+    assert.equal(prices(cachedSort([...rows, ...rows.slice(0, 1)], ranks, sortAll)), "1,2,3,3");
   });
 });

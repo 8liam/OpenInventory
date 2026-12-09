@@ -1,5 +1,6 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {
+  memo,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -10,27 +11,35 @@ import {
 } from "react";
 import { DATA_TABLE } from "~/components/data-table/data-table.config";
 import { ItemGridCard } from "~/components/item-grid-card/item-grid-card.component";
+import { cachedSort } from "~/components/data-table/data-table.utils";
 import { Select } from "~/components/select/select.component";
 import { itemRowKey } from "~/lib/items/item-key";
 import { formatCount } from "~/utils/plural";
 import { useSettings } from "~/lib/settings/settings.store";
+import type { ItemView } from "~/lib/items/item.types";
 import { cn } from "~/utils/cn";
 import { ITEM_GRID } from "./item-grid.config";
 import type { ItemGridProps, ItemGridSortId } from "./item-grid.types";
 import { columnsFor, sortItems } from "./item-grid.utils";
 
 /** The item table's card view: same panel, header strip and footer, with a virtualised card grid. */
-export function ItemGrid({
+export const ItemGrid = memo(function ItemGrid({
   items,
   currency,
   showLocation = true,
   accountNames,
   selected,
   onSelectionChange,
+  scrollKey,
 }: ItemGridProps) {
   const defaultSort = useSettings((state) => state.defaultSort);
   const [sort, setSort] = useState<ItemGridSortId>(defaultSort);
-  const ordered = useMemo(() => sortItems(items, sort), [items, sort]);
+  // One sorter per sort choice; it keeps the ranks of its last full sort.
+  const sortList = useMemo(() => {
+    const ranks = new Map<ItemView, number>();
+    return (all: readonly ItemView[]) => cachedSort(all, ranks, (list) => sortItems(list, sort));
+  }, [sort]);
+  const ordered = useMemo(() => sortList(items), [sortList, items]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const selectAllRef = useRef<HTMLInputElement>(null);
   const [width, setWidth] = useState(0);
@@ -51,6 +60,10 @@ export function ItemGrid({
     return () => observer.disconnect();
   }, []);
 
+  useLayoutEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+  }, [scrollKey, scrollRef]);
+
   const virtualizer = useVirtualizer({
     count: rowCount,
     getScrollElement: () => scrollRef.current,
@@ -64,7 +77,9 @@ export function ItemGrid({
 
   const selectedCount = useMemo(
     () =>
-      selected ? ordered.reduce((n, item) => n + (selected.has(itemRowKey(item)) ? 1 : 0), 0) : 0,
+      selected?.size
+        ? ordered.reduce((n, item) => n + (selected.has(itemRowKey(item)) ? 1 : 0), 0)
+        : 0,
     [ordered, selected],
   );
   const allSelected = ordered.length > 0 && selectedCount === ordered.length;
@@ -233,4 +248,4 @@ export function ItemGrid({
       </div>
     </div>
   );
-}
+});

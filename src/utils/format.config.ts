@@ -1,5 +1,7 @@
 export const FORMAT_LOCALE = "en-US";
 export const PERCENT_FRACTION_DIGITS = 2;
+/** Compact money (chart axes): the usual precision, and the most it grows to. */
+export const COMPACT_FRACTION_DIGITS = { default: 1, max: 6 } as const;
 export const FLOAT_FRACTION_DIGITS = 4;
 /** A 32-bit float needs at most nine significant digits to round-trip. */
 export const FLOAT_EXACT_MAX_SIGNIFICANT_DIGITS = 9;

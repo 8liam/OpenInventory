@@ -11,6 +11,9 @@ export const NAV_ITEMS = [
 
 export const APP_SHELL = {
   mainId: "main-content",
+  /** macOS hides the title bar, so this strip along the top is what moves the window. */
+  dragStripClass:
+    "fixed inset-x-0 top-0 z-50 hidden h-6 [-webkit-app-region:drag] desktop-mac:block",
   skipLink: "Skip to content",
   skipLinkClass:
     "fixed left-2 top-2 z-[60] -translate-y-20 rounded-md border border-border-strong bg-card px-3 py-2 font-medium focus:translate-y-0",

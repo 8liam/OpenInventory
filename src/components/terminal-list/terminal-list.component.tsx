@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ItemLabel } from "~/components/item-label/item-label.component";
 import { OfferPanel } from "~/components/offer-panel/offer-panel.component";
 import { Panel } from "~/components/panel/panel.component";
@@ -35,7 +35,11 @@ const C = TERMINAL_LIST.classes;
 
 /** Active Terminals (with their offers) first, then sealed ones that can be activated. */
 export function TerminalList({ terminals }: TerminalListProps) {
-  const [now] = useState(() => Date.now());
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), TERMINAL_LIST.tickMs);
+    return () => clearInterval(timer);
+  }, []);
   const active = terminals.filter((t) => t.terminal?.isActive === true);
   const sealed = terminals.filter((t) => t.terminal?.isActive === false);
   return (

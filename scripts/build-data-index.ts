@@ -5,7 +5,7 @@
 import { readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { z } from "zod";
+import * as z from "zod/mini";
 import { patternFileSchema } from "../src/lib/items/patterns/pattern-file.schema.ts";
 import { toPosixPath } from "../src/utils/to-posix-path.ts";
 import { attachmentsFileSchema } from "../src/lib/items/attachments/attachments-file.schema.ts";

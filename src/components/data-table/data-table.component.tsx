@@ -1,16 +1,46 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { ArrowDown, ArrowUp } from "lucide-react";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import {
+  memo,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import { Select } from "~/components/select/select.component";
 import { formatCount } from "~/utils/plural";
 import { cn } from "~/utils/cn";
 import { DATA_TABLE } from "./data-table.config";
 import { useFittedColumns } from "./data-table.hooks";
 import type { DataTableColumn, DataTableProps, SortState } from "./data-table.types";
-import { compareSortValues } from "./data-table.utils";
+import { cachedSort, compareSortValues } from "./data-table.utils";
+
+function Cells<Row>({
+  row,
+  columns,
+}: {
+  readonly row: Row;
+  readonly columns: readonly DataTableColumn<Row>[];
+}) {
+  return columns.map((column) => (
+    <div
+      key={column.id}
+      role="gridcell"
+      className={cn("truncate", column.align === "right" && DATA_TABLE.numericCellClass)}
+    >
+      {column.cell(row)}
+    </div>
+  ));
+}
+
+// A row that stays on screen across a search keeps its cells; only its position updates.
+// `memo` drops the type parameter, hence the cast.
+const RowCells = memo(Cells) as unknown as typeof Cells;
 
 /**
- * Sorting works on an index permutation and rows are windowed, so a 12k-row
+ * Sorting orders row references and rows are windowed, so a 12k-row
  * table only ever mounts ~30 DOM rows and never copies the row objects.
  */
 export function DataTable<Row>({
@@ -22,6 +52,7 @@ export function DataTable<Row>({
   initialSort,
   rowHeight: fullRowHeight = DATA_TABLE.rowHeight,
   selection,
+  scrollKey,
 }: DataTableProps<Row>) {
   const [sort, setSort] = useState<SortState | undefined>(initialSort);
   const selectAllRef = useRef<HTMLInputElement>(null);
@@ -34,12 +65,16 @@ export function DataTable<Row>({
     gridTemplate,
     gutter,
   } = useFittedColumns(allColumns, compact?.columns, selection !== undefined);
+  useLayoutEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+  }, [scrollKey, scrollRef]);
   const sortMenu = isCompact ? compact : undefined;
   const rowHeight = sortMenu ? sortMenu.rowHeight : fullRowHeight;
   const gridStyle = { gridTemplateColumns: gridTemplate, columnGap: DATA_TABLE.columnGap };
   const selected = selection?.selected;
   const selectedCount = useMemo(
-    () => (selected ? rows.reduce((n, row) => n + (selected.has(getRowKey(row)) ? 1 : 0), 0) : 0),
+    () =>
+      selected?.size ? rows.reduce((n, row) => n + (selected.has(getRowKey(row)) ? 1 : 0), 0) : 0,
     [rows, getRowKey, selected],
   );
   const allSelected = rows.length > 0 && selectedCount === rows.length;
@@ -68,17 +103,24 @@ export function DataTable<Row>({
   // A sort this layout can't show (its column hid) gives way to the default until it can.
   const activeSort = sort && shows(sort) ? sort : initialSort;
 
-  const order = useMemo(() => {
-    const indices = Array.from(rows.keys());
-    const sortValue = activeSort && sortValues.get(activeSort.columnId);
-    if (!activeSort || !sortValue) return indices;
-    const keys = rows.map(sortValue);
-    const sign = activeSort.direction === "asc" ? 1 : -1;
-    return indices.sort((a, b) => compareSortValues(keys[a] ?? null, keys[b] ?? null, sign));
-  }, [rows, sortValues, activeSort]);
+  const sortValue = activeSort && sortValues.get(activeSort.columnId);
+  const sign = activeSort?.direction === "asc" ? 1 : -1;
+  // One sorter per key and direction; it keeps the ranks of its last full sort.
+  const sortRows = useMemo(() => {
+    if (!sortValue) return (all: readonly Row[]) => all;
+    const ranks = new Map<Row, number>();
+    return (all: readonly Row[]) =>
+      cachedSort(all, ranks, (unsorted) =>
+        unsorted
+          .map((row) => ({ row, key: sortValue(row) }))
+          .sort((a, b) => compareSortValues(a.key, b.key, sign))
+          .map(({ row }) => row),
+      );
+  }, [sortValue, sign]);
+  const ordered = useMemo(() => sortRows(rows), [sortRows, rows]);
 
   const virtualizer = useVirtualizer({
-    count: order.length,
+    count: ordered.length,
     getScrollElement: () => scrollRef.current,
     estimateSize: () => rowHeight,
     overscan: DATA_TABLE.overscan,
@@ -92,7 +134,7 @@ export function DataTable<Row>({
   // Roving focus: one row is in the tab order. Rows are windowed, so when the active one has
   // scrolled out of the DOM the first mounted row takes over and Tab still lands in the table.
   const [activeIndex, setActiveIndex] = useState(0);
-  const lastIndex = order.length - 1;
+  const lastIndex = ordered.length - 1;
   const clampedActive = Math.min(activeIndex, Math.max(lastIndex, 0));
   const activeMounted = virtualRows.some((virtualRow) => virtualRow.index === clampedActive);
   const tabbableIndex = activeMounted ? clampedActive : (virtualRows[0]?.index ?? 0);
@@ -153,7 +195,7 @@ export function DataTable<Row>({
   return (
     <div
       role="grid"
-      aria-rowcount={order.length + 1}
+      aria-rowcount={ordered.length + 1}
       aria-multiselectable={selection ? true : undefined}
       className={DATA_TABLE.frameClass}
     >
@@ -252,14 +294,14 @@ export function DataTable<Row>({
       <div
         ref={scrollRef}
         className={DATA_TABLE.scrollClass}
-        role={order.length === 0 ? undefined : "rowgroup"}
+        role={ordered.length === 0 ? undefined : "rowgroup"}
       >
-        {order.length === 0 ? (
+        {ordered.length === 0 ? (
           <div className="p-6 text-muted-foreground">{DATA_TABLE.emptyLabel}</div>
         ) : (
           <div style={{ height: virtualizer.getTotalSize(), position: "relative" }}>
             {virtualRows.map((virtualRow) => {
-              const row = rows[order[virtualRow.index] ?? 0];
+              const row = ordered[virtualRow.index];
               if (row === undefined) return null;
               const key = getRowKey(row);
               const checked = selection?.selected.has(key) ?? false;
@@ -310,18 +352,7 @@ export function DataTable<Row>({
                       </label>
                     </div>
                   )}
-                  {columns.map((column) => (
-                    <div
-                      key={column.id}
-                      role="gridcell"
-                      className={cn(
-                        "truncate",
-                        column.align === "right" && DATA_TABLE.numericCellClass,
-                      )}
-                    >
-                      {column.cell(row)}
-                    </div>
-                  ))}
+                  <RowCells row={row} columns={columns} />
                 </div>
               );
             })}

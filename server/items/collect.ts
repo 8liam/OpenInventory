@@ -49,15 +49,3 @@ export function collectItems(
   }
   return collected;
 }
-
-/** Items of several accounts, in account order. */
-export function collectAllItems(
-  gateways: readonly StorageGateway[],
-  catalog: Catalog,
-  book: PriceBook,
-  loadNotes: (steamId: string) => ReadonlyMap<string, string>,
-): CollectedItem[] {
-  return gateways.flatMap((gateway) =>
-    collectItems(gateway, catalog, book, loadNotes(gateway.getSteamId())),
-  );
-}

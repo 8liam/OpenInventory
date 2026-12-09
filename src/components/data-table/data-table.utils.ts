@@ -67,9 +67,38 @@ export function fitLayout<C extends FittableColumn>(
     : { compact, columns: fitColumns(columns, available, leadingTracks) };
 }
 
+/** Same order as `localeCompare` with no arguments, without setting up a collator per call. */
+export const compareText = new Intl.Collator().compare;
+
 /** Ascending order; values that are missing (`null`) always go last, whichever the direction. */
 export function compareSortValues(a: SortValue, b: SortValue, sign: 1 | -1): number {
   if (a === null || b === null) return a === b ? 0 : a === null ? 1 : -1;
   if (typeof a === "number" && typeof b === "number") return sign * (a - b);
-  return sign * String(a).localeCompare(String(b));
+  return sign * compareText(String(a), String(b));
+}
+
+/**
+ * `sortAll(rows)`, reusing the order of an earlier, larger sort. A filter keeps rows in their
+ * relative order, so while every row already has a rank (a search narrowing the list) they are
+ * placed by rank, ties included, without comparing anything. Use one `ranks` map per ordering.
+ */
+export function cachedSort<T>(
+  rows: readonly T[],
+  ranks: Map<T, number>,
+  sortAll: (rows: readonly T[]) => readonly T[],
+): readonly T[] {
+  const slots = new Array<T | undefined>(ranks.size);
+  const known = rows.every((row) => {
+    const rank = ranks.get(row);
+    // A taken slot means the same row twice, which ranks can't express.
+    if (rank === undefined || slots[rank] !== undefined) return false;
+    slots[rank] = row;
+    return true;
+  });
+  // `filter` skips the holes the filtered-out rows left.
+  if (known) return slots.filter((row): row is T => row !== undefined);
+  const sorted = sortAll(rows);
+  ranks.clear();
+  sorted.forEach((row, rank) => ranks.set(row, rank));
+  return sorted;
 }

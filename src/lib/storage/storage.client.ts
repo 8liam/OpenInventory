@@ -23,6 +23,7 @@ import type {
   ApiError,
   AppSnapshot,
   RemoteData,
+  RemoteDataOptions,
   SnapshotConnection,
   StorageSnapshot,
 } from "./storage.types";
@@ -300,9 +301,14 @@ export function usePageVisible(): boolean {
  * hidden (one catch-up fetch runs when it returns). Cached data for `path` shows
  * immediately and is revalidated; previous data for the same account stays on screen
  * during a refetch so the UI never flashes empty, but another account's data never does.
- * A failed load carries `retry`, which fetches again at once.
+ * A failed load carries `retry`, which fetches again at once. With `keepPreviousPath: false`,
+ * a changed `path` shows loading (or its cached copy) instead of the previous path's data.
  */
-export function useRemoteData<T>(path: string | undefined, revision: number): RemoteData<T> {
+export function useRemoteData<T>(
+  path: string | undefined,
+  revision: number,
+  { keepPreviousPath = true }: RemoteDataOptions = {},
+): RemoteData<T> {
   // `at` is when the data shown arrived, so a failed refresh can say how old it is.
   const [loaded, setLoaded] = useState<{
     path: string | undefined;
@@ -367,7 +373,8 @@ export function useRemoteData<T>(path: string | undefined, revision: number): Re
       (!visible || (becameVisible && fetchedRevision.current === revision))
     )
       return;
-    fetchedRevision.current = revision;
+    // Set only once a response lands, so a fetch aborted by hiding the tab runs again on return.
+    fetchedRevision.current = undefined;
     if (pathChanged) failures.current = 0;
 
     const controller = new AbortController();
@@ -384,14 +391,13 @@ export function useRemoteData<T>(path: string | undefined, revision: number): Re
         }
         const data = (await response.json()) as T;
         const at = Date.now();
+        fetchedRevision.current = revision;
         writeCache(path, data, at);
         failures.current = 0;
         clearStale(staleKey);
         setLoaded({ path, value: { status: REMOTE_STATUS.ready, data }, at });
       } catch (error) {
         if (controller.signal.aborted) return;
-        // Forget this revision was fetched, so returning to a hidden tab retries it.
-        fetchedRevision.current = undefined;
         // A dropped connection or a restarting server is transient: keep what is on screen
         // and try again, instead of swapping a good table for an error until the next push.
         const transient = error instanceof TransientError || error instanceof TypeError;
@@ -429,7 +435,8 @@ export function useRemoteData<T>(path: string | undefined, revision: number): Re
       ? loaded.value
       : // Another path's data lingers while this one loads (e.g. a new filter), unless this one
         // is cached; data for another account is never shown under this one.
-        (readCache<T>(path) ?? (scopeOf(loaded.path) === scopeOf(path) ? loaded.value : LOADING));
+        (readCache<T>(path) ??
+        (keepPreviousPath && scopeOf(loaded.path) === scopeOf(path) ? loaded.value : LOADING));
   return value.status === REMOTE_STATUS.error
     ? { ...value, retrying: value.retrying === true, retry }
     : value;

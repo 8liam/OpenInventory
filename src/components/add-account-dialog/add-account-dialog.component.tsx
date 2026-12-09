@@ -5,7 +5,7 @@ import { accountName } from "~/lib/accounts/account-names";
 import { useAddAccountDialog } from "~/lib/accounts/add-account-dialog.store";
 import { COPY } from "~/lib/copy/copy.config";
 import { postJson, useAppSnapshot } from "~/lib/storage/storage.client";
-import { AUTH_STATUS, STORAGE_API } from "~/lib/storage/storage.config";
+import { STORAGE_API } from "~/lib/storage/storage.config";
 import { LOGIN_OUTCOME } from "~/components/login-outcome/login-outcome.config";
 import { PAGE_HEADER } from "~/components/page-header/page-header.config";
 import { restoreLostFocus } from "~/utils/restore-focus";
@@ -52,11 +52,14 @@ export function AddAccountDialog() {
     finish({ steamId: lastLogin.steamId, added: lastLogin.added, target });
   }, [open, lastLogin, target, finish]);
 
-  /** Closing mid sign-in also abandons it, or it would sit on Steam's QR session until it times out. */
+  /**
+   * Closing mid sign-in also abandons it, or it would sit on Steam's QR session until it times out.
+   * A failed one is cleared too, or its error would show under the next account's dialog.
+   */
   function dismiss() {
     if (!useAddAccountDialog.getState().open) return;
     close();
-    if (login.status === AUTH_STATUS.qrPending || login.status === AUTH_STATUS.connecting)
+    if (ADD_ACCOUNT_DIALOG.cancellableStatuses.some((status) => status === login.status))
       void postJson(STORAGE_API.accountLoginCancel, {}).catch(() => undefined);
   }
 

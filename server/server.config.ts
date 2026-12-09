@@ -16,7 +16,11 @@ export const ENV = {
   password: "OPENINVENTORY_PASSWORD",
   webDir: "OPENINVENTORY_WEB_DIR",
   allowedHosts: "OPENINVENTORY_ALLOWED_HOSTS",
+  compression: "OPENINVENTORY_COMPRESSION",
 } as const;
+
+/** `ENV.compression` set to this sends every body uncompressed (the desktop app, over loopback). */
+export const COMPRESSION_OFF = "off";
 
 export type ServerSettings = {
   readonly host: string;
@@ -28,6 +32,8 @@ export type ServerSettings = {
   readonly webDir: string | undefined;
   /** Extra hostnames accepted without a password; a leading dot matches subdomains. */
   readonly allowedHosts: readonly string[];
+  /** Gzip large text bodies; off only where the client is on this machine. */
+  readonly compress: boolean;
 };
 
 export function readSettings(env: NodeJS.ProcessEnv = process.env): ServerSettings {
@@ -40,6 +46,7 @@ export function readSettings(env: NodeJS.ProcessEnv = process.env): ServerSettin
     dataDir: env[ENV.dataDir] ?? DEFAULT_DATA_DIR,
     password: env[ENV.password] || undefined,
     webDir: env[ENV.webDir] || undefined,
+    compress: env[ENV.compression] !== COMPRESSION_OFF,
     allowedHosts: (env[ENV.allowedHosts] ?? "")
       .split(ALLOWED_HOSTS_SEPARATOR)
       .map((entry) => entry.trim().toLowerCase().replace(PORT_SUFFIX, ""))

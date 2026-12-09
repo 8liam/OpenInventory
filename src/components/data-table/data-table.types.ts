@@ -71,6 +71,8 @@ export type DataTableProps<Row> = {
   /** Adds a checkbox column; clicking a row also toggles it. */
   readonly selection?: DataTableSelection;
   readonly initialSort?: SortState;
+  /** The view scrolls back to the top when this changes. */
+  readonly scrollKey?: string;
 };
 
 export type DataTableSkeletonColumn = FittableColumn & {

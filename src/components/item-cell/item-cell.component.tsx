@@ -1,8 +1,10 @@
+import { AttachmentImage } from "~/components/attachment-image/attachment-image.component";
 import { Tooltip } from "~/components/tooltip/tooltip.component";
 import { HighlightPlayer } from "~/components/highlight-player/highlight-player.component";
 import { COPY } from "~/lib/copy/copy.config";
 import { formatDateTime } from "~/utils/format";
 import { Link } from "@tanstack/react-router";
+import type { MouseEvent } from "react";
 import { TerminalActivate } from "~/components/terminal-activate/terminal-activate.component";
 import { INVENTORY_LOCATION_ID } from "~/lib/items/item.types";
 import { ItemLabel } from "~/components/item-label/item-label.component";
@@ -15,6 +17,15 @@ import { charmTooltipDetail } from "~/lib/items/charm-tooltip";
 import { stickerTooltipDetail } from "~/lib/items/sticker-tooltip";
 import { ITEM_CELL } from "./item-cell.config";
 import type { ItemCellProps } from "./item-cell.types";
+
+/**
+ * Keeps the player's clicks from selecting the row. The backdrop click is also cancelled, because
+ * a surrounding label would otherwise toggle its checkbox.
+ */
+function isolateClick(event: MouseEvent) {
+  event.stopPropagation();
+  if (event.target instanceof HTMLDialogElement) event.preventDefault();
+}
 
 export function ItemCell({
   item,
@@ -33,7 +44,11 @@ export function ItemCell({
   const { tier, reasons } = itemHighlights(item);
   const hasHighlights = tier !== null || reasons.length > 0;
   const videoChip =
-    item.videoUrl === null ? null : <HighlightPlayer videoUrl={item.videoUrl} title={item.name} />;
+    item.videoUrl === null ? null : (
+      <span className={ITEM_CELL.playerClass} onClick={isolateClick}>
+        <HighlightPlayer videoUrl={item.videoUrl} title={item.name} />
+      </span>
+    );
   const noteChip = item.note === null ? null : <ItemNoteChip note={item.note} />;
   const attachments = hasAttachments && (
     <span className={ITEM_CELL.attachmentsClass}>
@@ -44,14 +59,7 @@ export function ItemCell({
           imageUrl={sticker.imageUrl}
           detail={stickerTooltipDetail(sticker, currency)}
         >
-          <img
-            src={sticker.imageUrl ?? undefined}
-            alt={sticker.name}
-            loading="lazy"
-            decoding="async"
-            width={stickerSize}
-            height={stickerSize}
-          />
+          <AttachmentImage src={sticker.imageUrl ?? ""} name={sticker.name} size={stickerSize} />
         </Tooltip>
       ))}
       {item.charms.map((charm, index) => (
@@ -65,19 +73,14 @@ export function ItemCell({
             detail={charmTooltipDetail(charm, currency)}
           >
             {charm.imageUrl !== null && (
-              <img
-                src={charm.imageUrl}
-                alt={charm.name}
-                loading="lazy"
-                decoding="async"
-                width={charmSize}
-                height={charmSize}
-              />
+              <AttachmentImage src={charm.imageUrl} name={charm.name} size={charmSize} />
             )}
             {charm.pattern !== null && <span>#{charm.pattern}</span>}
           </Tooltip>
           {charm.videoUrl !== null && (
-            <HighlightPlayer videoUrl={charm.videoUrl} title={charm.name} />
+            <span className={ITEM_CELL.playerClass} onClick={isolateClick}>
+              <HighlightPlayer videoUrl={charm.videoUrl} title={charm.name} />
+            </span>
           )}
         </span>
       ))}

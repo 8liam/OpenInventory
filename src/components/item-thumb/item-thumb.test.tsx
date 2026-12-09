@@ -27,4 +27,14 @@ describe("ItemThumb", () => {
     fireEvent.error(img);
     assert.ok(container.querySelector("img"));
   });
+
+  test("a failed image is hidden behind a fallback of the same size", () => {
+    const { container } = render(<ItemThumb imageUrl="gone.png" rarityColor={null} size={40} />);
+    const img = container.querySelector("img");
+    assert.ok(img);
+    fireEvent.error(img);
+    assert.ok(img.hasAttribute("hidden"));
+    assert.ok(container.querySelector("svg"));
+    assert.equal((container.firstElementChild as HTMLElement).style.width, "40px");
+  });
 });

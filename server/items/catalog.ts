@@ -11,6 +11,13 @@ import {
 } from "../../src/lib/storage/storage.config.ts";
 import type { CharmView, StickerView, TerminalView } from "../../src/lib/items/item.types.ts";
 import type { GcItem } from "../steam/steam.types.ts";
+import {
+  CACHE_REWRITE_DELAY_MS,
+  CATALOG_FIELDS,
+  CATALOG_FIELDS_KEY_PREFIX,
+  CATALOG_FIELDS_SIGNATURE,
+} from "./catalog.config.ts";
+import { isSlim, project, toAsciiJson } from "./catalog-project.ts";
 import type {
   Catalog,
   CatalogCache,
@@ -40,12 +47,44 @@ const DEFAULT_MIN_FLOAT = 0;
 const DEFAULT_MAX_FLOAT = 1;
 const STARRED_CATEGORIES: readonly string[] = ["Knives", "Gloves"];
 
+/** Appends to the list under `key`, creating it on first use. */
+function addTo<K, V>(map: Map<K, V[]>, key: K, value: V): void {
+  const list = map.get(key);
+  if (list) list.push(value);
+  else map.set(key, [value]);
+}
+
+/** The rewrite only saves space and time, so a locked or full database must not take the server down. */
+function rewrite<T>(name: string, rows: T[], write: (json: string) => void): void {
+  try {
+    write(toAsciiJson(rows));
+  } catch (error) {
+    console.warn(`[catalog] ${name} cache could not be rewritten:`, error);
+  }
+}
+
+/** Rewrites rows an older version cached with unread fields, once start-up is over. */
+function rewriteLater<T>(name: string, rows: T[], write: (json: string) => void): void {
+  setTimeout(() => rewrite(name, rows, write), CACHE_REWRITE_DELAY_MS).unref();
+}
+
 /** A corrupt (unparsable or non-array) cache row is treated as absent rather than allowed to crash startup. */
-function parseCached<T>(name: string, raw: string | undefined): T[] | undefined {
+function parseCached<T>(
+  name: string,
+  raw: string | undefined,
+  /** Given for rows read from the cache; rewrites them if they still hold unread fields. */
+  write?: (json: string) => void,
+): T[] | undefined {
   if (!raw) return undefined;
   try {
     const parsed: unknown = JSON.parse(raw);
-    if (Array.isArray(parsed)) return parsed as T[];
+    if (Array.isArray(parsed)) {
+      // Fetched text is always projected; only rows this server cached can already be slim.
+      const slim = write !== undefined && isSlim(parsed[0], CATALOG_FIELDS);
+      const rows = (slim ? parsed : project(parsed, CATALOG_FIELDS)) as T[];
+      if (write && !slim) rewriteLater(name, rows, write);
+      return rows;
+    }
     console.warn(`[catalog] ${name} cache is corrupt: expected an array`);
   } catch (error) {
     console.warn(`[catalog] ${name} cache is corrupt:`, error);
@@ -55,7 +94,17 @@ function parseCached<T>(name: string, raw: string | undefined): T[] | undefined 
 
 async function loadFile<T>(db: CatalogCache, name: string): Promise<T[]> {
   const key = `${ITEM_DATA.cachePrefix}${name}`;
-  const fresh = parseCached<T>(name, db.getCache(key, ITEM_DATA.cacheTtlMs));
+  const fieldsKey = `${CATALOG_FIELDS_KEY_PREFIX}${name}`;
+  const markCurrent = () => db.setCache(fieldsKey, CATALOG_FIELDS_SIGNATURE);
+  const replace = (json: string) => {
+    db.replaceCacheValue(key, json);
+    markCurrent();
+  };
+  const cutWith = db.getCacheStale(fieldsKey);
+  const current = cutWith === undefined || cutWith === CATALOG_FIELDS_SIGNATURE;
+  const fresh = current
+    ? parseCached<T>(name, db.getCache(key, ITEM_DATA.cacheTtlMs), replace)
+    : undefined;
   if (fresh) return fresh;
   try {
     const response = await fetch(`${ITEM_DATA.baseUrl}/${name}.json`, {
@@ -66,12 +115,13 @@ async function loadFile<T>(db: CatalogCache, name: string): Promise<T[]> {
     // Validate before caching so a 200 with an HTML/non-array body can't overwrite good stale data.
     const rows = parseCached<T>(name, text);
     if (!rows) throw new Error(`${name}.json is not a JSON array`);
-    db.setCache(key, text);
+    db.setCache(key, toAsciiJson(rows));
+    markCurrent();
     return rows;
   } catch (error) {
     console.warn(`[catalog] ${name} unavailable:`, error);
     const stale = db.getCacheStale(key); // stale data beats none
-    return parseCached<T>(name, stale) ?? [];
+    return parseCached<T>(name, stale, replace) ?? [];
   }
 }
 
@@ -118,6 +168,13 @@ function hasAttribute(item: GcItem, attributeId: number): boolean {
   return item.attribute?.some((a: GcAttribute) => a.def_index === attributeId) ?? false;
 }
 
+/** What market listings read per hash name; the full record is not kept for this. */
+type HashLook = Pick<NamedRecord, "image" | "rarity"> & { readonly category?: string };
+
+function hashLook(record: NamedRecord, category: string | undefined): HashLook {
+  return { image: record.image, rarity: record.rarity, category };
+}
+
 /**
  * Decodes raw GC items into names/images using public item data. Resolves in
  * the order paint -> kit -> charm -> music -> def_index, against ByMykel's
@@ -160,7 +217,7 @@ export async function loadCatalog(db: CatalogCache): Promise<Catalog> {
   const collectionsBySkin = new Map<string, string[]>();
   for (const collection of collections) {
     for (const entry of collection.contains) {
-      collectionsBySkin.set(entry.id, [...(collectionsBySkin.get(entry.id) ?? []), collection.id]);
+      addTo(collectionsBySkin, entry.id, collection.id);
     }
   }
   const collectionNameById = new Map(collections.map((c) => [c.id, c.name]));
@@ -171,31 +228,27 @@ export async function loadCatalog(db: CatalogCache): Promise<Catalog> {
   const variantsBySkinId = new Map<string, SkinRecord[]>();
   /** Vanilla knives/gloves carry no rarity of their own; they share their category's skin tier. */
   const rarityByCategory = new Map<string, NonNullable<NamedRecord["rarity"]>>();
-  const skinsByBase = new Map<string, SkinRecord[]>();
-  const byHash = new Map<string, Omit<NamedRecord, "category"> & { category?: string }>();
+  const byHash = new Map<string, HashLook>();
   const outputsByPool = new Map<string, SkinRecord[]>();
   for (const skin of skins) {
     if (skin.skin_id && !skin.souvenir && skin.paint_index === undefined)
-      variantsBySkinId.set(skin.skin_id, [...(variantsBySkinId.get(skin.skin_id) ?? []), skin]);
+      addTo(variantsBySkinId, skin.skin_id, skin);
     if (!skin.weapon || skin.paint_index === undefined) continue;
     const flags = `${skin.stattrak ? 1 : 0}:${skin.souvenir ? 1 : 0}`;
     const base = `${skin.weapon.weapon_id}:${skin.paint_index}:${flags}`;
     skinByKey.set(`${base}:${skin.wear?.name ?? NO_WEAR}`, skin);
-    skinsByBase.set(base, [...(skinsByBase.get(base) ?? []), skin]);
-    if (skin.skin_id && !skin.souvenir)
-      variantsBySkinId.set(skin.skin_id, [...(variantsBySkinId.get(skin.skin_id) ?? []), skin]);
+    if (skin.skin_id && !skin.souvenir) addTo(variantsBySkinId, skin.skin_id, skin);
     if (skin.market_hash_name)
-      byHash.set(skin.market_hash_name, { ...skin, category: skin.category?.name });
+      byHash.set(skin.market_hash_name, hashLook(skin, skin.category?.name));
     const tier = skin.category?.name;
     if (tier && skin.rarity && STARRED_CATEGORIES.includes(tier) && !rarityByCategory.has(tier))
       rarityByCategory.set(tier, skin.rarity);
     if (skin.souvenir) continue;
     for (const collectionId of collectionIdsOf(skin)) {
       const pool = `${collectionId}:${skin.rarity?.id}:${skin.stattrak ? 1 : 0}`;
-      const known = outputsByPool.get(pool) ?? [];
       // skins_not_grouped has one record per wear; an outcome is the skin, not its wear.
-      if (!known.some((other) => other.skin_id === skin.skin_id))
-        outputsByPool.set(pool, [...known, skin]);
+      if (!outputsByPool.get(pool)?.some((other) => other.skin_id === skin.skin_id))
+        addTo(outputsByPool, pool, skin);
     }
   }
   /** skin id -> the knives/gloves of every (non-souvenir) crate that contains it. */
@@ -205,10 +258,9 @@ export async function loadCatalog(db: CatalogCache): Promise<Catalog> {
     if (specials.length === 0 || crate.name.includes(NAME_PREFIX.souvenirPackage)) continue;
     for (const { id } of crate.contains ?? []) {
       const known = specialsBySkin.get(id) ?? [];
-      specialsBySkin.set(id, [
-        ...known,
-        ...specials.filter((s) => !known.some((k) => k.id === s.id)),
-      ]);
+      const knownIds = new Set(known.map((k) => k.id));
+      for (const special of specials) if (!knownIds.has(special.id)) known.push(special);
+      specialsBySkin.set(id, known);
     }
   }
   const hashSources: readonly (readonly [string, readonly NamedRecord[]])[] = [
@@ -228,10 +280,7 @@ export async function loadCatalog(db: CatalogCache): Promise<Catalog> {
     for (const record of records) {
       if (record.market_hash_name && !byHash.has(record.market_hash_name))
         // A record's own category wins, as in describe(): vanilla knives say "Knives", not "Weapon".
-        byHash.set(record.market_hash_name, {
-          ...record,
-          category: record.category?.name ?? category,
-        });
+        byHash.set(record.market_hash_name, hashLook(record, record.category?.name ?? category));
     }
   }
 
@@ -258,7 +307,7 @@ export async function loadCatalog(db: CatalogCache): Promise<Catalog> {
   const graffitiByKit = new Map<number, GraffitiRecord[]>();
   for (const record of graffiti) {
     const kit = Number(record.def_index);
-    graffitiByKit.set(kit, [...(graffitiByKit.get(kit) ?? []), record]);
+    addTo(graffitiByKit, kit, record);
   }
 
   function stickerViews(item: GcItem): StickerView[] {

@@ -4,6 +4,7 @@ export const TRANSFER_STATUS = {
   planStep: (step: number, steps: number) => `Step ${step} of ${steps}`,
   cancel: "Cancel",
   cancelling: "Stopping after this item…",
+  cancelFailed: "Could not cancel the move. Try again.",
   finished: (done: number, total: number, to: string) => `Moved ${done} of ${total} to ${to}`,
   planFinished: (done: number, total: number, steps: number) =>
     `Organiser moved ${done} of ${total} items in ${steps} ${steps === 1 ? "step" : "steps"}`,

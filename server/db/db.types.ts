@@ -25,6 +25,8 @@ export type Database = {
   /** Returns stale values too; used as a fallback when a source is down. */
   readonly getCacheStale: (key: string) => string | undefined;
   readonly setCache: (key: string, value: string) => void;
+  /** Rewrites a cached value in a smaller form without making it look newly fetched. */
+  readonly replaceCacheValue: (key: string, value: string) => void;
   readonly saveUnit: (
     steamId: string,
     unitId: string,

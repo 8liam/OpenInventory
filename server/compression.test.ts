@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
 import { acceptsGzip, encodeBody } from "./compression.ts";
+import { COMPRESSION_OFF, ENV, readSettings } from "./server.config.ts";
 
 const big = Buffer.from(JSON.stringify({ rows: "x".repeat(4000) }));
 const JSON_TYPE = "application/json";
@@ -29,4 +30,9 @@ test("encodeBody leaves small, unaccepted and image bodies alone", async () => {
   assert.equal((await encodeBody(big, JSON_TYPE, "br")).encoding, undefined);
   assert.equal((await encodeBody(big, "image/png", "gzip")).encoding, undefined);
   assert.equal((await encodeBody(big, JSON_TYPE, undefined)).body, big);
+});
+
+test("compression is on unless the environment turns it off", () => {
+  assert.equal(readSettings({}).compress, true);
+  assert.equal(readSettings({ [ENV.compression]: COMPRESSION_OFF }).compress, false);
 });

@@ -1,4 +1,4 @@
-import type { ZodError } from "zod";
+import type * as z from "zod/mini";
 import { PATTERN_FILE } from "./pattern-file.config.ts";
 
 /** "Case Hardened" becomes "case-hardened"; used for the data file's path. */
@@ -17,7 +17,7 @@ export function patternFilePath(weapon: string, finish: string): string {
 }
 
 /** A validation error as one readable line per problem, with the path to the bad value. */
-export function describeIssues(error: ZodError): string {
+export function describeIssues(error: z.core.$ZodError): string {
   return error.issues
     .map((issue) =>
       issue.path.length > 0 ? `${issue.path.join(".")}: ${issue.message}` : issue.message,

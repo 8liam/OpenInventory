@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, test } from "node:test";
 import { COPY } from "~/lib/copy/copy.config";
-import { INVENTORY_LOCATION_ID } from "~/lib/items/item.types";
+import { INVENTORY_LOCATION_ID, type ItemView } from "~/lib/items/item.types";
 import { STORAGE_API } from "~/lib/storage/storage.config";
 import { installFakeApi, STEAM_ID_A, STEAM_ID_B, type FakeApi } from "~test/fake-api";
 import { makeItem } from "~test/fixtures";
@@ -143,6 +143,44 @@ describe("TransferBar", () => {
     const other = makeItem({ id: "i2", accountId: STEAM_ID_B });
     render(<TransferBar selected={[ITEM, other]} units={UNITS} busy={false} onClear={() => {}} />);
     assert.ok(screen.getByText(COPY.accounts.mixedAccounts));
+  });
+
+  test("a selection from another location starts the move over", async () => {
+    const inUnit = makeItem({ id: "i2", accountId: STEAM_ID_A, locationId: "u1" });
+    const bar = (selected: readonly ItemView[]) => (
+      <TransferBar selected={selected} units={UNITS} busy={false} onClear={() => {}} />
+    );
+    const { rerender } = render(bar([ITEM]));
+    const user = setupUser();
+    await user.click(screen.getByRole("combobox", { name: TRANSFER_BAR.destination }));
+    await user.click(screen.getByRole("option", { name: /Unit A/ }));
+    await user.click(screen.getByRole("button", { name: TRANSFER_BAR.move }));
+    rerender(bar([ITEM, inUnit]));
+    assert.ok(screen.getByRole("button", { name: TRANSFER_BAR.move }));
+    assert.ok(screen.getByRole("combobox", { name: TRANSFER_BAR.destination }));
+    rerender(bar([inUnit]));
+    const picker = screen.getByRole("combobox", { name: TRANSFER_BAR.destination });
+    assert.ok(picker.textContent?.includes(TRANSFER_BAR.choose));
+    assert.ok(!picker.textContent?.includes("u1"));
+  });
+
+  test("a destination that fills up during confirmation returns to the picker", async () => {
+    const bar = (itemCount: number) => (
+      <TransferBar
+        selected={[ITEM]}
+        units={[{ id: "u1", name: "Unit A", itemCount, loaded: true }]}
+        busy={false}
+        onClear={() => {}}
+      />
+    );
+    const { rerender } = render(bar(10));
+    const user = setupUser();
+    await user.click(screen.getByRole("combobox", { name: TRANSFER_BAR.destination }));
+    await user.click(screen.getByRole("option", { name: /Unit A/ }));
+    await user.click(screen.getByRole("button", { name: TRANSFER_BAR.move }));
+    rerender(bar(1000));
+    assert.ok(screen.queryByRole("button", { name: TRANSFER_BAR.confirmButton }) === null);
+    assert.ok(screen.getByRole("button", { name: TRANSFER_BAR.move }));
   });
 
   test("while another transfer runs the bar says so and cannot move", () => {

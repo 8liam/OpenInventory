@@ -6,6 +6,7 @@ export const ITEM_THUMB = {
     root: `relative flex shrink-0 items-center justify-center overflow-hidden rounded-sm border ${ITEM_THUMB_BACKDROP}`,
     rarity: "absolute inset-x-0 bottom-0 h-0.5",
     backdrop: "item-thumb-backdrop",
+    fallback: "size-2/5 text-muted-foreground",
     image: "size-full object-contain p-0.5 transition-opacity duration-300",
   },
 } as const;

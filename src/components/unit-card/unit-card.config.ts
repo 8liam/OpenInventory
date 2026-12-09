@@ -30,9 +30,11 @@ export const UNIT_CARD = {
     empty: "fill-slot-empty",
     stored: "fill-fill-2",
     footer: "pointer-events-none relative mt-2.5 flex items-center justify-between gap-3",
-    capacity: "inline-flex items-center gap-1 font-mono text-xs tabular-nums",
+    capacity:
+      "inline-flex shrink-0 items-center whitespace-nowrap gap-1 font-mono text-xs tabular-nums",
     warn: "text-warning",
     full: "text-destructive",
-    thumbs: "flex gap-1",
+    /** One row only: a thumbnail that does not fit wraps out of sight instead of being sliced. */
+    thumbs: "flex h-7 min-w-0 flex-wrap justify-end gap-1 overflow-hidden",
   },
 } as const;
