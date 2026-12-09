@@ -42,6 +42,8 @@ import {
 import type { Marketplace } from "../src/lib/settings/settings.types.ts";
 import { getPriceBook } from "./prices/prices.ts";
 import {
+  CONTROL_CHARACTERS,
+  CURRENCY_PATTERN,
   DEFAULT_CONTENT_TYPE,
   ENV,
   EXIT_CODE,
@@ -64,6 +66,21 @@ import { createRealGateway } from "./steam/steam.real.ts";
 import { UserFacingError, type StorageGateway } from "./steam/steam.types.ts";
 import { computeTradeUp, listTradeUpCandidates, type TradeUpCandidate } from "./tradeup.ts";
 import { findTradeUps } from "./tradeup-finder.ts";
+import { WATCHLIST_LIMITS } from "../src/lib/watchlist/watchlist.config.ts";
+import type {
+  WatchlistResponse,
+  WatchlistSearchResponse,
+} from "../src/lib/watchlist/watchlist.types.ts";
+import type { PriceBook } from "./prices/prices.ts";
+import { buildWatchlistEntries, countOwned, toCatalogItem } from "./watchlist/watchlist.ts";
+import { WATCHLIST_ERRORS } from "./watchlist/watchlist.config.ts";
+import {
+  parseWatchlistAddRequest,
+  parseWatchlistQuery,
+  parseWatchlistRemoveRequest,
+} from "./watchlist/watchlist-request.ts";
+import { createWatchlistSearch } from "./watchlist/watchlist-search.ts";
+import type { Parsed, WatchlistSources } from "./watchlist/watchlist.types.ts";
 
 const HTTP = {
   ok: 200,
@@ -80,12 +97,9 @@ const HTTP = {
   badGateway: 502,
 } as const;
 const DEFAULT_CURRENCY = "USD";
-const CURRENCY_PATTERN = /^[A-Z]{3}$/;
 const INDEX_FILE = "index.html";
 const HEALTH_PATH = "/healthz";
 const VARY_HEADER = "accept-encoding";
-// eslint-disable-next-line no-control-regex -- rejecting control characters is the point
-const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f]/;
 /** Notes attach to real assets only, never to the "inventory" pseudo-location. */
 const NOTE_ITEM_ID_PATTERN = /^\d{1,20}$/;
 /** Control characters except tab, newline and carriage return, which a note may hold. */
@@ -110,6 +124,7 @@ const historySync = createHistorySync(db, (steamId, refresh) =>
   accounts.get(steamId).getWebCookies(refresh),
 );
 const caseStats = createCaseStatsCache(db);
+const searchWatchlist = createWatchlistSearch(catalog.marketHashNames);
 
 /** Writes `payload`, gzipped when worthwhile. Skips dead sockets and never rejects. */
 async function sendBody(
@@ -331,6 +346,20 @@ async function loadPrices({ currency, marketplace }: PriceScope, force = false) 
   }
 }
 
+function priceOf(book: PriceBook, marketHashName: string): number | null {
+  return book.byName.get(marketHashName)?.price ?? null;
+}
+
+function watchlistSources(book: PriceBook): WatchlistSources {
+  return { look: catalog.marketItem, price: (name) => priceOf(book, name) };
+}
+
+/** The parsed value, or a 400 with the parser's message. */
+function unwrap<T>(parsed: Parsed<T>): T {
+  if (!parsed.ok) throw new UserFacingError(parsed.error, HTTP.badRequest);
+  return parsed.value;
+}
+
 /**
  * State-changing requests must come from this site. A cross-site page can send a
  * "simple" POST without a preflight, so check Origin and demand a JSON body type.
@@ -539,6 +568,40 @@ const server = createServer(async (req, res) => {
       );
     }
 
+    if (path === STORAGE_API.watchlist && method === "GET") {
+      const scope = parseScope(url);
+      const book = await loadPrices(scope);
+      if (aborted(req, res)) return;
+      // Accounts that aren't ready (or none at all) just contribute no owned copies.
+      const owned = countOwned(
+        collectAllItems(readyGateways(), catalog, book, db.loadItemNotes).map((c) => c.view),
+      );
+      return sendJson(res, HTTP.ok, {
+        entries: buildWatchlistEntries(db.listWatchlist(), watchlistSources(book), owned),
+        currency: scope.currency,
+        marketplace: scope.marketplace,
+        priceUpdatedAt: book.fetchedAt,
+      } satisfies WatchlistResponse);
+    }
+
+    if (path === STORAGE_API.watchlistSearch && method === "GET") {
+      const query = unwrap(parseWatchlistQuery(url.searchParams.get("q")));
+      const scope = parseScope(url);
+      // Too short to search: answer without loading a price book.
+      if (query.length < WATCHLIST_LIMITS.searchMinLength)
+        return sendJson(res, HTTP.ok, {
+          results: [],
+          currency: scope.currency,
+        } satisfies WatchlistSearchResponse);
+      const book = await loadPrices(scope);
+      if (aborted(req, res)) return;
+      const sources = watchlistSources(book);
+      return sendJson(res, HTTP.ok, {
+        results: searchWatchlist(query).map((name) => toCatalogItem(name, sources)),
+        currency: scope.currency,
+      } satisfies WatchlistSearchResponse);
+    }
+
     if (path === STORAGE_API.cases && method === "GET") {
       const { steamId } = singleAccount(parseAccountScope(url, false));
       readyGateway(steamId);
@@ -690,6 +753,27 @@ const server = createServer(async (req, res) => {
             (refreshed && catalog.describe(refreshed).view.terminal?.isFinalOffer) ?? false,
           currency: scope.currency,
         } satisfies TerminalOfferResponse);
+      }
+      if (path === STORAGE_API.watchlistAdd) {
+        const { marketHashName, currency, marketplace } = unwrap(parseWatchlistAddRequest(body));
+        if (!catalog.marketItem(marketHashName))
+          throw new UserFacingError(WATCHLIST_ERRORS.unknownItem, HTTP.badRequest);
+        // Prices load first so the limit check and the insert run with no await between them.
+        const book = await loadPrices({ currency, marketplace });
+        // Re-adding a listed item keeps its original row, so it never counts against the limit.
+        if (db.hasWatchlistEntry(marketHashName)) return void res.writeHead(HTTP.noContent).end();
+        if (db.countWatchlist() >= WATCHLIST_LIMITS.maxEntries)
+          throw new UserFacingError(WATCHLIST_ERRORS.full, HTTP.conflict);
+        const price = priceOf(book, marketHashName);
+        db.addWatchlistEntry(
+          marketHashName,
+          price === null ? null : { price, currency, marketplace },
+        );
+        return void res.writeHead(HTTP.noContent).end();
+      }
+      if (path === STORAGE_API.watchlistRemove) {
+        db.removeWatchlistEntry(unwrap(parseWatchlistRemoveRequest(body)).marketHashName);
+        return void res.writeHead(HTTP.noContent).end();
       }
       if (path === STORAGE_API.casesSync) {
         const accountId = parseAccountId(body);

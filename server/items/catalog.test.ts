@@ -104,3 +104,43 @@ test("a 200 with a non-array body is not cached and stale data is kept", async (
   assert.equal(writes.size, 0);
   assert.equal(catalog.skinImage(STICKER_HASH), STICKER.image);
 });
+
+test("marketItem returns image and rarity colour for known names and lists them for search", async (t) => {
+  silenceWarnings(t);
+  offline(t);
+  const rarity = { id: "rarity_rare", name: "High Grade", color: "#4b69ff" };
+  const stickerRow = JSON.stringify([{ ...STICKER, rarity }]);
+  const catalog = await loadCatalog(
+    cacheStub(undefined, (key) =>
+      key === `${ITEM_DATA.cachePrefix}${STICKER_FILE}` ? stickerRow : undefined,
+    ).cache,
+  );
+  assert.deepEqual(catalog.marketItem(STICKER_HASH), {
+    imageUrl: STICKER.image,
+    rarityColor: rarity.color,
+  });
+  assert.equal(catalog.marketItem("Sticker | Unknown"), undefined);
+  assert.deepEqual(catalog.marketHashNames, [STICKER_HASH]);
+});
+
+test("marketItem gives a vanilla knife its category's rarity colour, as describe() does", async (t) => {
+  silenceWarnings(t);
+  offline(t);
+  const covert = { id: "rarity_ancient_weapon", name: "Covert", color: "#eb4b4b" };
+  const knives = { name: "Knives" };
+  const painted = {
+    name: "★ Karambit | Fade (Factory New)",
+    market_hash_name: "★ Karambit | Fade (Factory New)",
+    category: knives,
+    rarity: covert,
+    weapon: { weapon_id: 507, name: "Karambit" },
+    paint_index: "38",
+  };
+  const vanilla = { name: "★ Karambit", market_hash_name: "★ Karambit", category: knives };
+  const rows = new Map([
+    [`${ITEM_DATA.cachePrefix}skins_not_grouped`, JSON.stringify([painted])],
+    [`${ITEM_DATA.cachePrefix}base_weapons`, JSON.stringify([vanilla])],
+  ]);
+  const catalog = await loadCatalog(cacheStub(undefined, (key) => rows.get(key)).cache);
+  assert.equal(catalog.marketItem(vanilla.market_hash_name)?.rarityColor, covert.color);
+});
