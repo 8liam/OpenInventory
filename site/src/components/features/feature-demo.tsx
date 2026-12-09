@@ -1,5 +1,6 @@
 import type { FeatureDemoProps } from "./feature-demo.types";
 import { useEffect, useRef, useState } from "react";
+import { FIT_SCALE } from "../fit-scale/fit-scale.config";
 import {
   DEMO_HEIGHT,
   DEMO_MIN_SCALE,
@@ -14,21 +15,9 @@ import {
  * down into a cropped panel so it reads like a screenshot but still responds to clicks.
  */
 export default function FeatureDemo({ id, Demo }: FeatureDemoProps) {
-  const boxRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const openRef = useRef<HTMLButtonElement>(null);
-  const [scale, setScale] = useState(DEMO_MIN_SCALE);
   const [expanded, setExpanded] = useState(false);
-
-  useEffect(() => {
-    const el = boxRef.current;
-    if (!el) return;
-    const fit = () => setScale(Math.max(DEMO_MIN_SCALE, el.clientWidth / DEMO_VISIBLE_WIDTH));
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -45,11 +34,14 @@ export default function FeatureDemo({ id, Demo }: FeatureDemoProps) {
 
   if (!Demo) return null;
   return (
-    <div className="fdemo" ref={boxRef} style={{ minHeight: DEMO_HEIGHT * scale }}>
-      <div
-        className="fdemo__inner"
-        style={{ width: DEMO_WIDTH, height: DEMO_HEIGHT, transform: `scale(${scale})` }}
-      >
+    // --fit is set before first paint by the page's fit-scale script, so SSR and hydration
+    // show the same size. The panel's aspect-ratio holds its height.
+    <div
+      className="fdemo"
+      suppressHydrationWarning
+      {...{ [FIT_SCALE.attr]: DEMO_VISIBLE_WIDTH, [FIT_SCALE.minAttr]: DEMO_MIN_SCALE }}
+    >
+      <div className="fdemo__inner" style={{ width: DEMO_WIDTH, height: DEMO_HEIGHT }}>
         <Demo variant={FEATURE_DEMO_VARIANT.inline} />
       </div>
       <button ref={openRef} type="button" className="fdemo__open" onClick={() => setExpanded(true)}>

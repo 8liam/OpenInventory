@@ -3,6 +3,7 @@ import { hero, lenses } from '../../data/site.config';
 import CloudField from '../cloud-field/cloud-field.astro';
 import { heroConfig } from './hero.config';
 import LensGallery from '../lens/lens-gallery';
+import FitScale from '../fit-scale/fit-scale.astro';
 import DashboardDemo from '@demo/demo/dashboard-demo';
 import ItemsDemo from '@demo/demo/items-demo';
 import StorageDemo from '@demo/demo/storage-demo';
@@ -67,10 +68,12 @@ const platforms = iconNames.map((icon) => ({
   <div class="hero__stage" id={lenses.id} data-reveal style="--d:0.44s">
     <LensGallery lenses={lenses.items} client:visible>
       <DashboardDemo slot="dashboard" client:visible />
-      <ItemsDemo slot="items" client:visible />
-      <StorageDemo slot="storage" client:visible />
-      <CasesDemo slot="cases" client:visible />
-      <TradeUpDemo slot="tradeup" client:visible />
+      {/* Hidden views never intersect, so idle hydration keeps that work out of the rotation. */}
+      <ItemsDemo slot="items" client:idle />
+      <StorageDemo slot="storage" client:idle />
+      <CasesDemo slot="cases" client:idle />
+      <TradeUpDemo slot="tradeup" client:idle />
     </LensGallery>
+    <FitScale />
   </div>
 </section>

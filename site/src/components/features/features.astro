@@ -6,6 +6,7 @@ import StorageFeature from './storage-feature';
 import CasesFeature from './cases-feature';
 import TradeUpFeature from './tradeup-feature';
 import { featuresConfig } from './features.config';
+import FitScale from '../fit-scale/fit-scale.astro';
 import type { FeatureFigureTone } from './features.types';
 
 const formatFigure = (c: (typeof story.chapters)[number]['figure']): string =>
@@ -54,11 +55,11 @@ const toneOf = (value: number): FeatureFigureTone => (value < 0 ? 'negative' : '
             style={`--d: ${featuresConfig.copyRevealDelaySeconds}s`}
           >
             <div class="fchap__screen">
-              {c.id === 'dashboard' && <DashboardFeature client:visible />}
-{c.id === 'items' && <ItemsFeature client:visible />}
-{c.id === 'storage' && <StorageFeature client:visible />}
-{c.id === 'cases' && <CasesFeature client:visible />}
-{c.id === 'tradeup' && <TradeUpFeature client:visible />}
+              {c.id === 'dashboard' && <DashboardFeature client:visible={{ rootMargin: featuresConfig.hydrateMargin }} />}
+{c.id === 'items' && <ItemsFeature client:visible={{ rootMargin: featuresConfig.hydrateMargin }} />}
+{c.id === 'storage' && <StorageFeature client:visible={{ rootMargin: featuresConfig.hydrateMargin }} />}
+{c.id === 'cases' && <CasesFeature client:visible={{ rootMargin: featuresConfig.hydrateMargin }} />}
+{c.id === 'tradeup' && <TradeUpFeature client:visible={{ rootMargin: featuresConfig.hydrateMargin }} />}
             </div>
             <p class="fchap__hint" id={`feature-hint-${c.id}`}>
               <span class="fchap__hint-dot" aria-hidden="true"></span>
@@ -68,5 +69,6 @@ const toneOf = (value: number): FeatureFigureTone => (value < 0 ? 'negative' : '
         </li>
       ))}
     </ol>
+    <FitScale />
   </div>
 </section>
