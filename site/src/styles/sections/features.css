@@ -189,6 +189,8 @@
 .fdemo__inner {
   position: absolute;
   inset: 0 auto auto 0;
+  /* --fit comes from fit-scale.astro; 0.3 is the no-JS floor (DEMO_MIN_SCALE). */
+  transform: scale(var(--fit, 0.3));
   transform-origin: 0 0;
   overflow: hidden;
 }

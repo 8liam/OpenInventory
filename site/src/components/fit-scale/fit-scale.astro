@@ -1,0 +1,28 @@
+---
+// Place right after the markup it fits: it runs during parsing, before that markup first paints.
+import { FIT_SCALE } from './fit-scale.config';
+---
+<script is:inline define:vars={{ cfg: FIT_SCALE }}>
+  (function () {
+    try {
+      var els = document.querySelectorAll('[' + cfg.attr + ']:not([' + cfg.boundAttr + '])');
+      var fit = function (el) {
+        var base = Number(el.getAttribute(cfg.attr));
+        if (!base) return;
+        var min = Number(el.getAttribute(cfg.minAttr)) || 0;
+        var max = Number(el.getAttribute(cfg.maxAttr)) || Infinity;
+        el.style.setProperty(cfg.prop, String(Math.max(min, Math.min(max, el.clientWidth / base))));
+      };
+      var ro = typeof ResizeObserver === 'undefined'
+        ? null
+        : new ResizeObserver(function (entries) {
+            entries.forEach(function (entry) { fit(entry.target); });
+          });
+      els.forEach(function (el) {
+        el.setAttribute(cfg.boundAttr, '');
+        fit(el);
+        if (ro) ro.observe(el);
+      });
+    } catch (e) { /* CSS fallbacks keep the canvases readable */ }
+  })();
+</script>
