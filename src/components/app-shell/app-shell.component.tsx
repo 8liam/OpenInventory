@@ -2,6 +2,7 @@ import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import {
   ArrowLeftRight,
   Boxes,
+  Eye,
   Laptop,
   LayoutDashboard,
   Package,
@@ -32,6 +33,7 @@ const ICONS: Record<
   cases: PackageOpen,
   terminals: Laptop,
   tradeup: ArrowLeftRight,
+  watchlist: Eye,
   settings: Settings,
 };
 
@@ -112,7 +114,7 @@ export function AppShell() {
                 <span className={APP_SHELL.tabIconClass}>
                   <Icon size={17} strokeWidth={1.75} />
                 </span>
-                {COPY.nav[key]}
+                <span className={APP_SHELL.tabLabelClass}>{COPY.nav[key]}</span>
               </Link>
             );
           })}

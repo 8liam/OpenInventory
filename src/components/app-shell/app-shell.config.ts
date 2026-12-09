@@ -5,6 +5,7 @@ export const NAV_ITEMS = [
   { to: "/cases", key: "cases", icon: "cases" },
   { to: "/terminals", key: "terminals", icon: "terminals" },
   { to: "/tradeup", key: "tradeup", icon: "tradeup" },
+  { to: "/watchlist", key: "watchlist", icon: "watchlist" },
   { to: "/settings", key: "settings", icon: "settings" },
 ] as const;
 
@@ -20,7 +21,9 @@ export const APP_SHELL = {
     "flex h-8 items-center gap-2.5 rounded-md border border-transparent px-2.5 text-muted-foreground transition-none data-[status=active]:border-accent-edge data-[status=active]:bg-accent data-[status=active]:font-semibold data-[status=active]:text-accent-foreground data-[status=active]:transition-colors data-[status=active]:duration-200 data-[status=active]:ease-out not-data-[status=active]:hover:bg-muted not-data-[status=active]:hover:text-foreground",
   tabBarClass: "flex shrink-0 border-t bg-background pb-[env(safe-area-inset-bottom)] md:hidden",
   tabLinkClass:
-    "group flex min-w-0 flex-1 flex-col items-center gap-0.5 py-1.5 text-[10px] text-muted-foreground data-[status=active]:font-semibold data-[status=active]:text-foreground max-[360px]:tracking-tight",
+    "group flex min-w-0 flex-1 flex-col items-center gap-0.5 py-1.5 text-[10px] text-muted-foreground data-[status=active]:font-semibold data-[status=active]:text-foreground max-[360px]:tracking-tight max-[380px]:text-[9px]",
+  /** Eight tabs leave about 45px each at 360px wide: the label shrinks a step, and clips rather than overlap a neighbour. */
+  tabLabelClass: "max-w-full truncate",
   /** The mobile tab's icon sits in a small lime pill when its page is open. */
   tabIconClass:
     "grid h-6 w-10 place-items-center rounded-md border border-transparent group-data-[status=active]:border-accent-edge group-data-[status=active]:bg-accent group-data-[status=active]:text-accent-foreground",

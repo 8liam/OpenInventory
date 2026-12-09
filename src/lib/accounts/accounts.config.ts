@@ -10,7 +10,7 @@ export const STEAM_ID_PATTERN = /^\d{17}$/;
 export const SELECTED_ACCOUNT_STORAGE_KEY = "openinventory:selected-account";
 
 /** Routes that can show every account at once; the others act on a single, explicit account. */
-export const ALL_ACCOUNTS_ROUTES: readonly string[] = ["/", "/items"];
+export const ALL_ACCOUNTS_ROUTES: readonly string[] = ["/", "/items", "/watchlist"];
 
 /** Pages that work with no account in view, so a broken account can still be fixed from them. */
-export const UNGATED_ROUTES: readonly string[] = ["/settings"];
+export const UNGATED_ROUTES: readonly string[] = ["/settings", "/watchlist"];
