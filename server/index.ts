@@ -31,7 +31,9 @@ import { isAllowedHost } from "./host-guard.ts";
 import { createHistorySync } from "./cases/history-sync.ts";
 import { openDatabase } from "./db/db.ts";
 import { buildDashboard, mergeHistories, summarizeValue } from "./dashboard.ts";
-import { collectAllItems, collectItems } from "./items/collect.ts";
+import { collectItems } from "./items/collect.ts";
+import { createCollectCache } from "./items/collect-cache.ts";
+import type { CollectRequest } from "./items/collect-cache.types.ts";
 import type { TerminalOffer, TerminalOfferResponse } from "../src/lib/items/item.types.ts";
 import { loadCatalog, readUInt32 } from "./items/catalog.ts";
 import {
@@ -125,6 +127,7 @@ const historySync = createHistorySync(db, (steamId, refresh) =>
 );
 const caseStats = createCaseStatsCache(db);
 const searchWatchlist = createWatchlistSearch(catalog.marketHashNames);
+const collected = createCollectCache();
 
 /** Writes `payload`, gzipped when worthwhile. Skips dead sockets and never rejects. */
 async function sendBody(
@@ -137,7 +140,7 @@ async function sendBody(
   const { body, encoding } = await encodeBody(
     payload,
     contentType,
-    res.req.headers["accept-encoding"],
+    settings.compress ? res.req.headers["accept-encoding"] : undefined,
   );
   if (res.destroyed || res.headersSent) return;
   res.writeHead(status, {
@@ -354,6 +357,10 @@ function watchlistSources(book: PriceBook): WatchlistSources {
   return { look: catalog.marketItem, price: (name) => priceOf(book, name) };
 }
 
+function collectRequest(book: PriceBook, scope: PriceScope): CollectRequest {
+  return { catalog, book, loadNotes: db.loadItemNotes, scope: scopeId(scope) };
+}
+
 /** The parsed value, or a 400 with the parser's message. */
 function unwrap<T>(parsed: Parsed<T>): T {
   if (!parsed.ok) throw new UserFacingError(parsed.error, HTTP.badRequest);
@@ -532,8 +539,12 @@ const server = createServer(async (req, res) => {
       const { currency } = scope;
       const book = await loadPrices(scope);
       if (aborted(req, res)) return;
-      const items = collectAllItems(gateways, catalog, book, db.loadItemNotes).map((c) => c.view);
-      return sendJson(res, HTTP.ok, { items, currency, priceUpdatedAt: book.fetchedAt });
+      return sendBody(
+        res,
+        HTTP.ok,
+        { "content-type": JSON_CONTENT_TYPE },
+        collected.itemsBody(gateways, collectRequest(book, scope), currency),
+      );
     }
 
     if (path === STORAGE_API.dashboard && method === "GET") {
@@ -544,7 +555,7 @@ const server = createServer(async (req, res) => {
       rememberScope(scope);
       const book = await loadPrices(scope);
       if (aborted(req, res)) return;
-      const items = collectAllItems(gateways, catalog, book, db.loadItemNotes).map((c) => c.view);
+      const items = collected.collectAll(gateways, collectRequest(book, scope)).map((c) => c.view);
       const units = gateways.flatMap((gateway) => gateway.getSnapshot().units);
       for (const gateway of gateways)
         void recordSnapshot(gateway, scope).catch((e: unknown) => console.warn("[snapshot]", e));
@@ -574,7 +585,7 @@ const server = createServer(async (req, res) => {
       if (aborted(req, res)) return;
       // Accounts that aren't ready (or none at all) just contribute no owned copies.
       const owned = countOwned(
-        collectAllItems(readyGateways(), catalog, book, db.loadItemNotes).map((c) => c.view),
+        collected.collectAll(readyGateways(), collectRequest(book, scope)).map((c) => c.view),
       );
       return sendJson(res, HTTP.ok, {
         entries: buildWatchlistEntries(db.listWatchlist(), watchlistSources(book), owned),
@@ -623,12 +634,9 @@ const server = createServer(async (req, res) => {
       const { currency } = scope;
       const rarity = url.searchParams.get("rarity") ?? "";
       const book = await loadPrices(scope);
-      const candidates: TradeUpCandidate[] = collectItems(
-        gateway,
-        catalog,
-        book,
-        db.loadItemNotes(gateway.getSteamId()),
-      ).flatMap((c) => (c.skin ? [{ view: c.view, skin: c.skin }] : []));
+      const candidates: TradeUpCandidate[] = collected
+        .collect(gateway, collectRequest(book, scope))
+        .flatMap((c) => (c.skin ? [{ view: c.view, skin: c.skin }] : []));
       if (path === STORAGE_API.tradeUpFinder) {
         const requested = url.searchParams.get("statTrak") ?? TRADE_UP_FINDER.defaultStatTrakFilter;
         const statTrak = TRADE_UP_FINDER.statTrakFilters.find((filter) => filter === requested);

@@ -3,7 +3,13 @@ import type { Database } from "../db/db.types.ts";
 import type { GcItem } from "../steam/steam.types.ts";
 
 /** The slice of the database the catalog reads item data through. */
-export type CatalogCache = Pick<Database, "getCache" | "getCacheStale" | "setCache">;
+export type CatalogCache = Pick<
+  Database,
+  "getCache" | "getCacheStale" | "setCache" | "replaceCacheValue"
+>;
+
+/** A field whitelist: `true` keeps the value, a nested shape filters it. */
+export type FieldShape = { readonly [field: string]: true | FieldShape };
 
 export type NamedRecord = {
   readonly id?: string;
@@ -18,8 +24,7 @@ export type NamedRecord = {
 };
 
 export type SkinRecord = NamedRecord & {
-  readonly weapon?: { readonly weapon_id: number; readonly name: string };
-  readonly pattern?: { readonly name: string };
+  readonly weapon?: { readonly weapon_id: number };
   readonly paint_index?: string;
   readonly stattrak?: boolean;
   readonly souvenir?: boolean;
@@ -44,7 +49,6 @@ export type SpecialRecord = Omit<NamedRecord, "id"> & {
 };
 
 export type CrateRecord = NamedRecord & {
-  readonly type?: string | null;
   readonly contains?: readonly { readonly id: string }[];
   readonly contains_rare?: readonly SpecialRecord[];
 };
