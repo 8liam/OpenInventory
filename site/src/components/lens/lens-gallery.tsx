@@ -3,12 +3,15 @@ import { LayoutDashboard, Package, Archive, Briefcase, ArrowUpRight } from "luci
 import {
   LENS_ROTATION_MS,
   LENS_CANVAS_WIDTH,
+  LENS_MAX_SCALE,
   LENS_TABLIST_LABEL,
   LENS_ICON_SIZE,
   LENS_ICON_STROKE,
   LENS_REDUCED_MOTION_QUERY,
   LENS_NAV_KEYS,
 } from "./lens.config";
+import { FIT_SCALE } from "../fit-scale/fit-scale.config";
+import { LensSidebar } from "./lens-sidebar";
 import type { LensGalleryProps, LensId } from "./lens.types";
 export type { LensId } from "./lens.types";
 
@@ -33,23 +36,8 @@ export default function LensGallery({ lenses, ...demos }: LensGalleryProps) {
   const [onScreen, setOnScreen] = useState(false);
   const [engaged, setEngaged] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => setEnhanced(true), []);
-
-  useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage) return;
-    const resize = () =>
-      stage.style.setProperty(
-        "--lens-scale",
-        String(Math.min(1, stage.clientWidth / LENS_CANVAS_WIDTH)),
-      );
-    resize();
-    const observer = new ResizeObserver(resize);
-    observer.observe(stage);
-    return () => observer.disconnect();
-  }, []);
 
   // Rotate only while someone can see it: the stage is often scrolled past on a phone,
   // and a demo nobody is watching should not be re-rendering.
@@ -168,25 +156,38 @@ export default function LensGallery({ lenses, ...demos }: LensGalleryProps) {
       </div>
 
       <div className="lens__device">
-        <div className="lens__stage" ref={stageRef}>
-          {lenses.map((l) => {
-            const on = l.id === active;
-            return (
-              <div
-                key={l.id}
-                id={`lens-panel-${l.id}`}
-                role={enhanced ? "tabpanel" : undefined}
-                aria-labelledby={enhanced ? `lens-tab-${l.id}` : undefined}
-                className={`lens__panel${on ? " is-on" : ""}`}
-                tabIndex={enhanced ? 0 : undefined}
-                // Base collapses inactive panels before hydration to keep layout stable.
-                suppressHydrationWarning
-                hidden={enhanced && !on}
-              >
-                {demos[l.id]}
-              </div>
-            );
-          })}
+        {/* --fit is set before first paint by the page's fit-scale script, not by React. */}
+        <div
+          className="lens__stage"
+          suppressHydrationWarning
+          {...{
+            [FIT_SCALE.attr]: LENS_CANVAS_WIDTH,
+            [FIT_SCALE.maxAttr]: LENS_MAX_SCALE,
+          }}
+        >
+          <div className="lens__canvas oi-app">
+            <LensSidebar active={active} onChoose={choose} />
+            <div className="lens__panels">
+              {lenses.map((l) => {
+                const on = l.id === active;
+                return (
+                  <div
+                    key={l.id}
+                    id={`lens-panel-${l.id}`}
+                    role={enhanced ? "tabpanel" : undefined}
+                    aria-labelledby={enhanced ? `lens-tab-${l.id}` : undefined}
+                    className={`lens__panel${on ? " is-on" : ""}`}
+                    tabIndex={enhanced ? 0 : undefined}
+                    // Base collapses inactive panels before hydration to keep layout stable.
+                    suppressHydrationWarning
+                    hidden={enhanced && !on}
+                  >
+                    {demos[l.id]}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
       <p className="lens__caption" aria-live={touched ? "polite" : "off"}>

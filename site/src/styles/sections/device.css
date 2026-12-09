@@ -105,9 +105,11 @@
 }
 
 .lens__stage {
-  --lens-scale: 1;
+  /* Canvas width over stage width; fit-scale.astro sets it before first paint. */
+  --fit: 1;
   position: relative;
   z-index: 1;
+  height: calc(640px * var(--fit));
   overflow: hidden;
   border-radius: var(--screen-radius);
   background: var(--c-app-bg);
@@ -116,18 +118,36 @@
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06);
 }
 
+/* The whole app window (sidebar and page) at desktop size, scaled once as a unit. */
+.lens__canvas {
+  display: flex;
+  width: calc(100% / var(--fit));
+  height: 640px;
+  transform: scale(var(--fit));
+  transform-origin: top left;
+}
+
+/* No JS: every view stacks, so the window grows instead of clipping. */
+html:not(.js) .lens__stage,
+html:not(.js) .lens__canvas {
+  height: auto;
+}
+
+.lens__panels {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
 .lens__panel {
   position: relative;
-  height: calc(640px * var(--lens-scale));
+  height: 640px;
   overflow: hidden;
   background: var(--c-app-bg);
 }
 
 .lens__panel > .oi-app {
-  width: calc(100% / var(--lens-scale));
   min-height: 640px;
-  transform: scale(var(--lens-scale));
-  transform-origin: top left;
 }
 
 /* The embedded app is a picture you can click, not a scroll area: nested scrollers never trap the wheel. */
@@ -141,6 +161,10 @@
 }
 
 .lens__panel[hidden] {
+  display: none;
+}
+/* With JS, show only the active view from first paint; no-JS keeps every view stacked. */
+.js .lens:not(.is-enhanced) .lens__panel:not(.is-on) {
   display: none;
 }
 .lens:not(.is-enhanced) .lens__panel + .lens__panel {
