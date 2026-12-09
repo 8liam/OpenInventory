@@ -1,5 +1,6 @@
 import { Check, ChevronsUpDown, Search } from "lucide-react";
 import {
+  memo,
   useEffect,
   useId,
   useMemo,
@@ -29,7 +30,7 @@ function placementFor(trigger: HTMLElement, minWidth: number): SelectPlacement {
 }
 
 /** The app's one dropdown: a styled trigger and list, with search once the list is long. */
-export function Select({
+export const Select = memo(function Select({
   value,
   options,
   onChange,
@@ -268,4 +269,4 @@ export function Select({
       )}
     </div>
   );
-}
+});

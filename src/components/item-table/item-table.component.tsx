@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import { AccountName } from "~/components/account-name/account-name.component";
 import { DataTable } from "~/components/data-table/data-table.component";
 import type { DataTableColumn, DataTableCompact } from "~/components/data-table/data-table.types";
@@ -21,13 +21,14 @@ import type { ItemTableProps } from "./item-table.types";
  * column where there is room, or (in a side pane or on a phone) the compact item + price rows
  * with a sort menu for the columns that went away.
  */
-export function ItemTable({
+export const ItemTable = memo(function ItemTable({
   items,
   currency,
   showLocation = true,
   accountNames,
   selected,
   onSelectionChange,
+  scrollKey,
 }: ItemTableProps) {
   const { columns, compact } = useMemo(() => {
     const sizes = ITEM_TABLE.columns;
@@ -189,6 +190,7 @@ export function ItemTable({
       rowHeight={ITEM_TABLE.rowHeight.wide}
       initialSort={ITEM_TABLE.initialSort}
       selection={selection}
+      scrollKey={scrollKey}
     />
   );
-}
+});

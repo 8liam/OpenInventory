@@ -1,3 +1,4 @@
+import { compareText } from "../data-table/data-table.utils.ts";
 import type { ItemView } from "../../lib/items/item.types.ts";
 import type { ItemGridSortId } from "./item-grid.types.ts";
 import { highlightRank } from "../../lib/items/highlights.ts";
@@ -30,9 +31,9 @@ export function sortItems(items: readonly ItemView[], sort: ItemGridSortId): rea
     case "highlights-desc":
       return sortByHighlights(sorted);
     case "name-asc":
-      return sorted.sort((a, b) => a.name.localeCompare(b.name));
+      return sorted.sort((a, b) => compareText(a.name, b.name));
     case "name-desc":
-      return sorted.sort((a, b) => b.name.localeCompare(a.name));
+      return sorted.sort((a, b) => compareText(b.name, a.name));
   }
 }
 

@@ -45,6 +45,10 @@ export const Route = createFileRoute("/items")({
 const locationKey = (item: { readonly accountId: string; readonly locationId: string }) =>
   `${item.accountId}:${item.locationId}`;
 
+/** Shared empties, so a search with nothing selected hands the table the same set every time. */
+const NO_ITEMS: readonly ItemView[] = [];
+const NO_SELECTION: ReadonlySet<string> = new Set();
+
 /** `value` while it is still one of `options`, else "no filter"; a stale pick never empties the page. */
 function validFilter(value: string, options: readonly { readonly id: string }[]): string {
   return options.some((option) => option.id === value) ? value : ALL_FILTER;
@@ -159,6 +163,10 @@ function ItemsPage() {
         .map(([id, count]) => ({ id, label: id, detail: formatInteger(count) })),
     ];
   }, [inAccount]);
+  const pickAccount = useCallback((id: string) => {
+    setAccountFilter(id);
+    setLocation(ALL_FILTER);
+  }, []);
   const location = validFilter(locationPick, locationOptions);
   const type = validFilter(typePick, typeOptions);
   const rows = useMemo(
@@ -175,10 +183,13 @@ function ItemsPage() {
 
   // Only rows on screen count as selected: a filter that hides a row also drops it from the move.
   const selectedItems = useMemo(
-    () => (rows ?? []).filter((i) => selected.has(itemRowKey(i))),
+    () => (selected.size ? (rows ?? []).filter((i) => selected.has(itemRowKey(i))) : NO_ITEMS),
     [rows, selected],
   );
-  const visibleSelected = useMemo(() => new Set(selectedItems.map(itemRowKey)), [selectedItems]);
+  const visibleSelected = useMemo(
+    () => (selectedItems.length ? new Set(selectedItems.map(itemRowKey)) : NO_SELECTION),
+    [selectedItems],
+  );
   const filtered =
     deferred.trim() !== "" ||
     accountFilter !== ALL_FILTER ||
@@ -225,10 +236,7 @@ function ItemsPage() {
               ariaLabel={COPY.items.accountFilterLabel}
               className={ITEMS_PAGE.accountSelectClass}
               options={accountOptions}
-              onChange={(id) => {
-                setAccountFilter(id);
-                setLocation(ALL_FILTER);
-              }}
+              onChange={pickAccount}
             />
           )}
           <Select
