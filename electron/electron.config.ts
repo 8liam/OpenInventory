@@ -1,6 +1,15 @@
+import { INSPECT_LINK } from "../server/items/inspect-link.config.ts";
+
 export const APP_NAME = "OpenInventory";
 
 export const SERVER_HOST = "127.0.0.1";
+
+/** The server port is saved so the app's origin, and its localStorage, survive relaunches. */
+export const SERVER_PORT = {
+  fileName: "server-port.json",
+  min: 1024,
+  max: 65_535,
+} as const;
 
 export const WINDOW = {
   width: 1360,
@@ -34,6 +43,15 @@ export const ALLOWED_PERMISSIONS: readonly string[] = ["fullscreen"];
 /** URL schemes that may be handed to the OS browser. */
 export const EXTERNAL_PROTOCOLS: readonly string[] = ["https:", "http:"];
 
+/**
+ * The one non-web link that may leave the app: CS2's inspect command. Steam passes the whole tail to
+ * the game as launch arguments, so after the exact prefix only the server's uppercase hex is allowed.
+ */
+export const INSPECT_LINK_RULE = {
+  prefix: INSPECT_LINK.urlPrefix,
+  payload: /^[0-9A-F]+$/,
+} as const;
+
 /** Appended to the user agent so the web app can adapt its chrome (see index.html). */
 export const DESKTOP_UA_TOKEN = "OpenInventoryDesktop";
 
@@ -43,8 +61,20 @@ export const SERVER_PROCESS = {
   webDir: ["dist"],
   dataSubdir: "data",
   startupTimeoutMs: 20_000,
-  pollIntervalMs: 150,
+  pollIntervalMs: 10,
   serviceName: "openinventory-server",
+} as const;
+
+/** Recovery for a server that dies after startup. */
+export const SERVER_RESTART = {
+  maxAttempts: 3,
+  delayMs: 500,
+  /** A server that stayed up this long gets a fresh set of attempts. */
+  stableUptimeMs: 60_000,
+} as const;
+
+export const SERVER_STRINGS = {
+  stopped: "The local server stopped and could not be restarted. OpenInventory will close.",
 } as const;
 
 const SELF_INSTALL_PLATFORMS: readonly NodeJS.Platform[] = ["win32", "linux"];
