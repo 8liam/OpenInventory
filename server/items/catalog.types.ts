@@ -82,9 +82,19 @@ export type SpecialOutcome = {
   readonly wearName: string | null;
 };
 
+/** How a market item looks, for listing it without an owned copy (the watchlist). */
+export type MarketItemLook = {
+  readonly imageUrl: string | null;
+  readonly rarityColor: string | null;
+};
+
 export type Catalog = {
   readonly describe: (item: GcItem) => DescribedItem;
   readonly skinImage: (marketHashName: string) => string | null;
+  /** Image and rarity colour of a market item; undefined when the catalog doesn't know the name. */
+  readonly marketItem: (marketHashName: string) => MarketItemLook | undefined;
+  /** Every market hash name the catalog knows, for search. */
+  readonly marketHashNames: readonly string[];
   readonly tradeUpOutputs: (
     collectionId: string,
     rarityId: string,

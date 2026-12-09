@@ -227,7 +227,11 @@ export async function loadCatalog(db: CatalogCache): Promise<Catalog> {
   for (const [category, records] of hashSources) {
     for (const record of records) {
       if (record.market_hash_name && !byHash.has(record.market_hash_name))
-        byHash.set(record.market_hash_name, { ...record, category });
+        // A record's own category wins, as in describe(): vanilla knives say "Knives", not "Weapon".
+        byHash.set(record.market_hash_name, {
+          ...record,
+          category: record.category?.name ?? category,
+        });
     }
   }
 
@@ -450,6 +454,14 @@ export async function loadCatalog(db: CatalogCache): Promise<Catalog> {
   return {
     describe,
     skinImage: (hash) => sizedImage(byHash.get(hash)?.image),
+    marketItem: (hash) => {
+      const record = byHash.get(hash);
+      if (!record) return undefined;
+      const rarity =
+        record.rarity ?? (record.category ? rarityByCategory.get(record.category) : undefined);
+      return { imageUrl: sizedImage(record.image), rarityColor: rarity?.color ?? null };
+    },
+    marketHashNames: [...byHash.keys()],
     tradeUpOutputs: (collectionId, rarityId, isStatTrak) =>
       outputsByPool.get(`${collectionId}:${rarityId}:${isStatTrak ? 1 : 0}`) ?? [],
     specialsFor: (skinId) => specialsBySkin.get(skinId) ?? [],

@@ -47,6 +47,13 @@ export function readSettings(env: NodeJS.ProcessEnv = process.env): ServerSettin
   };
 }
 
+/** An ISO 4217 currency code as the price endpoints accept it. */
+export const CURRENCY_PATTERN = /^[A-Z]{3}$/;
+
+/** C0 control characters and DEL; user-supplied names must not contain them. */
+// eslint-disable-next-line no-control-regex -- rejecting control characters is the point
+export const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f]/;
+
 /** Cache-control for responses that must be revalidated before every reuse. */
 export const NO_CACHE = "no-cache";
 

@@ -6,7 +6,7 @@ import type { GcItem } from "../steam/steam.types.ts";
 import type { HistoryEvent, HistorySyncState } from "../cases/cases.types.ts";
 import { ACCOUNT_LABELS } from "../../src/lib/accounts/accounts.config.ts";
 import type { Account, AccountLabel } from "../../src/lib/accounts/accounts.types.ts";
-import type { Database, SnapshotKey, ValueSnapshot } from "./db.types.ts";
+import type { Database, SnapshotKey, ValueSnapshot, WatchlistRow } from "./db.types.ts";
 
 const DB_FILE = "openinventory.db";
 const DB_SIDECARS = ["-wal", "-shm"] as const;
@@ -86,6 +86,15 @@ const MIGRATIONS: readonly string[] = [
     note TEXT NOT NULL,
     updated_at INTEGER NOT NULL,
     PRIMARY KEY (steam_id, item_id)
+  )`,
+  // Global watchlist of market items, owned or not. The added_* columns record the price
+  // when the item was added; all three are null when the feed had no price then.
+  `CREATE TABLE IF NOT EXISTS watchlist (
+    market_hash_name TEXT PRIMARY KEY,
+    added_at INTEGER NOT NULL,
+    added_price REAL NULL,
+    added_currency TEXT NULL,
+    added_marketplace TEXT NULL
   )`,
 ];
 const USER_VERSION_SQL = "PRAGMA user_version";
@@ -238,6 +247,15 @@ export function openDatabase(dataDir: string): Database {
     "INSERT INTO item_notes (steam_id, item_id, note, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(steam_id, item_id) DO UPDATE SET note = excluded.note, updated_at = excluded.updated_at",
   );
   const deleteNote = db.prepare("DELETE FROM item_notes WHERE steam_id = ? AND item_id = ?");
+  const listWatchlist = db.prepare(
+    "SELECT market_hash_name, added_at, added_price, added_currency, added_marketplace FROM watchlist ORDER BY added_at, rowid",
+  );
+  const insertWatchlist = db.prepare(
+    "INSERT OR IGNORE INTO watchlist (market_hash_name, added_at, added_price, added_currency, added_marketplace) VALUES (?, ?, ?, ?, ?)",
+  );
+  const deleteWatchlist = db.prepare("DELETE FROM watchlist WHERE market_hash_name = ?");
+  const hasWatchlist = db.prepare("SELECT 1 AS present FROM watchlist WHERE market_hash_name = ?");
+  const countWatchlist = db.prepare("SELECT COUNT(*) AS total FROM watchlist");
   let historyVersion = 0;
   /** Runs `work` atomically: committed on return, rolled back if it throws. */
   const transaction = <T>(work: () => T): T => {
@@ -368,6 +386,37 @@ export function openDatabase(dataDir: string): Database {
     setItemNote(steamId, itemId, note) {
       if (note === null) deleteNote.run(steamId, itemId);
       else putNote.run(steamId, itemId, note, Date.now());
+    },
+    listWatchlist: () =>
+      (listWatchlist.all() as Row[]).map((row): WatchlistRow => ({
+        marketHashName: String(row.market_hash_name),
+        addedAt: Number(row.added_at),
+        addedPrice:
+          row.added_price === null || row.added_currency === null || row.added_marketplace === null
+            ? null
+            : {
+                price: Number(row.added_price),
+                currency: String(row.added_currency),
+                marketplace: String(row.added_marketplace),
+              },
+      })),
+    hasWatchlistEntry: (marketHashName) => hasWatchlist.get(marketHashName) !== undefined,
+    addWatchlistEntry(marketHashName, addedPrice) {
+      const result = insertWatchlist.run(
+        marketHashName,
+        Date.now(),
+        addedPrice?.price ?? null,
+        addedPrice?.currency ?? null,
+        addedPrice?.marketplace ?? null,
+      );
+      return Number(result.changes) > 0;
+    },
+    removeWatchlistEntry(marketHashName) {
+      deleteWatchlist.run(marketHashName);
+    },
+    countWatchlist() {
+      const row = countWatchlist.get() as Row | undefined;
+      return Number(row?.total ?? 0);
     },
     close: () => db.close(),
   };

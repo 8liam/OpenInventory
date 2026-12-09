@@ -271,3 +271,55 @@ test("item notes survive reopening the database", () => {
   cleanups.push(() => second.close());
   assert.equal(second.loadItemNotes(STEAM_ID).get("7"), "keep me");
 });
+
+const WATCHED = "AK-47 | Redline (Field-Tested)";
+const OTHER_WATCHED = "AWP | Asiimov (Field-Tested)";
+const ADDED_PRICE = { price: 12.5, currency: "USD", marketplace: "steam" } as const;
+/** Schema version before the watchlist migration shipped. */
+const PRE_WATCHLIST_VERSION = 2;
+
+test("the watchlist migration upgrades a database from before it shipped", () => {
+  const dir = tempDir();
+  openDatabase(dir).close();
+  const raw = new DatabaseSync(join(dir, DB_FILE));
+  raw.exec(`DROP TABLE watchlist; PRAGMA user_version = ${PRE_WATCHLIST_VERSION}`);
+  raw.close();
+  const db = openDatabase(dir);
+  cleanups.push(() => db.close());
+  assert.equal(db.countWatchlist(), 0);
+  assert.equal(db.addWatchlistEntry(WATCHED, null), true);
+  assert.equal(db.countWatchlist(), 1);
+});
+
+test("watchlist lists oldest first and re-adding keeps the original row", () => {
+  const { db } = freshDb();
+  assert.deepEqual(db.listWatchlist(), []);
+  assert.equal(db.addWatchlistEntry(WATCHED, ADDED_PRICE), true);
+  assert.equal(db.addWatchlistEntry(OTHER_WATCHED, null), true);
+  assert.equal(db.addWatchlistEntry(WATCHED, { ...ADDED_PRICE, price: 99 }), false);
+  const rows = db.listWatchlist();
+  assert.deepEqual(
+    rows.map((row) => [row.marketHashName, row.addedPrice]),
+    [
+      [WATCHED, ADDED_PRICE],
+      [OTHER_WATCHED, null],
+    ],
+  );
+  assert.ok(rows.every((row) => Number.isFinite(row.addedAt)));
+  assert.equal(db.countWatchlist(), 2);
+  assert.equal(db.hasWatchlistEntry(WATCHED), true);
+});
+
+test("watchlist removal deletes one entry and ignores unknown names", () => {
+  const { db } = freshDb();
+  db.addWatchlistEntry(WATCHED, null);
+  db.addWatchlistEntry(OTHER_WATCHED, null);
+  db.removeWatchlistEntry(WATCHED);
+  db.removeWatchlistEntry("not listed");
+  assert.deepEqual(
+    db.listWatchlist().map((row) => row.marketHashName),
+    [OTHER_WATCHED],
+  );
+  assert.equal(db.hasWatchlistEntry(WATCHED), false);
+  assert.equal(db.countWatchlist(), 1);
+});

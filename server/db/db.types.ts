@@ -1,6 +1,7 @@
 import type { Account, AccountLabel } from "../../src/lib/accounts/accounts.types.ts";
 import type { HistoryEvent, HistorySyncState } from "../cases/cases.types.ts";
 import type { GcItem } from "../steam/steam.types.ts";
+import type { WatchlistAddedPrice } from "../../src/lib/watchlist/watchlist.types.ts";
 
 export type ValueSnapshot = {
   readonly takenAt: number;
@@ -8,6 +9,13 @@ export type ValueSnapshot = {
   readonly inventoryValue: number;
   readonly storageValue: number;
   readonly itemCount: number;
+};
+
+/** A stored watchlist entry; image, rarity and current price are joined in at read time. */
+export type WatchlistRow = {
+  readonly marketHashName: string;
+  readonly addedAt: number;
+  readonly addedPrice: WatchlistAddedPrice | null;
 };
 
 export type SnapshotKey = { readonly steamId: string; readonly currency: string };
@@ -52,5 +60,16 @@ export type Database = {
   readonly loadItemNotes: (steamId: string) => ReadonlyMap<string, string>;
   /** Stores the note, or removes it when `note` is null. */
   readonly setItemNote: (steamId: string, itemId: string, note: string | null) => void;
+  /** The global watchlist, oldest first. */
+  readonly listWatchlist: () => readonly WatchlistRow[];
+  readonly hasWatchlistEntry: (marketHashName: string) => boolean;
+  /** Adds the entry and returns true; returns false and keeps the original row when it is already listed. */
+  readonly addWatchlistEntry: (
+    marketHashName: string,
+    addedPrice: WatchlistAddedPrice | null,
+  ) => boolean;
+  /** A no-op when the name isn't listed. */
+  readonly removeWatchlistEntry: (marketHashName: string) => void;
+  readonly countWatchlist: () => number;
   readonly close: () => void;
 };

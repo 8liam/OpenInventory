@@ -25,6 +25,10 @@ export const STORAGE_API = {
   activateTerminal: "/api/terminals/activate",
   terminalOffer: "/api/terminals/offer",
   terminalNextOffer: "/api/terminals/next-offer",
+  watchlist: "/api/watchlist",
+  watchlistSearch: "/api/watchlist/search",
+  watchlistAdd: "/api/watchlist/add",
+  watchlistRemove: "/api/watchlist/remove",
 } as const;
 
 /** Wire values of the finder's StatTrak filter (`statTrak=` on the finder request). */
