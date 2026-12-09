@@ -1,6 +1,7 @@
 import {
   ArrowLeftRight,
   Boxes,
+  Eye,
   Laptop,
   LayoutDashboard,
   Package,
@@ -24,6 +25,7 @@ const ICONS: Record<
   cases: PackageOpen,
   terminals: Laptop,
   tradeup: ArrowLeftRight,
+  watchlist: Eye,
   settings: Settings,
 };
 
