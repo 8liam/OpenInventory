@@ -296,6 +296,17 @@
   }
 }
 
+/* The mark is nearly square, so narrow phones need a smaller one to keep the menu button on the first row. */
+@media (max-width: 23.4rem) {
+  .site-header__brand {
+    gap: 0.4rem;
+  }
+  .site-header__mark {
+    width: 20px;
+    height: auto;
+  }
+}
+
 /* ── Desktop ── */
 @media (min-width: 64rem) {
   .site-header__inner {
