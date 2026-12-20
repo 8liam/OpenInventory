@@ -5,14 +5,15 @@ import { LOGO_PATH, LOGO_VIEWBOX } from '../components/site-footer/footer.config
 import { hero, site } from '../data/site.config';
 import Base from '../layouts/Base.astro';
 
-// Source of public/og.png: capture this page at 1200x630. It renders the live demo, so a new capture matches the current app.
+// Source of public/og.png and docs/social/*. It renders the live demo, so a new capture matches the current app.
+// The default layout is og.png at 1200x630. The capture script sets data-social on <html> to pick another layout.
 ---
 <Base title="OG card" noindex>
   <section class="og">
     <div class="og__bg" aria-hidden="true"></div>
-    <p class="og__brand"><svg viewBox={LOGO_VIEWBOX} aria-hidden="true" focusable="false"><path fill="currentColor" d={LOGO_PATH} /></svg>{site.name}</p>
-    <p class="og__t">Track your CS2&nbsp;<img src={hero.ledeBadge.src} alt="" /><br />inventory and<br />storage units<br />for <span class="og__free">free</span></p>
-    <p class="og__s">Open source for macOS, Windows and Linux</p>
+    <p class="og__brand" data-safe="brand"><svg viewBox={LOGO_VIEWBOX} aria-hidden="true" focusable="false"><path fill="currentColor" d={LOGO_PATH} /></svg><span>{site.name}</span></p>
+    <p class="og__t" data-safe="title">Track your CS2&nbsp;<img src={hero.ledeBadge.src} alt="" /> <br class="og__br" />inventory and <br />storage units <br class="og__br" />for <span class="og__free">free</span></p>
+    <p class="og__s" data-safe="platforms">Open source for macOS, Windows and Linux</p>
     <div class="og__app oi-app" aria-hidden="true">
       <LensSidebar active="dashboard" onChoose={() => {}} />
       <div class="og__page"><DashboardDemo client:load /></div>
@@ -25,9 +26,60 @@ import Base from '../layouts/Base.astro';
   .og__brand { position: absolute; left: 56px; top: 48px; display: flex; align-items: center; gap: 14px; color: var(--c-fg); font-size: 36px; font-weight: 600; letter-spacing: -0.04em; }
   .og__brand svg { width: 52px; height: 52px; color: var(--c-accent); }
   .og__t { position: absolute; left: 54px; top: 160px; font-size: 72px; line-height: 1.14; letter-spacing: -0.05em; font-weight: 600; white-space: nowrap; }
-  .og__t img { display: inline-block; width: 68px; height: 68px; object-fit: contain; vertical-align: -10px; border-radius: 14px; rotate: 6deg; }
+  .og__t img { display: inline-block; width: 0.944em; height: 0.944em; object-fit: contain; vertical-align: -0.139em; border-radius: 0.194em; rotate: 6deg; }
   .og__free { display: inline-block; padding: 0 20px 6px; border-radius: 18px; background: var(--c-accent); color: var(--c-accent-ink); line-height: 1.05; }
   .og__s { position: absolute; left: 58px; bottom: 50px; font-size: 24px; color: var(--c-muted); }
   .og__app { position: absolute; left: 650px; top: 92px; display: flex; width: 1120px; height: 720px; overflow: hidden; border: 1px solid var(--c-line-strong); border-radius: var(--radius); background: var(--c-app-bg); box-shadow: var(--shadow-float); scale: 0.8; transform-origin: top left; }
-  .og__page { flex: 1; min-width: 0; height: 720px; overflow: hidden; }
+  .og__page { flex: 1; min-width: 0; height: 100%; overflow: hidden; }
+
+  /* Profile pictures: the mark alone, inside the circle crop. */
+  :global([data-social$="-avatar"]) .og,
+  :global([data-social$="-logo"]) .og { width: 100vw; height: 100vh; }
+  :global([data-social$="-avatar"]) :is(.og__t, .og__s, .og__app, .og__brand span),
+  :global([data-social$="-logo"]) :is(.og__t, .og__s, .og__app, .og__brand span) { display: none; }
+  :global([data-social$="-avatar"]) .og__brand,
+  :global([data-social$="-logo"]) .og__brand { inset: 0; margin: auto; width: 60vw; height: 60vw; }
+  :global([data-social$="-avatar"]) .og__brand svg,
+  :global([data-social$="-logo"]) .og__brand svg { width: 100%; height: 100%; }
+
+  /* Landscape cards: same layout at 1200 wide, only the height differs. */
+  :global([data-social="github-social-preview"]) .og { height: 600px; }
+  :global([data-social="github-social-preview"]) .og__t { top: 140px; }
+  :global([data-social="linkedin-post"]) .og { height: 627px; }
+  :global([data-social="x-post"]) .og { height: 675px; }
+  :global([data-social="x-post"]) .og__t { top: 180px; }
+  :global([data-social="x-post"]) .og__app,
+  :global([data-social="portrait-post"]) .og__app { height: 800px; }
+
+  /* Tall posts: text above the app. */
+  :global([data-social="square-post"]) .og { width: 1080px; height: 1080px; }
+  :global([data-social="portrait-post"]) .og { width: 1080px; height: 1350px; }
+  :global([data-social="square-post"]) .og__brand,
+  :global([data-social="portrait-post"]) .og__brand { top: 56px; }
+  :global([data-social="square-post"]) .og__t,
+  :global([data-social="portrait-post"]) .og__t { top: 138px; font-size: 84px; }
+  :global([data-social="square-post"]) .og__s,
+  :global([data-social="portrait-post"]) .og__s { top: 540px; bottom: auto; font-size: 28px; }
+  :global([data-social="square-post"]) .og__app,
+  :global([data-social="portrait-post"]) .og__app { left: 56px; top: 620px; width: 1120px; scale: 1; }
+
+  /* Profile banners: two-line title, clear of the profile picture at bottom left. */
+  :global([data-social="x-header"]) .og { width: 1500px; height: 500px; }
+  :global([data-social="linkedin-personal-banner"]) .og { width: 1584px; height: 396px; }
+  :global([data-social="linkedin-company-cover"]) .og { width: 2100px; height: 350px; }
+  :global([data-social="x-header"]) .og__br,
+  :global([data-social="linkedin-personal-banner"]) .og__br,
+  :global([data-social="linkedin-company-cover"]) .og__br { display: none; }
+  :global([data-social="x-header"]) .og__brand { top: 76px; }
+  :global([data-social="x-header"]) .og__t { top: 148px; font-size: 50px; }
+  :global([data-social="x-header"]) .og__s { top: 278px; bottom: auto; }
+  :global([data-social="x-header"]) .og__app { left: 850px; top: 70px; }
+  :global([data-social="linkedin-personal-banner"]) .og__brand { left: 440px; top: 52px; }
+  :global([data-social="linkedin-personal-banner"]) .og__t { left: 438px; top: 136px; font-size: 42px; }
+  :global([data-social="linkedin-personal-banner"]) .og__s { left: 440px; bottom: 52px; }
+  :global([data-social="linkedin-personal-banner"]) .og__app { left: 1080px; top: 48px; scale: 0.7; }
+  :global([data-social="linkedin-company-cover"]) .og__brand { left: 360px; top: 40px; }
+  :global([data-social="linkedin-company-cover"]) .og__t { left: 358px; top: 112px; font-size: 52px; }
+  :global([data-social="linkedin-company-cover"]) .og__s { left: 360px; bottom: 40px; }
+  :global([data-social="linkedin-company-cover"]) .og__app { left: 1120px; top: 40px; }
 </style>
