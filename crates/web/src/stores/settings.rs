@@ -1,7 +1,7 @@
 use super::theme::{apply_theme, on_system_scheme_change};
 use super::{Persisted, Store, VIEW_MODE};
 use oi_core::items::view_mode::DEFAULT_VIEW_MODE;
-use oi_core::settings::config::SETTINGS_STORAGE_KEY;
+use oi_core::settings::config::{FloatThresholdId, SETTINGS_STORAGE_KEY};
 use oi_core::settings::parse::parse_stored_settings;
 use oi_core::settings::types::Settings;
 
@@ -26,6 +26,12 @@ pub fn update_settings(change: impl FnOnce(&mut Settings)) {
     change(&mut settings);
     SETTINGS.set(settings);
     apply_theme(settings.color_scheme, settings.palette);
+}
+
+/// How near the end of its skin's range a float counts as notable. Highlights are worked out when
+/// they are drawn; the setting is on a page without items, so nothing has to follow it live.
+pub fn float_threshold() -> FloatThresholdId {
+    SETTINGS.with_untracked(|settings| settings.float_threshold)
 }
 
 pub fn reset_settings() {

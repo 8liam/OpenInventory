@@ -1,6 +1,7 @@
 //! The app's components, one folder each: `component.rs` draws, `config.rs` holds the constants,
 //! labels and class strings.
 
+pub mod account_name;
 pub mod attachment_image;
 pub mod bar_list;
 pub mod breakdown_panel;
@@ -18,8 +19,21 @@ pub mod empty_state;
 pub mod filtered_empty;
 pub mod flash_burst;
 pub mod flashbang;
+pub mod float_bar;
+pub mod highlight_disclosure;
+pub mod highlight_player;
 pub mod history_panel;
+pub mod holdings_table;
 pub mod insights;
+pub mod item_cell;
+pub mod item_highlights;
+pub mod item_inspect;
+pub mod item_inspect_card;
+pub mod item_inspect_dialog;
+pub mod item_label;
+pub mod item_note_chip;
+pub mod item_search;
+pub mod item_thumb;
 pub mod kind_pills;
 pub mod load_error;
 pub mod loading_region;

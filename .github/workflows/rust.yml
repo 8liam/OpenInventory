@@ -68,6 +68,8 @@ jobs:
         working-directory: crates/web
         env:
           CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER: wasm-bindgen-test-runner
+          # Seconds for the whole run; some tests wait out real retry delays.
+          WASM_BINDGEN_TEST_TIMEOUT: 300
         run: |
           export CHROMEDRIVER="$CHROMEWEBDRIVER/chromedriver"
           cargo test -p oi-web --test browser --target wasm32-unknown-unknown --locked

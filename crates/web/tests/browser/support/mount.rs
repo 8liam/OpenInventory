@@ -1,9 +1,10 @@
 use leptos::mount::{UnmountHandle, mount_to};
 use leptos::prelude::*;
 use leptos::tachys::view::Mountable;
+use oi_web::router::provide_router;
 use std::ops::Deref;
 use std::time::Duration;
-use wasm_bindgen::JsCast;
+use wasm_bindgen::{JsCast, JsValue};
 use web_sys::HtmlElement;
 
 /// A component on the page, in an element of its own. Dropping it unmounts it.
@@ -44,6 +45,27 @@ pub async fn mount<V: IntoView + 'static>(
         host,
         handle: Some(handle),
     }
+}
+
+/// Opens `url` without loading anything, as if the browser were there already.
+pub fn go_to(url: &str) {
+    let history = window().history().unwrap();
+    history
+        .replace_state_with_url(&JsValue::NULL, "", Some(url))
+        .unwrap();
+}
+
+/// `mount` inside a router that is at `url`, so links and search parameters work.
+pub async fn mount_at<V: IntoView + 'static>(
+    url: &str,
+    render: impl FnOnce() -> V + 'static,
+) -> Mounted<<View<V> as leptos::tachys::view::Render>::State> {
+    go_to(url);
+    mount(move || {
+        provide_router();
+        render()
+    })
+    .await
 }
 
 /// Waits until signals, effects and what they schedule have reached the DOM.

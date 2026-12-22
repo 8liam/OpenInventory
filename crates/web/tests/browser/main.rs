@@ -3,10 +3,12 @@
 #![cfg(target_arch = "wasm32")]
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
+mod client;
 mod dashboard;
 mod data_table;
 mod figures;
 mod interactive;
+mod items;
 mod opening_stats;
 mod primitives;
 mod router;
