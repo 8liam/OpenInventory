@@ -15,6 +15,8 @@ const WEAPON_TRACKING: f32 = 0.025;
 /// Between two words of a weapon's name that may wrap.
 const WEAPON_SPACE: Pixels = px(3.5);
 const NAME_LINE: Pixels = px(16.0);
+/// A name that wraps is in the text of its table, 14px high.
+const WRAPPED_NAME_LINE: Pixels = px(17.5);
 const CLAMPED_LINES: usize = 2;
 
 /// How the skin's name fits.
@@ -106,6 +108,10 @@ impl ItemLabel {
                 .line_clamp(CLAMPED_LINES),
             NameFit::Wrap => skin.whitespace_normal(),
         };
+        let name_line = match self.fit {
+            NameFit::Single | NameFit::Double => NAME_LINE,
+            NameFit::Wrap => WRAPPED_NAME_LINE,
+        };
         div()
             .flex()
             .min_w(px(0.0))
@@ -121,24 +127,47 @@ impl ItemLabel {
                     .flex_1()
                     .min_w(px(0.0))
                     .children(weapon)
-                    .child(skin.line_height(NAME_LINE))
+                    .child(skin.line_height(name_line))
                     .children(self.below),
             )
     }
 }
 
-/// Spaced letters do not wrap by themselves, so a name that may wrap is laid out word by word.
+/// The parts of a name between which a line may break, and whether a space follows: after a space,
+/// and after a hyphen unless a number comes next, so "UMP-45" stays whole.
+pub fn unbroken_parts(name: &str) -> Vec<(&str, bool)> {
+    let mut parts = Vec::new();
+    for word in name.split_inclusive(' ') {
+        let is_spaced = word.ends_with(' ');
+        let mut rest = word.trim_end_matches(' ');
+        let break_after = |rest: &str| {
+            let mut hyphens = rest.match_indices('-').map(|(at, _)| at + 1);
+            hyphens.find(|at| {
+                let next = rest[*at..].chars().next();
+                next.is_some_and(|next| !next.is_ascii_digit())
+            })
+        };
+        while let Some(at) = break_after(rest) {
+            let (part, after) = rest.split_at(at);
+            parts.push((part, false));
+            rest = after;
+        }
+        parts.push((rest, is_spaced));
+    }
+    parts
+}
+
+/// Spaced letters do not wrap by themselves, so a name that may wrap is laid out part by part.
 fn weapon_name(name: String, fit: NameFit) -> Div {
-    if fit != NameFit::Wrap || !name.contains(' ') {
+    if fit != NameFit::Wrap {
         return spaced_truncated(name, WEAPON_TRACKING);
     }
-    let words = name.split(' ').map(str::to_owned);
-    let words = words.map(|word| spaced_truncated(word, WEAPON_TRACKING));
-    named(&name.clone().into())
-        .flex()
-        .flex_wrap()
-        .gap_x(WEAPON_SPACE)
-        .children(words)
+    let parts = unbroken_parts(&name).into_iter().map(|(part, is_spaced)| {
+        spaced_truncated(part.to_owned(), WEAPON_TRACKING)
+            .when(is_spaced, |part| part.mr(WEAPON_SPACE))
+    });
+    let parts: Vec<_> = parts.collect();
+    named(&name.into()).flex().flex_wrap().children(parts)
 }
 
 /// The skin's name, and after it the player's own in a quieter colour.
@@ -158,7 +187,22 @@ pub fn skin_name(skin: &str, custom_name: Option<&SharedString>, muted: Hsla) ->
 
 #[cfg(test)]
 mod tests {
-    use super::split_item_name;
+    use super::{split_item_name, unbroken_parts};
+
+    #[test]
+    fn lines_break_after_spaces_and_hyphens_but_not_before_a_number() {
+        let parts = |name| {
+            let parts = unbroken_parts(name).into_iter();
+            parts.map(|(part, _)| part).collect::<Vec<_>>()
+        };
+        assert_eq!(parts("Heat (Well-Worn)"), ["Heat", "(Well-", "Worn)"]);
+        assert_eq!(parts("CZ75-AUTO"), ["CZ75-", "AUTO"]);
+        assert_eq!(parts("UMP-45"), ["UMP-45"]);
+        assert_eq!(
+            unbroken_parts("A B-C"),
+            [("A", true), ("B-", false), ("C", false)]
+        );
+    }
 
     #[test]
     fn splits_weapon_and_skin_at_the_first_separator() {

@@ -142,6 +142,8 @@ fn profit_line(profit: f64, currency: &str, theme: &Theme) -> Div {
         .flex()
         .items_center()
         .gap(px(2.0))
+        // The browser puts it on the text's baseline, which leaves this much below.
+        .pb(px(2.0))
         .mono()
         .text_color(color)
         .child(icon(arrow, ICON_SIZE, color))

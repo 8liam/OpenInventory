@@ -1,6 +1,8 @@
 use super::columns::{Need, column_widths};
 use crate::components::holdings::text_width;
-use crate::components::item_label::{Item, ItemLabel, NameFit, item_label, split_item_name};
+use crate::components::item_label::{
+    Item, ItemLabel, NameFit, item_label, split_item_name, unbroken_parts,
+};
 use crate::components::panel::card;
 use crate::components::text::{paragraph, text};
 use crate::theme::{TypeScale, colors, tabular_features};
@@ -56,11 +58,14 @@ impl Row {
     }
 }
 
-/// The widest word, and the whole text on one line.
+/// The widest part that stays on one line, and the whole text on one line.
 fn words_need(words: &str, size: Pixels, window: &Window) -> Need {
     let width = |words: &str| text_width(words, size, FontFeatures::default(), window).ceil();
+    let parts = unbroken_parts(words)
+        .into_iter()
+        .map(|(part, _)| width(part));
     Need {
-        least: words.split(' ').map(width).fold(0.0, f32::max),
+        least: parts.fold(0.0, f32::max),
         most: width(words),
     }
 }

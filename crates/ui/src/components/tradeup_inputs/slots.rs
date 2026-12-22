@@ -38,10 +38,10 @@ pub fn slots(
     let height = (width - gaps) / as_length(columns) * SLOT_RATIO;
     let places = (0..count).map(|index| {
         let place = match picks.items.get(index) {
-            Some(item) => filled(index, item, remove, cx).into_any_element(),
-            None => empty(index, cx).into_any_element(),
+            Some(item) => filled(index, item, height, remove, cx).into_any_element(),
+            None => empty(index, height, cx).into_any_element(),
         };
-        div().min_w(px(0.0)).h(px(height)).child(place)
+        div().min_w(px(0.0)).child(place)
     });
     let colors = colors(cx);
     let filled = picks.items.len();
@@ -65,6 +65,7 @@ pub fn slots(
         .child(
             div()
                 .grid()
+                .items_start()
                 .grid_cols(u16::try_from(columns).unwrap_or(u16::MAX))
                 .gap(px(SLOT_GAP))
                 .children(places),
@@ -107,10 +108,11 @@ fn number(index: usize, cx: &App) -> Div {
         .text_color(colors(cx).muted_foreground)
 }
 
-fn empty(index: usize, cx: &App) -> Div {
+fn empty(index: usize, height: f32, cx: &App) -> Div {
     div()
         .relative()
-        .size_full()
+        .w_full()
+        .h(px(height))
         .rounded_sm()
         .border_1()
         .border_dashed()
@@ -118,7 +120,14 @@ fn empty(index: usize, cx: &App) -> Div {
         .child(number(index, cx))
 }
 
-fn filled(index: usize, item: &ListedItem, remove: &Remove, cx: &App) -> Stateful<Div> {
+/// Grows past `height` when what is in it needs more, as on a phone.
+fn filled(
+    index: usize,
+    item: &ListedItem,
+    height: f32,
+    remove: &Remove,
+    cx: &App,
+) -> Stateful<Div> {
     let theme = cx.global::<Theme>();
     let colors = theme.colors;
     let rarity = theme.thumb_colors(item.rarity_color.as_deref()).rarity;
@@ -133,7 +142,8 @@ fn filled(index: usize, item: &ListedItem, remove: &Remove, cx: &App) -> Statefu
     pressable(("slot", index), label.clone(), cx)
         .debug_selector(|| format!("text:{label}"))
         .relative()
-        .size_full()
+        .w_full()
+        .min_h(px(height))
         .flex()
         .flex_col()
         .justify_end()

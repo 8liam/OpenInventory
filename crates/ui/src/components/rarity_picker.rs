@@ -1,7 +1,7 @@
 use super::radio_group::{RadioGroup, checked};
 use super::text::text;
 use crate::theme::{Theme, colors};
-use gpui::{App, BoxShadow, Div, Hsla, Pixels, Role, Stateful, Window, div, point, prelude::*, px};
+use gpui::{App, Div, Hsla, Pixels, Role, Stateful, Window, div, prelude::*, px};
 use oi_core::copy::tradeup::{RARITY, rarity_name};
 use oi_core::tradeup::config::RARITIES;
 
@@ -20,16 +20,17 @@ fn name(index: usize) -> &'static str {
     rarity_name(RARITIES[index].id).unwrap_or_default()
 }
 
-/// The circle's own colour around it, after a gap.
-fn chosen_ring(color: Hsla, gap: Hsla) -> Vec<BoxShadow> {
-    let ring = |color, spread_radius| BoxShadow {
-        color,
-        offset: point(px(0.0), px(0.0)),
-        blur_radius: px(0.0),
-        spread_radius,
-        inset: false,
-    };
-    vec![ring(color, RING_WIDTH * 2.0), ring(gap, RING_WIDTH)]
+/// The circle's own colour around it, after a gap. A shadow would not stay round when it spreads.
+fn chosen_ring(color: Hsla) -> Div {
+    let reach = RING_WIDTH * 2.0;
+    div()
+        .absolute()
+        .top(-reach)
+        .left(-reach)
+        .size(SIDE + reach * 2.0)
+        .rounded_full()
+        .border(RING_WIDTH)
+        .border_color(color)
 }
 
 fn bubble(name: &'static str, cx: &App) -> Div {
@@ -135,6 +136,6 @@ fn circle(index: usize, is_chosen: bool, is_lit: bool, cx: &App) -> Stateful<Div
             circle.opacity(INACTIVE_OPACITY)
         })
         .when(is_chosen, |circle| {
-            circle.shadow(chosen_ring(color, theme.colors.background))
+            circle.relative().child(chosen_ring(color))
         })
 }

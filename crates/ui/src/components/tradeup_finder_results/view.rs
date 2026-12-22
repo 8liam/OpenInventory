@@ -5,7 +5,7 @@ use crate::components::button::pressable;
 use crate::components::empty_state::empty_state;
 use crate::components::item_search::{item_search, needle, search_field};
 use crate::components::panel::card;
-use crate::components::text::text;
+use crate::components::text::{paragraph, text};
 use crate::components::text_field::TextField;
 use crate::theme::{TypeScale, colors};
 use crate::viewport::Viewport;
@@ -108,16 +108,17 @@ impl TradeUpFinderResults {
         };
         let button = pressable("toggle", name.clone(), cx)
             .aria_expanded(is_open)
+            .min_w(px(0.0))
             .rounded_sm()
             .py(px(8.0))
-            .child(text(name))
+            .child(paragraph(name, None))
             .on_click(press(key.clone()));
         let row = div()
             .id("row")
             .role(Role::Row)
             .flex()
             .items_center()
-            .h(ROW_HEIGHT)
+            .min_h(ROW_HEIGHT)
             .cursor_pointer()
             .border_b_1()
             .border_color(colors.border)
