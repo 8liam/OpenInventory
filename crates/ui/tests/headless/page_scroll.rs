@@ -3,7 +3,7 @@
 
 use crate::harness::{MAIN, Screen, Start};
 use gpui::{Pixels, Point, ScrollDelta, ScrollEvent, TestAppContext, point, px};
-use oi_core::copy::{cases, items, storage, terminal, watchlist};
+use oi_core::copy::{cases, items, storage, terminal, tradeup, watchlist};
 use oi_core::items::listed_inventory::ListedInventory;
 use oi_core::items::view_mode::ItemViewMode;
 use oi_core::storage::config::storage_api::ITEMS;
@@ -400,6 +400,7 @@ fn pages_that_scroll_a_part_of_themselves_keep_their_header(cx: &mut TestAppCont
     let pages = [
         (Route::Dashboard, "Refresh", "Insights"),
         (Route::Cases, cases::DESCRIPTION, cases::RARITY_TITLE),
+        (Route::TradeUp, tradeup::DESCRIPTION, "Pick cheapest"),
         (Route::Settings, SETTINGS_DESCRIPTION, PALETTE),
     ];
     for (route, header, inside) in pages {
