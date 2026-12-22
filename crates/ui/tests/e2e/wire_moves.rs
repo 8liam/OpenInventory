@@ -208,14 +208,25 @@ fn a_connection_lost_during_a_move_sends_no_item_a_second_time(cx: &mut TestAppC
     app.click("Confirm move");
     app.world.wire().until_asked("add");
     app.world.wire().gc().hang_up();
-    app.until(|state| has_finished(state) && is_synced(state));
-    // Signed on again, and no item was sent twice.
+    let state = app.until(has_finished);
+    let TransferState::Finished { done, failures, .. } = transfer(&state) else {
+        unreachable!()
+    };
+    // The one that was on its way is said, and the next was never sent.
+    assert_eq!((*done, failures.len()), (0, 1), "{failures:?}");
+    let named = &posted(&app)[0]["itemIds"];
+    assert_eq!(failures[0].item_id, named[0].as_str().unwrap());
+    let first: u64 = failures[0].item_id.parse().unwrap();
+    assert_eq!(app.world.wire().spent(), adds(&[first], PLAY));
+
+    // The account signs on again by itself and shows what Steam has: the item did arrive.
+    app.world.wire().until_asked_times("logon", 2);
+    app.until(|state| {
+        let units = &state.accounts[0].snapshot.units;
+        is_synced(state) && units.first().is_some_and(|unit| unit.item_count == 3)
+    });
     assert_eq!(app.world.wire().asked("logon").len(), 2);
-    let sent = app.world.wire().spent();
-    let mut different = sent.clone();
-    different.sort();
-    different.dedup();
-    assert_eq!(different.len(), sent.len(), "{sent:?}");
+    assert_eq!(app.world.wire().spent(), adds(&[first], PLAY));
     assert_eq!(posted(&app).len(), 1);
     app.shows(&["Dismiss"]);
 }

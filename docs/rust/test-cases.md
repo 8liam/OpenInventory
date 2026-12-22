@@ -167,7 +167,7 @@ Coordinator never answers takes the gateway's fifteen seconds.
 | --- | --- | --- | --- |
 | I1 | List and cards, view toggle shared with Storage | E2E `the_cards_are_chosen_once_for_both_pages_and_for_the_next_start`; UI `item_list.rs`, `item_grid.rs` (gallery); PIC `lists/` | e2e |
 | I2 | Search, kind pills, filters, highlights | E2E `the_files_hold_the_rows_…` (search and place only); UI `item_list.rs` | partial |
-| I3 | Sort, stored default sort | E2E `the_files_hold_the_rows_…` (price both ways; the stored default is not in it); UI `item_list.rs`, `table.rs` | partial |
+| I3 | Sort, stored default sort | UI `item_list.rs`, `table.rs` | partial |
 | I4 | Note add, edit, remove; stored | E2E `a_note_is_kept_changed_and_removed_across_restarts` (database row and the request each time); HTTP replay `/api/items/note` | e2e |
 | I5 | Inspect card: float, stickers, charms, trade lock, inspect link | E2E `the_card_of_an_item_sends_that_item_to_the_game` (seed, index and link only); UNIT `items/inspect_link.rs` | partial |
 | I6 | "Inspect in game" opens CS2 | | person |

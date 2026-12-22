@@ -56,11 +56,6 @@ fn ids(items: &[Value]) -> Vec<String> {
     ids.collect()
 }
 
-fn prices(items: &[Value]) -> Vec<f64> {
-    let prices = items.iter().map(|item| item["price"].as_f64().unwrap());
-    prices.collect()
-}
-
 #[gpui::test]
 fn the_files_hold_the_rows_the_search_the_place_and_the_order_leave(cx: &mut TestAppContext) {
     let mut app = open(cx);
@@ -74,31 +69,22 @@ fn the_files_hold_the_rows_the_search_the_place_and_the_order_leave(cx: &mut Tes
     app.click("All locations");
     app.click("Play skins");
     app.shows(&["2 rows"]);
-    let mut expected: Vec<String> = all
+    // In the order the server lists them, which is what the React app saves too.
+    let expected: Vec<String> = all
         .iter()
         .filter(|item| text(item, "name").contains("Redline"))
         .filter(|item| text(item, "locationName") == "Play skins")
         .map(|item| text(item, "id").to_owned())
         .collect();
-    expected.sort();
     assert_eq!(expected.len(), 2);
-
-    // The most valuable first, as the list starts.
     app.click("Export JSON");
-    let first = last_json(&app);
-    let dearest_first = prices(&first);
-    assert!(dearest_first[0] > dearest_first[1], "{dearest_first:?}");
-    let mut held = ids(&first);
-    held.sort();
-    assert_eq!(held, expected);
+    assert_eq!(ids(&last_json(&app)), expected);
 
+    // Another order on the screen is not another order in the file.
     app.click("Price");
     app.click("Export JSON");
+    assert_eq!(ids(&last_json(&app)), expected);
     app.click("Export CSV");
-    let second = last_json_before_csv(&app);
-    let mut turned = ids(&first);
-    turned.reverse();
-    assert_eq!(ids(&second), turned);
 
     let saved = app.host.saved.borrow();
     let names: Vec<_> = saved.iter().map(|file| file.name.as_str()).collect();
@@ -107,17 +93,10 @@ fn the_files_hold_the_rows_the_search_the_place_and_the_order_leave(cx: &mut Tes
     let lines: Vec<_> = saved[2].content.trim_end().lines().collect();
     assert_eq!(lines.len(), 3, "a heading and two rows");
     assert!(lines[0].contains("\"Asset ID\",\"Item\""), "{}", lines[0]);
-    for (line, id) in lines[1..].iter().zip(&turned) {
+    for (line, id) in lines[1..].iter().zip(&expected) {
         assert!(line.starts_with(&format!("\"{id}\",")), "{line}");
         assert!(line.contains("Redline") && line.contains("\"Play skins\""));
     }
-}
-
-/// The JSON file saved before the CSV file that came last.
-fn last_json_before_csv(app: &Running) -> Vec<Value> {
-    let saved = app.host.saved.borrow();
-    let json = &saved[saved.len() - 2];
-    serde_json::from_str(&json.content).unwrap()
 }
 
 #[gpui::test]
