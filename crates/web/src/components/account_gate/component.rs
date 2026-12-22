@@ -5,7 +5,7 @@ use crate::client::{Scope, post_json, use_account_scope, use_app_snapshot, use_s
 use crate::components::account_status::AccountStatus;
 use crate::components::page_header::{PageHeader, restore_focus_to_heading};
 use crate::dom::after_render;
-use crate::view::keyed;
+use crate::view::{keyed, renewed};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use oi_core::accounts::config::{ALL_ACCOUNTS_ROUTES, UNGATED_ROUTES};
@@ -15,7 +15,7 @@ use std::collections::HashSet;
 
 /// What stands in the page's place. The page is mounted anew whenever this changes, so filters,
 /// selections and drafts never carry over from one account to another.
-#[derive(Clone, PartialEq)]
+#[derive(Clone, PartialEq, Eq, Hash)]
 enum Gate {
     /// A page such as Settings, which holds no account-scoped drafts. It stays mounted when
     /// removing the selected account changes scope, so its focus recovery can finish.
@@ -63,7 +63,7 @@ pub fn AccountGate(
             Gate::NotReady
         }
     });
-    move || match gate.get() {
+    renewed(gate, move |gate| match gate {
         Gate::Ungated(_) => children().into_any(),
         Gate::Choose => view! {
             <Title pathname=pathname />
@@ -86,7 +86,7 @@ pub fn AccountGate(
             {children()}
         }
         .into_any(),
-    }
+    })
 }
 
 #[component]

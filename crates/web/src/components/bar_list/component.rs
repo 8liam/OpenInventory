@@ -58,7 +58,8 @@ pub fn BarList(
         };
         let report = move |label: Option<String>| {
             if let Some(on_active_change) = on_active_change {
-                on_active_change.run(label);
+                // Removing a focused row fires `focusout` once the callback may be gone.
+                on_active_change.try_run(label);
             }
         };
         let enter = move || report(Some(slice.read_untracked().label.clone()));

@@ -34,7 +34,7 @@ class must appear whole in a literal. `format!("text-{tone}")` produces no CSS.
 | `src/client/`                       | Requests, the live snapshot, pages' data, the accounts in view  |
 | `src/stores/`                       | State the whole app shares                                      |
 | `src/dom/`                          | Listeners, timers, focus, portals, ids, attribute values        |
-| `src/view.rs`, `src/signals.rs`     | `Slot`, `keyed`, `shown`; `set_if_new`, `AsyncCallback`         |
+| `src/view.rs`, `src/signals.rs`     | `Slot`, `keyed`, `renewed`, `shown`; `set_if_new`, `AsyncCallback` |
 | `src/router/`                       | `Route`, `Link`, `Search`, `use_router`                         |
 | `src/virtual_list/`                 | Windowed lists                                                  |
 
@@ -126,6 +126,13 @@ the handler refused, as React does.
 **Attributes.** A `bool` attribute is present or absent, right for `disabled` and wrong for ARIA:
 use `aria-expanded=move || aria(open.get())`. `None` leaves an attribute out. Numbers go through
 `number`, `px` or `percent`, which print as JavaScript does. Ids come from `use_id()`.
+
+**A `key` that starts something over.** `{move || view(key.get())}` keeps the elements when the
+type of the view is the same. Use `renewed(key, |key| ...)` where React gives one element a `key`.
+
+**Handlers that run while an element is removed.** Removing a focused element fires `focusout`
+after its signals are gone. Read signals and run callbacks there with the `try_` forms: a panic
+ends the app.
 
 **Lists.** `keyed` keeps a row's element while its key is there, and gives the row its item as a
 signal. Use it wherever rows change. A fixed list is `collect_view()`.

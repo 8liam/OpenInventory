@@ -84,6 +84,21 @@ where
     view! { <For each=entries key=|(key, _)| key.clone() children=children /> }
 }
 
+/// `content` made anew whenever `key` changes, as a React element with another `key` is: new
+/// elements as well as new state. A closure that returns the same type of view does not do that:
+/// Leptos keeps its elements and only updates them.
+pub fn renewed<K, V>(
+    key: impl Into<Signal<K>>,
+    content: impl Fn(K) -> V + Clone + Send + 'static,
+) -> impl IntoView
+where
+    K: Clone + Eq + Hash + Send + Sync + 'static,
+    V: IntoView + 'static,
+{
+    let key = key.into();
+    view! { <For each=move || [key.get()] key=K::clone children=content /> }
+}
+
 /// Draws `content` for as long as `value` holds something. A new value reaches the content through
 /// its signal and leaves its elements, and what the user did to them, in place.
 pub fn while_some<T, V>(
