@@ -5,6 +5,7 @@
 
 use axum::http::StatusCode;
 use axum::response::Response;
+use bytes::Bytes;
 use url::Url;
 
 use super::app::App;
@@ -15,7 +16,7 @@ use super::config::{
 use super::failure::ApiFailure;
 use super::query::parameter;
 use super::respond::Encoding;
-use crate::http::FetchRequest;
+use crate::http::{Fetch, FetchRequest};
 
 pub(super) async fn answer(
     app: &App,
@@ -24,23 +25,27 @@ pub(super) async fn answer(
 ) -> Result<Response, ApiFailure> {
     let asked = parameter(url, IMAGE_URL_PARAMETER).filter(|asked| is_allowed(asked));
     let asked = asked.ok_or_else(|| ApiFailure::bad_request(message::INVALID_IMAGE))?;
-    let unavailable = || ApiFailure::new(StatusCode::BAD_GATEWAY, message::IMAGE_UNAVAILABLE);
-    let answer = app
-        .http
-        .fetch(FetchRequest::get(asked, IMAGE_TIMEOUT))
-        .await
-        .map_err(|error| {
-            tracing::debug!(%error, "an item picture could not be loaded");
-            unavailable()
-        })?;
-    // A redirect may have led somewhere else.
-    if !answer.is_ok() || !is_allowed(&answer.url) || answer.body.len() > MAX_IMAGE_BYTES {
-        return Err(unavailable());
-    }
-    let content_type = image_type(&answer.body).ok_or_else(unavailable)?;
+    let Some((content_type, picture)) = load(app.http.as_ref(), asked).await else {
+        let unavailable = message::IMAGE_UNAVAILABLE;
+        return Err(ApiFailure::new(StatusCode::BAD_GATEWAY, unavailable));
+    };
     Ok(encoding
-        .body(StatusCode::OK, content_type, Some(IMAGE_CACHE), answer.body)
+        .body(StatusCode::OK, content_type, Some(IMAGE_CACHE), picture)
         .await)
+}
+
+/// The picture at an allowed address, with its type. A redirect counts as no picture: the
+/// allowed host could name any machine this server can reach.
+async fn load(http: &dyn Fetch, address: String) -> Option<(&'static str, Bytes)> {
+    let request = FetchRequest::get(address, IMAGE_TIMEOUT).without_redirects();
+    let answer = http.fetch(request).await.inspect_err(|error| {
+        tracing::debug!(%error, "an item picture could not be loaded");
+    });
+    let answer = answer.ok()?;
+    if !answer.is_ok() || answer.body.len() > MAX_IMAGE_BYTES {
+        return None;
+    }
+    Some((image_type(&answer.body)?, answer.body))
 }
 
 /// Only the public hosts item data points at. Anything else would let a page use this server to
@@ -74,6 +79,26 @@ fn image_type(body: &[u8]) -> Option<&'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::http::{FetchResponse, Redirects};
+    use crate::test_support::TestFetch;
+
+    const PICTURE: &[u8] = b"\x89PNG\r\n\x1a\n...";
+
+    #[tokio::test]
+    async fn a_picture_is_asked_for_without_redirects_and_only_a_success_is_one() {
+        for (status, expected) in [(200, Some(("image/png", PICTURE.into()))), (302, None)] {
+            let http = TestFetch::new(move |_| {
+                Ok(FetchResponse {
+                    status,
+                    url: String::new(),
+                    body: PICTURE.into(),
+                })
+            });
+            let address = "https://cdn.steamstatic.com/a.png".to_owned();
+            assert_eq!(load(http.as_ref(), address).await, expected, "{status}");
+            assert_eq!(http.requests()[0].redirects, Redirects::Refuse);
+        }
+    }
 
     #[test]
     fn only_the_public_item_picture_hosts_are_allowed() {

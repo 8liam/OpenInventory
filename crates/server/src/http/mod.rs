@@ -14,12 +14,21 @@ pub use client::HttpClient;
 
 const BYTE_ORDER_MARK: char = '\u{FEFF}';
 
+/// What to do when the answer is that something else has it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Redirects {
+    Follow,
+    /// The redirect itself is the response, and nobody else is asked.
+    Refuse,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FetchRequest {
     pub url: String,
     pub headers: Vec<(&'static str, String)>,
     /// Limit on the whole exchange, body included.
     pub timeout: Duration,
+    pub redirects: Redirects,
 }
 
 impl FetchRequest {
@@ -28,6 +37,15 @@ impl FetchRequest {
             url,
             headers: Vec::new(),
             timeout,
+            redirects: Redirects::Follow,
+        }
+    }
+
+    /// For an address somebody else chose, which could redirect into this server's own network.
+    pub fn without_redirects(self) -> Self {
+        Self {
+            redirects: Redirects::Refuse,
+            ..self
         }
     }
 }
