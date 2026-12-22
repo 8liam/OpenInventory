@@ -4,7 +4,10 @@ use super::settle;
 use leptos::prelude::window;
 use oi_core::storage::types::AppSnapshot;
 use oi_web::client::forget_everything;
-use oi_web::stores::{Persisted, SELECTED_ACCOUNT, SelectedAccount, reset_settings};
+use oi_web::stores::{
+    Persisted, SELECTED_ACCOUNT, SelectedAccount, close_sign_in_dialog, dismiss_sign_in_outcome,
+    reset_settings,
+};
 use serde_json::Value;
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -140,6 +143,8 @@ impl FakeApi {
         forget_everything();
         reset_settings();
         SELECTED_ACCOUNT.set(SelectedAccount::parse(None));
+        close_sign_in_dialog();
+        dismiss_sign_in_outcome();
         let calls = Rc::<RefCell<Vec<FetchCall>>>::default();
         let responders = Rc::<RefCell<Vec<Responder>>>::default();
         let (record, scripts) = (Rc::clone(&calls), Rc::clone(&responders));

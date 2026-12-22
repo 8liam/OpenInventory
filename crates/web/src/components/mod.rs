@@ -1,7 +1,14 @@
 //! The app's components, one folder each: `component.rs` draws, `config.rs` holds the constants,
 //! labels and class strings.
 
+pub mod account_actions;
 pub mod account_name;
+pub mod account_row;
+pub mod account_status;
+pub mod account_status_dot;
+pub mod account_switcher;
+pub mod accounts_panel;
+pub mod add_account_dialog;
 pub mod attachment_image;
 pub mod bar_list;
 pub mod button;
@@ -30,6 +37,8 @@ pub mod item_search;
 pub mod item_thumb;
 pub mod load_error;
 pub mod loading_region;
+pub mod login_card;
+pub mod login_outcome;
 pub mod logo;
 pub mod metric;
 pub mod money_figure;
@@ -42,6 +51,7 @@ pub mod segmented_control;
 pub mod select;
 pub mod settings_row;
 pub mod settings_section;
+pub mod sign_in_screen;
 pub mod skeleton;
 pub mod sync_banner;
 pub mod tooltip;
