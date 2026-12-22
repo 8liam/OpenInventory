@@ -19,15 +19,17 @@ struct Segment {
     slope: f64,
 }
 
-/// SVG path through the points as a monotone cubic (Fritsch–Carlson): smooth like a spline but
+/// One cubic Bézier piece of a curve, from where the last one ended.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CurveStep {
+    pub control_from: PlotPoint,
+    pub control_to: PlotPoint,
+    pub to: PlotPoint,
+}
+
+/// The pieces between the points as a monotone cubic (Fritsch–Carlson): smooth like a spline but
 /// never overshoots between samples, so the line cannot dip below a value it never had.
-pub fn monotone_path(points: &[PlotPoint]) -> String {
-    let Some(first) = points.first() else {
-        return String::new();
-    };
-    if points.len() == 1 {
-        return format!("M{},{}", to_js_string(first.x), to_js_string(first.y));
-    }
+pub fn monotone_curve(points: &[PlotPoint]) -> Vec<CurveStep> {
     let segments: Vec<Segment> = points
         .iter()
         .zip(points.iter().skip(1))
@@ -42,25 +44,51 @@ pub fn monotone_path(points: &[PlotPoint]) -> String {
         })
         .collect();
     let tangents = tangents(&segments);
+    segments
+        .iter()
+        .zip(tangents.windows(2))
+        .filter_map(|(segment, ends)| {
+            let &[start, end] = ends else { return None };
+            let Segment { from, to, .. } = *segment;
+            let step = (to.x - from.x) / 3.0;
+            Some(CurveStep {
+                control_from: PlotPoint {
+                    x: from.x + step,
+                    y: from.y + step * start,
+                },
+                control_to: PlotPoint {
+                    x: to.x - step,
+                    y: to.y - step * end,
+                },
+                to,
+            })
+        })
+        .collect()
+}
 
-    let mut path = format!("M{}", coordinates(first.x, first.y));
-    for (segment, ends) in segments.iter().zip(tangents.windows(2)) {
-        let &[start, end] = ends else { continue };
-        let Segment { from, to, .. } = segment;
-        let step = (to.x - from.x) / 3.0;
+/// [`monotone_curve`] as an SVG path.
+pub fn monotone_path(points: &[PlotPoint]) -> String {
+    let Some(first) = points.first() else {
+        return String::new();
+    };
+    if points.len() == 1 {
+        return format!("M{},{}", to_js_string(first.x), to_js_string(first.y));
+    }
+    let mut path = format!("M{}", coordinates(*first));
+    for step in monotone_curve(points) {
         // Writing to a `String` cannot fail.
         let _ = write!(
             path,
             " C{} {} {}",
-            coordinates(from.x + step, from.y + step * start),
-            coordinates(to.x - step, to.y - step * end),
-            coordinates(to.x, to.y),
+            coordinates(step.control_from),
+            coordinates(step.control_to),
+            coordinates(step.to),
         );
     }
     path
 }
 
-fn coordinates(x: f64, y: f64) -> String {
+fn coordinates(PlotPoint { x, y }: PlotPoint) -> String {
     format!("{},{}", to_fixed(x, DECIMALS), to_fixed(y, DECIMALS))
 }
 
