@@ -2,7 +2,7 @@
 @layer theme, base, site, utilities;
 
 @import "./tokens.css";
-@import "../../../src/components/item-thumb/item-thumb.css" layer(site);
+@import "../app-ui/src/components/item-thumb/item-thumb.css" layer(site);
 @import "./base.css" layer(site);
 /* One CSS file per section component; each is owned by exactly one component. */
 @import "./sections/header.css" layer(site);
@@ -18,8 +18,8 @@
 @import "./sections/footer.css" layer(site);
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
-/* Scan the real app components (imported straight from the repo root) plus the sample-data demos. */
-@source '../../../src/components';
+/* Scan the copied app components plus the sample-data demos. */
+@source '../app-ui/src/components';
 @source '../mock';
 
 @theme inline {

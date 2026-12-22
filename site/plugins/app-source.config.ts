@@ -1,4 +1,4 @@
-/** Every patch the landing applies to the real app source at build time, so nothing is vendored. */
+/** Every patch the landing applies to the copied app source at build time, so the copy stays verbatim. */
 import type { AppPatch } from "./app-source.types";
 
 /** Matches the app's `<h1>`..`<h3>`; the landing owns those levels, the embedded app starts at h4. */
@@ -11,8 +11,8 @@ export const MODULE_OVERRIDES = {
   "@tanstack/react-router": "@demo/stubs/react-router",
 } as const;
 
-/** Prefix that marks an import as belonging to the app (see `~` in vite config). */
-export const APP_SRC_DIR = "../src";
+/** Where the copied app source lives, relative to `site/` (see `~` in vite config). */
+export const APP_SRC_DIR = "src/app-ui/src";
 
 export const APP_PATCHES: readonly AppPatch[] = [
   {
