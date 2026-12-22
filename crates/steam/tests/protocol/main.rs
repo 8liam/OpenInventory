@@ -7,6 +7,7 @@
 )]
 
 mod cookies;
+mod fake_qr;
 mod fake_steam;
 mod gc;
 mod goldens;

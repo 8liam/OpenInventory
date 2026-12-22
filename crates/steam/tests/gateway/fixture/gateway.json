@@ -1,0 +1,44 @@
+{
+  "76561198000000001": {
+    "session": {
+      "refreshToken": "fixture-token",
+      "accountName": "one",
+      "steamId": "76561198000000001",
+      "displayName": "One"
+    },
+    "inventory": [
+      { "id": "1", "def_index": 7, "quality": 4 },
+      { "id": "2", "def_index": 7, "tradable_after": "2026-11-23T09:30:00.000Z" },
+      {
+        "id": "70",
+        "def_index": 7000,
+        "attribute": [
+          { "def_index": 169, "value_bytes": { "type": "Buffer", "data": [3, 0, 0, 0] } },
+          { "def_index": 80, "value_bytes": { "type": "Buffer", "data": [57, 5, 0, 0] } }
+        ]
+      },
+      { "id": "71", "def_index": 7000 }
+    ],
+    "units": [
+      { "id": "10", "name": "Skins", "itemCount": 1, "items": [{ "id": "11", "def_index": 7 }] },
+      { "id": "20", "name": "Nearly full", "itemCount": 999, "items": [] }
+    ],
+    "offers": {
+      "70": [
+        { "points": 3, "items": [{ "id": "91", "def_index": 9 }] },
+        { "points": 4294967295, "items": [{ "id": "92", "def_index": 9 }] }
+      ]
+    }
+  },
+  "76561198000000002": {
+    "session": {
+      "refreshToken": "fixture-token",
+      "accountName": "two",
+      "steamId": "76561198000000002",
+      "displayName": "Two"
+    },
+    "inventory": [{ "id": "5", "def_index": 7 }],
+    "units": [],
+    "offers": {}
+  }
+}
