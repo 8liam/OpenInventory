@@ -3,7 +3,7 @@
  *
  *   node scripts/parity/compare.ts <reference> <candidate> [--report <dir>] [--only <text,text>]
  *
- * Exits with 1 when a shot is missing, more than `--max-pixels` (a share, default 0.0002) of an
+ * Exits with 1 when a shot is missing, more than `--max-pixels` (a share, default 0) of an
  * image differs, or any element does. The report is an HTML page, by default in .cache/parity.
  * `--dom-only` skips the images; the reference in git, fixtures/golden/dom, needs it.
  */
@@ -18,7 +18,7 @@ import { openImageTool, type ImageTool } from "./shots/image.ts";
 import { BASE_THEME, MANIFEST_FILE } from "./shots/shots.config.ts";
 import type { Manifest } from "./shots/shots.types.ts";
 
-const DEFAULT_MAX_PIXELS = "0.0002";
+const DEFAULT_MAX_PIXELS = "0";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
