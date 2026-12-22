@@ -135,8 +135,14 @@ fn a_terminal_activated_elsewhere_is_not_activated_again(cx: &mut TestAppContext
     assert_eq!(app.host.posted_to(ACTIVATE).len(), 1);
     assert_eq!(activations(&app), [""; 0]);
     app.sync();
-    app.hides(&[TITLE, CONFIRM, GENESIS_BUTTON]);
-    app.shows(&[ACTIVE]);
+    app.shows(&[TITLE, "That Terminal is already active", ACTIVE]);
+    app.hides(&[GENESIS_BUTTON]);
+    // The Terminal is gone from the sealed ones, so there is nothing left to try again.
+    app.click(CONFIRM);
+    app.click("Cancel");
+    app.hides(&[TITLE]);
+    assert_eq!(app.host.posted_to(ACTIVATE).len(), 1);
+    assert_eq!(activations(&app), [""; 0]);
 }
 
 #[gpui::test]

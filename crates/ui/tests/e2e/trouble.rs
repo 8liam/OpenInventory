@@ -100,8 +100,9 @@ fn a_coordinator_that_does_not_answer_fails_the_terminal_and_nothing_else(cx: &m
         "Active Genesis Terminal",
         "Active Dead Hand Terminal",
     ]);
-    // The other Terminal has its offer, and each was asked about once.
-    app.shows(&["MP9", "Final offer"]);
+    // The other Terminal has its offer: one of the two is on screen, not both.
+    let offers = [app.find("Ice Coaled (Minimal Wear)"), app.find("MP9")];
+    assert_eq!(offers.iter().flatten().count(), 1, "{offers:?}");
     let mut asked = app.world.steam.asked("offer");
     asked.sort();
     assert_eq!(
