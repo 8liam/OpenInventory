@@ -3,5 +3,5 @@ mod config;
 mod plot;
 
 pub use component::ValueChart;
-pub use config::LABEL;
+pub use config::{HEIGHT, LABEL};
 pub use plot::ChartPoint;

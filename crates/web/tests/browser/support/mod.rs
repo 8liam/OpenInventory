@@ -2,6 +2,7 @@
 //! answering for the server, and comparing the DOM with what React rendered.
 
 mod actions;
+mod download;
 mod fake_api;
 pub mod fixtures;
 mod golden;
@@ -9,6 +10,7 @@ mod mount;
 mod query;
 
 pub use actions::{click, fire, hover, hover_at, press, type_text};
+pub use download::download;
 pub use fake_api::{FakeApi, Gate, Reply};
 pub use golden::Golden;
 pub use mount::{Mounted, go_to, mount, mount_at, settle, sleep, until};

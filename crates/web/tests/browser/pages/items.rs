@@ -8,12 +8,14 @@ use crate::support::{
 };
 use leptos::prelude::*;
 use oi_core::items::types::ItemView;
+use oi_core::items::view_mode::ItemViewMode;
 use oi_core::storage::config::storage_api::{ITEM_NOTE, ITEMS, TRANSFER};
 use oi_core::storage::types::StorageUnit;
 use oi_web::components::item_grid_card::CARD_INDEX_ATTRIBUTE;
 use oi_web::components::item_note_editor;
 use oi_web::components::transfer_bar::config as bar;
 use oi_web::routes::ItemsPage;
+use oi_web::stores::VIEW_MODE;
 use serde_json::json;
 use wasm_bindgen::JsCast;
 use wasm_bindgen_test::wasm_bindgen_test;
@@ -40,6 +42,7 @@ fn items() -> Vec<ItemView> {
 macro_rules! items_page {
     ($api:ident) => {{
         $api.respond(ITEMS, |_| Reply::json(answer(&items())));
+        VIEW_MODE.set(ItemViewMode::List);
         let host = mount_at("/items", || {
             view! {
                 <style>{CSS}</style>

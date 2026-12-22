@@ -7,9 +7,11 @@ use crate::support::{
 };
 use leptos::prelude::*;
 use oi_core::copy::storage as copy;
+use oi_core::items::view_mode::ItemViewMode;
 use oi_core::storage::config::storage_api::ITEMS;
 use oi_core::storage::types::{AppSnapshot, StorageUnit};
 use oi_web::routes::StoragePage;
+use oi_web::stores::VIEW_MODE;
 use serde_json::json;
 use std::cell::Cell;
 use std::rc::Rc;
@@ -29,7 +31,8 @@ fn snapshot(units: Vec<StorageUnit>, revision: u64) -> AppSnapshot {
 }
 
 macro_rules! storage_page {
-    () => {
+    () => {{
+        VIEW_MODE.set(ItemViewMode::List);
         mount_at("/storage", || {
             view! {
                 <style>{CSS}</style>
@@ -37,7 +40,7 @@ macro_rules! storage_page {
             }
         })
         .await
-    };
+    }};
 }
 
 #[wasm_bindgen_test]

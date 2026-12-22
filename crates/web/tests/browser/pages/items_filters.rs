@@ -11,9 +11,11 @@ use leptos::prelude::*;
 use oi_core::accounts::config::ALL_ACCOUNTS;
 use oi_core::copy::{item_columns, items as copy};
 use oi_core::items::types::ItemView;
+use oi_core::items::view_mode::ItemViewMode;
 use oi_core::storage::config::storage_api::ITEMS;
 use oi_core::storage::types::AccountState;
 use oi_web::routes::ItemsPage;
+use oi_web::stores::VIEW_MODE;
 use oi_web::stores::select_account;
 use serde_json::json;
 use wasm_bindgen::JsCast;
@@ -43,6 +45,7 @@ fn bravo() -> AccountState {
 
 macro_rules! items_page {
     ($api:ident, $url:literal, $accounts:expr) => {{
+        VIEW_MODE.set(ItemViewMode::List);
         let host = mount_at($url, || {
             view! {
                 <style>{CSS}</style>
