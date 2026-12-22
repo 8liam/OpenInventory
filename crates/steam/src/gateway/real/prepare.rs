@@ -69,6 +69,7 @@ impl Context {
             .into_iter()
             .filter_map(|id| by_id.get(&parse_id(id)?).map(|item| Arc::clone(item)))
             .collect::<Vec<_>>();
+        tracing::trace!("{}", message::ITEMS_GONE);
         let destination_count = self.check_room(to, &to_name, items.len())?;
         Ok(PreparedTransfer {
             source_count: count(source.len()),
