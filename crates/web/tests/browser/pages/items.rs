@@ -80,7 +80,7 @@ async fn picked_items_are_moved_after_a_confirmation() {
     let host = items_page!(api);
     assert!(!exists(
         &host,
-        &format!("section[aria-label='{}']", bar::REGION_LABEL)
+        &format!("[role=region][aria-label='{}']", bar::REGION_LABEL)
     ));
     click(&checkbox(&row(&host, "Redline"))).await;
     click(&checkbox(&row(&host, "Howl"))).await;

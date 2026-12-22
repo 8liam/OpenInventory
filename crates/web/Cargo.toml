@@ -94,6 +94,7 @@ features = [
   "Event",
   "EventInit",
   "HtmlButtonElement",
+  "HtmlFormElement",
   "KeyboardEventInit",
   "MessageEventInit",
   "MouseEventInit",

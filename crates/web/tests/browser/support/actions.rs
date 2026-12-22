@@ -80,7 +80,8 @@ pub async fn fire(target: &Element, kind: &str) {
     settle().await;
 }
 
-/// Presses a key where the focus is. Enter and Space also click a button, as in a browser.
+/// Presses a key where the focus is. Enter and Space also click a button, and Enter in a field
+/// submits its form, as in a browser.
 pub async fn press(key: &str) {
     let target = focused().unwrap();
     let options = KeyboardEventInit::new();
@@ -91,6 +92,11 @@ pub async fn press(key: &str) {
     let proceed = target.dispatch_event(&event).unwrap();
     if proceed && matches!(key, "Enter" | " ") && target.is_instance_of::<HtmlButtonElement>() {
         target.click();
+    } else if proceed && key == "Enter" {
+        let field = target.dyn_ref::<HtmlInputElement>();
+        if let Some(form) = field.and_then(HtmlInputElement::form) {
+            form.request_submit().unwrap();
+        }
     }
     settle().await;
 }

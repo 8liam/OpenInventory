@@ -1,6 +1,6 @@
 //! `tiers-help.test.tsx`, ported.
 
-use crate::support::{button, click, exists, find, focused, mount, press};
+use crate::support::{button, click, find, focused, mount, press};
 use leptos::prelude::*;
 use oi_core::copy::items::tiers_help::{TITLE, TRIGGER};
 use oi_web::components::tiers_help::TiersHelp;
@@ -10,7 +10,7 @@ use web_sys::HtmlElement;
 fn is_open(host: &HtmlElement) -> bool {
     let trigger = button(host, TRIGGER);
     let expanded = trigger.get_attribute("aria-expanded").unwrap() == "true";
-    assert_eq!(expanded, exists(host, "section"));
+    assert_eq!(expanded, !find(host, "section").hidden());
     expanded
 }
 
@@ -20,7 +20,7 @@ async fn the_button_opens_and_closes_the_panel() {
     assert!(!is_open(&host));
     click(&button(&host, TRIGGER)).await;
     assert!(is_open(&host));
-    assert_eq!(find(&host, "h2, h3").text_content().unwrap(), TITLE);
+    assert_eq!(find(&host, "h2").text_content().unwrap(), TITLE);
     click(&button(&host, TRIGGER)).await;
     assert!(!is_open(&host));
 }

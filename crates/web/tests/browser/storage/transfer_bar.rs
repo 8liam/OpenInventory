@@ -73,7 +73,9 @@ async fn the_count_and_a_button_that_clears() {
     let _api = FakeApi::install();
     let (host, cleared) = bar!(from_inventory(), units());
     assert_eq!(
-        find(&host, "section").get_attribute("aria-label").unwrap(),
+        find(&host, "[role=region]")
+            .get_attribute("aria-label")
+            .unwrap(),
         REGION_LABEL
     );
     assert!(shows_text(&host, &selected_label(1)));
