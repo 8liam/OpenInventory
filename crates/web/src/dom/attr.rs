@@ -22,6 +22,12 @@ pub fn percent(value: f64) -> String {
     format!("{}%", number(value))
 }
 
+/// An item's rarity colour, made safe on the card. A colour that does not parse is used as it is;
+/// the TypeScript threw, which took the page down with it.
+pub fn data_color(hex: &str) -> String {
+    oi_core::theme::data_color(hex).unwrap_or_else(|_| hex.to_owned())
+}
+
 #[cfg(test)]
 mod tests {
     use super::{percent, px};

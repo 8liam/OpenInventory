@@ -70,6 +70,8 @@ jobs:
           CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER: wasm-bindgen-test-runner
           # Seconds for the whole run; some tests wait out real retry delays.
           WASM_BINDGEN_TEST_TIMEOUT: 300
+          # The zone the DOM goldens are recorded in (UTC+10). Not UTC, so a lost offset shows up.
+          TZ: Etc/GMT-10
         run: |
           export CHROMEDRIVER="$CHROMEWEBDRIVER/chromedriver"
           cargo test -p oi-web --test browser --target wasm32-unknown-unknown --locked

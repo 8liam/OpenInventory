@@ -65,6 +65,8 @@ pub mod pricing {
 }
 
 pub mod marketplaces {
+    use crate::settings::config::Marketplace;
+
     strings! {
         SKINPORT = "Skinport";
         STEAM = "Steam Market (24h average)";
@@ -73,6 +75,18 @@ pub mod marketplaces {
         CSMONEY = "CS.MONEY";
         YOUPIN = "Youpin898";
         LISSKINS = "LIS-SKINS";
+    }
+
+    pub const fn name(marketplace: Marketplace) -> &'static str {
+        match marketplace {
+            Marketplace::Skinport => SKINPORT,
+            Marketplace::Steam => STEAM,
+            Marketplace::Buff163 => BUFF163,
+            Marketplace::Csfloat => CSFLOAT,
+            Marketplace::Csmoney => CSMONEY,
+            Marketplace::Youpin => YOUPIN,
+            Marketplace::Lisskins => LISSKINS,
+        }
     }
 }
 

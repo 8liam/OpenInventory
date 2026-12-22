@@ -18,6 +18,7 @@ pub mod item_key;
 pub mod item_search;
 pub mod item_sort_config;
 pub mod items_page_config;
+pub mod listed_item;
 pub mod patterns;
 pub mod sticker_tooltip_config;
 #[cfg(test)]

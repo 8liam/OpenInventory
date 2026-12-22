@@ -7,6 +7,7 @@ pub mod client;
 pub mod components;
 pub mod dom;
 pub mod icons;
+pub mod loaded_images;
 pub mod router;
 pub mod routes;
 pub mod signals;

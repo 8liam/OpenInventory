@@ -1,3 +1,5 @@
+use crate::items::patterns::types::PatternTierMatch;
+
 strings! {
     TITLE = "Items";
     DESCRIPTION = "Everything you own across inventory and storage units.";
@@ -24,8 +26,20 @@ pub struct TierCopy<'a> {
     pub weapon: &'a str,
     pub finish: &'a str,
     pub group: &'a str,
-    pub tier: usize,
-    pub tier_count: usize,
+    pub tier: u32,
+    pub tier_count: u32,
+}
+
+impl From<&PatternTierMatch> for TierCopy<'_> {
+    fn from(tier: &PatternTierMatch) -> Self {
+        Self {
+            weapon: tier.weapon,
+            finish: tier.finish,
+            group: tier.group,
+            tier: tier.tier,
+            tier_count: tier.tier_count,
+        }
+    }
 }
 
 pub fn tier_description(tier: TierCopy) -> String {

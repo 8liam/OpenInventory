@@ -1,23 +1,36 @@
 // Records the DOM the React components render, for the Rust components to be compared with.
 // Run from the repository root, with its node_modules installed:
-//   node --import ./test/setup/register.ts crates/web/tools/goldens/dom.tsx
+//   TZ=Etc/GMT-10 node --import ./test/setup/register.ts crates/web/tools/goldens/dom.tsx
 import { mkdirSync, writeFileSync } from "node:fs";
 import { cleanup, render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { act } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { GoldenCase, GoldenCases } from "./cases.types";
+import { DASHBOARD_CASES } from "./dashboard.cases";
 import { FIGURE_CASES } from "./figures.cases";
+import { ITEM_CASES } from "./items.cases";
+import { OPENING_STATS_CASES } from "./opening-stats.cases";
+import { PAGE_CASES } from "./pages.cases";
 import { PRIMITIVE_CASES } from "./primitives.cases";
 import { SELECT_CASES } from "./select.cases";
 import { TABLE_CASES } from "./data-table.cases";
 
 const OUT = "fixtures/golden/dom";
+/** UTC+10, the zone the browser tests run in. */
+const GOLDEN_UTC_OFFSET_MINUTES = -600;
+if (new Date().getTimezoneOffset() !== GOLDEN_UTC_OFFSET_MINUTES)
+  throw new Error("Record with TZ=Etc/GMT-10, or the dates differ from the browser tests");
+
 const GROUPS: Readonly<Record<string, GoldenCases>> = {
   primitives: PRIMITIVE_CASES,
   figures: FIGURE_CASES,
+  items: ITEM_CASES,
   select: SELECT_CASES,
   "data-table": TABLE_CASES,
+  dashboard: DASHBOARD_CASES,
+  "opening-stats": OPENING_STATS_CASES,
+  pages: PAGE_CASES,
 };
 
 mkdirSync(OUT, { recursive: true });
@@ -29,12 +42,15 @@ for (const [group, cases] of Object.entries(GROUPS)) {
 }
 process.exit(0);
 
-async function record({ ui, act: steps, server }: GoldenCase): Promise<string> {
+async function record(golden: GoldenCase): Promise<string> {
+  const { ui, before, act: steps, server, portal } = golden;
+  before?.();
   if (server) return renderToStaticMarkup(ui);
   const { container } = render(ui);
   await steps?.(userEvent.setup({ document }), container);
   await act(async () => {});
-  const html = container.innerHTML;
+  const html = portal ? document.querySelector(portal)?.outerHTML : container.innerHTML;
+  if (html === undefined) throw new Error(`nothing matches ${portal}`);
   cleanup();
   return html;
 }
