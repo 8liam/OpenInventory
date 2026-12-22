@@ -9,6 +9,7 @@ use crate::components::load_error::load_error;
 use crate::components::page_header::{page_header, page_title};
 use crate::components::panel::panel;
 use crate::components::portfolio_hero::{portfolio_hero, portfolio_hero_skeleton};
+use crate::components::scroll_region::{rest_of_page, scrollable};
 use crate::components::skeleton::Skeleton;
 use crate::components::text::{paragraph, text};
 use crate::platform::host;
@@ -16,8 +17,8 @@ use crate::state::{AppState, RefreshAccounts, Remote, RemoteData};
 use crate::theme::{TypeScale, colors};
 use crate::viewport::Viewport;
 use gpui::{
-    AnyElement, App, Context, Div, Entity, IntoElement, Render, Role, SharedString, Subscription,
-    Task, Window, div, prelude::*, px,
+    AnyElement, App, Context, Div, Entity, IntoElement, Render, Role, ScrollHandle, SharedString,
+    Subscription, Task, Window, div, prelude::*, px,
 };
 use oi_core::copy::common::{REFRESH, REFRESHING};
 use oi_core::copy::dashboard::{
@@ -49,6 +50,7 @@ pub struct DashboardPage {
     remote: Entity<Remote<Dashboard>>,
     refresh: Entity<RefreshAccounts>,
     panels: Option<Panels>,
+    scroll: ScrollHandle,
     /// Keeps "updated 5 minutes ago" true.
     _clock: Task<()>,
     _watches: [Subscription; 3],
@@ -83,6 +85,7 @@ impl DashboardPage {
             remote,
             refresh,
             panels: None,
+            scroll: ScrollHandle::new(),
             _clock: clock,
             _watches: watches,
         };
@@ -193,7 +196,9 @@ impl DashboardPage {
                 breakdown: panels.breakdown.clone(),
                 insights,
             };
-            return sections.lay_out(window, cx).into_any_element();
+            return sections
+                .lay_out(&self.scroll, window, cx)
+                .into_any_element();
         }
         match self.remote.read(cx).data(cx) {
             RemoteData::Error { message, retrying } => {
@@ -212,7 +217,9 @@ impl DashboardPage {
                     breakdown: breakdown_skeleton(skeleton, cx),
                     insights: insights_skeleton(skeleton, window, cx),
                 };
-                sections.lay_out(window, cx).into_any_element()
+                sections
+                    .lay_out(&self.scroll, window, cx)
+                    .into_any_element()
             }
         }
     }
@@ -228,7 +235,13 @@ struct Sections<B> {
 }
 
 impl<B: IntoElement> Sections<B> {
-    fn lay_out(self, window: &Window, cx: &App) -> impl IntoElement + use<B> {
+    /// `scroll` is where the page is.
+    fn lay_out(
+        self,
+        scroll: &ScrollHandle,
+        window: &Window,
+        cx: &App,
+    ) -> impl IntoElement + use<B> {
         let holdings = panel(HOLDINGS_TITLE, self.holdings, cx);
         // The breakdown keeps its own height beside the (taller) holdings table.
         let breakdown = div().child(self.breakdown);
@@ -257,14 +270,11 @@ impl<B: IntoElement> Sections<B> {
             .child(self.hero)
             .child(pair)
             .child(panel(INSIGHTS_TITLE, self.insights, cx));
-        div()
+        let region = div()
             .id("dashboard")
             .role(Role::Region)
-            .aria_label(SharedString::new_static(TITLE))
-            .flex_1()
-            .min_h(px(0.0))
-            .overflow_y_scroll()
-            .child(sections)
+            .aria_label(SharedString::new_static(TITLE));
+        rest_of_page(scrollable(region, scroll).child(sections))
     }
 }
 
@@ -283,7 +293,6 @@ impl Render for DashboardPage {
         div()
             .flex()
             .flex_1()
-            .min_h(px(0.0))
             .flex_col()
             .gap(px(gap))
             .child(self.header(window, cx))

@@ -5,6 +5,7 @@ use super::monthly_bars;
 use super::opening_list::{opening_list_skeleton, pulled_list_skeleton};
 use super::panel::{card, panel};
 use super::rarity_panel::rarity_panel_skeleton;
+use super::scroll_region::rest_of_page;
 use super::skeleton::Skeleton;
 use crate::viewport::Viewport;
 use gpui::{App, Div, IntoElement, Role, Stateful, Window, div, prelude::*, px, relative};
@@ -151,15 +152,14 @@ pub fn cases_skeleton(skeleton: Skeleton, window: &Window, cx: &App) -> Div {
         .py(px(12.0))
         .child(skeleton.block(px(224.0), px(16.0)))
         .child(skeleton.block(px(112.0), px(28.0)).rounded_md());
-    div()
+    let content = div()
         .flex()
-        .flex_1()
-        .min_h(px(0.0))
         .flex_col()
         .gap(px(16.0))
         .overflow_hidden()
         .pb(px(16.0))
         .child(banner)
         .child(kind_pills_skeleton(DEFAULT_OPENING_KIND, skeleton, cx))
-        .child(cases_body_skeleton(skeleton, window, cx))
+        .child(cases_body_skeleton(skeleton, window, cx));
+    rest_of_page(content)
 }

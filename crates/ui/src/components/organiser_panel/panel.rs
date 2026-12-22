@@ -1,12 +1,13 @@
 use super::config::{DESCRIPTION, ITEMS_UNAVAILABLE, TITLE};
 use crate::components::organiser_rule_form::{RuleForm, Suggestions};
 use crate::components::plan_preview::plan_preview;
+use crate::components::scroll_region::{rest_of_page, scrollable};
 use crate::components::text::paragraph;
 use crate::state::{read_rules, write_rules};
 use crate::theme::colors;
 use gpui::{
-    Context, Entity, FocusHandle, IntoElement, Render, Role, SharedString, Subscription, Window,
-    div, prelude::*, px,
+    Context, Entity, FocusHandle, IntoElement, Render, Role, ScrollHandle, SharedString,
+    Subscription, Window, div, prelude::*, px,
 };
 use oi_core::items::listed_inventory::ListedInventory;
 use oi_core::organiser::plan::compute_plan;
@@ -34,6 +35,7 @@ pub struct OrganiserPanel {
     pub(super) plan: MovePlan,
     pub(super) run_button: FocusHandle,
     form: Entity<RuleForm>,
+    scroll: ScrollHandle,
     _watch: Subscription,
 }
 
@@ -53,6 +55,7 @@ impl OrganiserPanel {
                 }
             }),
             form,
+            scroll: ScrollHandle::new(),
         }
     }
 
@@ -123,20 +126,18 @@ impl Render for OrganiserPanel {
             let words = paragraph(ITEMS_UNAVAILABLE, None);
             words.flex_none().text_color(muted).into_any_element()
         };
-        div()
+        let organiser = div()
             .id("organiser")
             .role(Role::Group)
             .aria_label(TITLE)
             .flex()
-            .flex_1()
-            .min_h(px(0.0))
             .flex_col()
             .gap(px(20.0))
-            .overflow_y_scroll()
             .child(paragraph(DESCRIPTION, None).flex_none().text_color(muted))
             .child(self.rule_list(cx))
             .child(self.form.clone())
             .child(preview)
-            .child(self.run_row(cx))
+            .child(self.run_row(cx));
+        rest_of_page(scrollable(organiser, &self.scroll))
     }
 }

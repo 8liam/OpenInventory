@@ -4,23 +4,28 @@ use super::config::{
     PADDING, keys as sideways,
 };
 use super::rows::Rows;
+use crate::components::bring_into_view::{BringIntoView, bring_focus_into_view, offer};
 use crate::components::button::ring_shadow;
 use crate::components::data_table::config::keys;
 use crate::components::data_table::{Order, Sort, SortValue};
 use crate::components::item_action::ItemContext;
 use crate::components::item_grid_card::{Card, item_grid_card};
 use crate::components::item_sort::{item_sort, item_sort_value};
-use crate::components::long_list::{empty_list, list_footer, list_frame, whole_rows};
+use crate::components::long_list::{
+    empty_list, keyboard_place, list_body, list_footer, list_frame, place_of, whole_rows,
+};
 use crate::components::scrollbar::{Grip, ScrollArea, WIDTH as SCROLLBAR_WIDTH, scrollbar};
 use crate::components::selection::Selection;
 use crate::theme::colors;
 use gpui::{
-    AnyElement, App, Context, Div, Entity, FocusHandle, IntoElement, KeyDownEvent, ListOffset,
-    Pixels, Render, Role, Stateful, Subscription, Window, container_query, div, list, prelude::*,
-    px,
+    AnyElement, App, Bounds, Context, Div, Entity, FocusHandle, IntoElement, KeyDownEvent,
+    ListOffset, Pixels, Render, Role, Stateful, Subscription, Window, container_query, div, list,
+    prelude::*, px,
 };
 use oi_core::items::item_sort_config::ItemSortId;
 use oi_core::items::listed_item::ListedItem;
+use std::cell::Cell;
+use std::rc::Rc;
 use std::sync::Arc;
 
 type ValueOf = Box<dyn for<'a> Fn(&'a ListedItem) -> SortValue<'a>>;
@@ -39,7 +44,11 @@ pub struct ItemGrid {
     rows: Rows,
     /// How many cards were in a row in the last frame.
     columns: usize,
+    /// The keyboard went to another card, which has to come into view.
+    has_moved: bool,
     grip: Grip,
+    /// Where the whole grid was in the last frame.
+    place: Rc<Cell<Bounds<Pixels>>>,
     _watch: Option<Subscription>,
 }
 
@@ -66,7 +75,9 @@ impl ItemGrid {
             focus: cx.focus_handle().tab_index(0).tab_stop(true),
             rows: Rows::default(),
             columns: 1,
+            has_moved: false,
             grip: Grip::default(),
+            place: Rc::default(),
             _watch: watch,
         }
     }
@@ -154,7 +165,20 @@ impl ItemGrid {
         cx.stop_propagation();
         self.active = next.min(last);
         self.rows.reveal(self.active / self.columns);
+        self.has_moved = true;
         cx.notify();
+    }
+
+    /// Where the row of the card the keyboard is on shows in the window.
+    fn active_place(&self) -> Bounds<Pixels> {
+        let row = self.active / self.columns;
+        let is_last = row + 1 >= self.order.ordered().len().div_ceil(self.columns);
+        keyboard_place(
+            self.rows.list.bounds_for_item(row),
+            self.card_height(),
+            self.rows.list.viewport_bounds(),
+            is_last.then(|| self.place.get().bottom()),
+        )
     }
 
     /// Puts the items in order and tells the list about its rows, as far as either has changed.
@@ -280,25 +304,33 @@ impl ItemGrid {
         let draw =
             cx.processor(move |this, row: usize, window, cx| this.row(row, card_width, window, cx));
         // The cards go all the way to the frame, so the scrollbar lies over their edge.
-        let bar = scrollbar(ScrollArea::List(self.rows.list.clone()), self.grip.clone());
+        let area = ScrollArea::List(self.rows.list.clone());
+        let bar = scrollbar(area.clone(), self.grip.clone());
         let bar = div().absolute().top_0().bottom_0().right_0().child(bar);
-        div()
+        let body = div()
             .id("body")
             .role(Role::RowGroup)
             .track_focus(&self.focus)
             .on_key_down(cx.listener(Self::on_key))
+            .on_action(cx.listener(|this, _: &BringIntoView, _, cx| {
+                offer(this.active_place(), cx);
+            }))
             .relative()
             .flex_1()
             .min_h(px(0.0))
             .child(list(self.rows.list.clone(), draw).size_full())
             .child(self.rows.watch_width(cx))
-            .child(bar.w(px(SCROLLBAR_WIDTH)))
-            .into_any_element()
+            .child(bar.w(px(SCROLLBAR_WIDTH)));
+        list_body(body, area).into_any_element()
     }
 }
 
 impl Render for ItemGrid {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        // Not from the key itself: where a row is that was never drawn is known after this frame.
+        if std::mem::take(&mut self.has_moved) {
+            bring_focus_into_view(window, cx);
+        }
         // How many cards fit depends on the grid's own width, which is known once its place is.
         let grid = cx.entity();
         let content = container_query(move |size, _, cx| {
@@ -311,5 +343,6 @@ impl Render for ItemGrid {
             .aria_row_count(rows)
             .aria_column_count(self.columns)
             .child(content.flex_1().min_h(px(0.0)))
+            .child(place_of(&self.place))
     }
 }

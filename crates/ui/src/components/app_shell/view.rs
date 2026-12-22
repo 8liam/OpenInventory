@@ -13,6 +13,7 @@ use crate::components::logo::logo;
 use crate::components::page_header::page_title;
 use crate::components::panel::card;
 use crate::components::partial_notice::partial_notice;
+use crate::components::scroll_region::{scrollable, scrolls_with_keys};
 use crate::components::stale_banner::stale_banner;
 use crate::components::sync_error::sync_errors;
 use crate::components::transfer_status::TransferStatus;
@@ -21,8 +22,8 @@ use crate::state::{AppState, Scope};
 use crate::theme::colors;
 use crate::viewport::{SIDEBAR_WIDTH, Viewport};
 use gpui::{
-    App, Context, Div, Entity, IntoElement, Pixels, Render, Role, Subscription, Window,
-    WindowVisibility, div, prelude::*, px,
+    App, Context, Div, Entity, IntoElement, Pixels, Render, Role, ScrollHandle, Subscription,
+    Window, WindowVisibility, div, prelude::*, px,
 };
 use oi_core::copy::sign_in;
 use oi_core::storage::types::SnapshotConnection;
@@ -34,6 +35,9 @@ pub struct Shell {
     switcher: Entity<AccountSwitcher>,
     page: Option<(PageKey, Page)>,
     transfers: Entity<TransferStatus>,
+    /// Most pages scroll a part of themselves. The whole one moves when its parts cannot get any
+    /// lower, in a short window.
+    scroll: ScrollHandle,
     /// The sign-in that stands in for everything until there is an account.
     first_sign_in: Option<Entity<LoginCard>>,
     dialogs: Entity<DialogLayer>,
@@ -71,6 +75,7 @@ impl Shell {
             transfers,
             switcher,
             page: None,
+            scroll: ScrollHandle::new(),
             first_sign_in: None,
             dialogs: cx.new(|cx| DialogLayer::new(window, cx)),
             _watches: watches,
@@ -123,7 +128,7 @@ impl Shell {
     fn page(&self, gap: Pixels, cx: &App) -> Div {
         let app = self.app.read(cx);
         let route = app.route();
-        let page = div().flex().flex_1().min_h(px(0.0)).flex_col().gap(gap);
+        let page = div().flex().flex_1().flex_col().gap(gap);
         if let Some((key, open)) = &self.page {
             let is_gated = key.scope.is_some();
             return page
@@ -148,9 +153,8 @@ impl Shell {
         } else {
             NARROW_PAGE_GAP
         };
-        let main = div()
-            .id("main")
-            .role(Role::Main)
+        let main = div().id("main").role(Role::Main);
+        let main = scrolls_with_keys(scrollable(main, &self.scroll), &self.scroll)
             .flex()
             .flex_1()
             .flex_col()
@@ -158,7 +162,6 @@ impl Shell {
             .min_h(px(0.0))
             .gap(gap)
             .p(viewport.page_padding())
-            .overflow_hidden()
             .children(login_outcome(&self.app, cx))
             .children(stale_banner(&self.app, cx))
             .children(sync_errors(&self.app, cx))

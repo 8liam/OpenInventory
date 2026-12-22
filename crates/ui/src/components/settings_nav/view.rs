@@ -1,11 +1,14 @@
 use super::config::{ICON_SIZE, OVERHANG, RAIL_WIDTH, icon_of, label_of};
 use crate::components::button::focus_ring;
 use crate::components::icon::icon;
+use crate::components::scroll_region::scrollable_row;
 use crate::components::text::text;
 use crate::state::AppState;
 use crate::theme::colors;
 use crate::viewport::Viewport;
-use gpui::{App, Div, Entity, FontWeight, Role, Stateful, Window, div, prelude::*, px};
+use gpui::{
+    App, Div, Entity, FontWeight, Role, ScrollHandle, Stateful, Window, div, prelude::*, px,
+};
 use oi_core::copy::settings::NAV_LABEL;
 use oi_core::settings::tabs_config::SettingsTab;
 
@@ -66,9 +69,10 @@ fn category(tab: SettingsTab, app: &Entity<AppState>, window: &Window, cx: &App)
     focus_ring(entry, colors)
 }
 
-/// The categories of the settings.
+/// The categories of the settings. `scroll` is for the row.
 pub fn settings_nav(
     layout: NavLayout,
+    scroll: &ScrollHandle,
     app: &Entity<AppState>,
     window: &Window,
     cx: &App,
@@ -86,10 +90,9 @@ pub fn settings_nav(
         .children(categories);
     match layout {
         NavLayout::Rail => nav.flex_col().w(RAIL_WIDTH),
-        NavLayout::Row => nav
-            .mx(-OVERHANG)
-            .px(OVERHANG)
-            .pb(OVERHANG)
-            .overflow_x_scroll(),
+        NavLayout::Row => {
+            let row = nav.mx(-OVERHANG).px(OVERHANG).pb(OVERHANG);
+            scrollable_row(row, scroll)
+        }
     }
 }

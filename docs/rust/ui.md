@@ -310,8 +310,8 @@ Do not build a field from `on_key_down`. That breaks for everyone who writes wit
 - GPUI sends keys only to the elements around the focus. `window_root` therefore has a focus of its own,
   which it takes when the window opens, on a click beside everything and when the focused element is gone.
   Tab starts at the top from there.
-- `focus_ring` shows only for the keyboard, like `:focus-visible`. Any other clickable `div` has to call
-  it itself.
+- `focus_ring` shows only for the keyboard, like `:focus-visible`, and has the element come into view. Any
+  other clickable `div` has to call it itself.
 - Enter and Space press a focused element that has `on_click`, when the key is let go and only if the
   focus is still there.
 - A disabled button gets `tab_stop(false)` and no click handler. An element with a focus handle of its own
@@ -327,7 +327,7 @@ Written, in `src/components/`:
 | `text_field`: `TextField` | A line of text, a search, a number, a hidden code |
 | `select`: `Select`, `SelectOption` | A choice out of a list, with a search field from eight options on. `.icon(...)` makes the trigger a small button |
 | `disclosure`: `disclosure` | A line of words with a triangle that opens what is below it |
-| `scroll_region`: `scroll_region` | The part of a page that scrolls, also by keys |
+| `scroll_region`: `rest_of_page`, `scrollable`, `scroll_region`, `scrollable_row`, `keeps_wheel` | The part of a page that scrolls. `scroll_region` can have the focus itself and scrolls by keys |
 | `figures`: `Figures` | Whether the numbers of `bar_list` and `donut_chart` are money or a count |
 | `segmented`: `Segmented`, `Segment` | A few choices side by side, as words or icons. `SegmentedLook::Tabs` for tabs |
 | `radio_group`: `RadioGroup` | The keys and roles of a radio group, for choices that look like something else: `Segmented` and the pickers of the settings |
@@ -396,7 +396,13 @@ Layout:
   can be 390 pixels wide, so every page needs its narrow layout.
 - GPUI counts the space after the last word of a line, and a browser does not. `paragraph` gives its words
   that much more room, or they would wrap a word too early.
-- GPUI does not scroll to what Tab reaches. The results of the Watchlist's search do it themselves.
+- `main` scrolls, for a window too low for the page. GPUI sees only its direct children, so a page must
+  be as high as its content: no `.min_h(px(0.0))` on the way down to a list, which has a least height.
+  A page with a scroll area of its own puts it in `rest_of_page`, or the page gets as long as what is in it.
+- GPUI lets every scroll area under the pointer scroll at once. `scrollable` and `list_body` keep the wheel
+  until their content is at its end. Do not call `overflow_y_scroll` in a page.
+- GPUI does not scroll to what Tab reaches. `components/bring_into_view.rs` does: `focus_ring` says where an
+  element is, and every `scrollable` around it follows. A panel above the page needs `keeps_page_still`.
 - A line's height is rounded to whole pixels, so long columns of text drift one or two pixels from the
   browser's.
 - On a Mac the title bar is transparent, and the window's buttons lie on the page's top left corner.

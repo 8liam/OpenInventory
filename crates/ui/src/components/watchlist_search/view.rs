@@ -2,6 +2,7 @@ use super::config::{DEBOUNCE, FIELD_WIDTH, LIST_HEIGHT, NOTE_GAP};
 use super::query::search_path;
 use super::result::{Adding, Found, result_row};
 use crate::components::load_error::failure_note;
+use crate::components::scroll_region::scrollable;
 use crate::components::scrollbar::{Grip, ScrollArea, WIDTH, scrollbar};
 use crate::components::text::{named, paragraph};
 use crate::components::text_field::{FieldKind, FieldOptions, TextField, TextFieldEvent};
@@ -10,8 +11,8 @@ use crate::state::{AppState, post_json};
 use crate::theme::{TypeScale, colors};
 use crate::viewport::Viewport;
 use gpui::{
-    App, Context, Div, Entity, EventEmitter, FocusHandle, IntoElement, Render, Role, ScrollHandle,
-    SharedString, Stateful, Subscription, Task, Window, div, point, prelude::*, px,
+    App, Context, Div, Entity, EventEmitter, IntoElement, Render, Role, ScrollHandle, SharedString,
+    Stateful, Subscription, Task, Window, div, point, prelude::*, px,
 };
 use oi_core::copy::watchlist as copy;
 use oi_core::storage::config::storage_api;
@@ -48,8 +49,6 @@ pub struct WatchlistSearch {
     add_error: Option<SharedString>,
     scroll: ScrollHandle,
     grip: Grip,
-    /// The result the keyboard is on.
-    reached: Option<usize>,
     _watches: [Subscription; 2],
 }
 
@@ -88,7 +87,6 @@ impl WatchlistSearch {
             add_error: None,
             scroll: ScrollHandle::new(),
             grip: Grip::default(),
-            reached: None,
             _watches: watches,
         }
     }
@@ -124,7 +122,6 @@ impl WatchlistSearch {
                         .map_err(|error| copy::search_failed(&error.to_string()).into());
                     this.answer = Some(Answer { path, outcome });
                     this.scroll.set_offset(point(px(0.0), px(0.0)));
-                    this.reached = None;
                     cx.notify();
                 });
             })
@@ -222,13 +219,6 @@ impl WatchlistSearch {
         if found.response.results.is_empty() {
             return None;
         }
-        // A browser scrolls to what Tab reaches; GPUI leaves it out of view.
-        let is_keyboard = window.last_input_was_keyboard();
-        let focused = |button: &FocusHandle| button.is_focused(window);
-        let reached = found.buttons.iter().position(focused);
-        if let Some(index) = reached.filter(|_| is_keyboard && reached != self.reached) {
-            self.scroll.scroll_to_item(index);
-        }
         let border = colors(cx).border;
         let results = found.response.results.iter().zip(&found.buttons);
         let rows: Vec<_> = results
@@ -240,7 +230,6 @@ impl WatchlistSearch {
                     .when(index > 0, |row| row.border_t_1().border_color(border))
             })
             .collect();
-        self.reached = reached;
         let list = div()
             .id("results")
             .role(Role::List)
@@ -248,9 +237,8 @@ impl WatchlistSearch {
             .flex()
             .flex_col()
             .max_h(LIST_HEIGHT)
-            .overflow_y_scroll()
-            .track_scroll(&self.scroll)
             .children(rows);
+        let list = scrollable(list, &self.scroll);
         let bar = scrollbar(ScrollArea::Handle(self.scroll.clone()), self.grip.clone());
         // It lies over the edge of the results, as the one of the cards does.
         let bar = div()
