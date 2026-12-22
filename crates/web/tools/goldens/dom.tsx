@@ -11,6 +11,7 @@ import { FIGURE_CASES } from "./figures.cases";
 import { ITEM_CASES } from "./items.cases";
 import { PRIMITIVE_CASES } from "./primitives.cases";
 import { SELECT_CASES } from "./select.cases";
+import { SYNC_BANNER_CASES } from "./sync-banner.cases";
 import { TABLE_CASES } from "./data-table.cases";
 
 const OUT = "fixtures/golden/dom";
@@ -20,6 +21,7 @@ const GROUPS: Readonly<Record<string, GoldenCases>> = {
   items: ITEM_CASES,
   select: SELECT_CASES,
   "data-table": TABLE_CASES,
+  "sync-banner": SYNC_BANNER_CASES,
 };
 
 mkdirSync(OUT, { recursive: true });

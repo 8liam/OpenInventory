@@ -43,6 +43,7 @@ pub mod select;
 pub mod settings_row;
 pub mod settings_section;
 pub mod skeleton;
+pub mod sync_banner;
 pub mod tooltip;
 pub mod updated_header;
 pub mod value_chart;

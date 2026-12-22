@@ -18,7 +18,7 @@ mod timer;
 mod viewport;
 
 pub use attr::{aria, number, percent, px};
-pub use clock::{local_date, local_date_time, now_ms};
+pub use clock::{browser_date_time, local_date, local_date_time, now_ms};
 pub use focus::{focus, focus_without_scroll, restore_lost_focus, root_element};
 pub use guard::Guard;
 pub use id::{Id, use_id};
