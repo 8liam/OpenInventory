@@ -7,6 +7,7 @@ mod client;
 mod data_table;
 mod figures;
 mod interactive;
+mod items;
 mod primitives;
 mod router;
 mod stores;

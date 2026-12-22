@@ -4,6 +4,11 @@ pub const BASE_CLASS: &str = "inline-flex shrink-0 items-center justify-center g
 pub const REGULAR_CLASS: &str = "h-8 px-3";
 pub const SMALL_CLASS: &str = "h-7 px-2 text-xs";
 
+/// The classes of a small button on an anchor: it navigates, so it must not be a `<button>`.
+pub fn link_class(variant: ButtonVariant) -> String {
+    format!("{BASE_CLASS} {} {SMALL_CLASS}", variant_class(variant))
+}
+
 pub const fn variant_class(variant: ButtonVariant) -> &'static str {
     match variant {
         // One per view: the lime fill, with an ink edge on light where lime alone is 1.2:1.

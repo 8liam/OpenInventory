@@ -172,7 +172,7 @@ fn list(args: &[Value]) -> Vec<&str> {
 }
 
 fn tier(args: &[Value]) -> items::TierCopy<'_> {
-    let number = |key: &str| usize::try_from(args[0][key].as_u64().unwrap()).unwrap();
+    let number = |key: &str| u32::try_from(args[0][key].as_u64().unwrap()).unwrap();
     items::TierCopy {
         weapon: args[0]["weapon"].as_str().unwrap(),
         finish: args[0]["finish"].as_str().unwrap(),

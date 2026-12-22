@@ -1,0 +1,10 @@
+[
+{"id":"tool-1","name":"Name Tag","image":"https://community.akamai.steamstatic.com/economy/image/b5c1061c0650efa8702d","def_index":"1200"},
+{"id":"tool-2","name":"Storage Unit","image":"https://community.akamai.steamstatic.com/economy/image/a33bfb9d2c5d07d20bc8","def_index":"1201"},
+{"id":"tool-3","name":"StatTrak\u2122 Swap Tool","image":"https://community.akamai.steamstatic.com/economy/image/cea58d8819d0d1032568","def_index":"1324"},
+{"id":"tool-4","name":"Charm Detachment Pack","image":"https://community.akamai.steamstatic.com/economy/image/ac1080ca18e8620f9cc3","def_index":"4950"},
+{"id":"tool-6","name":"Chicken Feed","image":"https://cdn.steamstatic.com/apps/730/icons/econ/pets/chicken_feed_bag.99059f52b35728e12a15201dc4b31bece9b290d0.png","def_index":"4949"},
+{"id":"tool-7","name":"Bonus Rank","image":"https://community.akamai.steamstatic.com/economy/image/493805bc4ecd9f1e8978","def_index":"4607"},
+{"id":"tool-8","name":"Sticker Slab","image":"https://community.akamai.steamstatic.com/economy/image/4e08391a5d901342a892","def_index":"4000"},
+{"id":"tool-9","name":"Armory Pass","image":"https://cdn.steamstatic.com/apps/730/icons/econ/status_icons/xpshopticket1.2db29f1e708f7b1e800a5aada3e5462650813fed.png","def_index":"1354"}
+]
