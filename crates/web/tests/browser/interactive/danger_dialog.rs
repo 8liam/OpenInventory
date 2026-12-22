@@ -7,6 +7,7 @@ use leptos::prelude::*;
 use oi_web::components::danger_dialog::DangerDialog;
 use std::time::Duration;
 use wasm_bindgen_test::wasm_bindgen_test;
+use web_sys::{Event, EventInit, HtmlElement};
 
 const GOLDEN: &str = include_str!("../../../../../fixtures/golden/dom/primitives.json");
 
@@ -30,6 +31,14 @@ macro_rules! mount_dialog {
         })
         .await
     };
+}
+
+/// Asks the dialog to close as Escape does. Returns whether it may.
+fn escape(host: &HtmlElement) -> bool {
+    let options = EventInit::new();
+    options.set_cancelable(true);
+    let cancel = Event::new_with_event_init_dict("cancel", &options).unwrap();
+    find(host, "dialog").dispatch_event(&cancel).unwrap()
 }
 
 #[wasm_bindgen_test]
@@ -102,7 +111,9 @@ async fn a_second_confirm_is_ignored_while_the_first_runs() {
         |()| ()
     );
     click(&find(&host, "input")).await;
+    assert!(escape(&host));
     click(&button(&host, "Remove")).await;
+    assert!(!escape(&host));
     let busy = button(&host, "Removing");
     assert_eq!(busy.get_attribute("aria-disabled").as_deref(), Some("true"));
     click(&busy).await;

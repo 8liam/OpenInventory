@@ -3,6 +3,7 @@ use leptos::prelude::*;
 use oi_web::router::{HistoryMode, Link, Route, Search, provide_router, use_router};
 use wasm_bindgen::JsValue;
 use wasm_bindgen_test::wasm_bindgen_test;
+use web_sys::{MouseEvent, MouseEventInit};
 
 const GOLDEN: &str = include_str!("../../../../fixtures/golden/web/router.json");
 
@@ -64,6 +65,38 @@ async fn clicking_a_link_opens_its_page_and_back_returns() {
         links[0].get_attribute("data-status").as_deref(),
         Some("active")
     );
+}
+
+#[wasm_bindgen_test]
+async fn a_click_with_a_modifier_is_left_to_the_browser() {
+    go_to("/");
+    let left = RwSignal::new(0);
+    // Stands in for the browser, which would open a tab.
+    let browser = move |event: MouseEvent| {
+        if !event.default_prevented() {
+            left.update(|count| *count += 1);
+            event.prevent_default();
+        }
+    };
+    let host = mount(move || view! { <div on:click=browser><Links /></div> }).await;
+    let options = MouseEventInit::new();
+    options.set_bubbles(true);
+    options.set_cancelable(true);
+    let press: [fn(&MouseEventInit); 5] = [
+        |options| options.set_meta_key(true),
+        |options| (options.set_meta_key(false), options.set_ctrl_key(true)).1,
+        |options| (options.set_ctrl_key(false), options.set_shift_key(true)).1,
+        |options| (options.set_shift_key(false), options.set_alt_key(true)).1,
+        |options| (options.set_alt_key(false), options.set_button(1)).1,
+    ];
+    for (clicks, press) in (1..).zip(press) {
+        press(&options);
+        let click = MouseEvent::new_with_mouse_event_init_dict("click", &options).unwrap();
+        all(&host, "a")[1].dispatch_event(&click).unwrap();
+        settle().await;
+        assert_eq!(left.get_untracked(), clicks);
+        assert_eq!(address(), "/");
+    }
 }
 
 #[wasm_bindgen_test]

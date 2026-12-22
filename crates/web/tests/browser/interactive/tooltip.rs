@@ -6,6 +6,9 @@ use oi_web::components::tooltip::{SHOW_DELAY, Tooltip};
 use wasm_bindgen_test::wasm_bindgen_test;
 use web_sys::{HtmlElement, KeyboardEvent, KeyboardEventInit};
 
+/// One transparent pixel. It has to load: a broken image gives way to a placeholder.
+const IMAGE: &str =
+    "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 const TRIGGER: &str = "span[tabindex]";
 
 /// The bubble is at the end of the page, outside what was mounted.
@@ -78,7 +81,7 @@ async fn escape_dismisses_it() {
 
 #[wasm_bindgen_test]
 async fn a_plain_name_is_only_a_title_and_the_image_is_decorative() {
-    let mut host = mount_tooltip!(name="Plain" image_url="data:,");
+    let mut host = mount_tooltip!(name="Plain" image_url=IMAGE);
     find(&host, TRIGGER).focus().unwrap();
     settle().await;
     let tip = bubble().unwrap();

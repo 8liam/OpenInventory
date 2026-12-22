@@ -61,6 +61,7 @@ const URLS = [
   "/items/",
   "/ITEMS",
   "/items/deeper",
+  "/items-old",
   "/items?q=ak",
   "/items?q=",
   "/items?q=123",

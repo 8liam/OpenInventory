@@ -74,6 +74,7 @@ features = [
   "EventInit",
   "HtmlButtonElement",
   "KeyboardEventInit",
+  "MouseEventInit",
   "NodeList",
   "PointerEventInit",
 ]
