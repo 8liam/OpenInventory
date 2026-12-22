@@ -95,6 +95,10 @@ Stack: React 19, TanStack Router and Virtual, Tailwind 4, Zustand, Vite+, plain 
 
 OpenInventory is not affiliated with or endorsed by Valve, Steam or Skinport.
 
+## Credits
+
+The Steam support builds on years of work by [Alex Corn (DoctorMcKay)](https://github.com/DoctorMcKay). See [CREDITS.md](CREDITS.md) for every library whose work this app builds on.
+
 ## License
 
 [PolyForm Noncommercial 1.0.0](LICENSE): use, modify, fork and share for any noncommercial purpose. Source-available, not OSI open source. For commercial use, open an issue.

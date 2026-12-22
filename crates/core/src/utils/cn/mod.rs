@@ -3,6 +3,8 @@
 //! The `tailwind_fuse` crate was tried first. It disagreed with tailwind-merge on classes this app
 //! uses (it keeps both `outline` and `outline-1`, and repeats `@container`), so the merger here
 //! is a port of tailwind-merge itself.
+//!
+//! Ported from tailwind-merge by Dany Castillo, MIT. See `CREDITS.md`.
 
 mod checks;
 mod conflicts;
