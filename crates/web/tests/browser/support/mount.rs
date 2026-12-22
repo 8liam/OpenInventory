@@ -54,7 +54,13 @@ pub async fn mount<V: IntoView + 'static>(
 ) -> Mounted<<View<V> as leptos::tachys::view::Render>::State> {
     style_overlays();
     let host: HtmlElement = document().create_element("div").unwrap().unchecked_into();
-    document().body().unwrap().append_child(&host).unwrap();
+    // At the top, so that what a test uses is in view however much the runner has printed below.
+    document()
+        .body()
+        .unwrap()
+        .prepend_with_node_1(&host)
+        .unwrap();
+    window().scroll_to_with_x_and_y(0.0, 0.0);
     let handle = mount_to(host.clone(), move || render().into_view());
     settle().await;
     Mounted {
