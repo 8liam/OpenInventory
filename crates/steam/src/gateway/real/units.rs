@@ -102,7 +102,6 @@ impl GcTask {
             return Ok(None);
         }
         let items: Items = if unit.item_count > 0 {
-            drop(self.load_contents(unit).await?);
             self.load_contents(unit).await?.into()
         } else {
             Vec::new().into()

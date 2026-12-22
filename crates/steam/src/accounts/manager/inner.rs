@@ -114,9 +114,7 @@ impl Inner {
         let saved = session.clone();
         let ((), accounts) = self
             .change_accounts(move |store| {
-                if saved.steam_id.is_empty() {
-                    file.save(&saved).map_err(StoreError::new)?;
-                }
+                file.save(&saved).map_err(StoreError::new)?;
                 store.add_account(&saved.steam_id)
             })
             .await?;

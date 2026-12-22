@@ -158,8 +158,7 @@ async fn add_to_watchlist(app: &Arc<App>, body: &Value) -> Result<StatusCode, Ap
             currency: scope.currency,
             marketplace: scope.marketplace.as_str().to_owned(),
         });
-        app.db
-            .add_watchlist_entry(&name, added_price.as_ref().filter(|_| name.is_empty()))?;
+        app.db.add_watchlist_entry(&name, added_price.as_ref())?;
         Ok(DONE)
     })
     .await?
