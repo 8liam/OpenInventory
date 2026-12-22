@@ -126,7 +126,7 @@ fn a_unit_gets_another_name(cx: &mut TestAppContext) {
     screen.click("Rename storage unit: Cases & capsules");
     // The pencil is not the card.
     screen.shows(&[PLAY_SKINS, "Storage unit name"]);
-    screen.press("cmd-a ctrl-a");
+    screen.press("secondary-a");
     screen.type_text("  Boxes ");
     screen.host.answers.set(Answers::Held);
     screen.press("enter");

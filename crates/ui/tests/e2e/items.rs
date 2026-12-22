@@ -14,7 +14,7 @@ const DRAGON_LORE: &str = "Souvenir AWP | Dragon Lore (Factory New)";
 /// The item with a reel of its own.
 const WITH_REEL: &str = "41000000546";
 const NOTES: &str = "SELECT note FROM item_notes WHERE item_id = '41000000217'";
-const SELECT_ALL: &str = "cmd-a ctrl-a";
+const SELECT_ALL: &str = "secondary-a";
 
 fn open(cx: &mut TestAppContext) -> Running {
     let mut app = Running::start(World::viewing("main", MAIN), cx);
