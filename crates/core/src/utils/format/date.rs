@@ -1,17 +1,37 @@
-//! `Intl.DateTimeFormat("en-US")` for the two shapes the app shows. The browser knows the zone, so
+//! `Intl.DateTimeFormat("en-US")` for the shapes the app shows. The browser knows the zone, so
 //! the caller passes the offset in force at that timestamp: minutes east of UTC, which is
 //! `-date.getTimezoneOffset()` in JavaScript.
 
-use super::config::{DAY_MS, HOUR_MS, MINUTE_MS, MONTHS};
+use super::config::{DAY_MS, HOUR_MS, MINUTE_MS, MONTHS, SECOND_MS};
 
 const HOURS_PER_HALF_DAY: i64 = 12;
 
 struct LocalDate {
     year: i64,
-    month: &'static str,
+    month_index: usize,
     day: i64,
     hour: i64,
     minute: i64,
+    second: i64,
+}
+
+impl LocalDate {
+    fn month(&self) -> &'static str {
+        MONTHS.get(self.month_index).copied().unwrap_or_default()
+    }
+
+    /// The hour on a clock face, and its half of the day.
+    fn clock_hour(&self) -> (i64, &'static str) {
+        let period = if self.hour < HOURS_PER_HALF_DAY {
+            "AM"
+        } else {
+            "PM"
+        };
+        match self.hour % HOURS_PER_HALF_DAY {
+            0 => (HOURS_PER_HALF_DAY, period),
+            hour => (hour, period),
+        }
+    }
 }
 
 /// Civil date from days since 1970-01-01 (Howard Hinnant's `civil_from_days`).
@@ -36,38 +56,33 @@ fn local_date(timestamp_ms: i64, utc_offset_minutes: i32) -> LocalDate {
     let time = local.rem_euclid(DAY_MS);
     LocalDate {
         year,
-        month: MONTHS.get(month_index).copied().unwrap_or_default(),
+        month_index,
         day,
         hour: time / HOUR_MS,
         minute: time % HOUR_MS / MINUTE_MS,
+        second: time % MINUTE_MS / SECOND_MS,
     }
 }
 
 /// "Nov 15, 2023".
 pub fn format_date(timestamp_ms: i64, utc_offset_minutes: i32) -> String {
-    let LocalDate {
-        year, month, day, ..
-    } = local_date(timestamp_ms, utc_offset_minutes);
-    format!("{month} {day}, {year}")
+    let date = local_date(timestamp_ms, utc_offset_minutes);
+    format!("{} {}, {}", date.month(), date.day, date.year)
 }
 
 /// "Nov 15, 3:43 AM".
 pub fn format_date_time(timestamp_ms: i64, utc_offset_minutes: i32) -> String {
-    let LocalDate {
-        month,
-        day,
-        hour,
-        minute,
-        ..
-    } = local_date(timestamp_ms, utc_offset_minutes);
-    let period = if hour < HOURS_PER_HALF_DAY {
-        "AM"
-    } else {
-        "PM"
-    };
-    let hour = match hour % HOURS_PER_HALF_DAY {
-        0 => HOURS_PER_HALF_DAY,
-        hour => hour,
-    };
+    let date = local_date(timestamp_ms, utc_offset_minutes);
+    let (hour, period) = date.clock_hour();
+    let (month, day, minute) = (date.month(), date.day, date.minute);
     format!("{month} {day}, {hour}:{minute:02} {period}")
+}
+
+/// "11/15/2023, 3:43:20 AM", as `date.toLocaleString()` writes it.
+pub fn format_timestamp(timestamp_ms: i64, utc_offset_minutes: i32) -> String {
+    let date = local_date(timestamp_ms, utc_offset_minutes);
+    let (hour, period) = date.clock_hour();
+    let (month, day, year) = (date.month_index + 1, date.day, date.year);
+    let (minute, second) = (date.minute, date.second);
+    format!("{month}/{day}/{year}, {hour}:{minute:02}:{second:02} {period}")
 }

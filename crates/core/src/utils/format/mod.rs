@@ -19,7 +19,7 @@ pub use config::{
     COMPACT_FRACTION_DIGITS_DEFAULT, COMPACT_FRACTION_DIGITS_MAX, EMPTY_VALUE, JUST_NOW,
     JUST_NOW_MS, RELATIVE_TIME_REFRESH_MS,
 };
-pub use date::{format_date, format_date_time};
+pub use date::{format_date, format_date_time, format_timestamp};
 use decimal::Decimal;
 use number::{NumberText, Precision, Sign, compact, standard};
 
