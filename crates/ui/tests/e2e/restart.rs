@@ -1,6 +1,6 @@
 //! What the user chose and what the app collected are on the disk, and a new start finds them.
 
-use super::{MAIN, MAIN_TOTAL, Running, World};
+use super::{MAIN, MAIN_TOTAL, NO_HISTORY, Running, World};
 use gpui::{TestAppContext, point, px};
 use oi_core::accounts::config::{ALL_ACCOUNTS, SELECTED_ACCOUNT_STORAGE_KEY};
 use oi_core::settings::config::SETTINGS_STORAGE_KEY;
@@ -44,8 +44,16 @@ fn the_account_the_prices_the_label_and_the_history_survive_a_restart(cx: &mut T
     app.click("Label for Parity Main");
     app.click("Alt");
     app.click("Dashboard");
-    app.shows(&[CSFLOAT, "Alt · Connected", "Nov 23, 2025"]);
-    app.hides(&[MAIN_TOTAL]);
+    // The value history is kept for each currency and marketplace, as in the TypeScript server.
+    // These prices have none yet, and the first look at them writes down their first value.
+    app.shows(&[CSFLOAT, "Alt · Connected", NO_HISTORY]);
+    app.hides(&[MAIN_TOTAL, "Nov 23, 2025"]);
+    let others = "SELECT steam_id || ' ' || currency FROM value_snapshots WHERE currency != 'USD'";
+    assert_eq!(app.world.column(others), [format!("{MAIN} EUR:csfloat")]);
+    let kept = rows(&app.world);
+    let history: usize = before[0].parse().unwrap();
+    assert_eq!(kept[0], (history + 1).to_string());
+    assert_eq!(kept[1..], before[1..]);
 
     let choices = app.world.choices();
     assert_eq!(choices[SELECTED_ACCOUNT_STORAGE_KEY], MAIN);
@@ -62,11 +70,11 @@ fn the_account_the_prices_the_label_and_the_history_survive_a_restart(cx: &mut T
         "Account: Parity Main",
         CSFLOAT,
         "Alt · Connected",
-        "Nov 23, 2025",
+        NO_HISTORY,
     ]);
     app.hides(&[MAIN_TOTAL, "2 accounts · All connected"]);
     assert_eq!(app.world.column(labels), ["alt", "trade"]);
-    assert_eq!(rows(&app.world), before);
+    assert_eq!(rows(&app.world), kept);
     assert_eq!(app.world.choices(), choices);
     // The dashboard was asked about this account in these prices, and about nothing else.
     let asked = app.host.requests.borrow();

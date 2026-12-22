@@ -2,7 +2,7 @@
 //! afterwards.
 
 use super::world::APPROVE;
-use super::{LOGIN, MAIN, MAIN_TOTAL, Running, World};
+use super::{ITEM_FILES, LOGIN, MAIN, MAIN_TOTAL, Running, World};
 use gpui::TestAppContext;
 use oi_core::storage::config::{item_data, price_data};
 use std::collections::HashSet;
@@ -26,7 +26,7 @@ fn a_first_start_signs_in_with_the_code_and_shows_what_the_account_is_worth(
     assert_eq!(app.world.saved_logins(), [""; 0]);
     let files = app.world.web.asked(item_data::BASE_URL);
     let different: HashSet<_> = files.iter().collect();
-    assert_eq!(files.len(), item_data::FILES.len(), "{files:?}");
+    assert_eq!(files.len(), ITEM_FILES, "{files:?}");
     assert_eq!(different.len(), files.len(), "{files:?}");
     assert_eq!(app.world.steam.log(), [""; 0]);
 
@@ -70,13 +70,14 @@ fn the_account_is_still_signed_in_after_a_restart(cx: &mut TestAppContext) {
     app.shows(&[MAIN_TOTAL]);
 
     let mut app = app.restart(cx);
-    app.shows(&["Account: Parity Main", MAIN_TOTAL]);
-    app.hides(&[WELCOME, START]);
+    // One account has no chip that says whose page it is.
+    app.shows(&["Parity Main", MAIN_TOTAL]);
+    app.hides(&[WELCOME, START, "Account: Parity Main"]);
     // Nobody had to sign in again, and no item file was fetched a second time.
     assert_eq!(app.world.steam.asked("qr"), ["qr start"]);
     assert_eq!(app.host.posted_to(LOGIN), [""; 0]);
     let files = app.world.web.asked(item_data::BASE_URL);
-    assert_eq!(files.len(), item_data::FILES.len(), "{files:?}");
+    assert_eq!(files.len(), ITEM_FILES, "{files:?}");
 }
 
 #[gpui::test]

@@ -29,18 +29,20 @@ fn a_lost_connection_takes_the_numbers_away_until_steam_is_back(cx: &mut TestApp
 #[gpui::test]
 fn cs2_running_elsewhere_is_said_for_as_long_as_it_lasts(cx: &mut TestAppContext) {
     let mut app = Running::start(World::viewing("main", MAIN), cx);
-    app.hides(&[CS2_RUNNING_MESSAGE]);
+    // With two accounts signed in, the message says which one it is about.
+    let said = format!("Parity Main: {CS2_RUNNING_MESSAGE}");
+    app.hides(&[&said]);
     let running = Some(CS2_RUNNING_MESSAGE.to_owned());
     app.world
         .steam
         .trouble(MAIN, |trouble| trouble.sync_error = running);
     app.sync();
-    app.shows(&[CS2_RUNNING_MESSAGE]);
+    app.shows(&[&said, "Try again"]);
     app.world
         .steam
         .trouble(MAIN, |trouble| trouble.sync_error = None);
     app.sync();
-    app.hides(&[CS2_RUNNING_MESSAGE]);
+    app.hides(&[&said]);
     app.shows(&[MAIN_TOTAL]);
 }
 

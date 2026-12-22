@@ -1,10 +1,11 @@
 //! Data files that are damaged or half written when the app starts.
 
 use super::world::{CHOICES, DATABASE};
-use super::{MAIN, MAIN_TOTAL, Running, TRADE, TRADE_TOTAL, World};
+use super::{MAIN, MAIN_TOTAL, NO_HISTORY, Running, TRADE, TRADE_TOTAL, World};
 use gpui::TestAppContext;
 use oi_core::accounts::config::SELECTED_ACCOUNT_STORAGE_KEY;
 use oi_core::settings::config::SETTINGS_STORAGE_KEY;
+use oi_server::fixture::CLOCK_MS;
 
 #[gpui::test]
 fn a_half_written_login_leaves_the_other_account_working(cx: &mut TestAppContext) {
@@ -15,7 +16,8 @@ fn a_half_written_login_leaves_the_other_account_working(cx: &mut TestAppContext
     std::fs::write(&login, half).unwrap();
 
     let mut app = Running::start(world, cx);
-    app.shows(&["Account: A very long Steam persona name", TRADE_TOTAL]);
+    app.shows(&["A very long Steam persona name", TRADE_TOTAL]);
+    app.hides(&["Parity Main"]);
     let state = app.host.shown().unwrap();
     let signed_in: Vec<_> = state
         .accounts
@@ -37,7 +39,7 @@ fn damaged_choices_start_from_the_defaults_and_are_stored_again(cx: &mut TestApp
     )
     .unwrap();
     let mut app = Running::start(world, cx);
-    app.shows(&["Account: Parity Main", MAIN_TOTAL]);
+    app.shows(&["Parity Main", MAIN_TOTAL]);
     app.click("Settings");
     app.click("Dark");
     let choices = app.world.choices();
@@ -59,12 +61,13 @@ fn a_damaged_database_is_set_aside_and_the_accounts_are_still_signed_in(cx: &mut
 
     let mut app = Running::start(world, cx);
     app.shows(&["Account: Parity Main", MAIN_TOTAL]);
-    // The value history was in the old file. Nothing made one up.
+    // The value history was in the old file. The new one starts with what the account is worth
+    // now, written down when the dashboard was first asked for.
     app.hides(&["Nov 23, 2025"]);
-    assert_eq!(
-        app.world.column("SELECT count(*) FROM value_snapshots"),
-        ["0"]
-    );
+    app.shows(&[NO_HISTORY]);
+    let kept = "SELECT steam_id || ' ' || currency || ' ' || taken_at || ' ' || total_value FROM value_snapshots";
+    let now = format!("{MAIN} USD {CLOCK_MS} 244190.08");
+    assert_eq!(app.world.column(kept), [now]);
     let accounts = "SELECT steam_id FROM accounts ORDER BY steam_id";
     assert_eq!(app.world.column(accounts), [MAIN, TRADE]);
     assert_eq!(app.world.saved_logins(), [MAIN, TRADE]);

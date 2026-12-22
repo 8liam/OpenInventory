@@ -115,11 +115,12 @@ fn a_dropped_live_connection_keeps_the_numbers_and_comes_back_up_to_date(cx: &mu
         .steam
         .trouble(MAIN, |trouble| trouble.sync_error = running);
     app.settle();
-    app.hides(&[CS2_RUNNING_MESSAGE]);
+    let said = format!("Parity Main: {CS2_RUNNING_MESSAGE}");
+    app.hides(&[&said]);
     app.wait(Duration::from_mins(1));
     assert_eq!(app.host.streams_opened(), 2);
     app.sync();
-    app.shows(&[CS2_RUNNING_MESSAGE, MAIN_TOTAL]);
+    app.shows(&[&said, MAIN_TOTAL]);
     app.hides(&["Retry now", RECONNECTING]);
 }
 

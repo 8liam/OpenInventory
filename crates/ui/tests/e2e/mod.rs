@@ -21,6 +21,10 @@ mod world;
 use running::Running;
 use world::{ADDED, MAIN, TRADE, World};
 
+/// The item files, and the collections the catalog joins to them, as the TypeScript server does.
+const ITEM_FILES: usize = oi_core::storage::config::item_data::FILES.len() + 1;
+/// What stands in for the chart while an account has no value history in the prices in view.
+const NO_HISTORY: &str = "History builds up as OpenInventory records an hourly snapshot while it runs. Check back later.";
 const LOGIN: &str = "/api/accounts/login";
 const MAIN_TOTAL: &str = "$244,190.08";
 const TRADE_TOTAL: &str = "$6,618.66";

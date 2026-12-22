@@ -133,16 +133,16 @@ fn a_terminal_activated_elsewhere_is_not_activated_again(cx: &mut TestAppContext
     ask_to_activate(&mut app);
     block_on(app.world.steam.elsewhere(MAIN).activate_terminal(SEALED)).unwrap();
     app.click_only(CONFIRM);
+    app.settle();
     // The server refused, and Steam never heard of it.
+    app.shows(&[TITLE, "That Terminal is already active"]);
     assert_eq!(app.host.posted_to(ACTIVATE).len(), 1);
     assert_eq!(activations(&app), [""; 0]);
+    // Then the page hears. The Terminal is no sealed one any more, and its question goes with it,
+    // as in the React app, where the dialog belongs to the sealed Terminal's row.
     app.sync();
-    app.shows(&[TITLE, "That Terminal is already active", ACTIVE]);
-    app.hides(&[GENESIS_BUTTON]);
-    // The Terminal is gone from the sealed ones, so there is nothing left to try again.
-    app.click(CONFIRM);
-    app.click("Cancel");
-    app.hides(&[TITLE]);
+    app.hides(&[TITLE, CONFIRM, GENESIS_BUTTON]);
+    app.shows(&[ACTIVE]);
     assert_eq!(app.host.posted_to(ACTIVATE).len(), 1);
     assert_eq!(activations(&app), [""; 0]);
 }
