@@ -1,6 +1,9 @@
 //! Every state there is a picture of. The names are those of `scripts/parity/shots/states/`, which
 //! is how a picture finds its reference.
 
+mod cases;
+mod terminals;
+
 use crate::harness::{Answers, MAIN, Screen, TRADE};
 use gpui::{point, px};
 use oi_core::accounts::config::ALL_ACCOUNTS;
@@ -20,6 +23,8 @@ pub struct State {
     full: bool,
     /// What the page gets when it asks for its data.
     pub answers: Answers,
+    /// What to do before the page opens: choose the answers to some requests.
+    pub arrange: fn(&Screen),
     /// What to do once the page is there: click, hover, press a key.
     pub prepare: fn(&mut Screen),
 }
@@ -75,6 +80,7 @@ const SOLARIZED_LIGHT: Theme = Theme {
     palette: "solarized",
 };
 const BOTH: &[Theme] = &[LIGHT, DARK];
+const ALL_THEMES: &[Theme] = &[LIGHT, DARK, NORD_DARK, SOLARIZED_LIGHT];
 
 /// The main account's page as it opens. A state names what it does differently.
 const BASE: State = State {
@@ -86,13 +92,20 @@ const BASE: State = State {
     themes: BOTH,
     full: false,
     answers: Answers::FromServer,
+    arrange: |_| {},
     prepare: |_| {},
 };
 
-pub const STATES: [State; 11] = [
+/// Every state, page by page.
+pub fn states() -> impl Iterator<Item = &'static State> {
+    let pages = DASHBOARD.iter().chain(&cases::STATES);
+    pages.chain(&terminals::STATES)
+}
+
+static DASHBOARD: [State; 11] = [
     State {
         name: "dashboard",
-        themes: &[LIGHT, DARK, NORD_DARK, SOLARIZED_LIGHT],
+        themes: ALL_THEMES,
         ..BASE
     },
     State {
