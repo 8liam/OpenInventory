@@ -1,5 +1,7 @@
 use oi_core::accounts::config::{ALL_ACCOUNTS_ROUTES, UNGATED_ROUTES};
-use oi_core::copy::nav;
+use oi_core::copy::{
+    cases, dashboard, items, nav, settings, storage, terminal, tradeup, watchlist,
+};
 
 /// The pages, in the order of the navigation.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -61,6 +63,20 @@ impl Route {
             Self::TradeUp => nav::TRADEUP,
             Self::Watchlist => nav::WATCHLIST,
             Self::Settings => nav::SETTINGS,
+        }
+    }
+
+    /// The page's heading, which can be longer than its name in the navigation.
+    pub const fn title(self) -> &'static str {
+        match self {
+            Self::Dashboard => dashboard::TITLE,
+            Self::Items => items::TITLE,
+            Self::Storage => storage::TITLE,
+            Self::Cases => cases::TITLE,
+            Self::Terminals => terminal::PAGE_TITLE,
+            Self::TradeUp => tradeup::TITLE,
+            Self::Watchlist => watchlist::PAGE_TITLE,
+            Self::Settings => settings::TITLE,
         }
     }
 }

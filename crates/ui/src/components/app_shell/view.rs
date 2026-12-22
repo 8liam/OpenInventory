@@ -127,7 +127,7 @@ impl Shell {
                 .children(is_gated.then(|| partial_notice(&self.app, cx)).flatten())
                 .child(open.element());
         }
-        let page = page.child(page_title(route.label(), None, cx));
+        let page = page.child(page_title(route.title(), None, cx));
         if app.scope() == Some(Scope::All) && !route.shows_all_accounts() {
             return page.child(choose_account(route, &self.app, cx));
         }
