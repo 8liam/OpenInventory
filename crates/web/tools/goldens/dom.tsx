@@ -1,6 +1,6 @@
 // Records the DOM the React components render, for the Rust components to be compared with.
 // Run from the repository root, with its node_modules installed:
-//   node --import ./test/setup/register.ts crates/web/tools/goldens/dom.tsx
+//   TZ=Etc/GMT-10 node --import ./test/setup/register.ts crates/web/tools/goldens/dom.tsx
 import { mkdirSync, writeFileSync } from "node:fs";
 import { cleanup, render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -17,6 +17,11 @@ import { SELECT_CASES } from "./select.cases";
 import { TABLE_CASES } from "./data-table.cases";
 
 const OUT = "fixtures/golden/dom";
+/** UTC+10, the zone the browser tests run in. */
+const GOLDEN_UTC_OFFSET_MINUTES = -600;
+if (new Date().getTimezoneOffset() !== GOLDEN_UTC_OFFSET_MINUTES)
+  throw new Error("Record with TZ=Etc/GMT-10, or the dates differ from the browser tests");
+
 const GROUPS: Readonly<Record<string, GoldenCases>> = {
   primitives: PRIMITIVE_CASES,
   figures: FIGURE_CASES,
