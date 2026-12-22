@@ -33,6 +33,8 @@ pub struct TextField {
     error: Option<SharedString>,
     /// The length of the text, for the check that runs while the editor changes.
     length: Rc<Cell<usize>>,
+    /// The text as the page knows it.
+    known: SharedString,
     _watch: Subscription,
 }
 
@@ -47,6 +49,7 @@ impl TextField {
     ) -> Self {
         let text = text.into();
         let length = Rc::new(Cell::new(length(&text)));
+        let known = text.clone();
         let editor = cx.new(|cx| editor(&options, text, Rc::clone(&length), window, cx));
         Self {
             _watch: cx.subscribe_in(&editor, window, Self::on_edit),
@@ -55,6 +58,7 @@ impl TextField {
             disabled: false,
             error: None,
             length,
+            known,
         }
     }
 
@@ -76,6 +80,7 @@ impl TextField {
     ) {
         let text = text.into();
         self.length.set(length(&text));
+        self.known = text.clone();
         self.editor
             .update(cx, |editor, cx| editor.set_value(text, window, cx));
         cx.notify();
@@ -135,7 +140,9 @@ impl TextField {
                     // This comes back as another change, which then fits.
                     let fits = SharedString::from(fits.to_owned());
                     editor.update(cx, |editor, cx| editor.replace_all(fits, window, cx));
-                } else {
+                } else if text != self.known {
+                    // The editor also reports edits that leave the text as it was, such as Enter.
+                    self.known = text.clone();
                     cx.emit(TextFieldEvent::Changed(text));
                 }
             }
