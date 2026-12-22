@@ -44,13 +44,10 @@ impl<R: 'static> DataTable<R> {
                 .flex()
                 .flex_none()
                 .w(px(layout.selection_width))
-                .child(checkbox(
-                    "tick-all",
-                    self.all_ticked(),
-                    SELECT_ALL,
-                    toggle,
-                    cx,
-                ))
+                .child(
+                    checkbox("tick-all", self.all_ticked(), SELECT_ALL, toggle, cx)
+                        .debug_selector(|| format!("text:{SELECT_ALL}")),
+                )
         });
         let columns = layout.columns.iter().zip(&layout.widths);
         let headings: Vec<_> = columns

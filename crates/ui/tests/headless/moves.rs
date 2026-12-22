@@ -237,8 +237,9 @@ fn what_a_filter_hides_is_not_moved(cx: &mut TestAppContext) {
     screen.click(WELL_WORN);
     screen.click("Search items");
     screen.press("end");
-    screen.type_text(" factory");
-    screen.shows(&["1 selected"]);
+    screen.type_text(" (factory");
+    screen.shows(&["1 row", FACTORY_NEW, "1 selected"]);
+    screen.hides(&[WELL_WORN]);
     choose(&mut screen, "Play skins (13/1000)");
     screen.click("Confirm move");
     let body = &posted(&screen, TRANSFER)[0];

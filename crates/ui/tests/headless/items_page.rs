@@ -10,7 +10,8 @@ use oi_ui::platform::Host;
 use oi_ui::state::Route;
 use serde_json::{Value, json};
 
-const REDLINE: &str = "Redline (Field-Tested)";
+/// The one in the inventory, with the name its owner gave it.
+const REDLINE: &str = "Redline (Field-Tested) \u{201c}Line in the sand \u{1f7e5}\u{201d}";
 
 fn open(start: &Start<'_>, cx: &mut TestAppContext) -> Screen {
     let mut screen = Screen::open(start, cx);
@@ -60,8 +61,8 @@ fn the_filters_narrow_the_list_together_and_are_cleared_together(cx: &mut TestAp
 fn only_highlights_say_so_when_there_are_none(cx: &mut TestAppContext) {
     let mut screen = open(&Start::default(), cx);
     screen.click("Highlights only");
-    screen.hides(&["CS:GO Case Key"]);
-    screen.shows(&["Dragon Lore (Factory New)"]);
+    screen.shows(&["7 rows", "Case Hardened (Field-Tested)"]);
+    screen.hides(&["Titan (Holo) | Katowice 2014"]);
     screen.click("Search items");
     screen.type_text("no such item");
     screen.shows(&["No highlights match these filters"]);
@@ -124,7 +125,12 @@ fn the_files_have_what_the_filters_show(cx: &mut TestAppContext) {
 fn the_card_of_an_item_opens_the_game(cx: &mut TestAppContext) {
     let mut screen = search("Dragon Lore", cx);
     screen.click("Inspect: Souvenir AWP | Dragon Lore (Factory New)");
-    screen.shows(&["Paint seed", "Skin range", "Collections", "Inspect in game"]);
+    screen.shows(&[
+        "Paint seed 7 \u{b7} Paint index 344",
+        "Skin range 0.0000 to 0.7000",
+        "Collections",
+        "Inspect in game",
+    ]);
     screen.click("Inspect in game");
     let opened = screen.host.opened.borrow().clone();
     let prefix = "steam://run/730//+csgo_econ_action_preview%20";
@@ -146,7 +152,7 @@ fn a_reel_opens_in_the_browser(cx: &mut TestAppContext) {
     let inventory: Value = screen.host.fetch(&format!("{ITEMS}?account={MAIN}"));
     let mut items = inventory["items"].as_array().unwrap().iter();
     let item = items.find(|item| item["id"] == "41000000546").unwrap();
-    screen.click("Highlight");
+    screen.click("Play highlight");
     assert_eq!(
         *screen.host.opened.borrow(),
         [item["videoUrl"].as_str().unwrap()]
@@ -214,14 +220,17 @@ fn with_all_accounts_the_owner_can_be_picked(cx: &mut TestAppContext) {
 #[gpui::test]
 fn the_cards_start_in_the_order_of_the_settings(cx: &mut TestAppContext) {
     let start = Start {
-        settings: r#"{"defaultSort":"name"}"#,
+        settings: r#"{"defaultSort":"name-asc"}"#,
         ..Start::default()
     };
     let mut screen = open(&start, cx);
     let stored = screen.host.read_stored(SETTINGS_STORAGE_KEY);
-    assert!(stored.is_some_and(|stored| stored.contains("name")));
+    assert!(stored.is_some_and(|stored| stored.contains("name-asc")));
     screen.click("Grid");
-    screen.shows(&["Name \u{2191}"]);
+    screen.shows(&["A\u{2013}Z"]);
+    // The table has its own order, whatever the setting says.
+    screen.click("List");
+    screen.hides(&["A\u{2013}Z"]);
 }
 
 #[gpui::test]
