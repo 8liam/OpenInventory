@@ -6,7 +6,7 @@ mod golden;
 mod mount;
 mod query;
 
-pub use actions::{click, fire, hover, press, type_text};
+pub use actions::{click, fire, hover, hover_at, press, type_text};
 pub use golden::Golden;
 pub use mount::{mount, settle, sleep, until};
 pub use query::{all, button, exists, find, focused, maybe, named, shows_text, text_of};

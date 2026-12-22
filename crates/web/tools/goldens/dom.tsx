@@ -5,7 +5,9 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { cleanup, render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { act } from "react";
-import type { GoldenCases } from "./cases.types";
+import { renderToStaticMarkup } from "react-dom/server";
+import type { GoldenCase, GoldenCases } from "./cases.types";
+import { FIGURE_CASES } from "./figures.cases";
 import { PRIMITIVE_CASES } from "./primitives.cases";
 import { SELECT_CASES } from "./select.cases";
 import { TABLE_CASES } from "./data-table.cases";
@@ -13,6 +15,7 @@ import { TABLE_CASES } from "./data-table.cases";
 const OUT = "fixtures/golden/dom";
 const GROUPS: Readonly<Record<string, GoldenCases>> = {
   primitives: PRIMITIVE_CASES,
+  figures: FIGURE_CASES,
   select: SELECT_CASES,
   "data-table": TABLE_CASES,
 };
@@ -20,14 +23,27 @@ const GROUPS: Readonly<Record<string, GoldenCases>> = {
 mkdirSync(OUT, { recursive: true });
 for (const [group, cases] of Object.entries(GROUPS)) {
   const recorded: Record<string, string> = {};
-  for (const [name, { ui, act: steps }] of Object.entries(cases)) {
-    const { container } = render(ui);
-    await steps?.(userEvent.setup({ document }), container);
-    await act(async () => {});
-    recorded[name] = container.innerHTML;
-    cleanup();
-  }
+  for (const [name, golden] of Object.entries(cases)) recorded[name] = numberIds(await record(golden));
   writeFileSync(`${OUT}/${group}.json`, `${JSON.stringify(recorded, null, 2)}\n`);
   console.log(`${group}: ${Object.keys(recorded).length} cases`);
 }
 process.exit(0);
+
+async function record({ ui, act: steps, server }: GoldenCase): Promise<string> {
+  if (server) return renderToStaticMarkup(ui);
+  const { container } = render(ui);
+  await steps?.(userEvent.setup({ document }), container);
+  await act(async () => {});
+  const html = container.innerHTML;
+  cleanup();
+  return html;
+}
+
+/** Counts `useId` ids from zero in every case, so adding a case leaves the others as they were. */
+function numberIds(html: string): string {
+  const ids: string[] = [];
+  return html.replace(/_r_\w+?_/g, (id) => {
+    if (!ids.includes(id)) ids.push(id);
+    return `_r_${ids.indexOf(id)}_`;
+  });
+}

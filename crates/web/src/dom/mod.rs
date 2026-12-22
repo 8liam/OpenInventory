@@ -2,6 +2,7 @@
 //! stops when dropped, and `until_cleanup` ties it to the reactive owner that created it.
 
 mod attr;
+mod clock;
 mod focus;
 mod guard;
 mod id;
@@ -15,7 +16,8 @@ mod scroll_area;
 mod timer;
 mod viewport;
 
-pub use attr::{aria, percent, px};
+pub use attr::{aria, number, percent, px};
+pub use clock::{local_date, local_date_time, now_ms};
 pub use focus::{focus, focus_without_scroll, restore_lost_focus, root_element};
 pub use guard::Guard;
 pub use id::{Id, use_id};

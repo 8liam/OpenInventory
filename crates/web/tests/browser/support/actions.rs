@@ -60,6 +60,16 @@ pub async fn hover(target: &Element, over: bool) {
     settle().await;
 }
 
+/// Moves the pointer over `target`, `offset` px from its left edge.
+pub async fn hover_at(target: &Element, offset: f64) {
+    let options = PointerEventInit::new();
+    options.set_bubbles(true);
+    options.set_client_x((target.get_bounding_client_rect().left() + offset) as i32);
+    let event = PointerEvent::new_with_event_init_dict("pointermove", &options).unwrap();
+    target.dispatch_event(&event).unwrap();
+    settle().await;
+}
+
 /// Sends a plain bubbling event, such as `transitionend`.
 pub async fn fire(target: &Element, kind: &str) {
     let options = EventInit::new();
