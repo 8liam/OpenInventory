@@ -40,6 +40,7 @@ fn open(route: Route, window: (f32, f32), cx: &mut TestAppContext) -> Screen {
 
 /// What a test finds a list by.
 struct List {
+    /// The first row whose name no other item has. Of several, a test finds the one drawn last.
     first: String,
     last: String,
     footer: String,
@@ -57,15 +58,17 @@ impl List {
         let footer = counts.rfind(|count| screen.find(count).is_some()).unwrap();
         let end = screen.at(&footer).top();
         let mut rows: Vec<_> = names
-            .into_iter()
-            .filter_map(|name| Some((screen.find(&name)?.top(), name)))
+            .iter()
+            .filter_map(|name| Some((screen.find(name)?.top(), name)))
             .filter(|(top, _)| *top < end)
             .collect();
         rows.sort_by_key(|(top, _)| *top);
         screen.resize(window);
+        let is_only = |name: &String| names.iter().filter(|other| *other == name).count() == 1;
+        let mut only = rows.iter().filter(|(_, name)| is_only(name));
         Self {
-            first: rows.first().unwrap().1.clone(),
-            last: rows.pop().unwrap().1,
+            first: only.next().unwrap().1.clone(),
+            last: rows.last().unwrap().1.clone(),
             footer,
         }
     }
@@ -221,11 +224,12 @@ fn end_brings_the_footer(view: ItemViewMode, cx: &mut TestAppContext) {
     let description = screen.at(items::DESCRIPTION).center();
     wheel(&mut screen, description, down.into());
     // By its place: other rows may say the same words.
-    let (header, below) = match view {
-        ItemViewMode::List => ("Select all rows", px(70.0)),
-        ItemViewMode::Grid => ("Select all", px(100.0)),
+    let (header, across, below) = match view {
+        ItemViewMode::List => ("Select all rows", px(200.0), px(70.0)),
+        // Between two cards there is nothing to press.
+        ItemViewMode::Grid => ("Select all", px(100.0), px(100.0)),
     };
-    let first = point(px(200.0), screen.at(header).center().y + below);
+    let first = point(across, screen.at(header).center().y + below);
     let (end, footer) = (page_end(&mut screen), screen.at(&list.footer));
     assert!(
         first.y < end && footer.top() > end,
@@ -233,6 +237,7 @@ fn end_brings_the_footer(view: ItemViewMode, cx: &mut TestAppContext) {
     );
     // The press ticks it too, and the bar for a move pushes the list down. Space unticks it.
     screen.click_at(first);
+    screen.shows(&["1 selected"]);
     screen.press("space");
     screen.wait(Duration::from_secs(1));
     screen.hides(&["1 selected"]);
@@ -278,7 +283,8 @@ fn a_unit_the_column_brings_into_view_leaves_the_page_still(cx: &mut TestAppCont
         }
         assert_eq!(screen.at(storage::DESCRIPTION), page);
         assert!(screen.at(UNIT).top() > end, "it is in view without a Tab");
-        screen.press("tab");
+        // Not `press` here either: the page has to draw what it scrolled to.
+        screen.cx.simulate_keystrokes("tab");
         if screen.at(UNIT).bottom() <= end {
             break;
         }
