@@ -7,7 +7,11 @@
 //!
 //! `<state>.<width>.<theme>.png` is the app's. `compared/` has the reference, the app and what
 //! differs in one picture, and `report.md` says how much. `--names` lists the states and stops.
-//! `parts/` has the shared parts by themselves. To add a state, add it to `states.rs`.
+//! `parts/` has the shared parts by themselves, and `lists/` the item lists, which are compared with
+//! that part of the reference. To add a state, add it to `states.rs`.
+//!
+//! `--measure` takes no pictures. It says how long sorting, filtering and drawing long lists take;
+//! build it with `--release` for that.
 
 #![expect(
     clippy::unwrap_used,
@@ -19,12 +23,15 @@ mod compare;
 #[allow(dead_code, reason = "the headless tests use the rest")]
 #[path = "../../tests/support/mod.rs"]
 mod harness;
+mod lists;
+mod measure;
 mod options;
 mod parts;
 mod report;
 mod states;
 mod studio;
 
+use lists::LISTS;
 use options::Options;
 use parts::part_shots;
 use report::Report;
@@ -39,7 +46,13 @@ const PARTS: &str = "parts";
 fn main() -> Result<(), Box<dyn Error>> {
     let options = Options::parse(std::env::args().skip(1))?;
     if options.names {
-        println!("{}", STATES.map(|state| state.name).join(","));
+        let lists = LISTS.iter().map(|list| list.name);
+        let names: Vec<_> = STATES.iter().map(|state| state.name).chain(lists).collect();
+        println!("{}", names.join(","));
+        return Ok(());
+    }
+    if options.measure {
+        measure::run(&Studio::new(options.fonts()?)?);
         return Ok(());
     }
     let shots: Vec<_> = STATES
@@ -47,7 +60,11 @@ fn main() -> Result<(), Box<dyn Error>> {
         .filter(|state| options.wants(state.name))
         .flat_map(|state| state.shots())
         .collect();
-    if shots.is_empty() && !options.wants(PARTS) {
+    let lists: Vec<_> = LISTS
+        .iter()
+        .filter(|list| options.wants(list.name))
+        .collect();
+    if shots.is_empty() && lists.is_empty() && !options.wants(PARTS) {
         return Err("no state has that name".into());
     }
     create_dir_all(&options.out)?;
@@ -58,7 +75,16 @@ fn main() -> Result<(), Box<dyn Error>> {
         println!("{name}");
         let picture = studio.shoot(shot)?;
         picture.save(options.out.join(format!("{name}.png")))?;
-        report.add(name, &picture)?;
+        report.add(name, &picture, None)?;
+    }
+    let folder = options.out.join("lists");
+    create_dir_all(&folder)?;
+    for shot in lists.into_iter().flat_map(|list| list.shots()) {
+        let name = shot.name();
+        println!("{name}");
+        let picture = shot.shoot(&studio)?;
+        picture.save(folder.join(format!("{name}.png")))?;
+        report.add(name, &picture, Some(shot.part()))?;
     }
     if options.wants(PARTS) {
         let folder = options.out.join(PARTS);
