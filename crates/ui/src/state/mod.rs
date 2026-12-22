@@ -9,10 +9,12 @@ mod refresh;
 mod remote;
 mod route;
 mod schedule;
+mod terminals;
 
 pub use accounts::Scope;
 pub use actions::{AccountAction, ActionState};
-pub use app_state::{AppState, StaleLoad};
+pub use app_state::{AppState, StaleLoad, post};
 pub use refresh::RefreshAccounts;
 pub use remote::{Remote, RemoteData};
 pub use route::Route;
+pub use terminals::{Offer, activate_terminal, ask_for_offer};

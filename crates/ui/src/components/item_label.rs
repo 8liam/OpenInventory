@@ -2,9 +2,10 @@ use super::item_thumb::{ItemThumb, ThumbSize};
 use super::spaced_text::spaced_truncated;
 use super::text::{named, text};
 use crate::theme::colors;
+use crate::viewport::Viewport;
 use gpui::{
-    AnyElement, App, Div, FontWeight, HighlightStyle, Hsla, Pixels, SharedString, StyledText, div,
-    prelude::*, px,
+    AnyElement, App, Div, FontWeight, HighlightStyle, Hsla, Pixels, SharedString, StyledText,
+    Window, div, prelude::*, px,
 };
 
 const NAME_SEPARATOR: &str = " | ";
@@ -23,6 +24,17 @@ pub enum NameFit {
     Double,
     /// As many lines as it takes.
     Wrap,
+}
+
+impl NameFit {
+    /// One line, or two on a phone.
+    pub fn responsive(window: &Window) -> Self {
+        if Viewport::of(window).is_medium_up() {
+            Self::Single
+        } else {
+            Self::Double
+        }
+    }
 }
 
 /// What a label shows of an item.

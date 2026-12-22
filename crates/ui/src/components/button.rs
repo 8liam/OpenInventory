@@ -136,11 +136,22 @@ pub fn destructive_button(
         .text_color(gpui::white())
 }
 
-/// A toggle chip: filled with a tick when active, an outline otherwise. The tick keeps the state
-/// readable without colour.
+/// A toggle chip with its label.
 pub fn pill(
     id: impl Into<ElementId>,
     label: &'static str,
+    active: bool,
+    disabled: bool,
+    cx: &App,
+) -> Stateful<Div> {
+    pill_frame(id, label, active, disabled, cx).child(super::text::text(label))
+}
+
+/// A toggle chip: filled with a tick when active, an outline otherwise. The tick keeps the state
+/// readable without colour. The words after it are the caller's.
+pub fn pill_frame(
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
     active: bool,
     disabled: bool,
     cx: &App,
@@ -179,7 +190,6 @@ pub fn pill(
                 dim_or_hover(pill, disabled, colors.muted)
             }
         })
-        .child(super::text::text(label))
 }
 
 fn dim_or_hover(button: Stateful<Div>, disabled: bool, hover: Hsla) -> Stateful<Div> {

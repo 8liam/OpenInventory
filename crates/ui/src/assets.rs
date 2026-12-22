@@ -24,6 +24,8 @@ drawings! {
     CHECK = "icons/check.svg";
     CHECK_BOLD = "icons/check-bold.svg";
     CIRCLE_X = "icons/circle-x.svg";
+    /// The triangle before what can be opened.
+    CLOSED = "icons/triangle-right-solid.svg";
     CLOUD_OFF = "icons/cloud-off.svg";
     DASHBOARD = "icons/layout-dashboard-light.svg";
     DOWN = "icons/chevron-down-bold.svg";
@@ -38,6 +40,8 @@ drawings! {
     LOGO = "logo.svg";
     MINUS_BOLD = "icons/minus-bold.svg";
     NOTE = "icons/notebook-pen.svg";
+    /// The triangle before what is open.
+    OPEN = "icons/triangle-down-solid.svg";
     PACKAGE = "icons/package-light.svg";
     PACKAGE_OPEN = "icons/package-open-light.svg";
     PLAY = "icons/play.svg";

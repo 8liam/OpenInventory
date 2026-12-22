@@ -4,4 +4,5 @@ mod bars;
 mod config;
 mod view;
 
+pub use config::HEIGHT;
 pub use view::MonthlyBars;
