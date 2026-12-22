@@ -63,7 +63,7 @@ impl OfferPanel {
 
     fn ask(
         &self,
-        offer: Offer,
+        offer: Offer<'_>,
         cx: &App,
     ) -> LocalFuture<Result<TerminalOfferResponse, RequestError>> {
         let prices = self.app.read(cx).settings().price_query();
@@ -245,7 +245,7 @@ async fn ask_for_next(
     let answer = panel.update(cx, |panel, cx| {
         let is_the_one = now.offers.first().is_some_and(|offer| offer.id == shown);
         if is_the_one {
-            return Some(panel.ask(Offer::Next, cx));
+            return Some(panel.ask(Offer::Next { seen: shown }, cx));
         }
         panel.show(now);
         None

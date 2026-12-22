@@ -11,4 +11,5 @@ mod golden;
 mod replay;
 mod security;
 mod shutdown;
+mod terminals;
 mod test_server;
