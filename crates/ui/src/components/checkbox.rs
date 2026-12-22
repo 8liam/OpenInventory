@@ -1,7 +1,7 @@
 use super::button::focus_ring;
 use super::icon::icon;
 use crate::assets::icons;
-use crate::theme::colors;
+use crate::theme::{BoxColors, Theme, colors};
 use gpui::{
     App, Div, ElementId, Role, SharedString, Stateful, Toggled, Window, div, prelude::*, px,
 };
@@ -59,7 +59,7 @@ pub fn checkbox(
                 .border_color(colors.accent_ink)
                 .bg(colors.accent_ink)
                 .child(icon(mark, MARK_SIZE, colors.background)),
-            None => element.border_color(colors.control).bg(colors.background),
+            None => painted(element, cx.global::<Theme>().unticked_box()),
         })
         .on_click(move |_, window, cx| {
             // A row that holds the box may have a click of its own.
@@ -67,4 +67,43 @@ pub fn checkbox(
             on_toggle(&next, window, cx);
         });
     focus_ring(element, colors)
+}
+
+/// The look of an unticked box that cannot be ticked.
+pub fn disabled(tick_box: Stateful<Div>, cx: &App) -> Stateful<Div> {
+    painted(tick_box, cx.global::<Theme>().disabled_box()).cursor_not_allowed()
+}
+
+fn painted(tick_box: Stateful<Div>, colors: BoxColors) -> Stateful<Div> {
+    tick_box.border_color(colors.border).bg(colors.fill)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use gpui::{Fill, Hsla, TestAppContext, rgb};
+    use oi_core::theme::{PaletteId, ResolvedScheme};
+
+    /// The colours are the ones in React's pictures.
+    #[gpui::test]
+    fn an_unticked_box_has_the_greys_of_the_browser_in_every_palette(cx: &mut TestAppContext) {
+        for palette in PaletteId::ALL {
+            for (scheme, fill, border, disabled_fill) in [
+                (ResolvedScheme::Light, 0xff_ff_ff, 0x76_76_76, 0xf8_f8_f8),
+                (ResolvedScheme::Dark, 0x3b_3b_3b, 0x85_85_85, 0x39_39_39),
+            ] {
+                cx.update(|cx| {
+                    cx.set_global(Theme::new(palette, scheme));
+                    let mut tick_box = checkbox("box", Checked::No, "Box", |_, _, _| {}, cx);
+                    let style = tick_box.style();
+                    let color = |hex| Hsla::from(rgb(hex));
+                    assert_eq!(style.background, Some(Fill::from(color(fill))));
+                    assert_eq!(style.border_color, Some(color(border)));
+                    let mut tick_box = disabled(tick_box, cx);
+                    let fill = tick_box.style().background.clone();
+                    assert_eq!(fill, Some(Fill::from(color(disabled_fill))));
+                });
+            }
+        }
+    }
 }

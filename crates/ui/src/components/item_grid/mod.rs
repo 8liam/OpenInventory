@@ -3,7 +3,7 @@
 mod columns;
 pub mod config;
 mod header;
-mod rows;
+pub(super) mod rows;
 mod view;
 
 pub use view::ItemGrid;

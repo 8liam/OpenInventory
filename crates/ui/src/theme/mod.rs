@@ -10,8 +10,9 @@ pub use type_scale::{TypeScale, figure_features, tabular_features};
 pub use color::mix;
 use color::{ColorContext, parse_css_color};
 use config::{
-    BLACK, BORDER_STRONG_SHARE, EMPTY_SLOT_SHARE, HOVER_SHARE, LIGHT_BORDER_STRONG, NEUTRAL_THUMB,
-    SELECTION_SHARE, THUMB_BASE_SHARE, THUMB_LINE_SHARE, WEAR_FILL_SHARES,
+    BLACK, BORDER_STRONG_SHARE, BOX_BORDER, BOX_FILL, DISABLED_BOX_BORDER_SHARE, DISABLED_BOX_FILL,
+    EMPTY_SLOT_SHARE, HOVER_SHARE, LIGHT_BORDER_STRONG, NEUTRAL_THUMB, SELECTION_SHARE,
+    THUMB_BASE_SHARE, THUMB_LINE_SHARE, WEAR_FILL_SHARES,
 };
 use gpui::{App, Global, Hsla, Rgba};
 use oi_core::theme::{PaletteId, ResolvedScheme, data_color, theme_properties};
@@ -57,6 +58,13 @@ pub struct ThumbColors {
     pub lines: Hsla,
     /// The 2px key along the bottom edge, for an item with a rarity.
     pub rarity: Option<Hsla>,
+}
+
+/// What an unticked box is painted with.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct BoxColors {
+    pub fill: Hsla,
+    pub border: Hsla,
 }
 
 pub struct Theme {
@@ -165,6 +173,23 @@ impl Theme {
             self.colors.foreground.opacity(EMPTY_SLOT_SHARE)
         } else {
             self.colors.border
+        }
+    }
+
+    pub fn unticked_box(&self) -> BoxColors {
+        let side = usize::from(self.is_dark());
+        BoxColors {
+            fill: BOX_FILL[side].into(),
+            border: BOX_BORDER[side].into(),
+        }
+    }
+
+    /// An unticked box that cannot be ticked.
+    pub fn disabled_box(&self) -> BoxColors {
+        let side = usize::from(self.is_dark());
+        BoxColors {
+            fill: DISABLED_BOX_FILL[side].into(),
+            border: Hsla::from(BOX_BORDER[side]).opacity(DISABLED_BOX_BORDER_SHARE[side]),
         }
     }
 

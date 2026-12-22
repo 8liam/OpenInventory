@@ -176,7 +176,8 @@ impl Columns {
     }
 }
 
-fn text_width(content: &str, size: Pixels, features: FontFeatures, window: &Window) -> f32 {
+/// How wide `content` is on one line of the interface font.
+pub fn text_width(content: &str, size: Pixels, features: FontFeatures, window: &Window) -> f32 {
     let run = TextRun {
         len: content.len(),
         font: Font {

@@ -48,6 +48,11 @@ impl RadioGroup {
         }
     }
 
+    /// Whether the keyboard is on the choice at `index`.
+    pub fn has_keyboard(&self, index: usize, window: &Window) -> bool {
+        self.handles[index].is_focused(window) && window.last_input_was_keyboard()
+    }
+
     /// Makes `choice` the one at `index`.
     pub fn choice(&self, choice: Stateful<Div>, index: usize, cx: &App) -> Stateful<Div> {
         let focus = self.handles[index].clone().tab_index(0);

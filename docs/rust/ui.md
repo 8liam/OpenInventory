@@ -1,9 +1,8 @@
 # The GPUI app
 
 `crates/ui` (`oi-ui`) is the desktop app. So far it has the frame (sidebar, header and tabs of a
-narrow window, account switcher, banners, dialogs), the Dashboard, Items, Storage with its organiser,
-Cases, Terminals, the Watchlist, the Settings and the sign-in. The other pages have a place in the shell
-and say that they are not ported.
+narrow window, account switcher, banners, dialogs), every page of the React app, and the sign-in: the
+Dashboard, Items, Storage with its organiser, Cases, Terminals, Trade-up, the Watchlist and the Settings.
 
 ## Why plain GPUI, and one library
 
@@ -67,8 +66,8 @@ The steps, in the order that keeps the app running:
    [the shared parts](#shared-parts): some exist here, others are still to be written.
 2. Look for the logic in `crates/core` before writing any. Types, sorting, filters, number formats and
    every word on the page (`oi_core::copy`) are ported already.
-3. Fill in `src/pages/<page>.rs`. It has the page's entity already, with a `new(app, window, cx)` that the
-   shell calls and a `render` that says the page is not ported. Start with the skeleton of the page.
+3. Write the page's entity in `src/pages/<page>.rs`, with a `new(app, window, cx)` that the shell calls.
+   Start with the skeleton of the page.
 4. Add its states to the pictures, compare, and write the headless tests.
 
 `Page` in `components/app_shell/page.rs` has a variant for each route. The shell makes a new page when the
@@ -129,6 +128,8 @@ let watches = [
 fetch: at once for a new path, a little later for a new revision, not at all while the window is
 hidden. It caches, tries again after a dropped connection, and reports old data to the stale banner.
 Call `sync` once in `new` too, because `observe` says nothing about the present.
+While another path of the same account loads, the old data stays. `Remote::new(..).without_previous()`
+shows the skeleton instead, for data the user can act on, like the contracts of the EV finder.
 
 Draw from `remote.read(cx).data(cx)`: `Loading` is the skeleton, `Error` is `load_error` with
 `Remote::retry`, `Ready` is the page. The shell makes a new page for another account, so a page never
@@ -332,7 +333,7 @@ Written, in `src/components/`:
 | `radio_group`: `RadioGroup` | The keys and roles of a radio group, for choices that look like something else: `Segmented` and the pickers of the settings |
 | `settings_section`: `settings_section`, `settings_rows`, `settings_row`, `select_box` | A titled section of the settings, and a card of rows with a control each |
 | `svg_picture`: `SvgPicture` | A drawing in its own colours that is made while the app runs, like the QR code. `icon` is for drawings of one colour that the app ships |
-| `checkbox`: `checkbox`, `Checked` | The box alone, also half ticked. The words beside it are the caller's |
+| `checkbox`: `checkbox`, `Checked`, `disabled` | The box alone, also half ticked. Unticked it has the greys of the browser, not of the palette. The words beside it are the caller's |
 | `chip`: `Chip`, `chip_row` | Small labels, one that can be pressed, one with a cross |
 | `tooltip`: `Tooltip` | The name of a picture, for the pointer and the keyboard |
 | `dialog`: `open_dialog`, `close_dialog`, `lock_dialog`, `confirm_danger`, `confirm_danger_for` | Dialogs. The last one belongs to a part of the page and closes when that part goes |
@@ -368,6 +369,9 @@ Written, in `src/components/`:
 | `monthly_bars`: `MonthlyBars` | Columns per month |
 | `terminal_activate`: `TerminalActivate`, `confirm_activation` | Activates a sealed Terminal after a question. Items can open the same question |
 | `reveal`: `Reveal` | A part of the page that grows in and out |
+| `item_search`: `item_search`, `search_field`, `needle` | A search above a list, with a button that ends it |
+| `rarity_picker`: `rarity_picker` | The circles of Trade-up that choose a weapon rarity |
+| `tradeup_inputs`, `tradeup_summary`, `tradeup_outcomes`, `tradeup_finder_controls`, `tradeup_finder_results` | The parts of the Trade-up page. The odds and the contracts are the server's |
 | `scrollbar`: `scrollbar` | The bar beside a long list, which GPUI does not draw |
 | `stale_banner`, `partial_notice`, `sync_error`, `account_status`, `connection_problem`, `status_dot` | The state of the server and the accounts. The shell shows them, so a page does not |
 
@@ -464,6 +468,8 @@ fn the_breakdown_changes_with_its_tab(cx: &mut TestAppContext) {
 - `screen.host.script` does the same for one path. A `Rule` gives an answer of the test's own, holds
   requests until `let_go` or `host.let_through`, or lets the server act and loses its answer. `requests_to(path)` lists the
   whole path and the body of what was sent there. Anything that spends something is tested with these.
+  `abandoned(path)` counts the held requests that nobody waits for any more, so a test sees that
+  something was cancelled.
 - `screen.wait(duration)` moves the clock. Nothing waits for real time.
 - A row that a `uniform_list` has not drawn does not exist for a test. Scroll first, or open a taller
   window.
