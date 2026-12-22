@@ -126,7 +126,7 @@ fn another_account_gets_a_page_of_its_own(cx: &mut TestAppContext) {
     screen.hides(&["Sticker"]);
     screen.app(|app, cx| app.select_account(TRADE, cx));
     screen.hides(&[MAIN_TOTAL, "Factory New"]);
-    screen.shows(&["Account: Parity Trade", TRADE_TOTAL]);
+    screen.shows(&["Account: A very long Steam persona name", TRADE_TOTAL]);
     screen.click("Wear");
     screen.app(|app, cx| app.select_account(crate::harness::MAIN, cx));
     screen.shows(&[MAIN_TOTAL, "Sticker"]);

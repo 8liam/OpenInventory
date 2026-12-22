@@ -67,7 +67,8 @@ fn tab_closes_a_list_and_goes_on_from_its_trigger(cx: &mut TestAppContext) {
     // The next stop is the other select.
     stage.press("down");
     stage.shows(&["Kilowatt"]);
-    stage.press("shift-tab shift-tab down");
+    // Backwards it goes on from the trigger as well, so one press is enough.
+    stage.press("shift-tab down");
     stage.hides(&["Kilowatt"]);
     stage.shows(&LIST);
 }

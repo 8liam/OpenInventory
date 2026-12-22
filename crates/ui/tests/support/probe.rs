@@ -11,9 +11,10 @@ pub struct Probe {
 
 impl Probe {
     pub fn new(window: AnyWindowHandle, cx: &TestAppContext) -> Self {
-        Self {
-            cx: VisualTestContext::from_window(window, cx),
-        }
+        let mut cx = VisualTestContext::from_window(window, cx);
+        // GPUI tells nobody about the focus in a window that is not the active one.
+        cx.update(|window, _| window.activate_window());
+        Self { cx }
     }
 
     /// Lets everything that can run finish, and draws the outcome.
