@@ -48,3 +48,42 @@ both. `oi-web` depends on `oi-core` only.
 - A test has to be able to fail. Break the code once and watch it go red before you trust it.
 - No tests that only assert a constant equals itself, that a mock returns what it was told to, or
   that something renders without checking what.
+
+## Parity checks
+
+`scripts/parity/` runs a server on a fixed fixture and compares its answers and its pages with
+those recorded from the TypeScript app. Only `scripts/parity/node/` and `fixture-*.ts` import the
+app; everything else keeps working once the TypeScript is gone.
+
+```sh
+node scripts/parity/api.ts --check --server "<command>"
+node scripts/parity/shots.ts --out .cache/parity/rust --server "<command>" --web-dir <dir>
+node scripts/parity/compare.ts <reference> .cache/parity/rust
+```
+
+The reference pictures are too big for git. They are kept outside it, or recorded again from this
+commit with `shots.ts --out <dir>` after a `vp build`. Their DOM dumps are in
+`fixtures/golden/dom`; compare against those with `--dom-only`.
+
+**What the server under test has to do.** Besides the usual `OPENINVENTORY_*` it gets:
+
+| Variable             | Meaning                                                                     |
+| -------------------- | --------------------------------------------------------------------------- |
+| `PARITY_CLOCK_MS`    | The time, always. 1794994200000, which is 2026-11-18T09:30:00Z. Timers run. |
+| `PARITY_FIXTURE_DIR` | `fixtures/parity`. Feeds and catalog files are read from it, not fetched.   |
+| `PARITY_SCENARIO`    | A key of `scenarios.json`. Picks the accounts and their state.              |
+
+The data directory is ready when the server starts: `node scripts/parity/fixture.ts <scenario>
+<dir>` builds one from `schema.sql`, `seed.sql`, `catalog/` and `price-books/`.
+
+**The fixture gateway** replaces Steam. `gateway.json` has each account's items, units and Terminal
+offers, and `scenarios.json` says how each account starts; its fields are described in
+`fixture.types.ts`, and `node/gateway.ts` is the reference implementation:
+
+- An account starts connected at revision 1. A `lazy` one is idle until `ensureConnected`.
+- Every change adds one to the revision and notifies once, before the call returns.
+- A transfer is checked like the real one (against the unit's `itemCount`), then stays running at 0.
+  Cancelling finishes it, dismissing makes it idle.
+- Activating a Terminal sets its expiry to seven days from now. The next offer advances the list
+  and sets the points remaining. Reconnecting fails with `reconnectError` when there is one.
+- `getWebCookies` always fails, so a history sync ends in an error.
