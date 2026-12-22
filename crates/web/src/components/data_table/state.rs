@@ -53,6 +53,53 @@ fn sort_key<R>(
     keyed.find_map(|column| column.sort_value.clone().filter(|_| column.id == id))
 }
 
+/// A column's sort key and the direction, compared by which key it is.
+struct ColumnOrder<R>(SortKey<R>, SortDirection);
+
+impl<R> PartialEq for ColumnOrder<R> {
+    fn eq(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.0, &other.0) && self.1 == other.1
+    }
+}
+
+/// The places of the last full sort by `by`. It keeps the rows it ranked: they are told apart by
+/// address, and that of a dropped row could be given to a new one.
+pub struct LastSort<By, R> {
+    by: By,
+    ranks: Ranks<usize>,
+    ranked: Vec<Arc<R>>,
+}
+
+/// `sort_all(by, rows)`, without sorting again while the list only gets narrower.
+pub fn sort_kept<By, R>(
+    last: StoredValue<Option<LastSort<By, R>>>,
+    by: By,
+    rows: &[Arc<R>],
+    sort_all: impl FnOnce(&By, &[Arc<R>]) -> Vec<Arc<R>>,
+) -> Vec<Arc<R>>
+where
+    By: PartialEq + Send + Sync + 'static,
+    R: Send + Sync + 'static,
+{
+    let kept = last.try_update_value(Option::take).flatten();
+    let kept = kept.filter(|last| last.by == by);
+    let (mut ranks, mut ranked) = kept.map_or_else(
+        || (Ranks::new(), Vec::new()),
+        |last| (last.ranks, last.ranked),
+    );
+    let sorted = cached_sort(
+        rows,
+        &mut ranks,
+        |row| Arc::as_ptr(row).addr(),
+        |rows| {
+            ranked = sort_all(&by, rows);
+            ranked.clone()
+        },
+    );
+    last.set_value(Some(LastSort { by, ranks, ranked }));
+    sorted
+}
+
 pub fn use_table_sort<R: Send + Sync + 'static>(
     rows: Signal<Vec<Arc<R>>>,
     columns: Signal<Vec<DataTableColumn<R>>>,
@@ -84,31 +131,21 @@ pub fn use_table_sort<R: Send + Sync + 'static>(
     // A sort this layout can't show (its column hid) gives way to the default until it can.
     let active = Memo::new(move |_| chosen.get().filter(shows).or(initial));
 
-    // One set of ranks per key and direction, from the last full sort.
-    let sorter = StoredValue::new(None::<(SortKey<R>, SortDirection, Ranks<usize>)>);
+    let sorter = StoredValue::new(None);
     let ordered = Memo::new(move |_| {
         let rows = rows.get();
-        let sort = active.get().and_then(|sort| {
+        let by = active.get().and_then(|sort| {
             let columns = columns.read();
             let key = compact
                 .with_value(|compact| sort_key(sort.column_id, &columns, compact.as_ref()))?;
-            Some((key, sort.direction))
+            Some(ColumnOrder(key, sort.direction))
         });
-        let Some((key, direction)) = sort else {
+        let Some(by) = by else {
             return Rows(Arc::new(rows));
         };
-        let kept = sorter.try_update_value(Option::take).flatten();
-        let mut ranks = kept
-            .filter(|(old, order, _)| Arc::ptr_eq(old, &key) && *order == direction)
-            .map_or_else(Ranks::new, |(_, _, ranks)| ranks);
-        let sorted = cached_sort(
-            &rows,
-            &mut ranks,
-            |row| Arc::as_ptr(row).addr(),
-            |rows| sort_rows(rows, &key, direction),
-        );
-        sorter.set_value(Some((key, direction, ranks)));
-        Rows(Arc::new(sorted))
+        Rows(Arc::new(sort_kept(sorter, by, &rows, |by, rows| {
+            sort_rows(rows, &by.0, by.1)
+        })))
     });
     TableSort {
         chosen,

@@ -15,8 +15,7 @@ pub use config::{
     KEY_PAGE_UP, KEY_PREVIOUS, SELECT_ALL_LABEL, SELECT_ROW_LABEL,
 };
 pub use skeleton::{DataTableSkeleton, SkeletonColumn, SkeletonCompact};
-pub use sort::{Ranks, cached_sort};
-pub use state::sort_rows;
+pub use state::{sort_kept, sort_rows};
 pub use types::{
     Align, DataTableColumn, DataTableCompact, DataTableSelection, SortDirection, SortKey,
     SortOption, SortState, SortValue, Track,

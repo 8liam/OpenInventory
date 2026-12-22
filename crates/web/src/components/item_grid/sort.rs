@@ -1,6 +1,4 @@
-use crate::components::data_table::{
-    Ranks, SortDirection, SortKey, SortValue, cached_sort, sort_rows,
-};
+use crate::components::data_table::{SortDirection, SortKey, SortValue, sort_kept, sort_rows};
 use crate::signals::row_memo;
 use crate::stores::float_threshold;
 use leptos::prelude::*;
@@ -33,23 +31,12 @@ fn sort_items(items: &[Arc<ListedItem>], sort: ItemSortId) -> Items {
     }
 }
 
-/// The items in the order of `sort`. The places of the last full sort are kept, so a search that
-/// narrows the list never sorts again.
+/// The items in the order of `sort`.
 pub fn use_sorted_items(items: Signal<Items>, sort: Signal<ItemSortId>) -> Memo<Items> {
-    let kept = StoredValue::new(None::<(ItemSortId, Ranks<usize>)>);
+    let last = StoredValue::new(None);
     row_memo(move |_| {
-        let sort = sort.get();
-        let ranks = kept.try_update_value(Option::take).flatten();
-        let mut ranks = ranks
-            .filter(|(kept_for, _)| *kept_for == sort)
-            .map_or_else(Ranks::new, |(_, ranks)| ranks);
-        let sorted = cached_sort(
-            &items.read(),
-            &mut ranks,
-            |item| Arc::as_ptr(item).addr(),
-            |items| sort_items(items, sort),
-        );
-        kept.set_value(Some((sort, ranks)));
-        sorted
+        sort_kept(last, sort.get(), &items.read(), |sort, items| {
+            sort_items(items, *sort)
+        })
     })
 }
