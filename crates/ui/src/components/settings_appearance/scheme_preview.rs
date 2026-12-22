@@ -45,9 +45,9 @@ fn sidebar(colors: &Colors) -> Div {
             let ink = colors.muted_foreground;
             (ink.opacity(NAV_ICON), ink.opacity(NAV_LABEL))
         };
+        // In a low preview the rows give way, so that the account stays in it.
         div()
             .flex()
-            .flex_none()
             .h(px(14.0))
             .items_center()
             .gap(px(4.0))
@@ -114,6 +114,8 @@ fn item(colors: &Colors) -> Div {
         .min_h(px(0.0))
         .rounded(px(4.0))
         .bg(colors.muted_foreground.opacity(TINT));
+    // As the rows of the sidebar, these get lower with the preview.
+    let words = |height, part, color| part_line(height, part, color).flex_shrink(1.0);
     surface(colors, px(6.0))
         .flex()
         .flex_1()
@@ -122,10 +124,10 @@ fn item(colors: &Colors) -> Div {
         .gap(px(4.0))
         .p(px(4.0))
         .child(picture)
-        .child(part_line(4.0, 1.0 / 3.0, muted))
-        .child(part_line(6.0, 0.75, text))
-        .child(part_line(8.0, 0.5, text))
-        .child(part_line(8.0, 0.4, muted).rounded(px(4.0)))
+        .child(words(4.0, 1.0 / 3.0, muted))
+        .child(words(6.0, 0.75, text))
+        .child(words(8.0, 0.5, text))
+        .child(words(8.0, 0.4, muted).rounded(px(4.0)))
 }
 
 fn page(colors: &Colors) -> Div {
