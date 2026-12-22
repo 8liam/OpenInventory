@@ -15,6 +15,8 @@ pub struct Item {
     pub inside: Option<u64>,
     pub expires: Option<u32>,
     pub points: Option<u32>,
+    /// The paint index and the float of a skin.
+    pub paint: Option<(u16, f32)>,
 }
 
 pub fn unit(id: u64, name: &str) -> Item {
@@ -66,6 +68,10 @@ pub fn encode(item: &Item, count: u32) -> Vec<u8> {
     }
     attributes.extend(item.expires.map(|time| attribute(183, time)));
     attributes.extend(item.points.map(|points| attribute(169, points)));
+    if let Some((index, wear)) = item.paint {
+        attributes.push(attribute(6, f32::from(index).to_bits()));
+        attributes.push(attribute(8, wear.to_bits()));
+    }
     let message = CSOEconItem {
         id: Some(item.id),
         def_index: Some(item.def_index),
