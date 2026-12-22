@@ -27,3 +27,4 @@ mod settings;
 mod sign_in;
 mod states;
 mod table;
+mod trade_up;

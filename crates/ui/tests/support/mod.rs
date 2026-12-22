@@ -6,6 +6,7 @@ mod host;
 pub mod lists;
 mod placeholder;
 mod probe;
+pub mod script;
 mod stage;
 #[path = "../../src/components/test_items.rs"]
 pub mod test_items;
