@@ -6,6 +6,7 @@ use gpui::{point, px};
 use oi_core::accounts::config::ALL_ACCOUNTS;
 use oi_core::settings::tabs_config::SettingsTab;
 use oi_ui::state::Route;
+use std::time::Duration;
 
 const ADDED: &str = "76561198000000003";
 
@@ -21,6 +22,8 @@ pub struct State {
     full: bool,
     /// What the page gets when it asks for its data.
     pub answers: Answers,
+    /// The display currency and the marketplace.
+    prices: (&'static str, &'static str),
     /// What to do once the page is there: click, hover, press a key.
     pub prepare: fn(&mut Screen),
 }
@@ -88,12 +91,19 @@ const BASE: State = State {
     themes: BOTH,
     full: false,
     answers: Answers::FromServer,
+    prices: ("USD", "buff163"),
     prepare: |_| {},
 };
 
 /// A category of the settings, before anything is done to it.
 const SETTINGS: State = State {
     route: Route::Settings,
+    widths: ENDS,
+    ..BASE
+};
+
+const WATCHLIST: State = State {
+    route: Route::Watchlist,
     widths: ENDS,
     ..BASE
 };
@@ -107,6 +117,13 @@ const SIGN_IN: State = State {
 
 fn open_settings(screen: &mut Screen, tab: SettingsTab) {
     screen.app(|app, cx| app.open_settings(tab, cx));
+}
+
+/// Types into the search of the watchlist and waits for what it finds.
+fn search_market(screen: &mut Screen, words: &str) {
+    screen.click("Search market items");
+    screen.type_text(words);
+    screen.wait(Duration::from_secs(1));
 }
 
 /// Opens a select in a category of the settings.
@@ -128,7 +145,7 @@ fn add_account_code(screen: &mut Screen) {
     screen.show(&state);
 }
 
-pub const STATES: [State; 35] = [
+pub const STATES: [State; 42] = [
     State {
         name: "dashboard",
         themes: ALL_THEMES,
@@ -301,6 +318,45 @@ pub const STATES: [State; 35] = [
         ..SETTINGS
     },
     State {
+        name: "watchlist",
+        widths: EVERY_WIDTH,
+        themes: ALL_THEMES,
+        ..WATCHLIST
+    },
+    State {
+        name: "watchlist-euro",
+        widths: EVERY_WIDTH,
+        prices: ("EUR", "csfloat"),
+        ..WATCHLIST
+    },
+    State {
+        name: "watchlist-search",
+        prepare: |screen| search_market(screen, "karambit"),
+        ..WATCHLIST
+    },
+    State {
+        name: "watchlist-search-empty",
+        prepare: |screen| search_market(screen, "no such item"),
+        ..WATCHLIST
+    },
+    State {
+        name: "watchlist-sorted",
+        widths: &[WIDE],
+        prepare: |screen| screen.click("Change since added"),
+        ..WATCHLIST
+    },
+    State {
+        name: "empty-watchlist",
+        scenario: "empty",
+        account: ADDED,
+        ..WATCHLIST
+    },
+    State {
+        name: "loading-watchlist",
+        answers: Answers::Never,
+        ..WATCHLIST
+    },
+    State {
         name: "sign-in",
         ..SIGN_IN
     },
@@ -396,9 +452,10 @@ impl Shot<'_> {
 
     /// What the app has stored: the reference's settings in this theme.
     pub fn settings(&self) -> String {
+        let (currency, marketplace) = self.state.prices;
         serde_json::json!({
-            "currency": "USD",
-            "marketplace": "buff163",
+            "currency": currency,
+            "marketplace": marketplace,
             "defaultSort": "price",
             "floatThreshold": "3",
             "colorScheme": self.theme.scheme,
