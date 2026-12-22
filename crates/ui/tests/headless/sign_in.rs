@@ -205,6 +205,18 @@ fn an_added_account_is_announced_and_can_be_viewed(cx: &mut TestAppContext) {
     assert_eq!(scope, ADDED);
 }
 
+/// The answer to the start can take longer than the sign-in itself.
+#[gpui::test]
+fn a_finished_sign_in_is_not_called_off(cx: &mut TestAppContext) {
+    let mut screen = dialog("main", cx);
+    screen.host.answers.set(Answers::Held);
+    screen.click(START);
+    finish(&mut screen, 1, TRADE, false);
+    screen.hides(&[DIALOG]);
+    screen.shows(&["Signed in to A very long Steam persona name again."]);
+    assert_eq!(cancels(&screen), 0);
+}
+
 /// The account in view needs no button that leads to it.
 #[gpui::test]
 fn an_account_signed_in_again_has_the_page_back(cx: &mut TestAppContext) {
