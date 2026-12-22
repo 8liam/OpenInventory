@@ -10,7 +10,9 @@ the tree as the reference until the Rust app matches it, then it is deleted in o
 2. Nothing on the user's disk or in their browser changes shape. The SQLite schema, the session
    files, the environment variables, the localStorage keys and the HTTP and SSE JSON stay
    byte-compatible. A user swaps the binary and keeps their data.
-3. The rendered DOM stays the same: tags, order, classes, ARIA, text. `index.css` is reused.
+3. The app looks and behaves the same: layout, spacing, colours, text, keyboard and focus order.
+   The UI draws itself, so there is no DOM to compare and text is not pixel-identical. Judge it
+   against the recorded pictures of the TypeScript app, in both themes and at all three widths.
 4. Comments that explain why travel with the code.
 5. When code replaces a specialist library, credit its authors: a line in the module's doc comment,
    a row in `CREDITS.md` and the library's licence in `licenses/`. Installers and the Docker image
@@ -23,11 +25,23 @@ the tree as the reference until the Rust app matches it, then it is deleted in o
 | `oi-core`   | `src/lib/**` types, config and pure logic, `data/`    | Builds for native and wasm. No I/O, no clock, no browser.         |
 | `oi-steam`  | `server/steam/`, `server/accounts/qr-login.ts`        | Own websocket client (`steam-vent` hides the raw EResult and has no QR sign-in), its protobuf types. Gateway trait plus real gateway. |
 | `oi-server` | the rest of `server/`                                 | axum, rusqlite (bundled). Library plus the `openinventory` binary.|
-| `oi-web`    | `src/routes`, `src/components`, browser parts of lib  | Leptos, client-side rendering, built by Trunk.                    |
-| desktop     | `electron/`                                           | Tauri 2, runs `oi-server` in process.                             |
+| `oi-ui`     | `src/routes`, `src/components`, `electron/`           | GPUI. One set of views for the desktop app and the browser.       |
+| `oi-web`    |                                                       | The first attempt, in Leptos. Deleted once `oi-ui` covers it.     |
 
 `oi-core` depends on no other crate here. `oi-steam` depends on `oi-core`. `oi-server` depends on
-both. `oi-web` depends on `oi-core` only.
+both. `oi-ui` depends on `oi-core`, and on `oi-server` only in the desktop build.
+
+## The UI
+
+`oi-ui` is one GPUI app with two targets. On the desktop it draws natively and runs `oi-server` in
+the same process. In the browser, which is also what the Docker image serves, it is WebAssembly
+drawing to a canvas, and it needs WebGPU or WebGL2. Both talk to the server through the same HTTP
+and SSE API, so a view never knows which one it is in. What differs (storage, opening links,
+downloads, the clock) sits behind one small platform module.
+
+This replaces an earlier plan of Leptos in the browser and Tauri on the desktop. `docs/rust/web.md`
+describes that Leptos code. Its state logic is worth reading while porting a page; its components
+are not reused.
 
 ## Conventions
 
@@ -64,9 +78,10 @@ node scripts/parity/shots.ts --out .cache/parity/rust --server "<command>" --web
 node scripts/parity/compare.ts <reference> .cache/parity/rust
 ```
 
-The reference pictures are too big for git. They are kept outside it, or recorded again from this
-commit with `shots.ts --out <dir>` after a `vp build`. Their DOM dumps are in
-`fixtures/golden/dom`; compare against those with `--dom-only`.
+The reference pictures are too big for git. The parity workflow keeps them as the artifacts
+`shots-a` and `shots-b`, and they can be recorded again from any commit that still has the
+TypeScript with `shots.ts --out <dir>` after a `vp build`. `compare.ts` also compares DOM dumps.
+That part applies to the TypeScript app only, since `oi-ui` has no DOM.
 
 **What the server under test has to do.** Besides the usual `OPENINVENTORY_*` it gets:
 
