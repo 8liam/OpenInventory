@@ -1,12 +1,15 @@
 //! What the component tests share: mounting, finding elements as a user would, acting on them,
-//! and comparing the DOM with what React rendered.
+//! answering for the server, and comparing the DOM with what React rendered.
 
 mod actions;
+mod fake_api;
+pub mod fixtures;
 mod golden;
 mod mount;
 mod query;
 
 pub use actions::{click, fire, hover, hover_at, press, type_text};
+pub use fake_api::{FakeApi, Gate, Reply};
 pub use golden::Golden;
-pub use mount::{Mounted, mount, settle, sleep, until};
+pub use mount::{Mounted, go_to, mount, mount_at, settle, sleep, until};
 pub use query::{all, button, exists, find, focused, maybe, named, shows_text, text_of};
