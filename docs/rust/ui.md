@@ -42,7 +42,7 @@ On Linux it needs the development files of fontconfig, Wayland, xkbcommon-x11 an
 The app runs the server in its own process, on a free loopback port, and opens the same database and
 saved logins as the standalone server. Do not run both on one data folder.
 
-Which folder that is, and what happens around the pages, is in [desktop.md](desktop.md): the Electron app's
+Which folder that is, and what happens around the pages, is in [desktop-shell.md](desktop-shell.md): the Electron app's
 data and settings, a second start, failures, the menu.
 
 ## Where things are
