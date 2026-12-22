@@ -1,0 +1,153 @@
+use super::placeholder::placeholder;
+use futures::channel::mpsc::{UnboundedSender, unbounded};
+use futures::executor::block_on;
+use gpui::{App, RenderImage};
+use oi_core::storage::config::storage_api;
+use oi_core::storage::types::{AppSnapshot, AuthStatus};
+use oi_server::fixture::CLOCK_MS;
+use oi_ui::platform::{
+    Download, EventFeed, Host, LocalFuture, PictureError, PictureSource, Request, RequestError,
+    StreamEvent,
+};
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+use std::sync::Arc;
+use std::thread::sleep;
+use std::time::{Duration, Instant};
+
+const PATIENCE: Duration = Duration::from_secs(20);
+
+/// What a request gets instead of the server's answer.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Answers {
+    FromServer,
+    Never,
+    Failure,
+}
+
+/// The desktop's host with a fixed time in UTC. GPUI's test scheduler accepts work from its own
+/// thread only, so answers are waited for on the spot, and the live connection is the test's to
+/// drive.
+pub struct TestHost {
+    server: Rc<dyn Host>,
+    stream: RefCell<Option<UnboundedSender<StreamEvent>>>,
+    streams_opened: Cell<usize>,
+    pub answers: Cell<Answers>,
+    pub posted: RefCell<Vec<Request>>,
+    pub saved: RefCell<Vec<Download>>,
+}
+
+impl TestHost {
+    pub(super) fn new(server: Rc<dyn Host>) -> Self {
+        Self {
+            server,
+            stream: RefCell::default(),
+            streams_opened: Cell::default(),
+            answers: Cell::new(Answers::FromServer),
+            posted: RefCell::default(),
+            saved: RefCell::default(),
+        }
+    }
+
+    fn send(&self, event: StreamEvent) {
+        let stream = self.stream.borrow();
+        stream.as_ref().unwrap().unbounded_send(event).unwrap();
+    }
+
+    pub fn streams_opened(&self) -> usize {
+        self.streams_opened.get()
+    }
+
+    pub fn drop_stream(&self) {
+        self.send(StreamEvent::Dropped);
+    }
+
+    pub fn send_text(&self, text: &str) {
+        self.send(StreamEvent::Message(text.to_owned()));
+    }
+
+    pub fn state(&self) -> AppSnapshot {
+        let request = Request {
+            path: storage_api::STATE.to_owned(),
+            body: None,
+        };
+        serde_json::from_str(&block_on(self.server.request(request)).unwrap()).unwrap()
+    }
+
+    pub fn send_state(&self, state: &AppSnapshot) {
+        self.send_text(&serde_json::to_string(state).unwrap());
+    }
+
+    /// The accounts connect in the background once the server runs.
+    pub(super) fn settled_state(&self) -> AppSnapshot {
+        let deadline = Instant::now() + PATIENCE;
+        loop {
+            let state = self.state();
+            let mut accounts = state.accounts.iter();
+            if accounts.all(|account| account.snapshot.auth.status() == AuthStatus::Ready) {
+                return state;
+            }
+            assert!(Instant::now() < deadline, "an account never connected");
+            sleep(Duration::from_millis(20));
+        }
+    }
+}
+
+impl Host for TestHost {
+    fn now_ms(&self) -> i64 {
+        CLOCK_MS
+    }
+
+    fn utc_offset_minutes(&self, _: i64) -> i32 {
+        0
+    }
+
+    fn year_start(&self, _: i64) -> i64 {
+        // 2026-01-01, the year of the fixture's clock.
+        1_767_225_600_000
+    }
+
+    fn read_stored(&self, key: &str) -> Option<String> {
+        self.server.read_stored(key)
+    }
+
+    fn write_stored(&self, key: &str, value: &str) {
+        self.server.write_stored(key, value);
+    }
+
+    fn request(&self, request: Request) -> LocalFuture<Result<String, RequestError>> {
+        if request.body.is_some() {
+            self.posted.borrow_mut().push(request.clone());
+        }
+        match self.answers.get() {
+            Answers::Never => Box::pin(std::future::pending()),
+            Answers::Failure => Box::pin(std::future::ready(Err(RequestError::refused(
+                500,
+                r#"{"error":"The price list is unreadable"}"#,
+            )))),
+            Answers::FromServer => {
+                let answer = block_on(self.server.request(request));
+                Box::pin(std::future::ready(answer))
+            }
+        }
+    }
+
+    fn events(&self, _: &str) -> EventFeed {
+        let (sender, events) = unbounded();
+        self.stream.replace(Some(sender));
+        self.streams_opened.set(self.streams_opened.get() + 1);
+        EventFeed::new(events, ())
+    }
+
+    fn picture(
+        &self,
+        source: PictureSource,
+    ) -> LocalFuture<Result<Arc<RenderImage>, PictureError>> {
+        let picture = source.render(&placeholder(&source.url).into());
+        Box::pin(std::future::ready(Ok(picture)))
+    }
+
+    fn save(&self, download: Download, _: &mut App) {
+        self.saved.borrow_mut().push(download);
+    }
+}

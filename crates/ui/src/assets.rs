@@ -1,0 +1,62 @@
+//! The drawings that are part of the app: icons, the logo and the thumbnail pattern.
+
+use gpui::{AssetSource, Result, SharedString};
+use std::borrow::Cow;
+
+/// Declares each drawing's path and embeds its file under it.
+macro_rules! drawings {
+    ($($(#[$doc:meta])* $name:ident = $file:literal;)+) => {
+        /// The paths to give to `icon`.
+        pub mod icons {
+            $($(#[$doc])* pub const $name: &str = $file;)+
+        }
+
+        const DRAWINGS: &[(&str, &[u8])] =
+            &[$(($file, include_bytes!(concat!("../assets/", $file)))),+];
+    };
+}
+
+drawings! {
+    ACCOUNTS = "icons/arrow-left-right.svg";
+    BOXES = "icons/boxes-light.svg";
+    CHECK = "icons/check.svg";
+    CHECK_BOLD = "icons/check-bold.svg";
+    CIRCLE_X = "icons/circle-x.svg";
+    CLOUD_OFF = "icons/cloud-off.svg";
+    DASHBOARD = "icons/layout-dashboard-light.svg";
+    DOWN = "icons/chevron-down-bold.svg";
+    DOWNLOAD = "icons/download.svg";
+    EYE = "icons/eye-light.svg";
+    IMAGE_OFF = "icons/image-off.svg";
+    LAPTOP = "icons/laptop-light.svg";
+    LOGO = "logo.svg";
+    PACKAGE = "icons/package-light.svg";
+    PACKAGE_OPEN = "icons/package-open-light.svg";
+    PLUS = "icons/plus.svg";
+    REFRESH = "icons/refresh-cw.svg";
+    SETTINGS = "icons/settings-light.svg";
+    /// The contour lines behind an item's picture.
+    TOPOGRAPHY = "item-thumb-topo.svg";
+    TRADE = "icons/arrow-left-right-light.svg";
+    UNPLUG = "icons/unplug.svg";
+    UP = "icons/chevron-up-bold.svg";
+    USER = "icons/user-round.svg";
+    WARNING = "icons/triangle-alert.svg";
+}
+
+pub struct Assets;
+
+impl AssetSource for Assets {
+    fn load(&self, path: &str) -> Result<Option<Cow<'static, [u8]>>> {
+        let drawing = DRAWINGS.iter().find(|(name, _)| *name == path);
+        Ok(drawing.map(|(_, bytes)| Cow::Borrowed(*bytes)))
+    }
+
+    fn list(&self, path: &str) -> Result<Vec<SharedString>> {
+        let names = DRAWINGS.iter().map(|(name, _)| *name);
+        Ok(names
+            .filter(|name| name.starts_with(path))
+            .map(SharedString::new_static)
+            .collect())
+    }
+}

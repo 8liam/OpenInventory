@@ -8,7 +8,7 @@ use url::{Url, form_urlencoded};
 
 use super::config::history_api;
 use super::types::{HistoryCursor, HistoryPage};
-use crate::http::{Fetch, FetchError, FetchRequest};
+use crate::http::{Fetch, FetchError, FetchRequest, Redirects};
 
 const SECONDS_PER_MINUTE: i32 = 60;
 
@@ -102,6 +102,7 @@ pub(super) async fn fetch_history_page(
                 ("accept", "application/json".to_owned()),
             ],
             timeout: history_api::REQUEST_TIMEOUT,
+            redirects: Redirects::Follow,
         })
         .await?;
     if response.status == history_api::TOO_MANY_REQUESTS {

@@ -25,23 +25,21 @@ the tree as the reference until the Rust app matches it, then it is deleted in o
 | `oi-core`   | `src/lib/**` types, config and pure logic, `data/`    | Builds for native and wasm. No I/O, no clock, no browser.         |
 | `oi-steam`  | `server/steam/`, `server/accounts/qr-login.ts`        | Own websocket client (`steam-vent` hides the raw EResult and has no QR sign-in), its protobuf types. Gateway trait plus real gateway. |
 | `oi-server` | the rest of `server/`                                 | axum, rusqlite (bundled). Library plus the `openinventory` binary.|
-| `oi-ui`     | `src/routes`, `src/components`, `electron/`           | GPUI. One set of views for the desktop app and the browser.       |
+| `oi-ui`     | `src/routes`, `src/components`, `electron/`           | GPUI. The desktop app. Runs `oi-server` in the same process.      |
 | `oi-web`    |                                                       | The first attempt, in Leptos. Deleted once `oi-ui` covers it.     |
 
 `oi-core` depends on no other crate here. `oi-steam` depends on `oi-core`. `oi-server` depends on
-both. `oi-ui` depends on `oi-core`, and on `oi-server` only in the desktop build.
+both. `oi-ui` depends on `oi-core` and `oi-server`.
 
 ## The UI
 
-`oi-ui` is one GPUI app with two targets. On the desktop it draws natively and runs `oi-server` in
-the same process. In the browser, which is also what the Docker image serves, it is WebAssembly
-drawing to a canvas, and it needs WebGPU or WebGL2. Both talk to the server through the same HTTP
-and SSE API, so a view never knows which one it is in. What differs (storage, opening links,
-downloads, the clock) sits behind one small platform module.
+The Rust app is a desktop app only: macOS, Windows and Linux. There is no browser version. `oi-ui`
+draws with GPUI and runs `oi-server` in the same process. The views talk to it over loopback,
+through the same HTTP and SSE API the TypeScript app has, so the recorded answers test both.
+[ui.md](ui.md) has the patterns.
 
-This replaces an earlier plan of Leptos in the browser and Tauri on the desktop. `docs/rust/web.md`
-describes that Leptos code. Its state logic is worth reading while porting a page; its components
-are not reused.
+An earlier plan had Leptos in the browser. `docs/rust/web.md` describes that code. Its state logic
+is worth reading while porting a page; its components are not reused.
 
 ## Conventions
 
@@ -74,14 +72,17 @@ app; everything else keeps working once the TypeScript is gone.
 
 ```sh
 node scripts/parity/api.ts --check --server "<command>"
-node scripts/parity/shots.ts --out .cache/parity/rust --server "<command>" --web-dir <dir>
-node scripts/parity/compare.ts <reference> .cache/parity/rust
+cargo run -p oi-ui --features fixture --example pictures -- --out <dir> --references <reference>
 ```
 
-The reference pictures are too big for git. The parity workflow keeps them as the artifacts
-`shots-a` and `shots-b`, and they can be recorded again from any commit that still has the
-TypeScript with `shots.ts --out <dir>` after a `vp build`. `compare.ts` also compares DOM dumps.
-That part applies to the TypeScript app only, since `oi-ui` has no DOM.
+The first compares the server's answers. The second draws every ported state of the desktop app and
+puts it next to the React app's picture; [ui.md](ui.md#pictures) says how to add a state. CI runs both.
+
+The reference pictures are too big for git. `node scripts/parity/shots.ts --out <reference>` takes
+them after a `vp build`, from any commit that still has the TypeScript. The `ui-pictures` job in
+`rust.yml` does that for the states it needs and caches them until the React app or the fixture
+changes. The parity workflow keeps a set of every state as the artifacts `shots-a` and `shots-b`, and
+`scripts/parity/compare.ts` compares two such sets, DOM included.
 
 **What the server under test has to do.** Besides the usual `OPENINVENTORY_*` it gets:
 
