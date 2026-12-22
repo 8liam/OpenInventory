@@ -106,9 +106,9 @@ mod tests {
     fn a_smaller_screen_is_filled_and_not_left() {
         // Both without the 48 pixels of a taskbar, and a second display above and left of the first.
         for free in [
-            area(0.0, 0.0, 1366.0, 720.0),
+            area(0.0, 0.0, 1280.0, 720.0),
             area(0.0, 0.0, 1024.0, 720.0),
-            area(-1366.0, -300.0, 1366.0, 720.0),
+            area(-1280.0, -300.0, 1280.0, 720.0),
         ] {
             assert_eq!(framed(fitted(free)), free);
         }
