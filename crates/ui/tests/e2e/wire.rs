@@ -113,7 +113,12 @@ fn an_activation_reaches_the_coordinator_once(cx: &mut TestAppContext) {
     app.click(BUTTON);
     app.shows(&[TITLE]);
     app.click(TICK);
-    app.click(CONFIRM);
+    app.click_only(CONFIRM);
+    app.settle();
+    // Steam's confirmation was taken as one: nothing is said to have failed while the inventory
+    // is still on its way.
+    app.hides(&[UNCONFIRMED]);
+    app.sync();
     app.hides(&[TITLE, BUTTON]);
     let spent = app.world.wire().spent();
     assert_eq!(
