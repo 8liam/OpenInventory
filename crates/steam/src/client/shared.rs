@@ -1,9 +1,10 @@
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::sync::{Mutex, MutexGuard};
 
 use tokio::sync::mpsc;
 
 use super::SteamEvent;
 use crate::gc::Inventory;
+use crate::sync::lock;
 
 /// What the client knows right now, readable without asking the background task.
 #[derive(Default)]
@@ -19,10 +20,6 @@ pub(crate) struct Status {
 pub(crate) struct Shared {
     status: Mutex<Status>,
     listeners: Mutex<Vec<mpsc::UnboundedSender<SteamEvent>>>,
-}
-
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
-    mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 impl Shared {

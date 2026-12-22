@@ -1,5 +1,7 @@
 use js_sys::Date;
+use oi_core::items::export_csv_config::DATE_LENGTH;
 use oi_core::utils::format::{format_date, format_date_time};
+use oi_core::utils::iso_date::to_iso_string;
 use wasm_bindgen::JsValue;
 
 /// Milliseconds since 1970, as `Date.now()`.
@@ -9,6 +11,24 @@ use wasm_bindgen::JsValue;
 )]
 pub fn now_ms() -> i64 {
     Date::now() as i64
+}
+
+/// The current UTC date as `2026-01-02`, for file names.
+pub fn today_iso() -> String {
+    let mut date = to_iso_string(now_ms()).unwrap_or_default();
+    date.truncate(DATE_LENGTH);
+    date
+}
+
+/// When the year `timestamp_ms` falls in began, in the user's zone.
+#[expect(clippy::cast_precision_loss, reason = "timestamps are far below 2^53")]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "a date's milliseconds fit i64"
+)]
+pub fn local_year_start(timestamp_ms: i64) -> i64 {
+    let year = Date::new(&JsValue::from_f64(timestamp_ms as f64)).get_full_year();
+    Date::new_with_year_month_day(year, 0, 1).get_time() as i64
 }
 
 /// Minutes east of UTC in the user's zone, at that moment.

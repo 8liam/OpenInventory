@@ -83,3 +83,32 @@ where
     };
     view! { <For each=entries key=|(key, _)| key.clone() children=children /> }
 }
+
+/// Draws `content` for as long as `value` holds something. A new value reaches the content through
+/// its signal and leaves its elements, and what the user did to them, in place.
+pub fn while_some<T, V>(
+    value: impl Into<Signal<Option<T>>>,
+    content: impl Fn(Signal<T>) -> V + Send + 'static,
+) -> impl IntoView
+where
+    T: Clone + PartialEq + Send + Sync + 'static,
+    V: IntoView + 'static,
+{
+    let value = value.into();
+    let present = Memo::new(move |_| value.read().is_some());
+    move || {
+        let first = if present.get() {
+            value.get_untracked()
+        } else {
+            None
+        };
+        first.map(|first| {
+            // The last value stays until the content is gone.
+            let current = Memo::new(move |shown: Option<&T>| {
+                let shown = || shown.unwrap_or(&first).clone();
+                value.get().unwrap_or_else(shown)
+            });
+            content(current.into())
+        })
+    }
+}

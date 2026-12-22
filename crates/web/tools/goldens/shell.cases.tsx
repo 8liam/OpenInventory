@@ -1,3 +1,4 @@
+import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
 import { act } from "react";
 import { AccountActions } from "~/components/account-actions/account-actions.component";
 import { AccountGate } from "~/components/account-gate/account-gate.component";
@@ -23,6 +24,7 @@ import type {
   StorageSnapshot,
   TransferState,
 } from "~/lib/storage/storage.types";
+import { routeTree } from "~/routeTree.gen";
 import {
   accountState,
   appSnapshot,
@@ -30,12 +32,11 @@ import {
   STEAM_ID_A,
   STEAM_ID_B,
   storageSnapshot,
+  type FakeApi,
 } from "~test/fake-api";
 import type { GoldenCase, GoldenCases } from "./cases.types";
-import { app, routed } from "./routed";
+import { routed } from "./items.cases";
 
-// The live state is kept outside the components, so every case below that shows it sets all of it.
-const api = installFakeApi();
 const noop = () => {};
 
 function account(steamId: string, displayName: string, snapshot: Partial<StorageSnapshot> = {}) {
@@ -53,14 +54,21 @@ type Live = {
   readonly login?: AuthState;
 };
 
-/** Draws `ui` with these accounts live, then takes further steps. */
+/**
+ * Draws `ui` with these accounts live, then takes further steps. The live state is kept outside the
+ * components, so every case sets all of it.
+ */
 function live(
   ui: GoldenCase["ui"],
   { selected, accounts, login = { status: "signed-out" } }: Live,
   steps?: GoldenCase["act"],
 ): GoldenCase {
+  let api: FakeApi;
   return {
     ui,
+    before: () => {
+      api = installFakeApi();
+    },
     act: async (user, container) => {
       await act(async () => {
         useAccountSelection.setState({ selected });
@@ -68,6 +76,7 @@ function live(
       });
       await api.push({ ...appSnapshot(accounts), login });
       await steps?.(user, container);
+      api.restore();
     },
   };
 }
@@ -78,7 +87,15 @@ async function gate(pathname: string, state: Live): Promise<GoldenCase> {
       <p>page</p>
     </AccountGate>
   );
-  return live(await routed(ui), state);
+  return live((await routed(ui)).ui, state);
+}
+
+/** The whole app at `url`, with its real routes. */
+async function app(url: string): Promise<GoldenCase["ui"]> {
+  const history = createMemoryHistory({ initialEntries: [url] });
+  const router = createRouter({ routeTree, history });
+  await router.load();
+  return <RouterProvider router={router} />;
 }
 
 const RUNNING: TransferState = {

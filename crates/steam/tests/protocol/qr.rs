@@ -3,7 +3,6 @@ use std::time::Duration;
 
 use oi_steam::net::ConnectError;
 use oi_steam::{AuthError, EResult, QrEvent, QrLogin};
-use steam_vent_proto_common::protobuf::Message;
 use steam_vent_proto_steam::enums_clientserver::EMsg;
 use steam_vent_proto_steam::steammessages_auth_steamclient::{
     CAuthentication_BeginAuthSessionViaQR_Response as BeginResponse,
@@ -15,46 +14,15 @@ use steam_vent_proto_steam::steammessages_clientserver_login::CMsgClientLogonRes
 use tokio::task::JoinHandle;
 use tokio::time::Instant;
 
+use crate::fake_qr::{answer, begin_and_answer, begun};
 use crate::fake_steam::{Accepting, Cm, FakeSteam, Frame};
 use crate::goldens::{self, RECORDED};
 
 const LOGIN_TIMEOUT: Duration = Duration::from_secs(120);
 
-fn answer(cm: &Cm, request: &Frame, body: &impl Message) {
-    let header = CMsgProtoBufHeader {
-        jobid_target: request.header.jobid_source,
-        eresult: Some(1),
-        ..Default::default()
-    };
-    cm.send(&Frame::new(EMsg::k_EMsgServiceMethodResponse, header, body));
-}
-
-/// What the recording was given to poll with.
-fn begun() -> BeginResponse {
-    let poll: PollRequest = goldens::frame("qr poll").decode();
-    BeginResponse {
-        client_id: poll.client_id,
-        request_id: poll.request_id,
-        challenge_url: Some("https://s.team/q/1/1".into()),
-        interval: Some(5.0),
-        ..Default::default()
-    }
-}
-
 fn begin(steam: &Arc<FakeSteam>) -> JoinHandle<Result<QrLogin, AuthError>> {
     let steam = Arc::clone(steam);
     tokio::spawn(async move { QrLogin::begin(steam, LOGIN_TIMEOUT).await })
-}
-
-async fn begin_and_answer(cm: &mut Cm, response: &BeginResponse) {
-    assert!(cm.next().await.is(EMsg::k_EMsgClientHello));
-    let request = cm.next().await;
-    let golden = goldens::frame("qr begin");
-    assert_eq!(
-        request.header.target_job_name(),
-        golden.header.target_job_name()
-    );
-    answer(cm, &request, response);
 }
 
 async fn started() -> (QrLogin, Cm, Accepting) {

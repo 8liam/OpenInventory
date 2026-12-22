@@ -3,4 +3,4 @@ mod disclosure;
 mod dom;
 mod inspect;
 mod parts;
-mod samples;
+pub mod samples;
