@@ -90,22 +90,30 @@ export function windowTitle({ child }) {
   return stdout?.trim() || `${stderr}${error ?? ""}`;
 }
 
-const POWERSHELL_PLACE = `Add-Type -AssemblyName System.Windows.Forms
-Add-Type '[DllImport("user32.dll")] public static extern bool GetWindowRect(System.IntPtr window, int[] edges);' -Name Place -Namespace User32
-$edges = New-Object int[] 4
-if (-not [User32.Place]::GetWindowRect((Get-Process -Id $env:APP).MainWindowHandle, $edges)) { exit 1 }
-$free = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
-ConvertTo-Json -Compress @{ window = $edges; free = @($free.Left, $free.Top, $free.Right, $free.Bottom) }`;
+/** `DWMWA_EXTENDED_FRAME_BOUNDS`: the window as it is seen. `GetWindowRect` adds invisible edges. */
+const SEEN_BOUNDS = 9;
 
-/** Where Windows has the app's window with its title bar, and what the taskbar leaves free: the
+const POWERSHELL_PLACE = `$ErrorActionPreference = "Stop"
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type '[DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(System.IntPtr window, int attribute, [Out] int[] edges, int size);' -Name Place -Namespace Dwm
+$edges = New-Object int[] 4
+$result = [Dwm.Place]::DwmGetWindowAttribute((Get-Process -Id $env:APP).MainWindowHandle, ${SEEN_BOUNDS}, $edges, 16)
+if ($result -ne 0) { throw "DwmGetWindowAttribute: $result" }
+$free = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+"$edges $($free.Left) $($free.Top) $($free.Right) $($free.Bottom)"`;
+
+/** Where Windows shows the app's window with its title bar, and what the taskbar leaves free: the
  * left, top, right and bottom edge of each. */
 export function windowPlace({ child }) {
   const { stdout, stderr } = spawnSync("powershell", ["-NoProfile", "-Command", POWERSHELL_PLACE], {
     encoding: "utf8",
     env: { ...process.env, APP: String(child.pid) },
   });
-  if (!stdout.trim()) throw new Error(`No place of the window: ${stderr}`);
-  return JSON.parse(stdout);
+  if (!/^-?\d+( -?\d+){7}$/.test(stdout.trim())) {
+    throw new Error(`No place of the window: ${stdout}${stderr}`);
+  }
+  const edges = stdout.trim().split(" ").map(Number);
+  return { window: edges.slice(0, 4), free: edges.slice(4) };
 }
 
 const POWERSHELL_PICTURE = `Add-Type -AssemblyName System.Windows.Forms, System.Drawing
