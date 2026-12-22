@@ -8,6 +8,7 @@ use std::time::Duration;
 
 use bytes::Bytes;
 use futures_util::future::BoxFuture;
+use futures_util::stream::BoxStream;
 use serde::de::DeserializeOwned;
 
 pub use client::HttpClient;
@@ -77,6 +78,14 @@ impl FetchResponse {
     pub fn json<T: DeserializeOwned>(&self) -> serde_json::Result<T> {
         serde_json::from_str(&self.text())
     }
+}
+
+/// A response that is still arriving. See [`HttpClient::open`].
+pub struct OpenResponse {
+    pub status: u16,
+    /// Where a redirect points to, as the server wrote it.
+    pub location: Option<String>,
+    pub body: BoxStream<'static, Result<Bytes, FetchError>>,
 }
 
 /// Why no response arrived. The messages are the ones Node's `fetch` gave, and reach the user.
