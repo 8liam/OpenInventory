@@ -43,6 +43,8 @@ pub struct TestHost {
     stream: RefCell<Option<UnboundedSender<StreamEvent>>>,
     streams_opened: Cell<usize>,
     pub answers: Cell<Answers>,
+    /// How long the app waited on the spot for what it gets in the background when people use it.
+    waited: Cell<Duration>,
     held: RefCell<Vec<Sender<Answer>>>,
     /// What the server would say in place of its own answer, by the start of the path.
     replaced: RefCell<Vec<(&'static str, String)>>,
@@ -59,6 +61,7 @@ impl TestHost {
             stream: RefCell::default(),
             streams_opened: Cell::default(),
             answers: Cell::new(Answers::FromServer),
+            waited: Cell::default(),
             held: RefCell::default(),
             replaced: RefCell::default(),
             posted: RefCell::default(),
@@ -127,6 +130,17 @@ impl TestHost {
             body: None,
         };
         serde_json::from_str(&block_on(self.server.request(request)).unwrap()).unwrap()
+    }
+
+    fn wait_for<T>(&self, work: impl FnOnce() -> T) -> T {
+        let start = Instant::now();
+        let outcome = work();
+        self.waited.set(self.waited.get() + start.elapsed());
+        outcome
+    }
+
+    pub fn waited(&self) -> Duration {
+        self.waited.get()
     }
 
     /// Has the server carry out a request the app knows nothing of.
@@ -220,7 +234,7 @@ impl Host for TestHost {
                 if let Some(body) = self.replacement(&request) {
                     return Box::pin(std::future::ready(Ok(body)));
                 }
-                let answer = block_on(self.server.request(request));
+                let answer = self.wait_for(|| block_on(self.server.request(request)));
                 Box::pin(std::future::ready(answer))
             }
         }
@@ -237,7 +251,7 @@ impl Host for TestHost {
         &self,
         source: PictureSource,
     ) -> LocalFuture<Result<Arc<RenderImage>, PictureError>> {
-        let picture = source.render(&placeholder(&source.url).into());
+        let picture = self.wait_for(|| source.render(&placeholder(&source.url).into()));
         Box::pin(std::future::ready(Ok(picture)))
     }
 
