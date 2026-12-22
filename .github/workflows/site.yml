@@ -1,12 +1,12 @@
 name: site
 
-# The landing site imports the real app UI from `src/`, so app changes must keep it building too.
+# The landing site builds from `site/` alone, so only changes there need this check.
 on:
   pull_request:
-    paths: ["site/**", "src/**", ".github/workflows/site.yml"]
+    paths: ["site/**", ".github/workflows/site.yml"]
   push:
     branches: [main]
-    paths: ["site/**", "src/**", ".github/workflows/site.yml"]
+    paths: ["site/**", ".github/workflows/site.yml"]
 
 jobs:
   build:

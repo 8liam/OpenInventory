@@ -15,11 +15,14 @@ mod pages;
 mod restart;
 mod running;
 mod terminals;
+mod tradeup;
+mod tradeup_finder;
 mod trouble;
 mod watchlist;
 mod wire;
 mod wire_moves;
 mod wire_plans;
+mod wire_tradeup;
 mod world;
 
 use running::Running;
