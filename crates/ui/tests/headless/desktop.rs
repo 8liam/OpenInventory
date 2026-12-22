@@ -45,7 +45,8 @@ impl Folder {
         launch(&self.data(), Some(self.path().to_owned()))
     }
 
-    /// Stores the chosen account, as Chromium does.
+    /// Stores the chosen account, as Chromium does. Without the `META:` record the database counts as
+    /// damaged, and nothing is brought over.
     fn choose_account(&self) {
         let origin = "http://127.0.0.1:41740";
         let database = self.path().join("Local Storage").join("leveldb");
@@ -54,10 +55,12 @@ impl Folder {
         let key = format!("_{origin}\0\u{1}{SELECTED_ACCOUNT_STORAGE_KEY}");
         for (key, value) in [
             ("VERSION".to_owned(), "1".to_owned()),
+            (format!("META:{origin}"), "\u{8}\u{1}".to_owned()),
             (key, format!("\u{1}{ALL_ACCOUNTS}")),
         ] {
             database.put(key.as_bytes(), value.as_bytes()).unwrap();
         }
+        database.flush().unwrap();
         database.close().unwrap();
         fs::write(self.path().join("server-port.json"), r#"{"port":41740}"#).unwrap();
     }
@@ -101,7 +104,15 @@ fn until<T>(
         }
         std::thread::sleep(Duration::from_millis(10));
     }
-    panic!("{what} never came")
+    panic!("{what:?} never came, on screen: {:#?}", on_screen(cx))
+}
+
+/// The texts in each window.
+fn on_screen(cx: &TestAppContext) -> Vec<Vec<String>> {
+    let windows = cx.windows().into_iter();
+    windows
+        .map(|window| Probe::new(window, cx).drawn())
+        .collect()
 }
 
 fn showing(text: &str, cx: &TestAppContext) -> Option<AnyWindowHandle> {

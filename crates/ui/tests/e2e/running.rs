@@ -8,7 +8,6 @@ use oi_core::storage::config::remote_data::REVISION_DEBOUNCE;
 use oi_core::storage::types::AppSnapshot;
 use oi_ui::app::prepare;
 use oi_ui::components::app_shell::Shell;
-use oi_ui::components::text::take_named;
 use oi_ui::platform::{Host, NativeHost, RunningServer};
 use std::ops::{Deref, DerefMut};
 use std::rc::Rc;
@@ -174,10 +173,7 @@ impl Running {
 
     /// What a failed test wants to know besides the text it missed.
     fn report(&mut self) -> String {
-        take_named();
-        self.settle();
-        let mut drawn = take_named();
-        drawn.dedup();
+        let drawn = self.probe.drawn();
         let state = self.host.shown();
         let accounts = state.iter().flat_map(|state| &state.accounts);
         let accounts: Vec<_> = accounts
