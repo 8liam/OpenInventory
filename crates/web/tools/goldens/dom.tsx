@@ -11,6 +11,7 @@ import { DASHBOARD_CASES } from "./dashboard.cases";
 import { FIGURE_CASES } from "./figures.cases";
 import { ITEM_CASES } from "./items.cases";
 import { OPENING_STATS_CASES } from "./opening-stats.cases";
+import { PAGE_CASES } from "./pages.cases";
 import { PRIMITIVE_CASES } from "./primitives.cases";
 import { SELECT_CASES } from "./select.cases";
 import { TABLE_CASES } from "./data-table.cases";
@@ -24,6 +25,7 @@ const GROUPS: Readonly<Record<string, GoldenCases>> = {
   "data-table": TABLE_CASES,
   dashboard: DASHBOARD_CASES,
   "opening-stats": OPENING_STATS_CASES,
+  pages: PAGE_CASES,
 };
 
 mkdirSync(OUT, { recursive: true });
@@ -35,7 +37,9 @@ for (const [group, cases] of Object.entries(GROUPS)) {
 }
 process.exit(0);
 
-async function record({ ui, act: steps, server, portal }: GoldenCase): Promise<string> {
+async function record(golden: GoldenCase): Promise<string> {
+  const { ui, before, act: steps, server, portal } = golden;
+  before?.();
   if (server) return renderToStaticMarkup(ui);
   const { container } = render(ui);
   await steps?.(userEvent.setup({ document }), container);

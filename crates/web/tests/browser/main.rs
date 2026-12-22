@@ -10,6 +10,7 @@ mod figures;
 mod interactive;
 mod items;
 mod opening_stats;
+mod pages;
 mod primitives;
 mod router;
 mod stores;
