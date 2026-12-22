@@ -91,6 +91,21 @@ fn page_with_cursor(html: &str) -> FetchResponse {
 const ROW: &str = r#"<div class="tradehistoryrow"><div class="tradehistory_date">1 Jan, 2025<div class="tradehistory_timestamp">9:00am</div></div><div class="tradehistory_event_description">Traded</div><div class="tradehistory_items"><div class="tradehistory_items_plusminus">+</div><a class="history_item" id="history1_2" data-appid="730" data-classid="1" data-instanceid="2"></a></div></div>"#;
 
 #[tokio::test(start_paused = true)]
+async fn a_started_sync_reads_nothing_until_it_is_let_go() {
+    let setup = Setup::new(|_| Ok(LAST_PAGE.into()));
+    let hold = setup.sync.start(STEAM_ID, true).unwrap();
+    assert!(hold.is_some());
+    tokio::time::sleep(Duration::from_secs(60)).await;
+    assert_eq!(setup.state(STEAM_ID), HistorySyncState::Running);
+    assert!(setup.http.requests().is_empty());
+
+    drop(hold);
+    tokio::time::sleep(Duration::from_secs(60)).await;
+    assert_eq!(setup.state(STEAM_ID), HistorySyncState::Idle);
+    assert_eq!(setup.http.requests().len(), 1);
+}
+
+#[tokio::test(start_paused = true)]
 async fn an_automatic_sync_reads_a_new_history_and_then_leaves_it_until_it_is_stale() {
     let setup = Setup::new(|_| Ok(LAST_PAGE.into()));
     setup.sync.start(STEAM_ID, true).unwrap();
