@@ -6,7 +6,6 @@ use crate::components::icon::icon;
 use crate::components::item_label::{Item, NameFit, item_label};
 use crate::components::text::text;
 use crate::theme::{TypeScale, colors};
-use crate::viewport::Viewport;
 use gpui::{App, Context, FocusHandle, Role, SharedString, Stateful, Window, div, prelude::*, px};
 use oi_core::copy::watchlist as copy;
 use oi_core::utils::format::format_money;
@@ -70,11 +69,7 @@ pub fn result_row(
         .child(icon(drawing, ICON_SIZE, colors.foreground))
         .child(text(words))
         .on_click(cx.listener(move |this, _, _, cx| this.add(&added, cx)));
-    let fit = if Viewport::of(window).is_medium_up() {
-        NameFit::Single
-    } else {
-        NameFit::Double
-    };
+    let fit = NameFit::responsive(window);
     div()
         .id(name.clone())
         .role(Role::ListItem)

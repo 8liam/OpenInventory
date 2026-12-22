@@ -1,4 +1,5 @@
 use super::placeholder::placeholder;
+use super::script::{Answer, Script};
 use futures::channel::mpsc::{UnboundedSender, unbounded};
 use futures::channel::oneshot::{Sender, channel};
 use futures::executor::block_on;
@@ -10,7 +11,6 @@ use oi_ui::platform::{
     Download, EventFeed, Host, LocalFuture, PictureError, PictureSource, Request, RequestError,
     StreamEvent,
 };
-use serde::Serialize;
 use serde::de::DeserializeOwned;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -26,11 +26,9 @@ pub enum Answers {
     FromServer,
     Never,
     Failure,
-    /// Only once [`TestHost::fail_held`] or [`TestHost::answer_held`] is called.
+    /// Only once [`TestHost::fail_held`] is called.
     Held,
 }
-
-type Answer = Result<String, RequestError>;
 
 fn failure() -> Answer {
     let body = r#"{"error":"The price list is unreadable"}"#;
@@ -45,11 +43,12 @@ pub struct TestHost {
     stream: RefCell<Option<UnboundedSender<StreamEvent>>>,
     streams_opened: Cell<usize>,
     pub answers: Cell<Answers>,
-    held: RefCell<Vec<(Request, Sender<Answer>)>>,
+    held: RefCell<Vec<Sender<Answer>>>,
     /// The paths of what was only asked for, in order.
     asked: RefCell<Vec<String>>,
     pub posted: RefCell<Vec<Request>>,
     pub saved: RefCell<Vec<Download>>,
+    pub script: Script,
 }
 
 impl TestHost {
@@ -63,20 +62,14 @@ impl TestHost {
             asked: RefCell::default(),
             posted: RefCell::default(),
             saved: RefCell::default(),
+            script: Script::default(),
         }
     }
 
     /// Fails what was held. Nobody may be waiting for it any more.
     pub fn fail_held(&self) {
-        for (_, held) in self.held.take() {
+        for held in self.held.take() {
             let _ = held.send(failure());
-        }
-    }
-
-    /// Passes what was held on to the server.
-    pub fn answer_held(&self) {
-        for (request, held) in self.held.take() {
-            let _ = held.send(block_on(self.server.request(request)));
         }
     }
 
@@ -120,13 +113,32 @@ impl TestHost {
         serde_json::from_str(&block_on(self.server.request(request)).unwrap()).unwrap()
     }
 
-    /// Tells the server something behind the app's back.
-    pub fn post(&self, path: &str, body: &impl Serialize) {
+    /// Has the server carry out a request the app knows nothing of.
+    pub fn carry_out(&self, request: Request) -> Answer {
+        block_on(self.server.request(request))
+    }
+
+    /// Lets the last post to `path`, which the script holds, through to the server.
+    pub fn let_through(&self, path: &str) {
         let request = Request {
             path: path.to_owned(),
-            body: serde_json::to_string(body).ok(),
+            body: self.posted_to(path).pop(),
         };
-        block_on(self.server.request(request)).unwrap();
+        self.script.let_go(path, self.carry_out(request));
+    }
+
+    /// What was posted to `path` so far, whatever its query: each request's whole path and its body.
+    pub fn requests_to(&self, path: &str) -> Vec<(String, String)> {
+        let posted = self.posted.borrow();
+        let posted = posted.iter().filter(|request| {
+            let own = request.path.split('?').next();
+            own == Some(path)
+        });
+        let posted = posted.map(|request| {
+            let body = request.body.clone();
+            (request.path.clone(), body.unwrap())
+        });
+        posted.collect()
     }
 
     pub fn state(&self) -> AppSnapshot {
@@ -181,12 +193,18 @@ impl Host for TestHost {
         } else {
             self.asked.borrow_mut().push(request.path.clone());
         }
+        let scripted = self
+            .script
+            .answer(&request, |request| self.carry_out(request));
+        if let Some(answer) = scripted {
+            return answer;
+        }
         match self.answers.get() {
             Answers::Never => Box::pin(std::future::pending()),
             Answers::Failure => Box::pin(std::future::ready(failure())),
             Answers::Held => {
                 let (sender, answer) = channel();
-                self.held.borrow_mut().push((request, sender));
+                self.held.borrow_mut().push(sender);
                 Box::pin(async move { answer.await.unwrap_or_else(|_| failure()) })
             }
             Answers::FromServer => {

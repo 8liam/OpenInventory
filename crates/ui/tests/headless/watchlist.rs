@@ -1,9 +1,9 @@
 //! The watchlist: the table, when it is fetched again, and what shows without one.
 
-use crate::harness::{Answers, NARROW, Screen, Start, TRADE};
+use crate::harness::{Answers, NARROW, Rule, Screen, Start, TRADE};
 use gpui::{TestAppContext, point};
 use oi_core::settings::config::{Currency, Marketplace};
-use oi_core::watchlist::types::WatchlistAddRequest;
+use oi_ui::platform::Request;
 use oi_ui::state::Route;
 use std::time::Duration;
 
@@ -108,11 +108,10 @@ fn the_biggest_gain_is_first_and_unknown_changes_last(cx: &mut TestAppContext) {
 #[gpui::test]
 fn a_removal_is_posted_once_and_the_row_goes(cx: &mut TestAppContext) {
     let mut screen = open(&dollars(), cx);
-    screen.host.answers.set(Answers::Held);
+    screen.host.script.set(REMOVE, Rule::Hold);
     screen.click(REMOVE_REDLINE);
     screen.click(REMOVE_REDLINE);
     assert_eq!(screen.host.posted_to(REMOVE), [REDLINE_BODY]);
-    screen.host.answers.set(Answers::FromServer);
     // A list that still has the item does not offer to remove it twice.
     let mut state = screen.host.state();
     state.revision += 1;
@@ -121,19 +120,20 @@ fn a_removal_is_posted_once_and_the_row_goes(cx: &mut TestAppContext) {
     screen.shows(&[REDLINE]);
     screen.click(REMOVE_REDLINE);
     assert_eq!(screen.host.posted_to(REMOVE).len(), 1);
-    screen.host.answer_held();
+    screen.host.let_through(REMOVE);
+    screen.host.script.clear(REMOVE);
     screen.settle();
     screen.wait(REFETCH);
     screen.hides(&[REDLINE]);
     screen.shows(&["7 rows"]);
 
     // When it comes back, it can be removed again.
-    let again = WatchlistAddRequest {
-        market_hash_name: "AK-47 | Redline (Field-Tested)".to_owned(),
-        currency: "USD".to_owned(),
-        marketplace: "buff163".to_owned(),
+    let again = r#"{"marketHashName":"AK-47 | Redline (Field-Tested)","currency":"USD","marketplace":"buff163"}"#;
+    let again = Request {
+        path: ADD.to_owned(),
+        body: Some(again.to_owned()),
     };
-    screen.host.post(ADD, &again);
+    screen.host.carry_out(again).unwrap();
     state.revision += 1;
     screen.show(&state);
     screen.wait(REFETCH);

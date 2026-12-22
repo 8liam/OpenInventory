@@ -30,6 +30,17 @@ pub enum NameFit {
     Wrap,
 }
 
+impl NameFit {
+    /// One line, or two on a phone.
+    pub fn responsive(window: &Window) -> Self {
+        if Viewport::of(window).is_medium_up() {
+            Self::Single
+        } else {
+            Self::Double
+        }
+    }
+}
+
 /// What a label shows of an item.
 #[derive(Clone)]
 pub struct Item {

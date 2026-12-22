@@ -237,3 +237,16 @@ fn relative_time_picks_the_largest_fitting_unit_and_floors() {
     );
     assert_eq!(format_relative_time(NOW - 3 * DAY, NOW), "3 days ago");
 }
+
+#[test]
+fn a_timestamp_has_a_short_date_and_the_time_to_the_second() {
+    let at = 1_700_019_800_000;
+    assert_eq!(format_timestamp(at, 0), "11/15/2023, 3:43:20 AM");
+    assert_eq!(format_timestamp(at, -300), "11/14/2023, 10:43:20 PM");
+    assert_eq!(format_timestamp(at, 330), "11/15/2023, 9:13:20 AM");
+    // 2024-01-01, at midnight and at noon.
+    let new_year = 1_704_067_200_000;
+    assert_eq!(format_timestamp(new_year, 0), "1/1/2024, 12:00:00 AM");
+    let noon = new_year + 12 * HOUR + 5 * MINUTE + 7000;
+    assert_eq!(format_timestamp(noon, 0), "1/1/2024, 12:05:07 PM");
+}

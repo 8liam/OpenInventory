@@ -1,4 +1,5 @@
 use super::ring::{SIDE, arcs, paint_arc, paint_ring};
+use crate::components::figures::Figures;
 use crate::components::skeleton::Skeleton;
 use crate::components::spaced_text::spaced;
 use crate::components::text::{text, truncated};
@@ -6,9 +7,8 @@ use crate::theme::{Theme, TypeScale};
 use gpui::{
     App, Bounds, Div, Hsla, Pixels, Role, SharedString, Stateful, canvas, div, prelude::*, px,
 };
-use oi_core::copy::dashboard::TOTAL_VALUE;
 use oi_core::items::dashboard_types::Slice;
-use oi_core::utils::format::{format_money, format_percent_plain};
+use oi_core::utils::format::format_percent_plain;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -18,12 +18,19 @@ const FIGURE_SIZE: Pixels = px(20.0);
 const FIGURE_LINE: Pixels = px(28.0);
 const FIGURE_TRACKING: f32 = -0.03;
 
+/// What the middle of the ring says while no slice is highlighted, and how it writes the values.
+#[derive(Clone, Copy)]
+pub struct Readout<'a> {
+    pub total_label: &'static str,
+    pub figures: Figures<'a>,
+}
+
 /// Share-of-value donut. The middle shows the total, or the highlighted slice. `place` learns
 /// where the ring is drawn, for the pointer.
 pub fn donut_chart(
     slices: &[Slice],
     highlight: Option<&str>,
-    currency: &str,
+    readout: Readout<'_>,
     place: Rc<Cell<Bounds<Pixels>>>,
     cx: &App,
 ) -> Stateful<Div> {
@@ -41,9 +48,9 @@ pub fn donut_chart(
         .find(|slice| highlight == Some(slice.label.as_str()));
     let (label, value) = match highlighted {
         Some(slice) => (slice.label.clone().into(), slice.value),
-        None => (SharedString::new_static(TOTAL_VALUE), total),
+        None => (SharedString::new_static(readout.total_label), total),
     };
-    let figure = spaced(format_money(value, currency), FIGURE_TRACKING)
+    let figure = spaced(readout.figures.format(value), FIGURE_TRACKING)
         .figure()
         .text_size(FIGURE_SIZE)
         .line_height(FIGURE_LINE);
@@ -53,7 +60,7 @@ pub fn donut_chart(
             .tabular()
             .text_color(muted)
     });
-    let readout = div()
+    let middle = div()
         .absolute()
         .inset_0()
         .flex()
@@ -75,11 +82,11 @@ pub fn donut_chart(
     div()
         .id("donut")
         .role(Role::Image)
-        .aria_label(TOTAL_VALUE)
+        .aria_label(readout.total_label)
         .relative()
         .size(px(SIDE))
         .child(picture.absolute().size_full())
-        .child(readout)
+        .child(middle)
 }
 
 /// A ring the size of the real one, so nothing moves when the data arrives.

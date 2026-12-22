@@ -207,11 +207,7 @@ fn head(columns: Columns, cx: &App) -> Div {
 fn table(rows: Vec<Row>, app: &Entity<AppState>, window: &Window, cx: &App) -> Div {
     let colors = colors(cx);
     let columns = Columns::of(&rows, window);
-    let fit = if Viewport::of(window).is_medium_up() {
-        NameFit::Single
-    } else {
-        NameFit::Double
-    };
+    let fit = NameFit::responsive(window);
     let rows = rows.into_iter().enumerate().map(|(index, row)| {
         let search = row.item.name.clone();
         let label = item_link(

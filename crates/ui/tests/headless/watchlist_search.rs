@@ -1,9 +1,10 @@
 //! The search of the watchlist: when it asks, what it shows, and adding a result.
 
-use crate::harness::{Answers, Screen, Start};
+use crate::harness::{Answers, Rule, Screen, Start};
 use gpui::{TestAppContext, px};
 use oi_core::settings::config::Currency;
-use oi_core::watchlist::types::{WatchlistRemoveRequest, WatchlistSearchResponse};
+use oi_core::watchlist::types::WatchlistSearchResponse;
+use oi_ui::platform::Request;
 use oi_ui::state::Route;
 use std::time::Duration;
 
@@ -121,7 +122,7 @@ fn what_is_on_the_list_shows_as_added(cx: &mut TestAppContext) {
 #[gpui::test]
 fn an_item_is_added_once_and_its_button_keeps_the_focus(cx: &mut TestAppContext) {
     let mut screen = search("karambit", cx);
-    screen.host.answers.set(Answers::Held);
+    screen.host.script.set(ADD, Rule::Hold);
     screen.click(ADD_KARAMBIT);
     screen.shows(&["Adding"]);
     let focus = screen.cx.update(|window, cx| window.focused(cx));
@@ -129,8 +130,7 @@ fn an_item_is_added_once_and_its_button_keeps_the_focus(cx: &mut TestAppContext)
     screen.click(ADD_KARAMBIT);
     let body = r#"{"marketHashName":"★ Karambit","currency":"USD","marketplace":"buff163"}"#;
     assert_eq!(screen.host.posted_to(ADD), [body]);
-    screen.host.answers.set(Answers::FromServer);
-    screen.host.answer_held();
+    screen.host.let_through(ADD);
     screen.settle();
     // Before the list is fetched again.
     screen.shows(&[KARAMBIT_ADDED, "8 rows"]);
@@ -183,10 +183,11 @@ fn an_item_removed_before_the_list_arrives_does_not_stay_added(cx: &mut TestAppC
     let mut screen = search("karambit", cx);
     screen.click(ADD_KARAMBIT);
     screen.shows(&[KARAMBIT_ADDED]);
-    let removal = WatchlistRemoveRequest {
-        market_hash_name: "★ Karambit".to_owned(),
+    let removal = Request {
+        path: REMOVE.to_owned(),
+        body: Some(r#"{"marketHashName":"★ Karambit"}"#.to_owned()),
     };
-    screen.host.post(REMOVE, &removal);
+    screen.host.carry_out(removal).unwrap();
     screen.wait(REFETCH);
     screen.shows(&[ADD_KARAMBIT]);
     screen.hides(&[KARAMBIT_ADDED]);

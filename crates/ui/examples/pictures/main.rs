@@ -35,7 +35,7 @@ use lists::LISTS;
 use options::Options;
 use parts::part_shots;
 use report::Report;
-use states::STATES;
+use states::states;
 use std::error::Error;
 use std::fs::create_dir_all;
 use studio::Studio;
@@ -47,7 +47,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let options = Options::parse(std::env::args().skip(1))?;
     if options.names {
         let lists = LISTS.iter().map(|list| list.name);
-        let names: Vec<_> = STATES.iter().map(|state| state.name).chain(lists).collect();
+        let names: Vec<_> = states().map(|state| state.name).chain(lists).collect();
         println!("{}", names.join(","));
         return Ok(());
     }
@@ -55,8 +55,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         measure::run(&Studio::new(options.fonts()?)?);
         return Ok(());
     }
-    let shots: Vec<_> = STATES
-        .iter()
+    let shots: Vec<_> = states()
         .filter(|state| options.wants(state.name))
         .flat_map(|state| state.shots())
         .collect();

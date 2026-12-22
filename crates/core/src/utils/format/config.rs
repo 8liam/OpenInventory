@@ -16,6 +16,7 @@ pub const JUST_NOW: &str = "just now";
 /// How often relative timestamps re-render.
 pub const RELATIVE_TIME_REFRESH_MS: u32 = 30_000;
 
+pub(super) const SECOND_MS: i64 = 1_000;
 pub(super) const MINUTE_MS: i64 = 60_000;
 pub(super) const HOUR_MS: i64 = 3_600_000;
 pub(super) const DAY_MS: i64 = 86_400_000;
