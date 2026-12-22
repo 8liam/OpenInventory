@@ -4,7 +4,7 @@ use crate::harness::Stage;
 use crate::harness::lists::{Lists, numbered, skin};
 use gpui::{Bounds, Pixels, TestAppContext, point, px};
 use oi_core::items::listed_item::ListedItem;
-use oi_core::items::types::{CharmView, ItemView};
+use oi_core::items::types::{CharmView, ItemView, TerminalView};
 use oi_core::items::view_mode::ItemViewMode;
 use oi_core::theme::ResolvedScheme;
 use std::sync::Arc;
@@ -158,9 +158,14 @@ fn a_row_that_was_never_drawn_is_shown_whole(cx: &mut TestAppContext) {
                 image_url: None,
                 price: None,
                 pattern: Some(7),
-                video_url: None,
+                video_url: Some("https://example.com/reel.webm".to_owned()),
                 market_hash_name: None,
             }],
+            terminal: Some(TerminalView {
+                is_active: false,
+                expires_at: None,
+                is_final_offer: false,
+            }),
             location_name: format!("Place {}", item.id),
             ..ItemView::clone(&item)
         }))

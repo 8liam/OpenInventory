@@ -9,6 +9,10 @@ use oi_core::storage::config::storage_api::{ITEM_NOTE, ITEMS};
 use oi_ui::platform::Host;
 use oi_ui::state::Route;
 use serde_json::{Value, json};
+use std::time::Duration;
+
+const ACTIVATE: &str = "/api/terminals/activate";
+const ACTIVATION: &str = "Activate Sealed Genesis Terminal on Parity Main?";
 
 /// The one in the inventory, with the name its owner gave it.
 const REDLINE: &str = "Redline (Field-Tested) \u{201c}Line in the sand \u{1f7e5}\u{201d}";
@@ -159,6 +163,46 @@ fn a_reel_opens_in_the_browser(cx: &mut TestAppContext) {
     );
 }
 
+/// Its button in a row does what the one on Terminals does.
+#[gpui::test]
+fn a_sealed_terminal_is_activated_after_a_question(cx: &mut TestAppContext) {
+    let mut screen = search("Sealed Genesis Terminal", cx);
+    screen.click("Activate\u{2026}");
+    screen.shows(&[ACTIVATION]);
+    screen.click("Activate permanently");
+    assert!(screen.host.posted_to(ACTIVATE).is_empty());
+    screen.click("I understand this can't be undone");
+    screen.click("Activate permanently");
+    let body = r#"{"accountId":"76561198000000001","id":"41000000007"}"#;
+    assert_eq!(screen.host.posted_to(ACTIVATE), [body]);
+    screen.hides(&[ACTIVATION]);
+}
+
+#[gpui::test]
+fn the_question_goes_when_the_terminal_does(cx: &mut TestAppContext) {
+    let mut screen = search("Sealed Genesis Terminal", cx);
+    screen.click("Activate\u{2026}");
+    let mut inventory: Value = screen.host.fetch(&format!("{ITEMS}?account={MAIN}"));
+    // The same list again changes nothing.
+    screen.host.replace(ITEMS, inventory.to_string());
+    news(&mut screen, 1);
+    screen.shows(&[ACTIVATION]);
+    let items = inventory["items"].as_array_mut().unwrap();
+    items.retain(|item| item["id"] != "41000000007");
+    screen.host.replace(ITEMS, inventory.to_string());
+    news(&mut screen, 2);
+    screen.hides(&[ACTIVATION]);
+    assert!(screen.host.posted_to(ACTIVATE).is_empty());
+}
+
+/// The `number`th news of the server, and long enough for the list to be read again.
+fn news(screen: &mut Screen, number: u64) {
+    let mut state = screen.host.state();
+    state.accounts[0].snapshot.revision += number * 100;
+    screen.show(&state);
+    screen.wait(Duration::from_secs(10));
+}
+
 #[gpui::test]
 fn a_note_is_written_changed_and_removed(cx: &mut TestAppContext) {
     let mut screen = search("Leet Museo", cx);
@@ -218,9 +262,29 @@ fn with_all_accounts_the_owner_can_be_picked(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn another_account_starts_the_location_over(cx: &mut TestAppContext) {
+    let start = Start {
+        account: ALL_ACCOUNTS,
+        ..Start::default()
+    };
+    let mut screen = open(&start, cx);
+    screen.click("All locations");
+    screen.click("Play skins");
+    screen.shows(&["13 rows"]);
+    screen.click("Any account");
+    screen.click("A very long Steam persona name");
+    screen.shows(&["All locations"]);
+    // Nor does it come back with the account it was chosen for.
+    screen.click("Filter by account");
+    screen.click("Any account");
+    screen.shows(&["All locations"]);
+    screen.hides(&["13 rows"]);
+}
+
+#[gpui::test]
 fn the_cards_start_in_the_order_of_the_settings(cx: &mut TestAppContext) {
     let start = Start {
-        settings: r#"{"defaultSort":"name-asc"}"#,
+        settings: r#"{"currency":"USD","defaultSort":"name-asc"}"#,
         ..Start::default()
     };
     let mut screen = open(&start, cx);

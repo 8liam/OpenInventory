@@ -410,6 +410,23 @@ fn a_move_that_failed_half_way_says_what_stayed(cx: &mut TestAppContext) {
     screen.hides(&["Moved 10 of 12 to Nearly full", "Dismiss"]);
 }
 
+#[gpui::test]
+fn a_destination_does_not_carry_over_to_items_from_another_place(cx: &mut TestAppContext) {
+    const OWN: &str = "Redline (Field-Tested) \u{201c}Line in the sand \u{1f7e5}\u{201d}";
+    let mut screen = items("Redline", cx);
+    screen.click(OWN);
+    screen.click("Choose destination");
+    screen.click("Cases & capsules (9/1000)");
+    screen.hides(&["Choose destination"]);
+    // From the inventory to a storage unit, by way of a selection from both.
+    screen.click("Redline (Minimal Wear)");
+    screen.click(OWN);
+    screen.shows(&["1 selected", "Choose destination"]);
+    screen.click("Move");
+    screen.hides(&["Confirm move"]);
+    assert!(posted(&screen, TRANSFER).is_empty());
+}
+
 /// The items of the last request, whatever order the list had them in.
 fn last_asked(screen: &Screen) -> Vec<String> {
     let asked = posted(screen, TRANSFER).pop().unwrap();

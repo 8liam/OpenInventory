@@ -128,6 +128,38 @@ fn a_plan_is_run_as_it_was_reviewed(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn every_step_of_a_plan_is_sent(cx: &mut TestAppContext) {
+    let redlines = rule("redline", "40000000002", &[("name", "Redline")]);
+    let mut screen = open(&[elite(), redlines], cx);
+    screen.click("Run plan…");
+    screen.shows(&["This moves 9 items in 3 steps."]);
+    screen.click(ACKNOWLEDGE);
+    screen.click("Move items");
+    let plans = plans(&screen);
+    assert_eq!(plans.len(), 1);
+    let mut steps = plans[0]["steps"].as_array().unwrap().clone();
+    // The planner's own tests cover the order of the steps, and of the items in one.
+    for step in &mut steps {
+        let ids = step["itemIds"].as_array_mut().unwrap();
+        ids.sort_by_key(ToString::to_string);
+    }
+    steps.sort_by_key(|step| format!("{} {}", step["from"], step["to"]));
+    let step = |from: &str, to: &str, ids: Value| json!({ "from": from, "to": to, "itemIds": ids });
+    assert_eq!(
+        steps,
+        [
+            step(
+                "40000000001",
+                "40000000002",
+                json!(["41000000630", "41000000637"])
+            ),
+            step("inventory", "40000000001", json!(BUILDS)),
+            step("inventory", "40000000002", json!(["41000000133"])),
+        ]
+    );
+}
+
+#[gpui::test]
 fn news_behind_the_question_does_not_change_the_plan(cx: &mut TestAppContext) {
     let mut screen = open(&[elite()], cx);
     screen.click("Run plan…");
