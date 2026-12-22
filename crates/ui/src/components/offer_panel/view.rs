@@ -3,14 +3,15 @@ use super::config::EARLIER_PICTURE_SIDE;
 use crate::components::button::button;
 use crate::components::dialog::{Confirmation, confirm_danger_for};
 use crate::components::item_thumb::{ItemThumb, ThumbSize};
+use crate::components::load_error::failure_note;
 use crate::components::spaced_text::kicker;
 use crate::components::text::{paragraph, text, truncated};
 use crate::platform::{LocalFuture, RequestError};
 use crate::state::{AppState, Offer, ask_for_offer};
 use crate::theme::{TypeScale, colors};
 use gpui::{
-    App, AsyncApp, Context, Div, Entity, IntoElement, Render, Role, SharedString, Stateful,
-    Subscription, Task, WeakEntity, Window, div, prelude::*, px,
+    App, AsyncApp, Context, Div, Entity, IntoElement, Render, SharedString, Subscription, Task,
+    WeakEntity, Window, div, prelude::*, px,
 };
 use oi_core::copy::terminal;
 use oi_core::items::types::{TerminalOffer, TerminalOfferResponse};
@@ -258,16 +259,6 @@ async fn ask_for_next(
     Ok(())
 }
 
-fn error_line(error: SharedString, cx: &App) -> Stateful<Div> {
-    div()
-        .id("offer-error")
-        .role(Role::Alert)
-        .aria_label(error.clone())
-        .type_sm()
-        .text_color(colors(cx).destructive)
-        .child(paragraph(error, None))
-}
-
 impl Render for OfferPanel {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let quiet = |words: &'static str| {
@@ -275,11 +266,11 @@ impl Render for OfferPanel {
                 .type_sm()
                 .text_color(colors(cx).muted_foreground)
         };
-        let panel = div()
-            .flex()
-            .flex_col()
-            .gap(px(12.0))
-            .children(self.error.clone().map(|error| error_line(error, cx)));
+        let panel = div().flex().flex_col().gap(px(12.0)).children(
+            self.error
+                .clone()
+                .map(|error| failure_note("offer-error", error, cx)),
+        );
         let Some(response) = &self.response else {
             let waiting = self.error.is_none().then(|| quiet(terminal::OFFER_LOADING));
             return panel.children(waiting);

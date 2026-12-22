@@ -50,3 +50,5 @@ mod states;
 mod table;
 mod terminal_offers;
 mod terminals;
+mod watchlist;
+mod watchlist_search;
