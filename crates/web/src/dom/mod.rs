@@ -13,11 +13,12 @@ mod portal;
 mod radio_group;
 mod scroll_area;
 mod timer;
+mod viewport;
 
 pub use attr::{aria, percent, px};
 pub use focus::{focus, focus_without_scroll, restore_lost_focus, root_element};
 pub use guard::Guard;
-pub use id::use_id;
+pub use id::{Id, use_id};
 pub use input::{controlled_checkbox, controlled_input};
 pub use listener::{Listener, Phase, listen};
 pub use media_query::use_media_query;
@@ -26,3 +27,4 @@ pub use portal::BodyPortal;
 pub use radio_group::{RadioGroup, use_radio_group};
 pub use scroll_area::{ScrollArea, use_scroll_area};
 pub use timer::{Timer, after_render, interval, timeout};
+pub use viewport::viewport_size;

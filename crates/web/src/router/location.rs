@@ -1,5 +1,6 @@
 use super::{Route, Search};
 use crate::dom::{Guard, Phase, listen};
+use crate::signals::set_if_new;
 use leptos::prelude::*;
 use wasm_bindgen::JsValue;
 use web_sys::PopStateEvent;
@@ -36,12 +37,8 @@ impl Router {
     }
 
     fn show(self, pathname: &str, search: Search) {
-        if *self.pathname.read_untracked() != *pathname {
-            self.pathname.set(pathname.to_owned());
-        }
-        if *self.search.read_untracked() != search {
-            self.search.set(search);
-        }
+        set_if_new(self.pathname, pathname.to_owned());
+        set_if_new(self.search, search);
     }
 
     /// Takes over the address the browser is at, adding what the page there always shows.

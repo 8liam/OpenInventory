@@ -1,4 +1,5 @@
 use super::{Guard, observe_resize};
+use crate::signals::set_if_new;
 use leptos::html::Div;
 use leptos::prelude::*;
 
@@ -24,10 +25,7 @@ pub fn use_scroll_area(container: NodeRef<Div>) -> Signal<Option<ScrollArea>> {
             // The element has no border of its own, so what offsetWidth adds over clientWidth
             // is scrollbar.
             let gutter = f64::from(measured.offset_width()) - width;
-            let next = Some(ScrollArea { width, gutter });
-            if area.get_untracked() != next {
-                area.set(next);
-            }
+            set_if_new(area, Some(ScrollArea { width, gutter }));
         };
         update();
         observe_resize(&element, update).until_cleanup();

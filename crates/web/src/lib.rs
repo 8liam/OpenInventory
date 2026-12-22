@@ -8,6 +8,6 @@ pub mod dom;
 pub mod icons;
 pub mod router;
 pub mod routes;
-pub mod utils;
+pub mod signals;
 pub mod view;
 pub mod virtual_list;

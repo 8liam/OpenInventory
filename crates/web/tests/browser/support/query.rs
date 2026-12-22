@@ -62,13 +62,6 @@ pub fn button(root: &Element, name: &str) -> HtmlElement {
     named(root, "button", name)
 }
 
-pub fn buttons_named(root: &Element, name: &str) -> usize {
-    all(root, "button")
-        .iter()
-        .filter(|button| name_of(button) == name)
-        .count()
-}
-
 pub fn focused() -> Option<HtmlElement> {
     document().active_element()?.dyn_into().ok()
 }

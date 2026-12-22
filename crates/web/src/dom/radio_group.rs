@@ -1,7 +1,7 @@
 use super::focus;
-use crate::utils::radio_group::next_radio_index;
 use leptos::html::Button;
 use leptos::prelude::*;
+use oi_core::utils::radio_group::next_radio_index;
 use web_sys::KeyboardEvent;
 
 /// See `use_radio_group`.

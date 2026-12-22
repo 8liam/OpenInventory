@@ -29,7 +29,7 @@ pub fn SettingsSection(
         <section aria-labelledby=title_id class=ROOT_CLASS>
             <header class=HEADER_CLASS>
                 <div>
-                    <h2 id=title_id.clone() class=TITLE_CLASS>
+                    <h2 id=title_id class=TITLE_CLASS>
                         {title}
                     </h2>
                     {description}
