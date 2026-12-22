@@ -1,8 +1,9 @@
 use super::columns::{card_width, columns_for};
 use super::config::{
     CARD_HEIGHT_WITH_LOCATION, CARD_HEIGHT_WITHOUT_LOCATION, COUNT, EMPTY, GAP, MIN_HEIGHT,
-    OVERDRAW, PADDING, keys as sideways,
+    PADDING, keys as sideways,
 };
+use super::rows::Rows;
 use crate::components::button::ring_shadow;
 use crate::components::data_table::config::keys;
 use crate::components::data_table::{Order, Sort, SortValue};
@@ -14,9 +15,9 @@ use crate::components::scrollbar::{Grip, ScrollArea, WIDTH as SCROLLBAR_WIDTH, s
 use crate::components::selection::Selection;
 use crate::theme::colors;
 use gpui::{
-    AnyElement, App, Context, Div, Entity, FocusHandle, IntoElement, KeyDownEvent, ListAlignment,
-    ListOffset, ListState, Pixels, Render, Role, Stateful, Subscription, Window, container_query,
-    div, list, prelude::*, px,
+    AnyElement, App, Context, Div, Entity, FocusHandle, IntoElement, KeyDownEvent, ListOffset,
+    Pixels, Render, Role, Stateful, Subscription, Window, container_query, div, list, prelude::*,
+    px,
 };
 use oi_core::items::item_sort_config::ItemSortId;
 use oi_core::items::listed_item::ListedItem;
@@ -35,7 +36,7 @@ pub struct ItemGrid {
     pub(super) ticked: usize,
     active: usize,
     focus: FocusHandle,
-    rows: ListState,
+    rows: Rows,
     /// How many cards were in a row in the last frame.
     columns: usize,
     grip: Grip,
@@ -63,7 +64,7 @@ impl ItemGrid {
             ticked: 0,
             active: 0,
             focus: cx.focus_handle().tab_index(0).tab_stop(true),
-            rows: ListState::new(0, ListAlignment::Top, OVERDRAW),
+            rows: Rows::default(),
             columns: 1,
             grip: Grip::default(),
             _watch: watch,
@@ -87,7 +88,7 @@ impl ItemGrid {
 
     pub fn scroll_to_top(&mut self, cx: &mut Context<Self>) {
         self.active = 0;
-        self.rows.scroll_to(ListOffset::default());
+        self.rows.list.scroll_to(ListOffset::default());
         cx.notify();
     }
 
@@ -123,7 +124,7 @@ impl ItemGrid {
     }
 
     fn cards_per_page(&self) -> usize {
-        let viewport = self.rows.viewport_bounds().size.height;
+        let viewport = self.rows.list.viewport_bounds().size.height;
         whole_rows(viewport, self.card_height() + px(GAP)) * self.columns
     }
 
@@ -152,7 +153,7 @@ impl ItemGrid {
         };
         cx.stop_propagation();
         self.active = next.min(last);
-        self.rows.scroll_to_reveal_item(self.active / self.columns);
+        self.rows.reveal(self.active / self.columns);
         cx.notify();
     }
 
@@ -173,10 +174,11 @@ impl ItemGrid {
         let count = self.order.ordered().len();
         self.active = self.active.min(count.saturating_sub(1));
 
+        let estimate = self.card_height() + px(GAP);
         let columns = columns_for(width);
         let rows = count.div_ceil(columns);
-        if columns != self.columns || rows != self.rows.item_count() {
-            let mut top = self.rows.logical_scroll_top();
+        if columns != self.columns || rows != self.rows.list.item_count() {
+            let mut top = self.rows.list.logical_scroll_top();
             if columns != self.columns {
                 // The card that was first in view stays in the first row.
                 top = ListOffset {
@@ -184,13 +186,12 @@ impl ItemGrid {
                     offset_in_item: px(0.0),
                 };
             }
-            let height = self.card_height() + px(GAP);
-            self.rows.reset_with_uniform_height(rows, height);
-            self.rows.scroll_to(top);
+            self.rows.reset(rows, top, estimate);
             self.columns = columns;
         } else if is_reordered {
-            self.rows.remeasure();
+            self.rows.list.remeasure();
         }
+        self.rows.estimate(estimate);
     }
 
     fn row(
@@ -206,7 +207,7 @@ impl ItemGrid {
             .map(|(index, item)| self.card(index, item, card_width, window, cx))
             .collect();
         // Half the gap on either side, and the padding of the list at its two ends.
-        // Not from `self.rows`, which is borrowed while it asks for a row.
+        // Not from `self.rows`, whose list is borrowed while it asks for a row.
         let is_last = (row + 1) * self.columns >= self.order.ordered().len();
         let edge = |is_edge: bool| px(if is_edge { PADDING } else { GAP / 2.0 });
         div()
@@ -279,7 +280,7 @@ impl ItemGrid {
         let draw =
             cx.processor(move |this, row: usize, window, cx| this.row(row, card_width, window, cx));
         // The cards go all the way to the frame, so the scrollbar lies over their edge.
-        let bar = scrollbar(ScrollArea::List(self.rows.clone()), self.grip.clone());
+        let bar = scrollbar(ScrollArea::List(self.rows.list.clone()), self.grip.clone());
         let bar = div().absolute().top_0().bottom_0().right_0().child(bar);
         div()
             .id("body")
@@ -289,7 +290,8 @@ impl ItemGrid {
             .relative()
             .flex_1()
             .min_h(px(0.0))
-            .child(list(self.rows.clone(), draw).size_full())
+            .child(list(self.rows.list.clone(), draw).size_full())
+            .child(self.rows.watch_width(cx))
             .child(bar.w(px(SCROLLBAR_WIDTH)))
             .into_any_element()
     }

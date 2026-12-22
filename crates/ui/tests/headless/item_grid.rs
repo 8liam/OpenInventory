@@ -2,7 +2,7 @@
 
 use crate::harness::Stage;
 use crate::harness::lists::{Lists, numbered, skin};
-use gpui::{Bounds, Pixels, TestAppContext, px};
+use gpui::{Bounds, Pixels, TestAppContext, point, px};
 use oi_core::items::listed_item::ListedItem;
 use oi_core::items::types::ItemView;
 use oi_core::items::view_mode::ItemViewMode;
@@ -115,6 +115,32 @@ fn a_new_filter_starts_at_the_top_and_a_refresh_stays(cx: &mut TestAppContext) {
     stage.shows(&["$1.25"]);
     stage.filter(|filter| filter.category = Some("Rifles".to_owned()));
     assert_eq!(order(&mut stage, 600)[..2], [598, 596]);
+    // Two rows are left, far fewer than were scrolled past.
+    stage.press("end");
+    stage.filter(|filter| filter.query = "skin 0001".to_owned());
+    let few: Vec<_> = (10..20).rev().collect();
+    assert_eq!(order(&mut stage, 600), few);
     stage.filter(|filter| filter.query = "no such item".to_owned());
     stage.shows(&["No items", "0 items"]);
+}
+
+#[gpui::test]
+fn a_refresh_with_fewer_items_ends_at_the_last(cx: &mut TestAppContext) {
+    let mut stage = open(numbered(600), cx);
+    stage.click(&skin(599));
+    stage.press("end");
+    stage.collection(|collection, cx| collection.set_items(&numbered(60), cx));
+    let shown = order(&mut stage, 60);
+    assert!(shown.len() >= 18, "{shown:?}");
+    assert_eq!(shown.last(), Some(&0));
+}
+
+#[gpui::test]
+fn the_scrollbar_reaches_the_last_card_before_the_others_were_drawn(cx: &mut TestAppContext) {
+    let mut stage = open(numbered(600), cx);
+    let end = stage.at("600 items").top() - px(12.0);
+    // Inside the page's margin and the frame.
+    stage.click_at(point(px(WIDE.0 - 16.0 - 1.0 - 7.0), end));
+    assert_eq!(order(&mut stage, 600).last(), Some(&0));
+    assert_eq!(stage.selected(), "");
 }
