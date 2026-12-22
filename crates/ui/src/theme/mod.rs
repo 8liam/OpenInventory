@@ -11,7 +11,7 @@ pub use color::mix;
 use color::{ColorContext, parse_css_color};
 use config::{
     BLACK, BORDER_STRONG_SHARE, HOVER_SHARE, LIGHT_BORDER_STRONG, NEUTRAL_THUMB, SELECTION_SHARE,
-    THUMB_BASE_SHARE, THUMB_LINE_SHARE,
+    THUMB_BASE_SHARE, THUMB_LINE_SHARE, WEAR_FILL_SHARES,
 };
 use gpui::{App, Global, Hsla, Rgba};
 use oi_core::theme::{PaletteId, ResolvedScheme, data_color, theme_properties};
@@ -152,6 +152,13 @@ impl Theme {
             .map_or(self.colors.muted_foreground, Hsla::from)
     }
 
+    /// Grey steps for the wear zones, the cleanest first.
+    pub fn wear_fills(&self) -> [Hsla; WEAR_FILL_SHARES[0].len()] {
+        let token = |name: &str| self.parse(name).unwrap_or(BLACK);
+        let (ink, paper) = (token("var(--foreground)"), token("var(--background)"));
+        WEAR_FILL_SHARES[usize::from(self.is_dark())].map(|share| mix(ink, paper, share).into())
+    }
+
     /// The colours behind an item's picture. `rarity` is the colour in the item's data.
     pub fn thumb_colors(&self, rarity: Option<&str>) -> ThumbColors {
         let side = usize::from(self.is_dark());
@@ -231,6 +238,15 @@ mod tests {
         assert_eq!(bytes(covert.base), [0x38, 0x1b, 0x1b, 0xff]);
         assert_eq!(covert.rarity.map(bytes), Some([0xeb, 0x4b, 0x4b, 0xff]));
         assert_eq!(theme.thumb_colors(None).rarity, None);
+    }
+
+    #[test]
+    fn wear_zones_go_from_the_text_colour_towards_the_page() {
+        let theme = Theme::new(PaletteId::Default, ResolvedScheme::Dark);
+        let fills = theme.wear_fills();
+        assert_eq!(bytes(fills[0]), bytes(theme.colors.foreground));
+        // 35% of #f5f5f5 over #0a0a0a.
+        assert_eq!(bytes(fills[2]), [0x5c, 0x5c, 0x5c, 0xff]);
     }
 
     #[test]

@@ -1,5 +1,6 @@
 use crate::compare::compare;
 use image::RgbaImage;
+use image::imageops::crop_imm;
 use std::error::Error;
 use std::fmt::Write as _;
 use std::fs::{create_dir_all, write};
@@ -16,6 +17,22 @@ pub struct Report<'a> {
     missing: Vec<String>,
 }
 
+/// A rectangle in a picture, in pixels.
+#[derive(Clone, Copy)]
+pub struct Part {
+    pub left: u32,
+    pub top: u32,
+    pub right: u32,
+    pub bottom: u32,
+}
+
+impl Part {
+    fn of(self, picture: &RgbaImage) -> RgbaImage {
+        let (width, height) = (self.right - self.left, self.bottom - self.top);
+        crop_imm(picture, self.left, self.top, width, height).to_image()
+    }
+}
+
 impl<'a> Report<'a> {
     pub fn new(out: &Path, references: Option<&'a Path>) -> std::io::Result<Self> {
         if references.is_some() {
@@ -29,7 +46,13 @@ impl<'a> Report<'a> {
         })
     }
 
-    pub fn add(&mut self, name: String, picture: &RgbaImage) -> Result<(), Box<dyn Error>> {
+    /// `part` is all that is compared of a picture of only a part of the page.
+    pub fn add(
+        &mut self,
+        name: String,
+        picture: &RgbaImage,
+        part: Option<Part>,
+    ) -> Result<(), Box<dyn Error>> {
         let Some(references) = self.references else {
             return Ok(());
         };
@@ -38,7 +61,11 @@ impl<'a> Report<'a> {
             self.missing.push(name);
             return Ok(());
         }
-        let result = compare(&image::open(file)?.to_rgba8(), picture);
+        let reference = image::open(file)?.to_rgba8();
+        let result = match part {
+            Some(part) => compare(&part.of(&reference), &part.of(picture)),
+            None => compare(&reference, picture),
+        };
         let sheet = self.out.join(COMPARED).join(format!("{name}.png"));
         result.sheet.save(sheet)?;
         self.rows.push((name, result.percent));

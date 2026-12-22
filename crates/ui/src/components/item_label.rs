@@ -1,8 +1,11 @@
-use super::item_thumb::ItemThumb;
-use super::spaced_text::spaced;
-use super::text::{paragraph, truncated};
+use super::item_thumb::{ItemThumb, ThumbSize};
+use super::spaced_text::spaced_truncated;
+use super::text::{named, text};
 use crate::theme::colors;
-use gpui::{App, Div, Pixels, SharedString, div, prelude::*, px};
+use gpui::{
+    AnyElement, App, Div, FontWeight, HighlightStyle, Hsla, Pixels, SharedString, StyledText, div,
+    prelude::*, px,
+};
 
 const NAME_SEPARATOR: &str = " | ";
 const WEAPON_SIZE: Pixels = px(11.0);
@@ -40,38 +43,89 @@ pub fn split_item_name(name: &str) -> (Option<&str>, &str) {
 
 /// Thumbnail plus weapon and skin name: the one way items are identified across the app.
 pub fn item_label(item: Item, side: f32, fit: NameFit, cx: &App) -> Div {
-    let (weapon, skin) = split_item_name(&item.name);
-    let skin: SharedString = skin.to_owned().into();
-    let weapon = weapon.filter(|weapon| !weapon.is_empty()).map(|weapon| {
-        spaced(weapon.to_uppercase(), WEAPON_TRACKING)
-            .mb(px(2.0))
-            .overflow_hidden()
-            .text_size(WEAPON_SIZE)
-            .line_height(WEAPON_SIZE)
-            .text_color(colors(cx).muted_foreground)
-    });
-    let skin = match fit {
-        NameFit::Single => truncated(skin),
-        NameFit::Double => paragraph(skin, None).line_clamp(CLAMPED_LINES),
-        NameFit::Wrap => paragraph(skin, None),
-    };
-    div()
-        .flex()
-        .min_w(px(0.0))
-        .items_center()
-        .gap(px(12.0))
-        .child(ItemThumb {
-            url: item.image_url,
-            rarity: item.rarity,
+    ItemLabel::new(item, side, fit).element(cx)
+}
+
+/// A label with more in it than the item's name.
+pub struct ItemLabel {
+    pub item: Item,
+    pub side: f32,
+    pub fit: NameFit,
+    /// Between the picture and the name.
+    pub gap: f32,
+    /// What the player called the item.
+    pub custom_name: Option<SharedString>,
+    /// Lines below the name.
+    pub below: Vec<AnyElement>,
+}
+
+impl ItemLabel {
+    pub const GAP: f32 = 12.0;
+
+    pub fn new(item: Item, side: f32, fit: NameFit) -> Self {
+        Self {
+            item,
             side,
-        })
-        .child(
-            div()
-                .flex_1()
-                .min_w(px(0.0))
-                .children(weapon)
-                .child(skin.line_height(NAME_LINE)),
-        )
+            fit,
+            gap: Self::GAP,
+            custom_name: None,
+            below: Vec::new(),
+        }
+    }
+
+    pub fn element(self, cx: &App) -> Div {
+        let muted = colors(cx).muted_foreground;
+        let (weapon, skin) = split_item_name(&self.item.name);
+        let weapon = weapon.filter(|weapon| !weapon.is_empty()).map(|weapon| {
+            spaced_truncated(weapon.to_uppercase(), WEAPON_TRACKING)
+                .mb(px(2.0))
+                .text_size(WEAPON_SIZE)
+                .line_height(WEAPON_SIZE)
+                .text_color(muted)
+        });
+        let skin = skin_name(skin, self.custom_name.as_ref(), muted);
+        let skin = match self.fit {
+            NameFit::Single => skin.min_w(px(0.0)).truncate(),
+            NameFit::Double => skin
+                .whitespace_normal()
+                .text_ellipsis()
+                .line_clamp(CLAMPED_LINES),
+            NameFit::Wrap => skin.whitespace_normal(),
+        };
+        div()
+            .flex()
+            .min_w(px(0.0))
+            .items_center()
+            .gap(px(self.gap))
+            .child(ItemThumb {
+                url: self.item.image_url,
+                rarity: self.item.rarity,
+                size: ThumbSize::Square(self.side),
+            })
+            .child(
+                div()
+                    .flex_1()
+                    .min_w(px(0.0))
+                    .children(weapon)
+                    .child(skin.line_height(NAME_LINE))
+                    .children(self.below),
+            )
+    }
+}
+
+/// The skin's name, and after it the player's own in a quieter colour.
+pub fn skin_name(skin: &str, custom_name: Option<&SharedString>, muted: Hsla) -> Div {
+    let Some(custom_name) = custom_name.filter(|name| !name.is_empty()) else {
+        return text(skin.to_owned());
+    };
+    let name = SharedString::from(format!("{skin} \u{201c}{custom_name}\u{201d}"));
+    let quiet = HighlightStyle {
+        color: Some(muted),
+        font_weight: Some(FontWeight::NORMAL),
+        ..HighlightStyle::default()
+    };
+    let styled = StyledText::new(name.clone()).with_highlights([(skin.len()..name.len(), quiet)]);
+    named(&name).child(styled)
 }
 
 #[cfg(test)]

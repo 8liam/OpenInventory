@@ -137,7 +137,7 @@ impl LoginCard {
 
     fn button(&self, label: &'static str, cx: &Context<Self>) -> Stateful<Div> {
         let focus = self.step.clone().tab_index(0).tab_stop(true);
-        primary_button("start", label, cx)
+        primary_button("start", label, false, cx)
             .track_focus(&focus)
             .mt(px(20.0))
             .w_full()

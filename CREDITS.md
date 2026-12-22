@@ -10,7 +10,6 @@ work first.
 | [steam-user](https://github.com/DoctorMcKay/node-steam-user) | Alex Corn (DoctorMcKay) | Steam connection, logon and web cookies | [MIT](licenses/steam-user.txt) |
 | [globaloffensive](https://github.com/DoctorMcKay/node-globaloffensive) | Alex Corn (DoctorMcKay) | CS2 Game Coordinator, items and storage units | [MIT](licenses/globaloffensive.txt) |
 | [qrcode](https://github.com/soldair/node-qrcode) | Ryan Day, Vincenzo Greco, Linus Unnebäck | QR code layout and SVG output | [MIT](licenses/qrcode.txt) |
-| [TanStack Virtual](https://github.com/TanStack/virtual) | Tanner Linsley | Rendering only the visible rows of long lists | [MIT](licenses/tanstack-virtual.txt) |
 | [Lucide](https://github.com/lucide-icons/lucide) | Lucide contributors, and Cole Bemis for Feather | The icons, used unchanged | [ISC and MIT](licenses/lucide.txt) |
 
 The app itself is made with these:

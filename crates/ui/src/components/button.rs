@@ -102,6 +102,7 @@ pub fn small_button(
 pub fn primary_button(
     id: impl Into<ElementId>,
     label: impl Into<SharedString>,
+    disabled: bool,
     cx: &App,
 ) -> Stateful<Div> {
     let colors = colors(cx);
@@ -119,7 +120,7 @@ pub fn primary_button(
         .text_color(colors.primary_foreground)
         .font_weight(FontWeight::SEMIBOLD)
         .whitespace_nowrap()
-        .hover(|style| style.bg(colors.primary_hover))
+        .map(|button| dim_or_hover(button, disabled, colors.primary_hover))
 }
 
 /// The filled button that does what cannot be undone. While `disabled` it cannot be reached.

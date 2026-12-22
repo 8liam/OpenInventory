@@ -8,6 +8,7 @@ pub struct Options {
     pub out: PathBuf,
     pub references: Option<PathBuf>,
     pub names: bool,
+    pub measure: bool,
     font_folder: Option<PathBuf>,
     only: Option<String>,
 }
@@ -16,8 +17,12 @@ impl Options {
     pub fn parse(mut arguments: impl Iterator<Item = String>) -> Result<Self, String> {
         let mut options = Self::default();
         while let Some(flag) = arguments.next() {
-            if flag == "--names" {
-                options.names = true;
+            match flag.as_str() {
+                "--names" => options.names = true,
+                "--measure" => options.measure = true,
+                _ => {}
+            }
+            if options.names || options.measure {
                 continue;
             }
             let value = arguments
@@ -31,7 +36,7 @@ impl Options {
                 _ => return Err(format!("unknown option {flag}")),
             }
         }
-        if options.names || !options.out.as_os_str().is_empty() {
+        if options.names || options.measure || !options.out.as_os_str().is_empty() {
             Ok(options)
         } else {
             Err("--out <folder> is required".to_owned())

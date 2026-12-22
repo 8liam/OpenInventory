@@ -93,7 +93,10 @@ fn the_settings_of_items_are_stored(cx: &mut TestAppContext) {
 fn the_settings_of_prices_change_the_prices_and_are_stored(cx: &mut TestAppContext) {
     let mut screen = open(SettingsTab::Pricing, cx);
     screen.click("Display currency");
-    screen.click("EUR");
+    // The list is longer than its box and opens at the chosen one, so EUR is out of sight.
+    screen.type_text("eur");
+    screen.press("enter");
+    assert_eq!(settings(&mut screen).currency, Currency::Eur);
     screen.click("Default marketplace");
     screen.click("CSFloat");
     screen.click("Dashboard");

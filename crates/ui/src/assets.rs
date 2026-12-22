@@ -19,6 +19,8 @@ macro_rules! drawings {
 drawings! {
     ACCOUNTS = "icons/arrow-left-right.svg";
     APPEARANCE = "icons/palette.svg";
+    ARROW_DOWN = "icons/arrow-down.svg";
+    ARROW_UP = "icons/arrow-up.svg";
     BOXES = "icons/boxes-light.svg";
     CHECK = "icons/check.svg";
     CHECK_BOLD = "icons/check-bold.svg";
@@ -33,6 +35,8 @@ drawings! {
     /// The rays of the flash behind the chosen theme's grenade.
     FLASH_RAYS_LONG = "flash-rays-long.svg";
     FLASH_RAYS_SHORT = "flash-rays-short.svg";
+    FINGERPRINT = "icons/fingerprint-pattern.svg";
+    GEM = "icons/gem.svg";
     IMAGE_OFF = "icons/image-off.svg";
     GRID = "icons/layout-grid.svg";
     LAPTOP = "icons/laptop-light.svg";
@@ -40,14 +44,20 @@ drawings! {
     LOGO = "logo.svg";
     MONEY = "icons/banknote.svg";
     MINUS_BOLD = "icons/minus-bold.svg";
+    NOTE = "icons/notebook-pen.svg";
     PACKAGE = "icons/package-light.svg";
     PACKAGE_BOLD = "icons/package.svg";
     PACKAGE_OPEN = "icons/package-open-light.svg";
+    PLAY = "icons/play.svg";
     PLUS = "icons/plus.svg";
     REFRESH = "icons/refresh-cw.svg";
+    RULER = "icons/ruler.svg";
+    SCAN = "icons/scan-search.svg";
     SEARCH = "icons/search.svg";
     SEARCH_EMPTY = "icons/search-x.svg";
     SETTINGS = "icons/settings-light.svg";
+    SPARKLE = "icons/sparkle.svg";
+    STICKER = "icons/sticker.svg";
     /// The contour lines behind an item's picture.
     TOPOGRAPHY = "item-thumb-topo.svg";
     TRADE = "icons/arrow-left-right-light.svg";
