@@ -1,0 +1,97 @@
+[
+  {
+    "name": "bare item, most fields absent",
+    "hex": "080520a11f",
+    "json": "{\"attribute\":[],\"equipped_state\":[],\"id\":\"5\",\"account_id\":null,\"inventory\":null,\"def_index\":4001,\"quantity\":null,\"level\":null,\"quality\":null,\"flags\":null,\"origin\":null,\"custom_name\":null,\"custom_desc\":null,\"interior_item\":null,\"in_use\":null,\"style\":null,\"original_id\":null,\"rarity\":null,\"position\":0}"
+  },
+  {
+    "name": "explicit zeroes stay zeroes",
+    "hex": "08b1ded38a71108198f912180020072801300138004000480070007800800100980100",
+    "json": "{\"attribute\":[],\"equipped_state\":[],\"id\":\"30355550001\",\"account_id\":39734273,\"inventory\":0,\"def_index\":7,\"quantity\":1,\"level\":1,\"quality\":0,\"flags\":0,\"origin\":0,\"custom_name\":null,\"custom_desc\":null,\"interior_item\":null,\"in_use\":false,\"style\":0,\"original_id\":\"0\",\"rarity\":0,\"position\":0}"
+  },
+  {
+    "name": "painted weapon",
+    "hex": "08b1ded38a71108198f9121811200728013001380440004808620808061a0400008d43620808071a049a792544620808081a0454571e3e800181d88ee16f980105",
+    "json": "{\"attribute\":[{\"def_index\":6,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[0,0,141,67]}},{\"def_index\":7,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[154,121,37,68]}},{\"def_index\":8,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[84,87,30,62]}}],\"equipped_state\":[],\"id\":\"30355550001\",\"account_id\":39734273,\"inventory\":17,\"def_index\":7,\"quantity\":1,\"level\":1,\"quality\":4,\"flags\":0,\"origin\":8,\"custom_name\":null,\"custom_desc\":null,\"interior_item\":null,\"in_use\":null,\"style\":null,\"original_id\":\"30000000001\",\"rarity\":5,\"position\":17,\"paint_index\":282,\"paint_seed\":661,\"paint_wear\":0.15463000535964966}"
+  },
+  {
+    "name": "wear that needs every float digit",
+    "hex": "08b1ded38a71108198f9121811200728013001380440004808620808061a0400003042620808071a0400000000620808081a0428740139980105",
+    "json": "{\"attribute\":[{\"def_index\":6,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[0,0,48,66]}},{\"def_index\":7,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[0,0,0,0]}},{\"def_index\":8,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[40,116,1,57]}}],\"equipped_state\":[],\"id\":\"30355550001\",\"account_id\":39734273,\"inventory\":17,\"def_index\":7,\"quantity\":1,\"level\":1,\"quality\":4,\"flags\":0,\"origin\":8,\"custom_name\":null,\"custom_desc\":null,\"interior_item\":null,\"in_use\":null,\"style\":null,\"original_id\":null,\"rarity\":5,\"position\":17,\"paint_index\":44,\"paint_seed\":0,\"paint_wear\":0.00012345670256763697}"
+  },
+  {
+    "name": "new item has no position",
+    "hex": "08b1ded38a71108198f912188380808004200728013001380440004808980105",
+    "json": "{\"attribute\":[],\"equipped_state\":[],\"id\":\"30355550001\",\"account_id\":39734273,\"inventory\":1073741827,\"def_index\":7,\"quantity\":1,\"level\":1,\"quality\":4,\"flags\":0,\"origin\":8,\"custom_name\":null,\"custom_desc\":null,\"interior_item\":null,\"in_use\":null,\"style\":null,\"original_id\":null,\"rarity\":5,\"position\":0}"
+  },
+  {
+    "name": "position keeps the low 16 bits",
+    "hex": "08b1ded38a71108198f91218c5c6848008200728013001380440004808980105",
+    "json": "{\"attribute\":[],\"equipped_state\":[],\"id\":\"30355550001\",\"account_id\":39734273,\"inventory\":2147558213,\"def_index\":7,\"quantity\":1,\"level\":1,\"quality\":4,\"flags\":0,\"origin\":8,\"custom_name\":null,\"custom_desc\":null,\"interior_item\":null,\"in_use\":null,\"style\":null,\"original_id\":null,\"rarity\":5,\"position\":9029}"
+  },
+  {
+    "name": "name tag field",
+    "hex": "08b1ded38a71108198f912181120072801300138044000480852065461676765645a0444657363980105",
+    "json": "{\"attribute\":[],\"equipped_state\":[],\"id\":\"30355550001\",\"account_id\":39734273,\"inventory\":17,\"def_index\":7,\"quantity\":1,\"level\":1,\"quality\":4,\"flags\":0,\"origin\":8,\"custom_name\":\"Tagged\",\"custom_desc\":\"Desc\",\"interior_item\":null,\"in_use\":null,\"style\":null,\"original_id\":null,\"rarity\":5,\"position\":17}"
+  },
+  {
+    "name": "name tag attribute",
+    "hex": "08b1ded38a71108198f91218112007280130013804400048086210086f1a0c0a0ac38974c3a920f09f94aa980105",
+    "json": "{\"attribute\":[{\"def_index\":111,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[10,10,195,137,116,195,169,32,240,159,148,170]}}],\"equipped_state\":[],\"id\":\"30355550001\",\"account_id\":39734273,\"inventory\":17,\"def_index\":7,\"quantity\":1,\"level\":1,\"quality\":4,\"flags\":0,\"origin\":8,\"custom_name\":\"Été 🔪\",\"custom_desc\":null,\"interior_item\":null,\"in_use\":null,\"style\":null,\"original_id\":null,\"rarity\":5,\"position\":17}"
+  },
+  {
+    "name": "name tag field wins over the attribute",
+    "hex": "08b1ded38a71108198f912181120072801300138044000480852054669656c64620f086f1a0b0a09417474726962757465980105",
+    "json": "{\"attribute\":[{\"def_index\":111,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[10,9,65,116,116,114,105,98,117,116,101]}}],\"equipped_state\":[],\"id\":\"30355550001\",\"account_id\":39734273,\"inventory\":17,\"def_index\":7,\"quantity\":1,\"level\":1,\"quality\":4,\"flags\":0,\"origin\":8,\"custom_name\":\"Field\",\"custom_desc\":null,\"interior_item\":null,\"in_use\":null,\"style\":null,\"original_id\":null,\"rarity\":5,\"position\":17}"
+  },
+  {
+    "name": "StatTrak with quest id",
+    "hex": "08b1ded38a71108198f9121811200728013001380940004808620808501a0439050000620808511a0400000000620908a8011a042a000000980105",
+    "json": "{\"attribute\":[{\"def_index\":80,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[57,5,0,0]}},{\"def_index\":81,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[0,0,0,0]}},{\"def_index\":168,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[42,0,0,0]}}],\"equipped_state\":[],\"id\":\"30355550001\",\"account_id\":39734273,\"inventory\":17,\"def_index\":7,\"quantity\":1,\"level\":1,\"quality\":9,\"flags\":0,\"origin\":8,\"custom_name\":null,\"custom_desc\":null,\"interior_item\":null,\"in_use\":null,\"style\":null,\"original_id\":null,\"rarity\":5,\"position\":17,\"kill_eater_value\":1337,\"kill_eater_score_type\":0,\"quest_id\":42}"
+  },
+  {
+    "name": "trade hold",
+    "hex": "08b1ded38a71108198f91218112007280130013804400048086208084b1a0480fa4869980105",
+    "json": "{\"attribute\":[{\"def_index\":75,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[128,250,72,105]}}],\"equipped_state\":[],\"id\":\"30355550001\",\"account_id\":39734273,\"inventory\":17,\"def_index\":7,\"quantity\":1,\"level\":1,\"quality\":4,\"flags\":0,\"origin\":8,\"custom_name\":null,\"custom_desc\":null,\"interior_item\":null,\"in_use\":null,\"style\":null,\"original_id\":null,\"rarity\":5,\"position\":17,\"tradable_after\":\"2025-12-22T08:00:00.000Z\"}"
+  },
+  {
+    "name": "stickers with wear, scale, rotation and offsets",
+    "hex": "08b1ded38a71108198f9121811200728013001380440004808620808711a04a8130000620808721a040000803e620808731a040000c03f620808741a04000048c162090896021a042497ff3c62090897021a0427a009bb620908a2021a0403000000620808751a044c00000062090885011a0429230000620908a0021a040000003f980105",
+    "json": "{\"attribute\":[{\"def_index\":113,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[168,19,0,0]}},{\"def_index\":114,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[0,0,128,62]}},{\"def_index\":115,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[0,0,192,63]}},{\"def_index\":116,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[0,0,72,193]}},{\"def_index\":278,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[36,151,255,60]}},{\"def_index\":279,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[39,160,9,187]}},{\"def_index\":290,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[3,0,0,0]}},{\"def_index\":117,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[76,0,0,0]}},{\"def_index\":133,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[41,35,0,0]}},{\"def_index\":288,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[0,0,0,63]}}],\"equipped_state\":[],\"id\":\"30355550001\",\"account_id\":39734273,\"inventory\":17,\"def_index\":7,\"quantity\":1,\"level\":1,\"quality\":4,\"flags\":0,\"origin\":8,\"custom_name\":null,\"custom_desc\":null,\"interior_item\":null,\"in_use\":null,\"style\":null,\"original_id\":null,\"rarity\":5,\"position\":17,\"stickers\":[{\"slot\":3,\"sticker_id\":5032,\"wear\":0.25,\"scale\":1.5,\"rotation\":-12.5,\"offset_x\":0.031199999153614044,\"offset_y\":-0.002099999925121665},{\"slot\":1,\"sticker_id\":76,\"wear\":null,\"scale\":null,\"rotation\":null,\"offset_x\":null,\"offset_y\":null},{\"slot\":5,\"sticker_id\":9001,\"wear\":null,\"scale\":null,\"rotation\":null,\"offset_x\":0.5,\"offset_y\":null}]}"
+  },
+  {
+    "name": "charm attributes pass through",
+    "hex": "08b1ded38a71108198f9121811200728013001380440004808620908ab021a0411000000620908b2021a0473100000620908ba021a0402000000620908c1021a044d000000620b08ac0210091a040000a03f620308ad02980105",
+    "json": "{\"attribute\":[{\"def_index\":299,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[17,0,0,0]}},{\"def_index\":306,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[115,16,0,0]}},{\"def_index\":314,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[2,0,0,0]}},{\"def_index\":321,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[77,0,0,0]}},{\"def_index\":300,\"value\":9,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[0,0,160,63]}},{\"def_index\":301,\"value\":null,\"value_bytes\":null}],\"equipped_state\":[],\"id\":\"30355550001\",\"account_id\":39734273,\"inventory\":17,\"def_index\":7,\"quantity\":1,\"level\":1,\"quality\":4,\"flags\":0,\"origin\":8,\"custom_name\":null,\"custom_desc\":null,\"interior_item\":null,\"in_use\":null,\"style\":null,\"original_id\":null,\"rarity\":5,\"position\":17}"
+  },
+  {
+    "name": "equipped",
+    "hex": "08b1ded38a71108198f91218112007280130013804400048089201040802100f9201020803980105",
+    "json": "{\"attribute\":[],\"equipped_state\":[{\"new_class\":2,\"new_slot\":15},{\"new_class\":3,\"new_slot\":null}],\"id\":\"30355550001\",\"account_id\":39734273,\"inventory\":17,\"def_index\":7,\"quantity\":1,\"level\":1,\"quality\":4,\"flags\":0,\"origin\":8,\"custom_name\":null,\"custom_desc\":null,\"interior_item\":null,\"in_use\":null,\"style\":null,\"original_id\":null,\"rarity\":5,\"position\":17}"
+  },
+  {
+    "name": "interior item",
+    "hex": "08b1ded38a71108198f91218112007280130013804400048086a0e08092001620808061a0400004040980105",
+    "json": "{\"attribute\":[],\"equipped_state\":[],\"id\":\"30355550001\",\"account_id\":39734273,\"inventory\":17,\"def_index\":7,\"quantity\":1,\"level\":1,\"quality\":4,\"flags\":0,\"origin\":8,\"custom_name\":null,\"custom_desc\":null,\"interior_item\":{\"attribute\":[{\"def_index\":6,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[0,0,64,64]}}],\"equipped_state\":[],\"id\":\"9\",\"account_id\":null,\"inventory\":null,\"def_index\":1,\"quantity\":null,\"level\":null,\"quality\":null,\"flags\":null,\"origin\":null,\"custom_name\":null,\"custom_desc\":null,\"interior_item\":null,\"in_use\":null,\"style\":null,\"original_id\":null,\"rarity\":null},\"in_use\":null,\"style\":null,\"original_id\":null,\"rarity\":5,\"position\":17}"
+  },
+  {
+    "name": "storage unit with items",
+    "hex": "08e2dfd38a71108198f912181120b1092801300138044000480852055661756c746209088e021a04020000006209088f021a0400f15365980105",
+    "json": "{\"attribute\":[{\"def_index\":270,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[2,0,0,0]}},{\"def_index\":271,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[0,241,83,101]}}],\"equipped_state\":[],\"id\":\"30355550178\",\"account_id\":39734273,\"inventory\":17,\"def_index\":1201,\"quantity\":1,\"level\":1,\"quality\":4,\"flags\":0,\"origin\":8,\"custom_name\":\"Vault\",\"custom_desc\":null,\"interior_item\":null,\"in_use\":null,\"style\":null,\"original_id\":null,\"rarity\":5,\"position\":17,\"casket_contained_item_count\":2}"
+  },
+  {
+    "name": "storage unit never used",
+    "hex": "084d108198f912181120b10928013001380440004808980105",
+    "json": "{\"attribute\":[],\"equipped_state\":[],\"id\":\"77\",\"account_id\":39734273,\"inventory\":17,\"def_index\":1201,\"quantity\":1,\"level\":1,\"quality\":4,\"flags\":0,\"origin\":8,\"custom_name\":null,\"custom_desc\":null,\"interior_item\":null,\"in_use\":null,\"style\":null,\"original_id\":null,\"rarity\":5,\"position\":17,\"casket_contained_item_count\":0}"
+  },
+  {
+    "name": "item inside a storage unit",
+    "hex": "08b2ded38a71108198f912181120072801300138044000480862090890021a04e2ef541162090891021a0407000000980105",
+    "json": "{\"attribute\":[{\"def_index\":272,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[226,239,84,17]}},{\"def_index\":273,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[7,0,0,0]}}],\"equipped_state\":[],\"id\":\"30355550002\",\"account_id\":39734273,\"inventory\":17,\"def_index\":7,\"quantity\":1,\"level\":1,\"quality\":4,\"flags\":0,\"origin\":8,\"custom_name\":null,\"custom_desc\":null,\"interior_item\":null,\"in_use\":null,\"style\":null,\"original_id\":null,\"rarity\":5,\"position\":17,\"casket_id\":\"30355550178\"}"
+  },
+  {
+    "name": "half a casket id is no casket",
+    "hex": "08b1ded38a71108198f912181120072801300138044000480862090890021a0405000000980105",
+    "json": "{\"attribute\":[{\"def_index\":272,\"value\":null,\"value_bytes\":{\"type\":\"Buffer\",\"data\":[5,0,0,0]}}],\"equipped_state\":[],\"id\":\"30355550001\",\"account_id\":39734273,\"inventory\":17,\"def_index\":7,\"quantity\":1,\"level\":1,\"quality\":4,\"flags\":0,\"origin\":8,\"custom_name\":null,\"custom_desc\":null,\"interior_item\":null,\"in_use\":null,\"style\":null,\"original_id\":null,\"rarity\":5,\"position\":17}"
+  }
+]
