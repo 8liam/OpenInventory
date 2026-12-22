@@ -70,7 +70,7 @@ async fn a_write_from_another_site_is_refused_and_changes_nothing() {
     assert!(!state(&server).await.contains(ALT));
 
     let own = rename_to("alt").header("origin", "http://{host}");
-    assert_eq!(send(server.address, &own).await.status, 200);
+    assert_eq!(send(server.address, &own).await.status, 204);
     assert!(state(&server).await.contains(ALT));
 }
 
@@ -197,7 +197,7 @@ async fn a_page_that_stops_reading_gets_the_latest_state_and_not_every_one_befor
     for change in 0..CHANGES {
         let label = if change % 2 == 0 { "alt" } else { "trade" };
         let answer = send(server.address, &rename_to(label)).await;
-        assert_eq!(answer.status, 200);
+        assert_eq!(answer.status, 204);
     }
     // The other pages are served as before.
     let mut other = open(server.address, &Call::get("/api/events")).await;

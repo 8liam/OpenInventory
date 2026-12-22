@@ -71,7 +71,8 @@ async fn follow(address: SocketAddr, exchange: &Exchange, script: &Stream) -> Se
     let mut events = open(address, &exchange.request.call()).await;
     let mut frames = vec![events.next_frame().await.unwrap()];
     for step in &script.then {
-        assert_eq!(send(address, &step.call()).await.status, 200);
+        let answer = send(address, &step.call()).await;
+        assert!(answer.status < 300, "{}", answer.text());
         frames.push(events.next_frame().await.unwrap());
     }
     if script.keep_alive {
