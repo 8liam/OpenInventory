@@ -43,6 +43,14 @@ pub(super) const THUMB_LINE_SHARE: [f32; 2] = [0.65, 1.0];
 /// `#6b6b6b` and `#818181`, for items without a rarity.
 pub(super) const NEUTRAL_THUMB: [Rgba; 2] = [gray(107.0 / 255.0), gray(129.0 / 255.0)];
 
+/// An unticked box, for light and dark. React leaves it to the browser, which has the same greys in
+/// every palette: these are `#ffffff` in `#767676`, and `#3b3b3b` in `#858585`.
+pub(super) const BOX_FILL: [Rgba; 2] = [gray(1.0), gray(59.0 / 255.0)];
+pub(super) const BOX_BORDER: [Rgba; 2] = [gray(118.0 / 255.0), gray(133.0 / 255.0)];
+/// One that cannot be ticked: `#f8f8f8` and `#393939`, with this much of the border over it.
+pub(super) const DISABLED_BOX_FILL: [Rgba; 2] = [gray(248.0 / 255.0), gray(57.0 / 255.0)];
+pub(super) const DISABLED_BOX_BORDER_SHARE: [f32; 2] = [0.28, 0.4];
+
 /// How much of the text colour is in each wear zone, for light and dark. The page is the rest.
 pub(super) const WEAR_FILL_SHARES: [[f32; 5]; 2] =
     [[1.0, 0.65, 0.43, 0.19, 0.08], [1.0, 0.61, 0.35, 0.20, 0.12]];

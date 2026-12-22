@@ -333,7 +333,7 @@ Written, in `src/components/`:
 | `radio_group`: `RadioGroup` | The keys and roles of a radio group, for choices that look like something else: `Segmented` and the pickers of the settings |
 | `settings_section`: `settings_section`, `settings_rows`, `settings_row`, `select_box` | A titled section of the settings, and a card of rows with a control each |
 | `svg_picture`: `SvgPicture` | A drawing in its own colours that is made while the app runs, like the QR code. `icon` is for drawings of one colour that the app ships |
-| `checkbox`: `checkbox`, `Checked` | The box alone, also half ticked. The words beside it are the caller's |
+| `checkbox`: `checkbox`, `Checked`, `disabled` | The box alone, also half ticked. Unticked it has the greys of the browser, not of the palette. The words beside it are the caller's |
 | `chip`: `Chip`, `chip_row` | Small labels, one that can be pressed, one with a cross |
 | `tooltip`: `Tooltip` | The name of a picture, for the pointer and the keyboard |
 | `dialog`: `open_dialog`, `close_dialog`, `lock_dialog`, `confirm_danger`, `confirm_danger_for` | Dialogs. The last one belongs to a part of the page and closes when that part goes |
