@@ -2,6 +2,7 @@
 
 use crate::harness::{Answers, NARROW, Screen, Start, TRADE};
 use gpui::{TestAppContext, point};
+use oi_core::settings::config::{Currency, Marketplace};
 use oi_core::watchlist::types::WatchlistAddRequest;
 use oi_ui::state::Route;
 use std::time::Duration;
@@ -84,7 +85,10 @@ fn in_euros_the_others_have_no_change(cx: &mut TestAppContext) {
     // The table changes with the settings.
     screen.app(|app, cx| {
         app.change_settings(
-            |settings| *settings = serde_json::from_str(SETTINGS).unwrap(),
+            |settings| {
+                settings.currency = Currency::Usd;
+                settings.marketplace = Marketplace::Buff163;
+            },
             cx,
         );
     });

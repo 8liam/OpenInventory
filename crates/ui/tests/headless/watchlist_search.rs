@@ -204,15 +204,17 @@ fn escape_clears_the_query(cx: &mut TestAppContext) {
 fn tab_brings_the_result_it_reaches_into_view(cx: &mut TestAppContext) {
     let mut screen = search("karambit", cx);
     let found: WatchlistSearchResponse = screen.host.fetch(KARAMBITS);
-    let last = &found.results.last().unwrap().market_hash_name;
-    let last = format!("Add {last} to the watchlist");
+    let last_name = &found.results.last().unwrap().market_hash_name;
+    let last = format!("Add {last_name} to the watchlist");
     let bottom = screen.at(FIELD).bottom() + px(340.0);
     assert!(screen.at(&last).bottom() > bottom);
-    // The first stop is the button that empties the field.
-    for _ in 0..=found.results.len() {
+    // Tab passes over the button that empties the field.
+    for _ in 0..found.results.len() {
         screen.press("tab");
     }
     assert!(screen.at(&last).bottom() < bottom);
     screen.strike("enter");
-    assert_eq!(screen.host.posted_to(ADD).len(), 1);
+    let posted = screen.host.posted_to(ADD);
+    assert_eq!(posted.len(), 1);
+    assert!(posted[0].contains(last_name), "{posted:?}");
 }
