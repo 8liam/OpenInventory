@@ -10,6 +10,7 @@ mod cases;
 mod disk;
 mod first_start;
 mod host;
+mod items;
 mod pages;
 mod restart;
 mod running;
@@ -18,6 +19,7 @@ mod trouble;
 mod watchlist;
 mod wire;
 mod wire_moves;
+mod wire_plans;
 mod world;
 
 use running::Running;

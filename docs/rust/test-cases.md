@@ -7,7 +7,7 @@ Every user-facing case of the app, taken from the TypeScript app and its 844 tes
 | Level | Where | What is real |
 | --- | --- | --- |
 | E2E | `crates/ui/tests/e2e` | Window, mouse and keys, server, loopback HTTP, live connection, database, saved logins. Steam and the web are the fixture's, with a tap that writes down every request |
-| E2E-GW | `crates/ui/tests/e2e/wire.rs` | As E2E, with the real gateway against the GW level's fake Steam and Game Coordinator. One account |
+| E2E-GW | `crates/ui/tests/e2e/wire*.rs` | As E2E, with the real gateway against the GW level's fake Steam and Game Coordinator. One account |
 | UI | `crates/ui/tests/headless` | Window and server. The test drives the live connection and may answer for the server |
 | HTTP | `crates/server/tests/http` | Server over a socket, replaying every request recorded from the TypeScript server |
 | GW | `crates/steam/tests/gateway` | The real gateway against a fake Steam and Game Coordinator that speak the wire format |
@@ -73,7 +73,7 @@ Coordinator never answers takes the gateway's fifteen seconds.
 | C7 | Quitting stops the server and closes the database | E2E every `restart` (the next start opens the same file); HTTP `shutdown.rs` | e2e |
 | C8 | Window title bar, traffic lights, drag region, real fonts on each system | `ui-macos` screenshot only | person |
 | C9 | Screen reader reads names, roles, live regions | | person |
-| C10 | External links open in the browser, not in the app (Electron `navigation`) | Nothing to test yet: the merged pages open no link. The first links come with the Items page | missing |
+| C10 | External links open in the browser, not in the app (Electron `navigation`) | E2E `the_card_of_an_item_sends_that_item_to_the_game`, `a_reel_goes_to_the_browser_…`: the two links the app has go to the system with the address the server gave; UNIT `platform/links.rs` for what may be opened | e2e |
 | C11 | Auto update (Electron `updater`) | not ported | missing |
 
 ## Dashboard
@@ -165,13 +165,13 @@ Coordinator never answers takes the gateway's fifteen seconds.
 
 | # | Case | Covered by | Status |
 | --- | --- | --- | --- |
-| I1 | List and cards, view toggle shared with Storage | UI `item_list.rs`, `item_grid.rs` (gallery); PIC `lists/` | partial |
-| I2 | Search, kind pills, filters, highlights | UI `item_list.rs` | partial |
-| I3 | Sort, stored default sort | UI `item_list.rs`, `table.rs` | partial |
-| I4 | Note add, edit, remove; stored | HTTP replay `/api/items/note` | partial |
-| I5 | Inspect card: float, stickers, charms, trade lock, inspect link | UNIT `items/inspect_link.rs` | partial |
+| I1 | List and cards, view toggle shared with Storage | E2E `the_cards_are_chosen_once_for_both_pages_and_for_the_next_start`; UI `item_list.rs`, `item_grid.rs` (gallery); PIC `lists/` | e2e |
+| I2 | Search, kind pills, filters, highlights | E2E `the_files_hold_the_rows_…` (search and place only); UI `item_list.rs` | partial |
+| I3 | Sort, stored default sort | E2E `the_files_hold_the_rows_…` (price both ways; the stored default is not in it); UI `item_list.rs`, `table.rs` | partial |
+| I4 | Note add, edit, remove; stored | E2E `a_note_is_kept_changed_and_removed_across_restarts` (database row and the request each time); HTTP replay `/api/items/note` | e2e |
+| I5 | Inspect card: float, stickers, charms, trade lock, inspect link | E2E `the_card_of_an_item_sends_that_item_to_the_game` (seed, index and link only); UNIT `items/inspect_link.rs` | partial |
 | I6 | "Inspect in game" opens CS2 | | person |
-| I7 | Export CSV and JSON | UNIT `core/items/export_csv` | partial |
+| I7 | Export CSV and JSON | E2E `the_files_hold_the_rows_…` (both files against the server's own list); UNIT `core/items/export_csv` | e2e |
 | I8 | Pattern tiers and highlight reasons | UNIT `core/items/patterns`, `highlights` | partial |
 
 ## Storage (PR #140, not merged)
@@ -179,10 +179,10 @@ Coordinator never answers takes the gateway's fifteen seconds.
 | # | Case | Covered by | Status |
 | --- | --- | --- | --- |
 | U1 | Unit cards: count, value, meter, not loaded | HTTP replay | partial |
-| U2 | Move in and out: confirm, exact ids, once | UI `item_transfer.rs` (gallery); GW `moves.rs` | partial |
-| U3 | Stop midway; finished with failures; dismiss | GW `moves.rs`, `races.rs`; HTTP replay | partial |
-| U4 | Rename a unit | GW `coordinator` rename; HTTP replay | partial |
-| U5 | Organiser rules, plan preview, run plan | UNIT `core/organiser`; GW `moves.rs` plans | partial |
+| U2 | Move in and out: confirm, exact ids, once | E2E-GW `items_ticked_in_the_list_are_added_…`, `an_item_leaves_a_unit_for_the_inventory_…`; UI `item_transfer.rs` (gallery); GW `moves.rs` | e2e |
+| U3 | Stop midway; finished with failures; dismiss | E2E-GW `a_transfer_stopped_midway_…`, `a_connection_lost_during_a_move_…`, `a_move_steam_never_confirms_…`, `a_unit_that_fills_up_…`; GW `moves.rs`, `races.rs`; HTTP replay | e2e |
+| U4 | Rename a unit | E2E-GW `a_new_name_for_a_unit_is_sent_once_and_is_there_after_a_restart`; GW `coordinator` rename; HTTP replay | e2e |
+| U5 | Organiser rules, plan preview, run plan | E2E-GW `the_plan_the_user_confirmed_is_the_one_steam_is_asked_for`, `an_item_that_left_after_the_dry_run_stops_the_plan_…` (rules are edited at the UI level only); UNIT `core/organiser`; GW `moves.rs` plans | e2e |
 | U6 | Two locations or two accounts cannot move together; full unit disabled | UI `item_transfer.rs` | partial |
 | U7 | A real move on real Steam | | person |
 
@@ -215,4 +215,4 @@ Coordinator never answers takes the gateway's fifteen seconds.
 
 ## Counts
 
-Kept in step with the tables by hand: 120 cases. 59 e2e, 48 partial, 2 missing, 11 person.
+Kept in step with the tables by hand: 120 cases. 67 e2e, 41 partial, 1 missing, 11 person.

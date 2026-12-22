@@ -94,6 +94,16 @@ impl LiveHost {
         serde_json::from_str(&answer.unwrap()).unwrap()
     }
 
+    /// What the server answers to `path` now, asked for beside the interface.
+    pub fn fetch(&self, path: &str) -> serde_json::Value {
+        let request = Request {
+            path: path.to_owned(),
+            body: None,
+        };
+        let answer = self.wait(path, self.native.request(request));
+        serde_json::from_str(&answer.unwrap()).unwrap()
+    }
+
     pub fn shown(&self) -> Option<AppSnapshot> {
         self.shown.borrow().clone()
     }

@@ -10,16 +10,16 @@ use crate::coordinator::{Move, TOO_FULL};
 use crate::items::{Item, loose, stored, unit};
 use gpui::TestAppContext;
 use oi_core::storage::config::storage_api::TRANSFER;
-use oi_core::storage::types::{AppSnapshot, TransferState};
+use oi_core::storage::types::{AppSnapshot, TransferFailure, TransferState};
 use serde_json::{Value, json};
 
-const PLAY: u64 = 40_000_000_001;
-const SPARE: u64 = 40_000_000_002;
-const AWP: u64 = 41_000_000_101;
+pub const PLAY: u64 = 40_000_000_001;
+pub const SPARE: u64 = 40_000_000_002;
+pub const AWP: u64 = 41_000_000_101;
 const M4A4: u64 = 41_000_000_102;
 const AUG: u64 = 41_000_000_103;
-const MP7: u64 = 41_000_000_201;
-const MP9: u64 = 41_000_000_202;
+pub const MP7: u64 = 41_000_000_201;
+pub const MP9: u64 = 41_000_000_202;
 const INTO_PLAY: &str = "Play skins (2/1000)";
 
 fn weapon(def_index: u32, item: Item) -> Item {
@@ -27,7 +27,7 @@ fn weapon(def_index: u32, item: Item) -> Item {
 }
 
 /// Three weapons in the inventory, two in the unit Play skins, and the unit Spare with nothing.
-fn holdings() -> Vec<Item> {
+pub fn holdings() -> Vec<Item> {
     vec![
         unit(PLAY, "Play skins"),
         unit(SPARE, "Spare"),
@@ -43,7 +43,12 @@ fn transfer(state: &AppSnapshot) -> &TransferState {
     &state.accounts[0].snapshot.transfer
 }
 
-fn has_finished(state: &AppSnapshot) -> bool {
+/// A failure as the bar words it.
+fn said(failure: &TransferFailure) -> String {
+    format!("{}: {}", failure.name, failure.reason)
+}
+
+pub fn has_finished(state: &AppSnapshot) -> bool {
     matches!(transfer(state), TransferState::Finished { .. })
 }
 
@@ -61,7 +66,7 @@ fn adds(items: &[u64], unit: u64) -> Vec<String> {
 }
 
 /// How many items each unit holds, as the server says and as the database has it.
-fn counts(app: &Running) -> (Vec<(String, u32)>, Vec<String>) {
+pub fn counts(app: &Running) -> (Vec<(String, u32)>, Vec<String>) {
     let state = app.host.shown().unwrap();
     let units = state.accounts[0].snapshot.units.iter();
     let said = units.map(|unit| (unit.name.clone(), unit.item_count));
@@ -181,10 +186,10 @@ fn a_transfer_stopped_midway_sends_nothing_more_and_keeps_what_moved(cx: &mut Te
         unreachable!()
     };
     assert_eq!((*total, *cancelled), (3, true));
-    app.shows(&["Cancelled.", "Dismiss"]);
+    app.shows(&["Moved 1 of 3 to Play skins \u{b7} Cancelled.", "Dismiss"]);
     let sent = app.world.wire().spent();
     assert_eq!(sent.len(), 2, "{sent:?}");
-    // Both that were sent are in the unit at Steam, and the third never left the inventory.
+    // Steam heard of the first two and the third never left the inventory.
     let named = &posted(&app)[0]["itemIds"];
     let third = named[2].as_str().unwrap();
     assert!(sent.iter().all(|sent| !sent.contains(third)), "{sent:?}");
@@ -229,7 +234,7 @@ fn a_move_steam_never_confirms_is_said_and_not_sent_again(cx: &mut TestAppContex
         unreachable!()
     };
     assert_eq!((*done, failures.len()), (1, 1), "{failures:?}");
-    app.shows(&["Moved 1 of 2 to Play skins", &failures[0].reason]);
+    app.shows(&["Moved 1 of 2 to Play skins", &said(&failures[0])]);
     let sent = app.world.wire().spent();
     let named: Vec<u64> = posted(&app)[0]["itemIds"]
         .as_array()
@@ -254,7 +259,7 @@ fn a_unit_that_fills_up_ends_the_transfer_with_the_rest_unsent(cx: &mut TestAppC
         unreachable!()
     };
     assert_eq!((*done, failures.len()), (0, 1), "{failures:?}");
-    app.shows(&["Moved 0 of 2 to Play skins", &failures[0].reason]);
+    app.shows(&["Moved 0 of 2 to Play skins", &said(&failures[0])]);
     let sent = app.world.wire().spent();
     assert_eq!(sent.len(), 1, "{sent:?}");
     let (said, _) = counts(&app);
