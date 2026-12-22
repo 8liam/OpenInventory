@@ -1,8 +1,11 @@
 //! The parts pages are built from. A part that keeps something to itself (what is hovered, which
 //! tab is open) is a view with its own entity; the rest are functions that return elements.
 
+pub mod account_actions;
 pub mod account_status;
 pub mod account_switcher;
+pub mod accounts_panel;
+pub mod add_account_dialog;
 pub mod app_shell;
 pub mod bar_list;
 pub mod breakdown_panel;
@@ -22,17 +25,27 @@ pub mod insights;
 pub mod item_label;
 pub mod item_thumb;
 pub mod load_error;
+pub mod login_card;
+pub mod login_outcome;
 pub mod logo;
 pub mod page_header;
 pub mod panel;
 pub mod partial_notice;
 pub mod portfolio_hero;
+pub mod radio_group;
 pub mod segmented;
 pub mod select;
+pub mod settings_appearance;
+pub mod settings_data;
+pub mod settings_items;
+pub mod settings_nav;
+pub mod settings_pricing;
+pub mod settings_section;
 pub mod skeleton;
 pub mod spaced_text;
 pub mod stale_banner;
 pub mod status_dot;
+pub mod svg_picture;
 pub mod sync_error;
 pub mod text;
 pub mod text_field;

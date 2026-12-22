@@ -1,26 +1,16 @@
-use crate::components::button::focus_ring;
 use crate::components::icon::icon;
+use crate::components::radio_group::{RadioGroup, checked};
 use crate::components::text::{named, text};
 use crate::theme::{TypeScale, colors};
 use crate::viewport::Viewport;
 use gpui::{
-    App, Div, ElementId, FocusHandle, FontWeight, IntoElement, KeyDownEvent, Pixels, Role,
-    SharedString, Stateful, Toggled, Window, div, prelude::*, px,
+    App, Div, ElementId, FontWeight, IntoElement, Pixels, Role, SharedString, Stateful, Window,
+    div, prelude::*, px,
 };
-use oi_core::utils::radio_group::next_radio_index;
 use std::rc::Rc;
 
 const ICON_SIZE: f32 = 14.0;
 const GROUP: &str = "segment";
-/// GPUI's names for the keys, and the browser's, which oi-core knows.
-const KEYS: [(&str, &str); 6] = [
-    ("right", "ArrowRight"),
-    ("down", "ArrowDown"),
-    ("left", "ArrowLeft"),
-    ("up", "ArrowUp"),
-    ("home", "Home"),
-    ("end", "End"),
-];
 
 /// The part of the page a segmented control stands for.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -155,8 +145,7 @@ impl<T: PartialEq + 'static> Segmented<T> {
             .aria_label(label.clone())
             .map(|segment| match self.look {
                 SegmentedLook::Tabs => segment.aria_selected(active),
-                SegmentedLook::Choice if active => segment.aria_toggled(Toggled::True),
-                SegmentedLook::Choice => segment.aria_toggled(Toggled::False),
+                SegmentedLook::Choice => segment.aria_toggled(checked(active)),
             })
             .group(GROUP)
             .flex()
@@ -190,58 +179,25 @@ impl<T: PartialEq + 'static> Segmented<T> {
                 .hover(|style| style.bg(colors.muted).text_color(colors.foreground))
         }
     }
-
-    /// `handles` has the focus of each segment. Only the taken one is a stop for Tab.
-    fn with_input(
-        &self,
-        segment: Stateful<Div>,
-        index: usize,
-        handles: &Rc<[FocusHandle]>,
-        on_change: &OnChange<T>,
-        cx: &App,
-    ) -> Stateful<Div> {
-        let chosen = self.segments.iter().position(|one| one.value == self.value);
-        let focus = handles[index].clone().tab_index(0);
-        let focus = focus.tab_stop(index == chosen.unwrap_or(0));
-        let choose = {
-            let (segments, on_change) = (Rc::clone(&self.segments), Rc::clone(on_change));
-            move |index: usize, window: &mut Window, cx: &mut App| {
-                on_change(&segments[index].value, window, cx);
-            }
-        };
-        let handles = Rc::clone(handles);
-        let press = choose.clone();
-        focus_ring(segment.track_focus(&focus).cursor_pointer(), colors(cx))
-            .on_click(move |_, window, cx| press(index, window, cx))
-            .on_key_down(move |event: &KeyDownEvent, window, cx| {
-                let key = event.keystroke.key.as_str();
-                let known = KEYS.iter().find(|(name, _)| *name == key);
-                let next = known.and_then(|(_, key)| next_radio_index(key, index, handles.len()));
-                if let Some(next) = next {
-                    cx.stop_propagation();
-                    window.focus(&handles[next], cx);
-                    choose(next, window, cx);
-                }
-            })
-    }
 }
 
 impl<T: PartialEq + 'static> RenderOnce for Segmented<T> {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let is_wide = Viewport::of(window).is_small_up();
         let count = self.segments.len();
-        // The number of segments is part of the key: other segments have a focus of their own.
-        let key = ElementId::from((self.id.clone(), count.to_string()));
-        let handles = window.use_keyed_state(key, cx, |_, cx| -> Rc<[FocusHandle]> {
-            (0..count).map(|_| cx.focus_handle()).collect()
+        let chosen = self.segments.iter().position(|one| one.value == self.value);
+        let group = self.on_change.as_ref().map(|on_change| {
+            let (segments, on_change) = (Rc::clone(&self.segments), Rc::clone(on_change));
+            let choose = move |index: usize, window: &mut Window, cx: &mut App| {
+                on_change(&segments[index].value, window, cx);
+            };
+            RadioGroup::new(self.id.clone(), count, chosen, choose, window, cx)
         });
-        let handles = Rc::clone(handles.read(cx));
         let segments: Vec<_> = (0..count)
             .map(|index| {
-                let active = self.segments[index].value == self.value;
-                let segment = self.segment(index, active, is_wide, cx);
-                match &self.on_change {
-                    Some(on_change) => self.with_input(segment, index, &handles, on_change, cx),
+                let segment = self.segment(index, chosen == Some(index), is_wide, cx);
+                match &group {
+                    Some(group) => group.choice(segment, index, cx),
                     None => segment,
                 }
             })

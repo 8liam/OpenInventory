@@ -7,7 +7,7 @@ use super::text::{paragraph, text};
 use crate::assets::icons;
 use crate::state::AppState;
 use crate::theme::{TypeScale, colors};
-use gpui::{App, Div, Entity, FontWeight, Pixels, div, prelude::*, px};
+use gpui::{App, Div, Entity, FontWeight, Pixels, SharedString, div, prelude::*, px};
 
 const TITLE: &str = "Can't reach the OpenInventory server";
 const BODY: &str =
@@ -16,8 +16,15 @@ const RETRY: &str = "Try again";
 const ICON_SIZE: f32 = 14.0;
 const CARD_WIDTH: Pixels = px(384.0);
 
-/// One card in the middle of an otherwise empty window, under the logo.
-pub fn lone_card(card: Div, cx: &App) -> Div {
+/// One card in the middle of an otherwise empty window, under the logo and above a `note`.
+pub fn lone_card(card: Div, note: Option<&'static str>, cx: &App) -> Div {
+    let note = note.map(|note| {
+        paragraph(note, None)
+            .mt(px(16.0))
+            .type_xs()
+            .text_center()
+            .text_color(colors(cx).muted_foreground)
+    });
     div()
         .flex()
         .size_full()
@@ -29,11 +36,12 @@ pub fn lone_card(card: Div, cx: &App) -> Div {
                 .w_full()
                 .max_w(CARD_WIDTH)
                 .child(logo(true, cx).justify_center().mb(px(32.0)))
-                .child(card.p(px(24.0))),
+                .child(card.p(px(24.0)))
+                .children(note),
         )
 }
 
-pub fn lone_title(title: &'static str) -> Div {
+pub fn lone_title(title: impl Into<SharedString>) -> Div {
     spaced(title, TIGHT)
         .type_title()
         .font_weight(FontWeight::SEMIBOLD)
@@ -65,5 +73,5 @@ pub fn connection_problem(app: &Entity<AppState>, cx: &App) -> Div {
                 .child(text(RETRY))
                 .on_click(move |_, _, cx| app.update(cx, AppState::retry_connection)),
         );
-    lone_card(card, cx)
+    lone_card(card, None, cx)
 }

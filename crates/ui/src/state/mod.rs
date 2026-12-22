@@ -5,10 +5,12 @@ mod accounts;
 mod actions;
 mod app_state;
 mod cache;
+mod post;
 mod refresh;
 mod remote;
 mod route;
 mod schedule;
+mod sign_in;
 
 pub use accounts::Scope;
 pub use actions::{AccountAction, ActionState};
@@ -16,3 +18,4 @@ pub use app_state::{AppState, StaleLoad};
 pub use refresh::RefreshAccounts;
 pub use remote::{Remote, RemoteData};
 pub use route::Route;
+pub use sign_in::{SignInOutcome, cancel_sign_in};
