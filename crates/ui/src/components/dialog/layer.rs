@@ -1,9 +1,10 @@
 use super::config::{BACKDROP_OPACITY, MARGIN, MAX_WIDTH_SHARE};
+use crate::components::bring_into_view::bring_focus_into_view;
 use crate::components::text::named;
 use crate::theme::colors;
 use gpui::{
     AnyView, App, Context, FocusHandle, Global, IntoElement, Pixels, Render, Role, SharedString,
-    Stateful, Subscription, WeakEntity, Window, div, prelude::*,
+    Stateful, Subscription, WeakEntity, WeakFocusHandle, Window, div, prelude::*,
 };
 
 /// How a dialog behaves. `DialogOptions { backdrop_closes: true, ..DialogOptions::new(name, width) }`
@@ -57,6 +58,8 @@ pub struct DialogLayer {
     base: FocusHandle,
     /// Where the focus goes instead, once, when what had it is gone.
     fallback: Option<FocusHandle>,
+    /// What had the focus in the last frame.
+    seen: Option<WeakFocusHandle>,
     _watch: Subscription,
 }
 
@@ -83,6 +86,7 @@ impl DialogLayer {
             open: Vec::new(),
             base,
             fallback: None,
+            seen: None,
             // What had the focus is no longer drawn.
             _watch: cx.on_focus_lost(window, |this, window, cx| {
                 let next = match this.open.last() {
@@ -151,6 +155,17 @@ impl DialogLayer {
         true
     }
 
+    /// Shows the keyboard's user where the focus went. A pointer is there already.
+    fn follow_focus(&mut self, window: &Window, cx: &mut Context<Self>) {
+        let focused = window.focused(cx).map(|focus| focus.downgrade());
+        if focused != self.seen {
+            self.seen = focused;
+            if window.last_input_was_keyboard() {
+                bring_focus_into_view(window, cx);
+            }
+        }
+    }
+
     fn dialog(&self, index: usize, window: &Window, cx: &mut Context<Self>) -> Stateful<gpui::Div> {
         let colors = colors(cx);
         let OpenDialog {
@@ -212,6 +227,8 @@ fn stops(inside: &FocusHandle, window: &mut Window, cx: &mut App) -> Vec<FocusHa
 
 impl Render for DialogLayer {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        // Moving the focus draws the whole window, so no change is missed here.
+        self.follow_focus(window, cx);
         let dialogs: Vec<_> = (0..self.open.len())
             .map(|index| self.dialog(index, window, cx))
             .collect();

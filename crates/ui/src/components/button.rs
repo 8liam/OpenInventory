@@ -1,6 +1,7 @@
 //! Buttons and toggle chips. The caller adds the click handler and what is inside.
 
 use crate::assets::icons;
+use crate::components::bring_into_view::shown_on_focus;
 use crate::components::icon::icon;
 use crate::theme::{Colors, TypeScale, colors};
 use gpui::{
@@ -15,8 +16,13 @@ const OUTLINE_HOVER_SHARE: f32 = 0.1;
 const RING_WIDTH: Pixels = px(2.0);
 const CHECK_SIZE: f32 = 11.0;
 
-/// The outline of the element the keyboard is on: 2px, 2px away from it.
-pub fn focus_ring<E: InteractiveElement>(element: E, colors: Colors) -> E {
+/// What the keyboard can be on: it comes into view then, and has an outline of 2px, 2px away from it.
+pub fn focus_ring<E: InteractiveElement + ParentElement>(element: E, colors: Colors) -> E {
+    outlined(shown_on_focus(element), colors)
+}
+
+/// Only the outline, for an element that says itself where it is.
+pub(super) fn outlined<E: InteractiveElement>(element: E, colors: Colors) -> E {
     element.focus_visible(|style| style.shadow(ring_shadow(colors)))
 }
 

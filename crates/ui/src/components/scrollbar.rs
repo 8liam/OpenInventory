@@ -3,8 +3,8 @@
 use crate::theme::colors;
 use gpui::{
     App, Bounds, Canvas, DispatchPhase, Hitbox, HitboxBehavior, ListState, MouseButton,
-    MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, ScrollHandle, Size, Window, canvas, fill,
-    point, prelude::*, px, size,
+    MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, ScrollHandle, Size, Window,
+    canvas, fill, point, prelude::*, px, size,
 };
 use std::cell::Cell;
 use std::rc::Rc;
@@ -26,7 +26,7 @@ pub enum ScrollArea {
 
 impl ScrollArea {
     /// How far down it is, and how far it goes.
-    fn position(&self) -> (Pixels, Pixels) {
+    pub(super) fn position(&self) -> (Pixels, Pixels) {
         let (offset, most) = match self {
             Self::Handle(handle) => (handle.offset(), handle.max_offset()),
             Self::List(list) => (
@@ -37,7 +37,36 @@ impl ScrollArea {
         (-offset.y, most.y)
     }
 
-    fn scroll_to(&self, top: Pixels) {
+    /// The place in the window its content shows in.
+    pub(super) fn viewport(&self) -> Bounds<Pixels> {
+        match self {
+            Self::Handle(handle) => handle.bounds(),
+            Self::List(list) => list.viewport_bounds(),
+        }
+    }
+
+    /// Scrolls on by `way`, or as far as it goes. Returns how far it went.
+    pub(super) fn scroll_by(&self, way: Point<Pixels>) -> Point<Pixels> {
+        match self {
+            Self::Handle(handle) => {
+                let (before, most) = (handle.offset(), handle.max_offset());
+                let after = point(
+                    (before.x - way.x).clamp(-most.x, px(0.0)),
+                    (before.y - way.y).clamp(-most.y, px(0.0)),
+                );
+                handle.set_offset(after);
+                before - after
+            }
+            Self::List(_) => {
+                let (before, _) = self.position();
+                self.scroll_to(before + way.y);
+                let (after, _) = self.position();
+                point(px(0.0), after - before)
+            }
+        }
+    }
+
+    pub(super) fn scroll_to(&self, top: Pixels) {
         let (_, most) = self.position();
         let offset = point(px(0.0), -top.clamp(px(0.0), most.max(px(0.0))));
         match self {

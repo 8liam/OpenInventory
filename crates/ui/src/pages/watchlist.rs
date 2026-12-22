@@ -142,23 +142,13 @@ impl Render for WatchlistPage {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let viewport = Viewport::of(window);
         let gap = px(if viewport.is_medium_up() { 20.0 } else { 16.0 });
-        let padding = viewport.page_padding();
         let title = page_title(PAGE_TITLE, None, cx);
         let header = page_header(title, PAGE_DESCRIPTION.to_owned(), [], window, cx);
-        // On a short window, or below a long list of results, the whole page scrolls. It takes the
-        // padding around it, or it would cut the focus rings at its edge.
         div()
-            .id("watchlist")
             .flex()
             .flex_1()
             .flex_col()
-            .min_h(px(0.0))
             .gap(gap)
-            .mx(-padding)
-            .mb(-padding)
-            .px(padding)
-            .pb(padding)
-            .overflow_y_scroll()
             .child(header.flex_none())
             .child(self.search.clone())
             .child(div().flex().flex_1().flex_col().child(self.body(cx)))

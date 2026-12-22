@@ -5,6 +5,7 @@ use super::config::{
 use super::options::{SelectOption, Step};
 use super::state::{OpenList, Parts};
 use crate::assets::icons;
+use crate::components::bring_into_view::keeps_page_still;
 use crate::components::icon::icon;
 use crate::components::text::{text, truncated};
 use crate::components::text_field::TextField;
@@ -205,6 +206,6 @@ pub fn list<T: Clone + PartialEq + 'static>(
         .attach(trigger, Anchor::BottomLeft)
         .offset(point(px(0.0), GAP))
         .snap_to_window_with_margin(WINDOW_MARGIN)
-        .child(with_keys(card, parts));
+        .child(with_keys(keeps_page_still(card), parts));
     deferred(place).with_priority(LIST_PRIORITY)
 }

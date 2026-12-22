@@ -1,5 +1,6 @@
 use super::button::pressable;
 use super::icon::icon;
+use super::scroll_region::{rest_of_page, scrollable, scrollable_row};
 use super::text::text;
 use crate::assets::icons;
 use crate::theme::{TypeScale, colors};
@@ -66,22 +67,20 @@ impl UnitStrip {
             .id("units")
             .role(Role::Group)
             .aria_label(LABEL)
-            .track_scroll(&self.scroll)
             .flex()
             .gap(px(GAP));
         let Some(width) = self.row_width else {
-            let column = strip.size_full().flex_col().overflow_y_scroll();
-            return div()
+            let column = strip.flex_col().children(self.cards);
+            // As high as the contents beside it, so that many units make the page no longer.
+            return rest_of_page(scrollable(column, &self.scroll))
                 .flex_none()
-                .w(COLUMN_WIDTH)
-                .h_full()
-                .min_h(px(0.0))
-                .child(column.children(self.cards));
+                .w(COLUMN_WIDTH);
         };
         let paper = colors(cx).background;
         let cut = cut_off(count, -f32::from(self.scroll.offset().x), f32::from(width));
         let before = (cut.before > 0).then(|| fade(FADE_BEFORE, 270.0, paper).left_0());
         let after = (cut.after > 0).then(|| fade(FADE_AFTER, 90.0, paper).right_0());
+        let row = scrollable_row(strip.children(self.cards), &self.scroll);
         let more = (cut.after > 0).then(|| {
             let (focus, scroll) = (self.focus, self.scroll);
             let next = count - cut.after;
@@ -100,7 +99,7 @@ impl UnitStrip {
             .relative()
             .flex_none()
             .w_full()
-            .child(strip.w_full().overflow_x_scroll().children(self.cards))
+            .child(row.w_full())
             .children(before)
             .children(after)
             .children(more.map(|button| {
