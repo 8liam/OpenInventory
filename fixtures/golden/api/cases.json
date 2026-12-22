@@ -1,0 +1,1001 @@
+{
+  "name": "cases",
+  "scenario": "main",
+  "servesStaticSite": false,
+  "exchanges": [
+    {
+      "name": "/api/cases?account=76561198000000001&kind=case",
+      "request": {"path":"/api/cases?account=76561198000000001&kind=case"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "7571",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "stats": {
+            "kind": "case",
+            "kindCounts": {"case":47,"souvenir":2,"capsule":3,"tradeUp":2,"drop":2},
+            "total": 47,
+            "gold": 2,
+            "statTrak": 6,
+            "firstOpenedAt": 1782448200000,
+            "lastOpenedAt": 1794922200000,
+            "casesSinceGold": 10,
+            "casesToFirstGold": 15,
+            "rarity": [
+              {"label":"Gold","color":"d4af37","count":2},
+              {"label":"Covert","color":"eb4b4b","count":6},
+              {"label":"Classified","color":"d32ce6","count":6},
+              {"label":"Restricted","color":"8847ff","count":4},
+              {"label":"Mil-Spec","color":"4b69ff","count":28},
+              {"label":"Other","color":"9ca3af","count":1}
+            ],
+            "caseRarities": [
+              {"key":"gold","label":"Gold","color":"d4af37","count":2,"sinceLast":10,"hasDrop":true,"uncertain":true},
+              {"key":"covert","label":"Covert","color":"eb4b4b","count":6,"sinceLast":4,"hasDrop":true,"uncertain":false},
+              {"key":"classified","label":"Classified","color":"d32ce6","count":6,"sinceLast":0,"hasDrop":true,"uncertain":false},
+              {"key":"restricted","label":"Restricted","color":"8847ff","count":4,"sinceLast":8,"hasDrop":true,"uncertain":true},
+              {"key":"milSpec","label":"Mil-Spec","color":"4b69ff","count":28,"sinceLast":1,"hasDrop":true,"uncertain":false}
+            ],
+            "rarest": [
+              {
+                "itemName": "★ Karambit | Doppler",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f",
+                "color": "8650ac",
+                "isStatTrak": false,
+                "isGold": true,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1792427400000
+              },
+              {
+                "itemName": "★ StatTrak™ Bayonet | Marble Fade",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-33/128fx128f",
+                "color": "eb4b4b",
+                "isStatTrak": true,
+                "isGold": true,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1786329000000
+              },
+              {
+                "itemName": "M4A1-S | Hyper Beast",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f",
+                "color": "eb4b4b",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1794090600000
+              },
+              {
+                "itemName": "M4A1-S | Hyper Beast",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f",
+                "color": "eb4b4b",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1791873000000
+              },
+              {
+                "itemName": "M4A1-S | Hyper Beast",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f",
+                "color": "eb4b4b",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1789655400000
+              },
+              {
+                "itemName": "M4A1-S | Hyper Beast",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f",
+                "color": "eb4b4b",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1787437800000
+              },
+              {
+                "itemName": "M4A1-S | Hyper Beast",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f",
+                "color": "eb4b4b",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Clutch Case",
+                "openedAt": 1785220200000
+              },
+              {
+                "itemName": "M4A1-S | Hyper Beast",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f",
+                "color": "eb4b4b",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1783002600000
+              }
+            ],
+            "topItems": [
+              {"name":"AK-47 | Elite Build","imageUrl":"https://community.fastly.steamstatic.com/economy/image/parity-19/128fx128f","color":"4b69ff","count":12},
+              {"name":"Galil AR | Eco","imageUrl":"https://community.fastly.steamstatic.com/economy/image/parity-14/128fx128f","color":"d32ce6","count":6},
+              {"name":"M4A1-S | Hyper Beast","imageUrl":"https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f","color":"eb4b4b","count":6},
+              {"name":"MP7 | Armor Core","imageUrl":"https://community.fastly.steamstatic.com/economy/image/parity-16/128fx128f","color":"4b69ff","count":6},
+              {"name":"Sawed-Off | Origami","imageUrl":"https://community.fastly.steamstatic.com/economy/image/parity-19/128fx128f","color":"4b69ff","count":5},
+              {
+                "name": "StatTrak™ P250 | Valence",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-24/128fx128f",
+                "color": "4b69ff",
+                "count": 5
+              },
+              {"name":"AWP | Worm God","imageUrl":"https://community.fastly.steamstatic.com/economy/image/parity-14/128fx128f","color":"8847ff","count":4},
+              {"name":"AWP | Unknown Finish","imageUrl":null,"color":null,"count":1},
+              {"name":"★ Karambit | Doppler","imageUrl":"https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f","color":"8650ac","count":1},
+              {
+                "name": "★ StatTrak™ Bayonet | Marble Fade",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-33/128fx128f",
+                "color": "eb4b4b",
+                "count": 1
+              }
+            ],
+            "topCases": [
+              {"name":"Chroma 2 Case","imageUrl":"https://community.fastly.steamstatic.com/economy/image/parity-13/128fx128f","color":"b0c3d9","count":37},
+              {"name":"Clutch Case","imageUrl":"https://community.fastly.steamstatic.com/economy/image/parity-11/128fx128f","color":"b0c3d9","count":10}
+            ],
+            "perMonth": [
+              {"month":"2026-06","count":2},
+              {"month":"2026-07","count":10},
+              {"month":"2026-08","count":9},
+              {"month":"2026-09","count":10},
+              {"month":"2026-10","count":9},
+              {"month":"2026-11","count":7}
+            ],
+            "recent": [
+              {
+                "itemName": "Galil AR | Eco",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-14/128fx128f",
+                "color": "d32ce6",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1794922200000
+              },
+              {
+                "itemName": "AK-47 | Elite Build",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-19/128fx128f",
+                "color": "4b69ff",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Clutch Case",
+                "openedAt": 1794922200000
+              },
+              {
+                "itemName": "Galil AR | Eco",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-14/128fx128f",
+                "color": "d32ce6",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1794645000000
+              },
+              {
+                "itemName": "AK-47 | Elite Build",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-19/128fx128f",
+                "color": "4b69ff",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1794367800000
+              },
+              {
+                "itemName": "M4A1-S | Hyper Beast",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f",
+                "color": "eb4b4b",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1794090600000
+              },
+              {
+                "itemName": "AWP | Unknown Finish",
+                "imageUrl": null,
+                "color": null,
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1793813400000
+              },
+              {
+                "itemName": "MP7 | Armor Core",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-16/128fx128f",
+                "color": "4b69ff",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Clutch Case",
+                "openedAt": 1793536200000
+              },
+              {
+                "itemName": "Sawed-Off | Origami",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-19/128fx128f",
+                "color": "4b69ff",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1793259000000
+              },
+              {
+                "itemName": "AWP | Worm God",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-14/128fx128f",
+                "color": "8847ff",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1792981800000
+              },
+              {
+                "itemName": "AK-47 | Elite Build",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-19/128fx128f",
+                "color": "4b69ff",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1792704600000
+              },
+              {
+                "itemName": "★ Karambit | Doppler",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f",
+                "color": "8650ac",
+                "isStatTrak": false,
+                "isGold": true,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1792427400000
+              },
+              {
+                "itemName": "AK-47 | Elite Build",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-19/128fx128f",
+                "color": "4b69ff",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Clutch Case",
+                "openedAt": 1792150200000
+              }
+            ]
+          },
+          "sync": {"state":"idle","pages":0,"events":0,"complete":true,"message":null,"lastSyncAt":1794993900000}
+        }
+      }
+    },
+    {
+      "name": "/api/cases?account=76561198000000001&kind=souvenir",
+      "request": {"path":"/api/cases?account=76561198000000001&kind=souvenir"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "1930",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "stats": {
+            "kind": "souvenir",
+            "kindCounts": {"case":47,"souvenir":2,"capsule":3,"tradeUp":2,"drop":2},
+            "total": 2,
+            "gold": 0,
+            "statTrak": 0,
+            "firstOpenedAt": 1791754200000,
+            "lastOpenedAt": 1794778200000,
+            "casesSinceGold": null,
+            "casesToFirstGold": null,
+            "rarity": [{"label":"Other","color":"9ca3af","count":2}],
+            "caseRarities": [],
+            "rarest": [
+              {
+                "itemName": "Souvenir MAC-10 | Indigo",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-24/128fx128f",
+                "color": "b0c3d9",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "ESL One Cologne 2014 Cobblestone Souvenir Package",
+                "openedAt": 1794778200000
+              },
+              {
+                "itemName": "Souvenir MAC-10 | Indigo",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-24/128fx128f",
+                "color": "b0c3d9",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "ESL One Cologne 2014 Cobblestone Souvenir Package",
+                "openedAt": 1791754200000
+              }
+            ],
+            "topItems": [
+              {
+                "name": "Souvenir MAC-10 | Indigo",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-24/128fx128f",
+                "color": "b0c3d9",
+                "count": 2
+              }
+            ],
+            "topCases": [
+              {
+                "name": "ESL One Cologne 2014 Cobblestone Souvenir Package",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-49/128fx128f",
+                "color": "b0c3d9",
+                "count": 2
+              }
+            ],
+            "perMonth": [{"month":"2026-10","count":1},{"month":"2026-11","count":1}],
+            "recent": [
+              {
+                "itemName": "Souvenir MAC-10 | Indigo",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-24/128fx128f",
+                "color": "b0c3d9",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "ESL One Cologne 2014 Cobblestone Souvenir Package",
+                "openedAt": 1794778200000
+              },
+              {
+                "itemName": "Souvenir MAC-10 | Indigo",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-24/128fx128f",
+                "color": "b0c3d9",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "ESL One Cologne 2014 Cobblestone Souvenir Package",
+                "openedAt": 1791754200000
+              }
+            ]
+          },
+          "sync": {"state":"idle","pages":0,"events":0,"complete":true,"message":null,"lastSyncAt":1794993900000}
+        }
+      }
+    },
+    {
+      "name": "/api/cases?account=76561198000000001&kind=capsule",
+      "request": {"path":"/api/cases?account=76561198000000001&kind=capsule"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "2317",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "stats": {
+            "kind": "capsule",
+            "kindCounts": {"case":47,"souvenir":2,"capsule":3,"tradeUp":2,"drop":2},
+            "total": 3,
+            "gold": 0,
+            "statTrak": 0,
+            "firstOpenedAt": 1793554200000,
+            "lastOpenedAt": 1794875400000,
+            "casesSinceGold": null,
+            "casesToFirstGold": null,
+            "rarity": [{"label":"Mil-Spec","color":"4b69ff","count":3}],
+            "caseRarities": [],
+            "rarest": [
+              {
+                "itemName": "Sticker | Titan | Katowice 2014",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-31/128fx128f",
+                "color": "4b69ff",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "EMS Katowice 2014 Legends",
+                "openedAt": 1794875400000
+              },
+              {
+                "itemName": "Sticker | Titan | Katowice 2014",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-31/128fx128f",
+                "color": "4b69ff",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "EMS Katowice 2014 Legends",
+                "openedAt": 1794742200000
+              },
+              {
+                "itemName": "Sticker | Titan | Katowice 2014",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-31/128fx128f",
+                "color": "4b69ff",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "EMS Katowice 2014 Legends",
+                "openedAt": 1793554200000
+              }
+            ],
+            "topItems": [
+              {
+                "name": "Sticker | Titan | Katowice 2014",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-31/128fx128f",
+                "color": "4b69ff",
+                "count": 3
+              }
+            ],
+            "topCases": [
+              {
+                "name": "EMS Katowice 2014 Legends",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-25/128fx128f",
+                "color": "b0c3d9",
+                "count": 3
+              }
+            ],
+            "perMonth": [{"month":"2026-11","count":3}],
+            "recent": [
+              {
+                "itemName": "Sticker | Titan | Katowice 2014",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-31/128fx128f",
+                "color": "4b69ff",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "EMS Katowice 2014 Legends",
+                "openedAt": 1794875400000
+              },
+              {
+                "itemName": "Sticker | Titan | Katowice 2014",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-31/128fx128f",
+                "color": "4b69ff",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "EMS Katowice 2014 Legends",
+                "openedAt": 1794742200000
+              },
+              {
+                "itemName": "Sticker | Titan | Katowice 2014",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-31/128fx128f",
+                "color": "4b69ff",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "EMS Katowice 2014 Legends",
+                "openedAt": 1793554200000
+              }
+            ]
+          },
+          "sync": {"state":"idle","pages":0,"events":0,"complete":true,"message":null,"lastSyncAt":1794993900000}
+        }
+      }
+    },
+    {
+      "name": "/api/cases?account=76561198000000001&kind=tradeUp",
+      "request": {"path":"/api/cases?account=76561198000000001&kind=tradeUp"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "1686",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "stats": {
+            "kind": "tradeUp",
+            "kindCounts": {"case":47,"souvenir":2,"capsule":3,"tradeUp":2,"drop":2},
+            "total": 2,
+            "gold": 1,
+            "statTrak": 0,
+            "firstOpenedAt": 1794202200000,
+            "lastOpenedAt": 1794274200000,
+            "casesSinceGold": null,
+            "casesToFirstGold": 1,
+            "rarity": [{"label":"Gold","color":"d4af37","count":1},{"label":"Restricted","color":"8847ff","count":1}],
+            "caseRarities": [],
+            "rarest": [
+              {
+                "itemName": "★ Karambit | Fade",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-17/128fx128f",
+                "color": "8650ac",
+                "isStatTrak": false,
+                "isGold": true,
+                "caseName": null,
+                "openedAt": 1794202200000
+              },
+              {
+                "itemName": "AWP | Worm God",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-14/128fx128f",
+                "color": "8847ff",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": null,
+                "openedAt": 1794274200000
+              }
+            ],
+            "topItems": [
+              {"name":"AWP | Worm God","imageUrl":"https://community.fastly.steamstatic.com/economy/image/parity-14/128fx128f","color":"8847ff","count":1},
+              {"name":"★ Karambit | Fade","imageUrl":"https://community.fastly.steamstatic.com/economy/image/parity-17/128fx128f","color":"8650ac","count":1}
+            ],
+            "topCases": [],
+            "perMonth": [{"month":"2026-11","count":2}],
+            "recent": [
+              {
+                "itemName": "AWP | Worm God",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-14/128fx128f",
+                "color": "8847ff",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": null,
+                "openedAt": 1794274200000
+              },
+              {
+                "itemName": "★ Karambit | Fade",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-17/128fx128f",
+                "color": "8650ac",
+                "isStatTrak": false,
+                "isGold": true,
+                "caseName": null,
+                "openedAt": 1794202200000
+              }
+            ]
+          },
+          "sync": {"state":"idle","pages":0,"events":0,"complete":true,"message":null,"lastSyncAt":1794993900000}
+        }
+      }
+    },
+    {
+      "name": "/api/cases?account=76561198000000001&kind=drop",
+      "request": {"path":"/api/cases?account=76561198000000001&kind=drop"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "1642",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "stats": {
+            "kind": "drop",
+            "kindCounts": {"case":47,"souvenir":2,"capsule":3,"tradeUp":2,"drop":2},
+            "total": 2,
+            "gold": 0,
+            "statTrak": 0,
+            "firstOpenedAt": 1792654200000,
+            "lastOpenedAt": 1794821400000,
+            "casesSinceGold": null,
+            "casesToFirstGold": null,
+            "rarity": [{"label":"Other","color":"9ca3af","count":2}],
+            "caseRarities": [],
+            "rarest": [
+              {
+                "itemName": "Chroma 2 Case",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-13/128fx128f",
+                "color": "b0c3d9",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": null,
+                "openedAt": 1794821400000
+              },
+              {
+                "itemName": "P90 | Storm",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-11/128fx128f",
+                "color": "b0c3d9",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": null,
+                "openedAt": 1792654200000
+              }
+            ],
+            "topItems": [
+              {"name":"Chroma 2 Case","imageUrl":"https://community.fastly.steamstatic.com/economy/image/parity-13/128fx128f","color":"b0c3d9","count":1},
+              {"name":"P90 | Storm","imageUrl":"https://community.fastly.steamstatic.com/economy/image/parity-11/128fx128f","color":"b0c3d9","count":1}
+            ],
+            "topCases": [],
+            "perMonth": [{"month":"2026-10","count":1},{"month":"2026-11","count":1}],
+            "recent": [
+              {
+                "itemName": "Chroma 2 Case",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-13/128fx128f",
+                "color": "b0c3d9",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": null,
+                "openedAt": 1794821400000
+              },
+              {
+                "itemName": "P90 | Storm",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-11/128fx128f",
+                "color": "b0c3d9",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": null,
+                "openedAt": 1792654200000
+              }
+            ]
+          },
+          "sync": {"state":"idle","pages":0,"events":0,"complete":true,"message":null,"lastSyncAt":1794993900000}
+        }
+      }
+    },
+    {
+      "name": "/api/cases?account=76561198000000001",
+      "request": {"path":"/api/cases?account=76561198000000001"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "7571",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "stats": {
+            "kind": "case",
+            "kindCounts": {"case":47,"souvenir":2,"capsule":3,"tradeUp":2,"drop":2},
+            "total": 47,
+            "gold": 2,
+            "statTrak": 6,
+            "firstOpenedAt": 1782448200000,
+            "lastOpenedAt": 1794922200000,
+            "casesSinceGold": 10,
+            "casesToFirstGold": 15,
+            "rarity": [
+              {"label":"Gold","color":"d4af37","count":2},
+              {"label":"Covert","color":"eb4b4b","count":6},
+              {"label":"Classified","color":"d32ce6","count":6},
+              {"label":"Restricted","color":"8847ff","count":4},
+              {"label":"Mil-Spec","color":"4b69ff","count":28},
+              {"label":"Other","color":"9ca3af","count":1}
+            ],
+            "caseRarities": [
+              {"key":"gold","label":"Gold","color":"d4af37","count":2,"sinceLast":10,"hasDrop":true,"uncertain":true},
+              {"key":"covert","label":"Covert","color":"eb4b4b","count":6,"sinceLast":4,"hasDrop":true,"uncertain":false},
+              {"key":"classified","label":"Classified","color":"d32ce6","count":6,"sinceLast":0,"hasDrop":true,"uncertain":false},
+              {"key":"restricted","label":"Restricted","color":"8847ff","count":4,"sinceLast":8,"hasDrop":true,"uncertain":true},
+              {"key":"milSpec","label":"Mil-Spec","color":"4b69ff","count":28,"sinceLast":1,"hasDrop":true,"uncertain":false}
+            ],
+            "rarest": [
+              {
+                "itemName": "★ Karambit | Doppler",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f",
+                "color": "8650ac",
+                "isStatTrak": false,
+                "isGold": true,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1792427400000
+              },
+              {
+                "itemName": "★ StatTrak™ Bayonet | Marble Fade",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-33/128fx128f",
+                "color": "eb4b4b",
+                "isStatTrak": true,
+                "isGold": true,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1786329000000
+              },
+              {
+                "itemName": "M4A1-S | Hyper Beast",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f",
+                "color": "eb4b4b",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1794090600000
+              },
+              {
+                "itemName": "M4A1-S | Hyper Beast",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f",
+                "color": "eb4b4b",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1791873000000
+              },
+              {
+                "itemName": "M4A1-S | Hyper Beast",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f",
+                "color": "eb4b4b",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1789655400000
+              },
+              {
+                "itemName": "M4A1-S | Hyper Beast",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f",
+                "color": "eb4b4b",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1787437800000
+              },
+              {
+                "itemName": "M4A1-S | Hyper Beast",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f",
+                "color": "eb4b4b",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Clutch Case",
+                "openedAt": 1785220200000
+              },
+              {
+                "itemName": "M4A1-S | Hyper Beast",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f",
+                "color": "eb4b4b",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1783002600000
+              }
+            ],
+            "topItems": [
+              {"name":"AK-47 | Elite Build","imageUrl":"https://community.fastly.steamstatic.com/economy/image/parity-19/128fx128f","color":"4b69ff","count":12},
+              {"name":"Galil AR | Eco","imageUrl":"https://community.fastly.steamstatic.com/economy/image/parity-14/128fx128f","color":"d32ce6","count":6},
+              {"name":"M4A1-S | Hyper Beast","imageUrl":"https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f","color":"eb4b4b","count":6},
+              {"name":"MP7 | Armor Core","imageUrl":"https://community.fastly.steamstatic.com/economy/image/parity-16/128fx128f","color":"4b69ff","count":6},
+              {"name":"Sawed-Off | Origami","imageUrl":"https://community.fastly.steamstatic.com/economy/image/parity-19/128fx128f","color":"4b69ff","count":5},
+              {
+                "name": "StatTrak™ P250 | Valence",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-24/128fx128f",
+                "color": "4b69ff",
+                "count": 5
+              },
+              {"name":"AWP | Worm God","imageUrl":"https://community.fastly.steamstatic.com/economy/image/parity-14/128fx128f","color":"8847ff","count":4},
+              {"name":"AWP | Unknown Finish","imageUrl":null,"color":null,"count":1},
+              {"name":"★ Karambit | Doppler","imageUrl":"https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f","color":"8650ac","count":1},
+              {
+                "name": "★ StatTrak™ Bayonet | Marble Fade",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-33/128fx128f",
+                "color": "eb4b4b",
+                "count": 1
+              }
+            ],
+            "topCases": [
+              {"name":"Chroma 2 Case","imageUrl":"https://community.fastly.steamstatic.com/economy/image/parity-13/128fx128f","color":"b0c3d9","count":37},
+              {"name":"Clutch Case","imageUrl":"https://community.fastly.steamstatic.com/economy/image/parity-11/128fx128f","color":"b0c3d9","count":10}
+            ],
+            "perMonth": [
+              {"month":"2026-06","count":2},
+              {"month":"2026-07","count":10},
+              {"month":"2026-08","count":9},
+              {"month":"2026-09","count":10},
+              {"month":"2026-10","count":9},
+              {"month":"2026-11","count":7}
+            ],
+            "recent": [
+              {
+                "itemName": "Galil AR | Eco",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-14/128fx128f",
+                "color": "d32ce6",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1794922200000
+              },
+              {
+                "itemName": "AK-47 | Elite Build",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-19/128fx128f",
+                "color": "4b69ff",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Clutch Case",
+                "openedAt": 1794922200000
+              },
+              {
+                "itemName": "Galil AR | Eco",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-14/128fx128f",
+                "color": "d32ce6",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1794645000000
+              },
+              {
+                "itemName": "AK-47 | Elite Build",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-19/128fx128f",
+                "color": "4b69ff",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1794367800000
+              },
+              {
+                "itemName": "M4A1-S | Hyper Beast",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f",
+                "color": "eb4b4b",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1794090600000
+              },
+              {
+                "itemName": "AWP | Unknown Finish",
+                "imageUrl": null,
+                "color": null,
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1793813400000
+              },
+              {
+                "itemName": "MP7 | Armor Core",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-16/128fx128f",
+                "color": "4b69ff",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Clutch Case",
+                "openedAt": 1793536200000
+              },
+              {
+                "itemName": "Sawed-Off | Origami",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-19/128fx128f",
+                "color": "4b69ff",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1793259000000
+              },
+              {
+                "itemName": "AWP | Worm God",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-14/128fx128f",
+                "color": "8847ff",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1792981800000
+              },
+              {
+                "itemName": "AK-47 | Elite Build",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-19/128fx128f",
+                "color": "4b69ff",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1792704600000
+              },
+              {
+                "itemName": "★ Karambit | Doppler",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f",
+                "color": "8650ac",
+                "isStatTrak": false,
+                "isGold": true,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1792427400000
+              },
+              {
+                "itemName": "AK-47 | Elite Build",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-19/128fx128f",
+                "color": "4b69ff",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Clutch Case",
+                "openedAt": 1792150200000
+              }
+            ]
+          },
+          "sync": {"state":"idle","pages":0,"events":0,"complete":true,"message":null,"lastSyncAt":1794993900000}
+        }
+      }
+    },
+    {
+      "name": "/api/cases?account=76561198000000001&kind=knife",
+      "request": {"path":"/api/cases?account=76561198000000001&kind=knife"},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "24",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Invalid kind"}
+      }
+    },
+    {
+      "name": "/api/cases?account=all",
+      "request": {"path":"/api/cases?account=all"},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "46",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Choose an account for this request"}
+      }
+    },
+    {
+      "name": "/api/cases",
+      "request": {"path":"/api/cases"},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "46",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Choose an account for this request"}
+      }
+    },
+    {
+      "name": "/api/cases?account=123",
+      "request": {"path":"/api/cases?account=123"},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "46",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Choose an account for this request"}
+      }
+    },
+    {
+      "name": "/api/cases?account=76561198000000099",
+      "request": {"path":"/api/cases?account=76561198000000099"},
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "27",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Unknown account"}
+      }
+    },
+    {
+      "name": "An account with no history starts a sync",
+      "request": {"path":"/api/cases?account=76561198000000002"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "967",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "stats": {
+            "kind": "case",
+            "kindCounts": {"case":0,"souvenir":0,"capsule":0,"tradeUp":0,"drop":0},
+            "total": 0,
+            "gold": 0,
+            "statTrak": 0,
+            "firstOpenedAt": null,
+            "lastOpenedAt": null,
+            "casesSinceGold": null,
+            "casesToFirstGold": null,
+            "rarity": [],
+            "caseRarities": [
+              {"key":"gold","label":"Gold","color":"d4af37","count":0,"sinceLast":0,"hasDrop":false,"uncertain":false},
+              {"key":"covert","label":"Covert","color":"eb4b4b","count":0,"sinceLast":0,"hasDrop":false,"uncertain":false},
+              {"key":"classified","label":"Classified","color":"d32ce6","count":0,"sinceLast":0,"hasDrop":false,"uncertain":false},
+              {"key":"restricted","label":"Restricted","color":"8847ff","count":0,"sinceLast":0,"hasDrop":false,"uncertain":false},
+              {"key":"milSpec","label":"Mil-Spec","color":"4b69ff","count":0,"sinceLast":0,"hasDrop":false,"uncertain":false}
+            ],
+            "rarest": [],
+            "topItems": [],
+            "topCases": [],
+            "perMonth": [],
+            "recent": []
+          },
+          "sync": {"state":"running","pages":0,"events":0,"complete":false,"message":null,"lastSyncAt":null}
+        }
+      }
+    }
+  ]
+}
