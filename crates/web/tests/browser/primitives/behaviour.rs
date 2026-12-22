@@ -1,7 +1,8 @@
 //! The behaviour tests beside the React components, ported.
 
 use crate::support::{
-    all, button, click, exists, find, fire, focused, maybe, mount, press, settle, shows_text, sleep,
+    all, button, click, exists, find, fire, focused, maybe, mount, press, settle, shows_text,
+    sleep, type_text,
 };
 use leptos::prelude::*;
 use oi_web::components::button::Button;
@@ -14,8 +15,11 @@ use oi_web::components::panel::Panel;
 use oi_web::components::pill::Pill;
 use oi_web::components::reveal::{self, Reveal};
 use oi_web::components::segmented_control::{SegmentedControl, SegmentedOption};
+use oi_web::dom::{controlled_checkbox, controlled_input};
 use oi_web::view::Slot;
+use wasm_bindgen::JsCast;
 use wasm_bindgen_test::wasm_bindgen_test;
+use web_sys::HtmlInputElement;
 
 fn counter() -> (RwSignal<u32>, impl Fn(()) + Copy + Send + Sync + 'static) {
     let count = RwSignal::new(0);
@@ -238,4 +242,31 @@ async fn reveal_reopened_while_closing_stays_open() {
     open.set(true);
     sleep(reveal::DURATION * 2).await;
     assert!(shows_text(&host, "hello"));
+}
+
+#[wasm_bindgen_test]
+async fn a_controlled_input_shows_only_what_its_handler_accepted() {
+    let text = RwSignal::new("12".to_owned());
+    let accept = move |typed: String| {
+        if typed.chars().all(|typed| typed.is_ascii_digit()) {
+            text.set(typed);
+        }
+    };
+    let on_input = controlled_input(text.into(), Callback::new(accept));
+    let host = mount(move || view! { <input prop:value=text on:input=on_input /> }).await;
+    let field: HtmlInputElement = find(&host, "input").unchecked_into();
+    field.focus().unwrap();
+    type_text("12x").await;
+    assert_eq!(field.value(), "12");
+    type_text("123").await;
+    assert_eq!(field.value(), "123");
+}
+
+#[wasm_bindgen_test]
+async fn a_controlled_checkbox_stays_as_it_is_when_its_handler_refuses() {
+    let on_change = controlled_checkbox(Signal::stored(false), Callback::new(|_| ()));
+    let host = mount(move || view! { <input type="checkbox" on:change=on_change /> }).await;
+    let checkbox: HtmlInputElement = find(&host, "input").unchecked_into();
+    click(&checkbox).await;
+    assert!(!checkbox.checked());
 }
