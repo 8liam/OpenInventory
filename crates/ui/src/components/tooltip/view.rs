@@ -11,6 +11,7 @@ use crate::theme::{TypeScale, colors, fonts};
 use gpui::{
     Anchor, AnyElement, App, Bounds, Deferred, Div, ElementId, FontWeight, IntoElement, Pixels,
     Role, SharedString, Stateful, Window, anchored, canvas, deferred, div, point, prelude::*, px,
+    size,
 };
 use std::rc::Rc;
 
@@ -64,7 +65,8 @@ impl Tooltip {
 
     fn bubble(&self, window: &mut Window, cx: &mut App) -> Stateful<Div> {
         let image = self.image.clone().filter(|url| !url.is_empty());
-        let image = image.map(|url| picture(url, IMAGE_SIDE, IMAGE_SIDE, window, cx));
+        let side = size(px(IMAGE_SIDE), px(IMAGE_SIDE));
+        let image = image.map(|url| picture(url, side, side, window, cx));
         let colors = colors(cx);
         let (kind, title) = split_name(&self.name);
         let kind = kind.map(|kind| {

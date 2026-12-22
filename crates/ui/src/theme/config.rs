@@ -39,3 +39,7 @@ pub(super) const THUMB_BASE_SHARE: [f32; 2] = [0.12, 0.18];
 pub(super) const THUMB_LINE_SHARE: [f32; 2] = [0.65, 1.0];
 /// `#6b6b6b` and `#818181`, for items without a rarity.
 pub(super) const NEUTRAL_THUMB: [Rgba; 2] = [gray(107.0 / 255.0), gray(129.0 / 255.0)];
+
+/// How much of the text colour is in each wear zone, for light and dark. The page is the rest.
+pub(super) const WEAR_FILL_SHARES: [[f32; 5]; 2] =
+    [[1.0, 0.65, 0.43, 0.19, 0.08], [1.0, 0.61, 0.35, 0.20, 0.12]];

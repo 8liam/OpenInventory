@@ -23,7 +23,7 @@ impl Studio {
         Ok(Self { text })
     }
 
-    fn context(&self) -> TestAppContext {
+    pub fn context(&self) -> TestAppContext {
         let headless = HeadlessAppContext::with_platform(
             Arc::clone(&self.text),
             Arc::new(Assets),
@@ -68,6 +68,6 @@ impl Studio {
     }
 }
 
-fn picture(probe: &mut Probe) -> Result<RgbaImage, Box<dyn Error>> {
+pub fn picture(probe: &mut Probe) -> Result<RgbaImage, Box<dyn Error>> {
     Ok(probe.cx.update(|window, _| window.render_to_image())?)
 }

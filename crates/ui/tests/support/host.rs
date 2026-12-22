@@ -9,6 +9,7 @@ use oi_ui::platform::{
     Download, EventFeed, Host, LocalFuture, PictureError, PictureSource, Request, RequestError,
     StreamEvent,
 };
+use serde::de::DeserializeOwned;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -66,12 +67,17 @@ impl TestHost {
         self.send(StreamEvent::Message(text.to_owned()));
     }
 
-    pub fn state(&self) -> AppSnapshot {
+    /// The server's answer, waited for.
+    pub fn fetch<T: DeserializeOwned>(&self, path: &str) -> T {
         let request = Request {
-            path: storage_api::STATE.to_owned(),
+            path: path.to_owned(),
             body: None,
         };
         serde_json::from_str(&block_on(self.server.request(request)).unwrap()).unwrap()
+    }
+
+    pub fn state(&self) -> AppSnapshot {
+        self.fetch(storage_api::STATE)
     }
 
     pub fn send_state(&self, state: &AppSnapshot) {

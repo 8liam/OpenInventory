@@ -2,7 +2,7 @@ use super::text::named;
 use gpui::{
     App, Bounds, Div, Element, ElementId, FontWeight, GlobalElementId, Hsla, InspectorElementId,
     LayoutId, Pixels, ShapedLine, SharedString, Style, TextAlign, TextRun, Window, point,
-    prelude::*, px, size,
+    prelude::*, px, relative, size,
 };
 use std::panic::Location;
 
@@ -44,6 +44,8 @@ impl Piece {
 /// letter is shaped and placed on its own. That loses kerning, which spaced text hardly shows.
 pub struct SpacedText {
     pieces: Vec<Piece>,
+    /// Ends in an ellipsis where its parent ends, instead of running on.
+    ends_in_ellipsis: bool,
 }
 
 /// `content` with letter spacing, in ems.
@@ -52,6 +54,16 @@ pub fn spaced(content: impl Into<SharedString>, tracking: f32) -> Div {
     named(&content)
         .flex_none()
         .child(SpacedText::new([Piece::new(content.clone(), tracking)]))
+}
+
+/// The same, as wide as its parent at most.
+pub fn spaced_truncated(content: impl Into<SharedString>, tracking: f32) -> Div {
+    let content = content.into();
+    let text = SpacedText::new([Piece::new(content.clone(), tracking)]);
+    named(&content).min_w(px(0.0)).child(SpacedText {
+        ends_in_ellipsis: true,
+        ..text
+    })
 }
 
 /// The small capitals above a section.
@@ -70,6 +82,7 @@ impl SpacedText {
     pub fn new(pieces: impl IntoIterator<Item = Piece>) -> Self {
         Self {
             pieces: pieces.into_iter().collect(),
+            ends_in_ellipsis: false,
         }
     }
 }
@@ -108,6 +121,26 @@ fn letters(pieces: &[Piece], window: &Window) -> (Vec<Letter>, Pixels) {
     (letters, x)
 }
 
+/// Replaces the letters that do not fit in `width` with an ellipsis.
+fn truncate(letters: &mut Vec<Letter>, width: Pixels, window: &Window) {
+    let end = |letter: &Letter| letter.x + letter.shape.width();
+    // The box may be rounded down to whole pixels.
+    if letters
+        .last()
+        .is_none_or(|last| end(last) <= width + px(1.0))
+    {
+        return;
+    }
+    let (ellipsis, room) = self::letters(&[Piece::new("\u{2026}", 0.0)], window);
+    let fitting = letters
+        .iter()
+        .take_while(|letter| end(letter) + room <= width)
+        .count();
+    let x = letters.get(fitting).map_or(px(0.0), |next| next.x);
+    letters.truncate(fitting);
+    letters.extend(ellipsis.into_iter().map(|dots| Letter { x, ..dots }));
+}
+
 impl Element for SpacedText {
     type RequestLayoutState = Vec<Letter>;
     type PrepaintState = ();
@@ -129,11 +162,14 @@ impl Element for SpacedText {
     ) -> (LayoutId, Vec<Letter>) {
         let (letters, width) = letters(&self.pieces, window);
         let height = window.text_style().line_height_in_pixels(window.rem_size());
-        let style = Style {
+        let mut style = Style {
             size: size(width.max(px(0.0)).into(), height.into()),
             flex_shrink: 0.0,
             ..Style::default()
         };
+        if self.ends_in_ellipsis {
+            style.max_size.width = relative(1.0).into();
+        }
         (window.request_layout(style, [], cx), letters)
     }
 
@@ -158,6 +194,9 @@ impl Element for SpacedText {
         window: &mut Window,
         cx: &mut App,
     ) {
+        if self.ends_in_ellipsis {
+            truncate(letters, bounds.size.width, window);
+        }
         let tallest = |height: fn(&ShapedLine) -> Pixels| {
             let heights = letters.iter().map(|letter| height(&letter.shape));
             heights.fold(px(0.0), Pixels::max)

@@ -141,27 +141,68 @@ A view draws again only after `cx.notify()`. A change that does not show up is n
 
 ## Tables and long lists
 
-`components/holdings.rs` is the only table so far. It is for ten rows: it measures every cell to set the
-column widths, and draws every row. Take its look from there and not its method.
+`components/holdings.rs` is for ten rows: it measures every cell to set the column widths, and draws every
+row. Anything longer is one of these:
 
-Items, Storage and the Watchlist need the counterpart of the React app's `DataTable`: sortable headings,
-a checkbox column, rows of one height, and a compact layout with a sort menu when the required columns
-do not fit. Build it once, as a component, on these:
+- `ItemCollection` for items. It has the table, the cards, the filter, the sort and the selection. Items and
+  Storage use this one.
+- `DataTable<R>` for other rows, like the Watchlist's.
 
-- `gpui::uniform_list(id, count, cx.processor(|this, range, window, cx| ...))` draws only the rows in
-  view, and measures only the first one. Give it `.h_full()` or `.flex_1()` inside a parent whose
-  height is limited, or every row counts as in view.
-- `UniformListScrollHandle` with `.track_scroll(&handle)` to scroll from code, for example to the top
-  after a new filter. Keep the handle in the entity.
-- `gpui::list(ListState, ...)` is for rows of different heights, such as the narrow layout. It has to be
-  told with `splice` or `reset` when rows change.
-- The card grid is a `uniform_list` too, with a row of cards per entry.
-- Fixed column widths or shares. The width of the page is known without measuring:
-  `Viewport::of(window).content_width()`. For anything narrower than the page there is
-  `gpui::container_query`.
+```rust
+let items = cx.new(|cx| ItemCollection::new(look, app.item_view(), DEFAULT_ITEM_SORT, cx));
+let watches = [
+    // What is ticked or shown has changed.
+    cx.observe(&items, |this, items, cx| this.offer(items.read(cx).selected(), cx)),
+    // A button inside an item was pressed.
+    cx.subscribe(&items, |this, _, action: &ItemAction, cx| this.act(action, cx)),
+];
+```
 
-Sort and filter when the data or the choice changes and keep the result in the entity. `render` runs
-for every hover.
+Tell it what changed, from the page's observers and not from `render`:
+
+| Call | When | Scroll position |
+| --- | --- | --- |
+| `set_items` | The server's answer changed. Items that say the same keep what was worked out about them | Stays |
+| `set_filter` | Search, account, place, category or highlights | Goes to the top |
+| `set_look` | Currency, float threshold, names of accounts | Stays |
+| `set_view` | List or cards. Both have the same selection | Each has its own |
+
+`selected()` is what is ticked and shown. An item that the filter hides stays ticked and comes back with it,
+but no button acts on it meanwhile. The next tick drops the hidden ones. Shift with a click ticks everything
+from the last item pressed to this one, which the React app does not have.
+
+A `DataTable` gets its columns, a function for the key of a row, and the height of a row:
+
+```rust
+let price = Column::new("price", "Price", Track::share(0.9, 96.0), |row: &Arc<Row>, _, _, cx| money(row, cx))
+    .right()
+    .sorted_by(|row| row.price.into());
+```
+
+- `Track::share(share, minimum)` divides the width as `minmax(minimum, share fr)` does. `.optional(n)` lets a
+  column go when there is no room, the lowest number first.
+- `Columns::compact` is the layout for when the required columns do not fit either. A sort menu takes the
+  place of its first heading.
+- Write the closure for `sorted_by` where it is passed. In a variable of its own, Rust does not see that the
+  result borrows from the row.
+- `selectable(selection, cx)` adds the column of boxes. The `Selection` belongs to whoever reads it.
+
+How it stays fast, and what to keep in mind when changing it:
+
+- The table is a `uniform_list` and draws the rows in view. GPUI asks for the first row twice more in each
+  frame, to measure it. The cards are a `gpui::list`, because a row of cards is as high as its tallest one.
+- `Order` keeps the sorted rows and sorts again only for other rows or another sort. `Sorter` remembers the
+  rank of every row, so a filter does not compare names again.
+- A row is a function of the item and never an entity. Hovering one draws the list's frame again, which
+  is some twenty rows.
+- A cell gets its width, so it can leave out what does not fit without measuring.
+- `CARGO_PROFILE_DEV_OPT_LEVEL=3 cargo run -p oi-ui --features fixture --example pictures -- --measure` prints
+  how long sorting, filtering and a frame take with 5000 and 20000 items. The made-up accounts do not build
+  with `--release`.
+- `gpui::list` lends its `ListState` to nobody while it asks for a row. Reading it there panics.
+
+`tests/headless/table.rs` counts the drawn cells. Give a list a parent whose height is limited, or every
+row counts as in view.
 
 ## Lists that open and dialogs
 
@@ -271,25 +312,27 @@ Written, in `src/components/`:
 | `load_error`: `load_error`, `band`, `retry_button` | A page that failed, and any band with a way out |
 | `item_thumb`, `item_label`, `holdings::item_link` | An item's picture, name, and link |
 | `bar_list`, `donut_chart`, `value_chart`, `change_line` | Charts. Cases uses the first two again |
+| `item_collection`: `ItemCollection`, `ItemFilter`, `ItemsLook` | Items as a table or as cards, with filter, sort and selection |
+| `data_table`: `DataTable`, `Column`, `Track`, `Compact` | Any other long table |
+| `item_grid`: `ItemGrid`; `item_grid_card` | The cards alone, for a list without a table |
+| `transfer_bar`: `TransferBar`, `Move` | Rises for a selection, asks where to, and before it moves. The page sends the request and passes the result to `answer` |
+| `item_cell`, `item_highlights`, `item_attachments`, `float_bar` | What an item's row and card are made of: name, tier, stickers, charms, note, wear |
+| `highlight_disclosure`: `HighlightDisclosure` | The badge that opens the reasons an item stands out |
+| `inspect_button` | Opens an item in the viewer. Emits `ItemAction::Inspect` |
+| `monthly_bars`: `MonthlyBars` | Columns per month, for Cases |
+| `reveal`: `Reveal` | A part of the page that grows in and out |
+| `scrollbar`: `scrollbar` | The bar beside a long list, which GPUI does not draw |
 | `stale_banner`, `partial_notice`, `sync_error`, `account_status`, `connection_problem`, `status_dot` | The state of the server and the accounts. The shell shows them, so a page does not |
-
-Not written by anybody, with the React component to follow and who needs it:
-
-| Part | In `src/components/` | Pages |
-| --- | --- | --- |
-| Virtual table with sorting and selection | `data-table` | Items, Storage, Watchlist |
-| Virtual grid of item cards | `item-grid`, `item-grid-card` | Items, Storage |
-| Bar that rises for a selection | `transfer-bar` | Items, Storage |
-| Float bar, stickers and charms on an item | `float-bar`, `item-cell` | Items, Storage |
-| Columns per month | `monthly-bars` | Cases |
-| Part of a row that opens | `highlight-disclosure` | Items, Storage |
 
 The filters of Cases (`kind-pills` in React) can use `pill`. The React app has no toasts, so none are
 missing: what went wrong stands next to the button that caused it.
 
-Two parts differ from React on purpose. The view toggle (List and Grid) is a radio group like the other
+Some parts differ from React on purpose. The view toggle (List and Grid) is a radio group like the other
 segmented controls, so it is one stop for Tab and the arrows choose; React has two buttons there. The
-tabs of the breakdown work the same way.
+tabs of the breakdown work the same way. The cards wrap their figures, where React lets a long price run
+into the next card. GPUI has no property for `aria-sort`, so a heading's name says it: "Price, descending".
+
+The bar for a selection has no note editor yet. React shows one when a single item is ticked.
 
 ## GPUI traps
 
@@ -391,6 +434,8 @@ artifact `ui-pictures`:
   Text is smoothed differently, so no page reaches zero.
 - `parts/` has the shared parts by themselves, from the gallery of the tests. React has no such page, so
   there is nothing to compare them with. `--only parts` makes only these.
+- `lists/` has the item lists. Their pages are not ported, so only the part of React's picture with the list
+  in it is compared. They are in `examples/pictures/lists.rs`; move a state to `STATES` once its page exists.
 - `own-fonts/` has the Dashboard with the fonts the app ships.
 
 To add a state, add an entry to `STATES` in `examples/pictures/states.rs`:

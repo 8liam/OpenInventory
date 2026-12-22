@@ -58,7 +58,7 @@ pub fn connection_problem(app: &Entity<AppState>, cx: &App) -> Div {
                 .text_color(colors.muted_foreground),
         )
         .child(
-            primary_button("retry-connection", RETRY, cx)
+            primary_button("retry-connection", RETRY, false, cx)
                 .mt(px(20.0))
                 .w_full()
                 .child(icon(icons::REFRESH, ICON_SIZE, colors.primary_foreground))

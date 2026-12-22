@@ -132,6 +132,8 @@ impl<T: Clone + PartialEq + 'static> Select<T> {
             .border_1()
             .border_color(colors.control)
             .bg(colors.background)
+            // Whatever the words around it are.
+            .text_color(colors.foreground)
             .pl(px(10.0))
             .pr(px(8.0))
             .child(words.unwrap_or_else(div))
