@@ -43,7 +43,9 @@ pub fn act(
     match action {
         ItemAction::Inspect(item) => open_inspect(item.clone(), currency, window, cx),
         // GPUI plays no videos, so the reel opens in the browser.
-        ItemAction::PlayHighlight { video_url, .. } => open_link(video_url, cx),
+        ItemAction::PlayHighlight { video_url, .. } => {
+            open_link(&video_url.replace("https://", "http://"), cx)
+        }
         ItemAction::ActivateTerminal(item) => {
             let owner = collection.update(cx, |collection, cx| collection.ask_about(item, cx));
             let request = ActivateTerminalRequest {

@@ -97,7 +97,7 @@ fn open_danger(
 impl DangerDialog {
     /// Whether the red button does anything.
     fn is_ready(&self) -> bool {
-        self.acknowledged && self.working.is_none() && !self.is_orphaned
+        self.working.is_none() && !self.is_orphaned
     }
 
     fn lose_owner(&mut self, window: &mut Window, cx: &mut Context<Self>) {

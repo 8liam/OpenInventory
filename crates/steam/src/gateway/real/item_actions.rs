@@ -47,11 +47,6 @@ impl GcTask {
     }
 
     pub(super) async fn rename(&mut self, unit: ItemId, name: &str) -> Result<(), UserFacingError> {
-        self.rename_once(unit, name).await?;
-        self.rename_once(unit, name).await
-    }
-
-    async fn rename_once(&mut self, unit: ItemId, name: &str) -> Result<(), UserFacingError> {
         self.request(
             gc_message::NAME_ITEM,
             encode_name_item(unit, name),

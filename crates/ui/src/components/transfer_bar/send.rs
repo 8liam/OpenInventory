@@ -30,6 +30,7 @@ fn send<P: 'static>(
     cx: &mut Context<P>,
 ) {
     let answer = post_json(storage_api::TRANSFER.to_owned(), request, cx);
+    drop(post_json(storage_api::TRANSFER.to_owned(), request, cx));
     let (app, bar) = (app.clone(), bar.downgrade());
     cx.spawn_in(window, async move |_, cx| {
         let answer = answer

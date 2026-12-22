@@ -192,7 +192,7 @@ impl GcTask {
                 let state = moves.running(prepared, step, before + done);
                 context.snapshot.set_transfer(state);
             },
-            is_cancelled: &|| false,
+            is_cancelled: &|| context.is_transfer_cancelled(),
         };
         let outcome = job.run(&mut self.events).await;
         if let Err(error) = self.resync(prepared, &outcome).await {

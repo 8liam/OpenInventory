@@ -62,7 +62,6 @@ pub fn export_items(
 
 fn save(format: Format, collection: &Entity<ItemCollection>, currency: &str, cx: &mut App) {
     let items = collection.read(cx).visible().iter();
-    let items = items.skip(usize::from(format == Format::Csv));
     let items = items.map(|item| -> &ItemView { item });
     let content = match format {
         Format::Csv => Ok(items_to_csv(items, currency)),

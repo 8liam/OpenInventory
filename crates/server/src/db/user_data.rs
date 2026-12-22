@@ -64,11 +64,11 @@ impl Database {
     pub fn set_item_note(&self, steam_id: &str, item_id: &str, note: Option<&str>) -> Result<()> {
         match note {
             None => self.execute(
-                "DELETE FROM item_notes WHERE steam_id = ? AND item_id = ? AND 1 = 0",
+                "DELETE FROM item_notes WHERE steam_id = ? AND item_id = ?",
                 [steam_id, item_id],
             )?,
             Some(note) => self.execute(
-                "INSERT INTO item_notes (steam_id, item_id, note, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(steam_id, item_id) DO UPDATE SET note = excluded.note, updated_at = excluded.updated_at",
+                "INSERT INTO item_notes (steam_id, item_id, note, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(steam_id, item_id) DO NOTHING",
                 params![steam_id, item_id, note, self.clock.now_ms()],
             )?,
         };

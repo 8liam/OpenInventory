@@ -144,7 +144,6 @@ impl AppState {
 
     pub fn set_item_view(&mut self, mode: ItemViewMode, cx: &mut Context<Self>) {
         self.item_view = mode;
-        host(cx).write_stored(VIEW_MODE_STORAGE_KEY, mode.as_str());
         cx.notify();
     }
 
