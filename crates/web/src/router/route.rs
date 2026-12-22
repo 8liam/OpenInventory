@@ -1,6 +1,6 @@
 use super::Search;
 use super::config::VIEW_KEY;
-use crate::routes::TradeUpView;
+use crate::routes::view_from_search;
 
 /// Every page of the app.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -52,7 +52,7 @@ impl Route {
     /// parameters filled in.
     pub(super) fn canonical_search(self, mut search: Search) -> Search {
         if self == Self::TradeUp {
-            let view = TradeUpView::from_search(&search);
+            let view = view_from_search(&search);
             search.set(VIEW_KEY, view.as_str());
         }
         search
