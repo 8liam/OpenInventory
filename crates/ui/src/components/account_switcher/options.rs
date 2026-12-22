@@ -1,7 +1,15 @@
+use super::config::{ICON_SIZE, NOT_PORTED};
+use crate::assets::icons;
+use crate::components::icon::icon;
+use crate::components::select::{Leading, SelectOption};
+use crate::components::status_dot::status_dot;
+use crate::theme::colors;
+use gpui::{App, prelude::*};
 use oi_core::accounts::account_names::{account_name, auth_status_text, label_text};
 use oi_core::accounts::config::ALL_ACCOUNTS;
 use oi_core::copy::accounts::{ADD, ALL, all_summary, option_hint};
 use oi_core::storage::types::{AccountState, AuthStatus};
+use std::rc::Rc;
 
 /// What choosing an entry does.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -64,4 +72,32 @@ pub fn entries(accounts: &[AccountState]) -> Vec<Entry> {
         .chain(each)
         .chain([add])
         .collect()
+}
+
+impl Entry {
+    fn leading(&self) -> Leading {
+        let status = self.status;
+        Rc::new(move |cx: &App| match status {
+            Some(status) => status_dot(status, cx).into_any_element(),
+            None => icon(icons::PLUS, ICON_SIZE, colors(cx).foreground).into_any_element(),
+        })
+    }
+}
+
+impl From<Entry> for SelectOption<Choice> {
+    fn from(entry: Entry) -> Self {
+        let leading = Some(entry.leading());
+        let is_ported = entry.choice != Choice::Add;
+        let hint = if is_ported {
+            entry.hint
+        } else {
+            Some(NOT_PORTED.to_owned())
+        };
+        Self {
+            hint: hint.map(Into::into),
+            leading,
+            disabled: !is_ported,
+            ..Self::new(entry.choice, entry.label)
+        }
+    }
 }
