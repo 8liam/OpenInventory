@@ -12,6 +12,10 @@ on:
         "rust-toolchain.toml",
         "clippy.toml",
         "rustfmt.toml",
+        "public/**",
+        "licenses/**",
+        "CREDITS.md",
+        "Dockerfile.rust*",
         ".github/workflows/rust.yml",
       ]
   push:
@@ -36,6 +40,24 @@ jobs:
       - run: cargo clippy --workspace --exclude oi-web --all-targets --locked -- -D warnings
       - run: cargo clippy -p oi-web --all-targets --target wasm32-unknown-unknown --locked -- -D warnings
       - run: cargo test --workspace --exclude oi-web --locked
+      # Made-up Steam accounts, and with them the replay of every recorded request.
+      - run: cargo clippy -p oi-steam -p oi-server --all-targets --features oi-steam/fixture,oi-server/fixture --locked -- -D warnings
+      - run: cargo test -p oi-steam --features fixture --locked
+      - run: cargo test -p oi-server --features fixture --locked -- --nocapture
+      - name: Run the binary on the fixture
+        env:
+          OPENINVENTORY_DATA_DIR: ${{ runner.temp }}/data
+          OPENINVENTORY_WEB_DIR: fixtures/parity/static-site
+        run: |
+          cargo build -p oi-server --features fixture --locked
+          target/debug/openinventory --fixture fixtures/parity --scenario main &
+          for _ in $(seq 60); do target/debug/openinventory healthcheck && break; sleep 1; done
+          fetch() { curl --fail --silent --show-error --include --max-time 10 "http://127.0.0.1:4174$1"; echo; }
+          fetch /healthz | tee /dev/stderr | grep --quiet '^ok$'
+          fetch / | tee /dev/stderr | grep --quiet 'Parity shell'
+          fetch /api/state | tee /dev/stderr | grep --quiet '"displayName":"Parity Main"'
+          kill -TERM $!
+          wait $!
 
   # The web app: its tests in a real Chrome, then the release build and how big it is.
   web-test:
@@ -95,3 +117,47 @@ jobs:
           # The theme is on the root element, and the app has drawn its shell.
           grep --quiet 'data-palette="default"' page.html
           grep --quiet 'app-region:drag' page.html
+
+  # The image people run: it has to start, serve the app and stop when asked.
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build --file Dockerfile.rust --tag openinventory .
+      - name: Start it
+        run: |
+          docker run --detach --name app --publish 127.0.0.1:3000:3000 openinventory
+          for _ in $(seq 60); do
+            health=$(docker inspect --format '{{.State.Health.Status}}' app)
+            [ "$health" = healthy ] && break
+            sleep 2
+          done
+          docker logs app
+          [ "$health" = healthy ]
+          [ "$(curl --fail --silent http://127.0.0.1:3000/healthz)" = ok ]
+      - name: The page and its WebAssembly
+        run: |
+          curl --fail --silent --dump-header page.headers --output page.html http://127.0.0.1:3000/
+          cat page.headers page.html
+          grep --ignore-case "^content-security-policy:.*'wasm-unsafe-eval' 'sha256-" page.headers
+          wasm=$(grep --only-matching --max-count=1 '/assets/[^"'"'"']*\.wasm' page.html | head -n 1)
+          curl --fail --silent --dump-header wasm.headers --output app.wasm "http://127.0.0.1:3000$wasm"
+          cat wasm.headers
+          grep --ignore-case '^content-type: application/wasm' wasm.headers
+          grep --ignore-case '^cache-control: public, max-age=31536000, immutable' wasm.headers
+          [ "$(head --bytes 4 app.wasm | xxd -plain)" = 0061736d ]
+          # Under the policy the server sends: the theme is set and the shell is drawn.
+          google-chrome --headless --no-sandbox --virtual-time-budget=10000 --dump-dom \
+            http://127.0.0.1:3000/ > drawn.html
+          grep --quiet 'data-palette="default"' drawn.html
+          grep --quiet 'app-region:drag' drawn.html
+      - name: What is in it
+        run: |
+          [ "$(docker inspect --format '{{.Config.User}}' app)" = 1000:1000 ]
+          docker cp app:/app/CREDITS.md - > /dev/null
+          docker cp app:/app/licenses/steam-user.txt - > /dev/null
+          docker image ls openinventory
+      - name: Stop it
+        run: |
+          docker stop --time 10 app
+          [ "$(docker inspect --format '{{.State.ExitCode}}' app)" = 0 ]
