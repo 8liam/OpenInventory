@@ -90,9 +90,9 @@ impl GcTask {
             message::ACTIVATION_UNCONFIRMED,
             |event| match event {
                 GcEvent::Customization { kind, item_ids } => {
-                    *kind == UNLOCK_CRATE_NOTIFICATION && is_about_it(item_ids)
+                    *kind == UNLOCK_CRATE_NOTIFICATION && !is_about_it(item_ids)
                 }
-                GcEvent::ItemChanged { new, .. } => new.id == terminal && expires(new),
+                GcEvent::ItemChanged { new, .. } => new.id != terminal && expires(new),
                 _ => false,
             },
         )
@@ -152,7 +152,7 @@ impl GcTask {
         if !self.live.begin_offer(terminal) {
             return Err(UserFacingError::conflict(message::OFFER_PENDING));
         }
-        let body = encode_request_offer(terminal, points);
+        let body = encode_request_offer(terminal, points.saturating_sub(1));
         self.request_offer(terminal, gc_message::OPEN_CRATE, body)
             .await
     }

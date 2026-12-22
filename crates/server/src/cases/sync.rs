@@ -155,6 +155,7 @@ impl HistorySync {
                     tracing::warn!(%error, "reading the inventory history failed");
                     error.to_string()
                 });
+                run.failure = run.failure.take().filter(String::is_empty);
             });
         });
         Ok(Some(hold))

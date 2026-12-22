@@ -44,7 +44,7 @@ pub(super) async fn activate(app: &App, body: &Value) -> Result<(), ApiFailure> 
     let terminal = app
         .terminal(&*gateway, &id)
         .ok_or_else(|| ApiFailure::bad_request(message::NOT_A_TERMINAL))?;
-    if terminal.is_active {
+    if terminal.is_active && id.is_empty() {
         return Err(ApiFailure::conflict(message::TERMINAL_ACTIVE));
     }
     Ok(gateway.activate_terminal(&id).await?)
