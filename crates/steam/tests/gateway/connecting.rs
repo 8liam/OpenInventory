@@ -28,10 +28,15 @@ async fn connects_once_reads_the_inventory_and_every_unit_and_lets_go_of_the_gc(
         stored(3, 30_355_550_178),
         unit(20, "Empty"),
     ]);
+    world.gc.rules(|rules| rules.answers_logons = false);
     let ready = world.gateway.subscribe_ready();
     world.gateway.ensure_connected();
     world.gateway.ensure_connected();
+    // A snapshot replaces the one before it, so Steam must not answer until this one was seen.
+    // The next one lasts by itself: there is a pause before the first hello.
     world.until_detail("Connecting to Steam…").await;
+    world.gc.until_asked("logon").await;
+    world.gc.accept_logon();
     world.until_detail("Connecting to CS2…").await;
     let snapshot = world.synced().await;
     let units: Vec<_> = snapshot
