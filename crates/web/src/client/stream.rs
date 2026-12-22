@@ -213,7 +213,14 @@ pub fn retry_snapshot_connection() {
 }
 
 pub(super) fn forget() {
-    with_stream(|stream| *stream = Stream::default());
+    with_stream(|stream| {
+        // A reader that has just left the page may still have to say so.
+        let readers = stream.readers;
+        *stream = Stream {
+            readers,
+            ..Stream::default()
+        };
+    });
     SNAPSHOT.set(NO_ACCOUNTS);
     RECEIVED.set(false);
     CONNECTION.set(SnapshotConnection::Connecting);

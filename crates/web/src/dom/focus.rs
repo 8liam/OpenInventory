@@ -30,7 +30,12 @@ pub fn restore_lost_focus(target: Option<&HtmlElement>, closing: Option<&Element
     }
 }
 
+/// The element with this id, if it can take focus at all.
+pub fn element_by_id(id: &str) -> Option<HtmlElement> {
+    document().get_element_by_id(id)?.dyn_into().ok()
+}
+
 /// The element the page keeps for the app, `<div id="root">`.
 pub fn root_element() -> Option<HtmlElement> {
-    document().get_element_by_id(ROOT_ID)?.dyn_into().ok()
+    element_by_id(ROOT_ID)
 }

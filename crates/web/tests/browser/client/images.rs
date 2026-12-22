@@ -1,5 +1,6 @@
 use crate::support::{sleep, until};
-use oi_web::client::{is_image_loaded, mark_image_loaded, preload_images};
+use oi_web::client::preload_images;
+use oi_web::loaded_images::{is_image_loaded, mark_image_loaded};
 use std::time::Duration;
 use wasm_bindgen_test::wasm_bindgen_test;
 
@@ -25,6 +26,6 @@ async fn preloaded_images_count_as_loaded_once_the_browser_has_them() {
 fn a_thumb_that_loaded_itself_is_remembered() {
     let url = picture("thumb");
     assert!(!is_image_loaded(&url));
-    mark_image_loaded(&url);
+    mark_image_loaded(url.clone());
     assert!(is_image_loaded(&url));
 }
