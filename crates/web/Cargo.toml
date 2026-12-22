@@ -48,6 +48,7 @@ features = [
   "MediaQueryList",
   "MouseEvent",
   "Node",
+  "NodeList",
   "PopStateEvent",
   "PointerEvent",
   "ResizeObserver",
@@ -75,6 +76,5 @@ features = [
   "HtmlButtonElement",
   "KeyboardEventInit",
   "MouseEventInit",
-  "NodeList",
   "PointerEventInit",
 ]
