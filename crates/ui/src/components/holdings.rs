@@ -4,7 +4,7 @@ use super::button::focus_ring;
 use super::item_label::{Item, NameFit, item_label, split_item_name};
 use super::skeleton::Skeleton;
 use super::text::text;
-use crate::state::{AppState, Route};
+use crate::state::AppState;
 use crate::theme::{TypeScale, colors, fonts, tabular_features};
 use crate::viewport::Viewport;
 use gpui::{
@@ -53,10 +53,11 @@ impl From<&Holding> for Item {
     }
 }
 
-/// An item that opens the Items page when pressed.
+/// An item that opens the Items page, searched for `search`, when pressed.
 pub fn item_link(
     id: (&'static str, usize),
     item: Item,
+    search: SharedString,
     side: f32,
     fit: NameFit,
     app: &Entity<AppState>,
@@ -72,7 +73,9 @@ pub fn item_link(
         .rounded_sm()
         .cursor_pointer()
         .child(item_label(item, side, fit, cx))
-        .on_click(move |_, _, cx| app.update(cx, |app, cx| app.open(Route::Items, cx)));
+        .on_click(move |_, _, cx| {
+            app.update(cx, |app, cx| app.open_items(search.clone(), cx));
+        });
     focus_ring(link, colors(cx))
 }
 
@@ -100,6 +103,7 @@ fn list(rows: Vec<Row>, app: &Entity<AppState>, cx: &App) -> Div {
             .child(text(value).tabular())
     };
     let rows = rows.into_iter().enumerate().map(|(index, row)| {
+        let search = row.item.name.clone();
         div()
             .when(index > 0, |item| {
                 item.pt(px(12.0)).border_t_1().border_color(colors.border)
@@ -108,6 +112,7 @@ fn list(rows: Vec<Row>, app: &Entity<AppState>, cx: &App) -> Div {
             .child(item_link(
                 ("holding", index),
                 row.item,
+                search,
                 THUMB_SIDE,
                 NameFit::Wrap,
                 app,
@@ -208,7 +213,16 @@ fn table(rows: Vec<Row>, app: &Entity<AppState>, window: &Window, cx: &App) -> D
         NameFit::Double
     };
     let rows = rows.into_iter().enumerate().map(|(index, row)| {
-        let label = item_link(("holding", index), row.item, THUMB_SIDE, fit, app, cx);
+        let search = row.item.name.clone();
+        let label = item_link(
+            ("holding", index),
+            row.item,
+            search,
+            THUMB_SIDE,
+            fit,
+            app,
+            cx,
+        );
         let muted = |column, value: String| {
             let cell = columns.cell(column).child(text(value).tabular());
             cell.text_color(colors.muted_foreground)

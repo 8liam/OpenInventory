@@ -1,5 +1,6 @@
 mod config;
 mod nav;
+mod page;
 mod skeleton;
 mod view;
 

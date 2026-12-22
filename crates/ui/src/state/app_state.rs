@@ -7,6 +7,7 @@ use crate::theme::Theme;
 use futures::StreamExt;
 use gpui::{App, Context, EntityId, SharedString, Task, WindowAppearance};
 use oi_core::accounts::config::SELECTED_ACCOUNT_STORAGE_KEY;
+use oi_core::items::view_mode::{DEFAULT_VIEW_MODE, ItemViewMode, VIEW_MODE_STORAGE_KEY};
 use oi_core::settings::config::SETTINGS_STORAGE_KEY;
 use oi_core::settings::parse::parse_stored_settings;
 use oi_core::settings::types::Settings;
@@ -43,8 +44,10 @@ pub struct AppState {
     asked: HashSet<String>,
     selected_account: Option<String>,
     settings: Settings,
+    item_view: ItemViewMode,
     prefers_dark: bool,
     route: Route,
+    items_search: SharedString,
     visible: bool,
     pub(super) cache: Cache,
     pub(super) actions: HashMap<(AccountAction, String), ActionState>,
@@ -65,8 +68,13 @@ impl AppState {
             asked: HashSet::new(),
             selected_account: host.read_stored(SELECTED_ACCOUNT_STORAGE_KEY),
             settings: parse_stored_settings(host.read_stored(SETTINGS_STORAGE_KEY).as_deref()),
+            item_view: host
+                .read_stored(VIEW_MODE_STORAGE_KEY)
+                .and_then(|stored| ItemViewMode::parse(&stored))
+                .unwrap_or(DEFAULT_VIEW_MODE),
             prefers_dark: false,
             route: Route::default(),
+            items_search: SharedString::default(),
             visible: true,
             cache: Cache::default(),
             actions: HashMap::new(),
@@ -102,6 +110,35 @@ impl AppState {
         &self.settings
     }
 
+    /// Changes settings, stores them and applies them at once:
+    /// `app.change_settings(|settings| settings.currency = currency, cx)`.
+    pub fn change_settings(&mut self, change: impl FnOnce(&mut Settings), cx: &mut Context<Self>) {
+        change(&mut self.settings);
+        match serde_json::to_string(&self.settings) {
+            Ok(stored) => host(cx).write_stored(SETTINGS_STORAGE_KEY, &stored),
+            Err(error) => tracing::error!(%error, "the settings were not stored"),
+        }
+        self.apply_theme(cx);
+        cx.notify();
+    }
+
+    /// Everything the Settings page can change, back to how it started.
+    pub fn reset_settings(&mut self, cx: &mut Context<Self>) {
+        self.change_settings(|settings| *settings = Settings::default(), cx);
+        self.set_item_view(DEFAULT_VIEW_MODE, cx);
+    }
+
+    /// List or grid: one choice for Items and Storage.
+    pub fn item_view(&self) -> ItemViewMode {
+        self.item_view
+    }
+
+    pub fn set_item_view(&mut self, mode: ItemViewMode, cx: &mut Context<Self>) {
+        self.item_view = mode;
+        host(cx).write_stored(VIEW_MODE_STORAGE_KEY, mode.as_str());
+        cx.notify();
+    }
+
     pub fn currency(&self) -> &'static str {
         self.settings.currency.as_str()
     }
@@ -112,7 +149,22 @@ impl AppState {
 
     pub fn open(&mut self, route: Route, cx: &mut Context<Self>) {
         self.route = route;
+        self.items_search = SharedString::default();
         cx.notify();
+    }
+
+    /// Opens Items with `search` filled in.
+    pub fn open_items(&mut self, search: SharedString, cx: &mut Context<Self>) {
+        self.route = Route::Items;
+        self.items_search = search;
+        cx.notify();
+    }
+
+    /// What the link that opened Items wants searched for; empty without one. Typing does not
+    /// change it, so the page starts with it and takes it again when it differs from the last one
+    /// it took.
+    pub fn items_search(&self) -> &SharedString {
+        &self.items_search
     }
 
     pub fn is_visible(&self) -> bool {
@@ -130,6 +182,10 @@ impl AppState {
             appearance,
             WindowAppearance::Dark | WindowAppearance::VibrantDark
         );
+        self.apply_theme(cx);
+    }
+
+    fn apply_theme(&self, cx: &mut App) {
         let scheme = resolve_color_scheme(self.settings.color_scheme, self.prefers_dark);
         cx.set_global(Theme::new(self.settings.palette, scheme));
         cx.refresh_windows();

@@ -8,6 +8,8 @@ pub mod bar_list;
 pub mod breakdown_panel;
 pub mod button;
 pub mod change_line;
+pub mod checkbox;
+pub mod choose_account;
 pub mod connection_problem;
 pub mod donut_chart;
 pub mod history_panel;

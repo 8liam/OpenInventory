@@ -1,3 +1,4 @@
+use oi_core::accounts::config::{ALL_ACCOUNTS_ROUTES, UNGATED_ROUTES};
 use oi_core::copy::nav;
 
 /// The pages, in the order of the navigation.
@@ -25,6 +26,30 @@ impl Route {
         Self::Watchlist,
         Self::Settings,
     ];
+
+    /// The page's address in the React app, which is how oi-core's lists name it.
+    pub const fn path(self) -> &'static str {
+        match self {
+            Self::Dashboard => "/",
+            Self::Items => "/items",
+            Self::Storage => "/storage",
+            Self::Cases => "/cases",
+            Self::Terminals => "/terminals",
+            Self::TradeUp => "/tradeup",
+            Self::Watchlist => "/watchlist",
+            Self::Settings => "/settings",
+        }
+    }
+
+    /// Whether the page works without a connected account, so a broken one can be fixed from it.
+    pub fn is_ungated(self) -> bool {
+        UNGATED_ROUTES.contains(&self.path())
+    }
+
+    /// Whether the page can show every account at once. The others act on exactly one.
+    pub fn shows_all_accounts(self) -> bool {
+        ALL_ACCOUNTS_ROUTES.contains(&self.path())
+    }
 
     pub const fn label(self) -> &'static str {
         match self {

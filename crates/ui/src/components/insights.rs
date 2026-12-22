@@ -14,8 +14,12 @@ use oi_core::utils::format::{format_float, format_integer, format_money};
 const THUMB_SIDE: f32 = 32.0;
 const COLUMNS: u16 = 3;
 
-/// An item and the figure it is listed for.
-type Row = (Item, String);
+/// An item with the figure it is listed for, and what finds it on the Items page.
+struct Row {
+    item: Item,
+    figure: String,
+    search: SharedString,
+}
 
 fn float_row(float: &FloatHighlight) -> Row {
     let item = Item {
@@ -23,7 +27,11 @@ fn float_row(float: &FloatHighlight) -> Row {
         image_url: float.image_url.clone().map(SharedString::from),
         rarity: float.rarity_color.clone().map(SharedString::from),
     };
-    (item, format_float(float.wear))
+    Row {
+        item,
+        figure: format_float(float.wear),
+        search: float.id.clone().into(),
+    }
 }
 
 /// Three lists side by side, or under each other on a phone.
@@ -64,7 +72,11 @@ pub fn insights(
     let stacks = insights.stacks.iter().map(|stack| {
         let count = format_integer(stack.count.into());
         let value = format_money(stack.total_value, currency);
-        (Item::from(stack), format!("\u{d7}{count} \u{b7} {value}"))
+        Row {
+            item: Item::from(stack),
+            figure: format!("\u{d7}{count} \u{b7} {value}"),
+            search: stack.name.clone().into(),
+        }
     });
     let lists: [(&'static str, Vec<Row>); 3] = [
         (
@@ -79,9 +91,17 @@ pub fn insights(
     ];
     let lists = lists.map(|(title, rows)| {
         let empty = rows.is_empty();
-        let rows = rows.into_iter().enumerate().map(|(index, (item, value))| {
-            let link = item_link((title, index), item, THUMB_SIDE, fit, app, cx);
-            let value = text(value).flex_none().tabular().text_color(muted);
+        let rows = rows.into_iter().enumerate().map(|(index, row)| {
+            let link = item_link(
+                (title, index),
+                row.item,
+                row.search,
+                THUMB_SIDE,
+                fit,
+                app,
+                cx,
+            );
+            let value = text(row.figure).flex_none().tabular().text_color(muted);
             list_row().child(link).child(value)
         });
         section(title, cx)

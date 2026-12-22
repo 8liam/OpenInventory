@@ -8,6 +8,7 @@
 )]
 
 mod accounts;
+mod choices;
 mod dashboard;
 #[allow(dead_code, reason = "the pictures tool uses the rest")]
 #[path = "../support/mod.rs"]

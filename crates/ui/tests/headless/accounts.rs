@@ -1,6 +1,7 @@
 use crate::harness::{NARROW, Screen, Start, TRADE};
 use gpui::{Bounds, Pixels, TestAppContext, point, px};
 use oi_core::accounts::config::ALL_ACCOUNTS;
+use oi_ui::state::Route;
 
 const ALL_TOTAL: &str = "$250,808.74";
 const MAIN_TOTAL: &str = "$244,190.08";
@@ -87,4 +88,24 @@ fn the_switcher_stays_inside_a_narrow_window(cx: &mut TestAppContext) {
     );
     screen.click("Parity Main");
     screen.shows(&[MAIN_TOTAL]);
+}
+
+#[gpui::test]
+fn a_page_for_one_account_asks_which_one(cx: &mut TestAppContext) {
+    let start = Start {
+        account: ALL_ACCOUNTS,
+        ..Start::default()
+    };
+    let mut screen = Screen::open(&start, cx);
+    let ask = "Choose an account";
+    screen.open_page(Route::Items);
+    screen.hides(&[ask]);
+    screen.open_page(Route::Settings);
+    screen.hides(&[ask]);
+    screen.open_page(Route::Storage);
+    screen.shows(&[ask, "Storage"]);
+    screen.hides(&["Storage is not part of this preview yet. The Dashboard is."]);
+    screen.click("Parity Main");
+    screen.hides(&[ask]);
+    screen.shows(&["Storage is not part of this preview yet. The Dashboard is."]);
 }

@@ -30,6 +30,7 @@ drawings! {
     IMAGE_OFF = "icons/image-off.svg";
     LAPTOP = "icons/laptop-light.svg";
     LOGO = "logo.svg";
+    MINUS_BOLD = "icons/minus-bold.svg";
     PACKAGE = "icons/package-light.svg";
     PACKAGE_OPEN = "icons/package-open-light.svg";
     PLUS = "icons/plus.svg";

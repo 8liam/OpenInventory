@@ -44,8 +44,8 @@ pub fn pressable(
     focus_ring(element, colors(cx))
 }
 
-/// A bordered button of the small size, `h-7`.
-pub fn small_button(
+/// A bordered button, which the two sizes start from.
+fn bordered(
     id: impl Into<ElementId>,
     label: impl Into<SharedString>,
     disabled: bool,
@@ -57,16 +57,36 @@ pub fn small_button(
         .flex_none()
         .items_center()
         .justify_center()
-        .h(px(28.0))
         .gap(px(6.0))
-        .px(px(8.0))
         .rounded_md()
         .border_1()
         .border_color(colors.control)
-        .type_xs()
         .font_weight(FontWeight::MEDIUM)
         .whitespace_nowrap()
         .map(|button| dim_or_hover(button, disabled, colors.muted))
+}
+
+/// A bordered button of the regular size, `h-8`.
+pub fn button(
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
+    disabled: bool,
+    cx: &App,
+) -> Stateful<Div> {
+    bordered(id, label, disabled, cx).h(px(32.0)).px(px(12.0))
+}
+
+/// A bordered button of the small size, `h-7`.
+pub fn small_button(
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
+    disabled: bool,
+    cx: &App,
+) -> Stateful<Div> {
+    bordered(id, label, disabled, cx)
+        .h(px(28.0))
+        .px(px(8.0))
+        .type_xs()
 }
 
 /// The one filled button of a view.

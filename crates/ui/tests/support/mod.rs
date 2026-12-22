@@ -7,8 +7,8 @@ mod placeholder;
 pub use host::{Answers, TestHost};
 
 use gpui::{
-    Bounds, Modifiers, Pixels, Point, Size, TestAppContext, VisualTestContext, WindowHandle, px,
-    size,
+    Bounds, Context, Modifiers, Pixels, Point, Size, TestAppContext, VisualTestContext,
+    WindowHandle, px, size,
 };
 use oi_core::accounts::config::SELECTED_ACCOUNT_STORAGE_KEY;
 use oi_core::settings::config::SETTINGS_STORAGE_KEY;
@@ -18,7 +18,7 @@ use oi_server::fixture::{CLOCK_MS, upstreams, write_data_dir};
 use oi_ui::app::prepare;
 use oi_ui::components::app_shell::Shell;
 use oi_ui::platform::{Host, NativeHost, RunningServer};
-use oi_ui::state::Route;
+use oi_ui::state::{AppState, Route};
 use std::path::Path;
 use std::rc::Rc;
 use std::time::Duration;
@@ -120,13 +120,18 @@ impl Screen {
         self.host.settled_state()
     }
 
-    pub fn open_page(&mut self, route: Route) {
-        let opened = self.shell.update(&mut self.cx, |shell, _, cx| {
+    /// Reads or changes what the pages share, and draws the outcome.
+    pub fn app<R>(&mut self, act: impl FnOnce(&mut AppState, &mut Context<AppState>) -> R) -> R {
+        let outcome = self.shell.update(&mut self.cx, |shell, _, cx| {
             let app = shell.app().clone();
-            app.update(cx, |app, cx| app.open(route, cx));
+            app.update(cx, act)
         });
-        opened.unwrap();
         self.settle();
+        outcome.unwrap()
+    }
+
+    pub fn open_page(&mut self, route: Route) {
+        self.app(|app, cx| app.open(route, cx));
     }
 
     pub fn show(&mut self, state: &AppSnapshot) {
