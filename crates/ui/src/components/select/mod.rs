@@ -4,5 +4,5 @@ mod options;
 mod state;
 mod view;
 
-pub use options::{Leading, SelectOption};
+pub use options::{Leading, SelectOption, matching};
 pub use view::Select;

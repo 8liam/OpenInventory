@@ -1,11 +1,6 @@
 use gpui::{Pixels, px};
 
 pub const WIDTH: Pixels = px(288.0);
-pub const WINDOW_MARGIN: Pixels = px(8.0);
-/// Between the button and the panel.
-pub const GAP: Pixels = px(6.0);
-/// With the selects, above the page.
-pub const PRIORITY: usize = 1;
 pub const MARKER_SIZE: f32 = 13.0;
 pub const REASON_ICON_SIZE: f32 = 12.0;
 pub const CLOSE_ICON_SIZE: f32 = 14.0;

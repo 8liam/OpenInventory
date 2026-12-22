@@ -1,24 +1,20 @@
-use super::config::{
-    BACK, CLEAR, CONFIRM_BUTTON, DESTINATION, MOVE, NO_DESTINATION, REGION_LABEL, VIA_INVENTORY,
-    confirm, selected_label,
-};
-use super::destination::{Origin, is_open, location_name};
-use crate::components::button::{button, pressable, primary_button};
+use super::config::{CLEAR, NO_DESTINATION, REGION_LABEL, selected_label};
+use super::destination::{Origin, is_open};
+use super::form::note;
+use crate::components::button::pressable;
+use crate::components::note_editor::NoteEditor;
 use crate::components::panel::card;
 use crate::components::reveal::Reveal;
-use crate::components::select::Select;
 use crate::components::text::{paragraph, text};
-use crate::theme::{TypeScale, colors};
+use crate::theme::colors;
 use crate::viewport::Viewport;
 use gpui::{
-    App, Context, Div, EventEmitter, FocusHandle, FontWeight, Pixels, Render, Role, SharedString,
-    Window, div, prelude::*, px,
+    Context, Entity, EventEmitter, FocusHandle, FontWeight, Render, Role, SharedString, Window,
+    div, prelude::*, px,
 };
 use oi_core::items::listed_item::ListedItem;
 use oi_core::storage::types::{StorageUnit, TransferRequest};
 use std::sync::Arc;
-
-const SELECT_WIDTH: Pixels = px(240.0);
 
 /// What the bar is about: the page's selection, and where its items could go.
 #[derive(Clone, Default)]
@@ -44,15 +40,18 @@ pub enum TransferBarEvent {
 
 /// The bar that rises while items are selected. A move has to be confirmed.
 pub struct TransferBar {
-    now: Move,
-    origin: Origin,
-    destination: String,
+    pub(super) now: Move,
+    pub(super) origin: Origin,
+    pub(super) destination: String,
     confirming: bool,
-    submitting: bool,
+    /// From the press on Confirm until the server has answered, whatever is selected by then.
+    pub(super) submitting: bool,
     error: Option<SharedString>,
+    /// For the note of the one selected item.
+    note: Option<Entity<NoteEditor>>,
     reveal: Reveal,
-    move_button: FocusHandle,
-    confirm_button: FocusHandle,
+    pub(super) move_button: FocusHandle,
+    pub(super) confirm_button: FocusHandle,
 }
 
 impl EventEmitter<TransferBarEvent> for TransferBar {}
@@ -66,6 +65,7 @@ impl TransferBar {
             confirming: false,
             submitting: false,
             error: None,
+            note: None,
             reveal: Reveal::default(),
             move_button: cx.focus_handle().tab_index(0).tab_stop(true),
             confirm_button: cx.focus_handle().tab_index(0).tab_stop(true),
@@ -80,6 +80,7 @@ impl TransferBar {
             self.start_over();
             return;
         }
+        self.sync_note(&now.selected, cx);
         let origin = Origin::of(&now.selected);
         self.now = now;
         // A move is chosen for one account and place, so another selection starts it over.
@@ -92,6 +93,18 @@ impl TransferBar {
             self.confirming = false;
         }
         cx.notify();
+    }
+
+    /// The editor belongs to one item: for another it starts over, also with a draft in it.
+    fn sync_note(&mut self, selected: &[Arc<ListedItem>], cx: &mut Context<Self>) {
+        let [item] = selected else {
+            self.note = None;
+            return;
+        };
+        match self.note.as_ref().filter(|note| note.read(cx).is_for(item)) {
+            Some(note) => note.update(cx, |note, cx| note.set_item(item, cx)),
+            None => self.note = Some(cx.new(|cx| NoteEditor::new(item, cx))),
+        }
     }
 
     /// How the move that was asked for with [`TransferBarEvent::Move`] was received.
@@ -121,20 +134,25 @@ impl TransferBar {
         )
     }
 
-    fn ask(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    /// Why nothing can move now.
+    fn blocker(&self) -> Option<String> {
+        self.origin.blocker(self.now.selected.len(), self.now.busy)
+    }
+
+    pub(super) fn ask(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.confirming = true;
         // The two buttons swap places, and the focus goes with them.
         window.focus(&self.confirm_button, cx);
         cx.notify();
     }
 
-    fn back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.confirming = false;
         window.focus(&self.move_button, cx);
         cx.notify();
     }
 
-    fn submit(&mut self, cx: &mut Context<Self>) {
+    pub(super) fn submit(&mut self, cx: &mut Context<Self>) {
         let Origin {
             account_id: Some(account_id),
             from: Some(from),
@@ -142,7 +160,10 @@ impl TransferBar {
         else {
             return;
         };
-        if self.submitting || !self.reveal.is_open() || !self.can_go() {
+        // Everything is asked again here: the selection, the units and the account's own moves can
+        // all have changed since the question was on screen.
+        let is_ready = self.confirming && self.reveal.is_open() && self.can_go();
+        if self.submitting || !is_ready || self.blocker().is_some() {
             return;
         }
         self.submitting = true;
@@ -157,86 +178,11 @@ impl TransferBar {
         cx.notify();
     }
 
-    /// The destination and the button that asks for the move.
-    fn picker(&self, is_blocked: bool, is_wide: bool, cx: &mut Context<Self>) -> Div {
-        let count = self.now.selected.len();
-        let options = self.origin.destinations(&self.now.units, count);
-        let cannot_move = is_blocked || !is_open(&self.destination, &options);
-        let choose = cx.listener(|this, id: &String, _, cx| {
-            this.destination.clone_from(id);
-            cx.notify();
-        });
-        let destination = self.destination.clone();
-        let select = Select::new("destination", DESTINATION, options, destination, choose);
-        let place = div().when(is_wide, |place| place.w(SELECT_WIDTH));
-        let label = is_wide.then(|| text(DESTINATION));
-        let ask = primary_button("move", MOVE, cannot_move, cx)
-            .track_focus(&self.move_button.clone().tab_stop(!cannot_move))
-            .child(text(MOVE))
-            .when(!cannot_move, |button| {
-                button.on_click(cx.listener(|this, _, window, cx| this.ask(window, cx)))
-            });
-        div()
-            .flex()
-            .gap(px(8.0))
-            .map(|picker| {
-                if is_wide {
-                    picker.flex_1().items_center().justify_end()
-                } else {
-                    picker.w_full().flex_col()
-                }
-            })
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .gap(px(8.0))
-                    .text_color(colors(cx).muted_foreground)
-                    .children(label)
-                    .child(
-                        place
-                            .min_w(px(0.0))
-                            .when(!is_wide, |place| place.flex_1())
-                            .child(select.disabled(is_blocked)),
-                    ),
-            )
-            .child(ask)
-    }
-
-    fn question(&self, cx: &mut Context<Self>) -> Option<Div> {
-        let from = self.origin.from.as_deref()?;
-        let units = &self.now.units;
-        let words = confirm(
-            self.now.selected.len(),
-            &location_name(from, units),
-            &location_name(&self.destination, units),
-        );
-        let passes_inventory = self.origin.passes_inventory(&self.destination);
-        let submit = primary_button("confirm", CONFIRM_BUTTON, self.submitting, cx)
-            .track_focus(&self.confirm_button.clone().tab_stop(!self.submitting))
-            .child(text(CONFIRM_BUTTON))
-            .on_click(cx.listener(|this, _, _, cx| this.submit(cx)));
-        let is_waiting = self.submitting;
-        let back = button("back", BACK, is_waiting, cx)
-            .child(text(BACK))
-            .when(!is_waiting, |button| {
-                button.on_click(cx.listener(|this, _, window, cx| this.back(window, cx)))
-            });
-        Some(
-            div()
-                .flex()
-                .flex_col()
-                .gap(px(8.0))
-                .child(paragraph(words, None))
-                .children(passes_inventory.then(|| note(VIA_INVENTORY, cx)))
-                .child(div().flex().gap(px(8.0)).child(submit).child(back)),
-        )
-    }
-
     fn bar(&self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let is_wide = Viewport::of(window).is_small_up();
         let count = self.now.selected.len();
-        let blocker = self.origin.blocker(count, self.now.busy);
+        let blocker = self.blocker();
+        let is_blocked = blocker.is_some();
         let colors = colors(cx);
         let account = self.now.account_name.clone().map(|name| note(name, cx));
         let clear = pressable("clear", CLEAR, cx)
@@ -245,8 +191,11 @@ impl TransferBar {
             .hover(|style| style.text_color(colors.foreground))
             .child(text(CLEAR))
             .on_click(cx.listener(|_, _, _, cx| cx.emit(TransferBarEvent::Clear)));
-        let picker = (!self.confirming).then(|| self.picker(blocker.is_some(), is_wide, cx));
-        let question = self.confirming.then(|| self.question(cx)).flatten();
+        let picker = (!self.confirming).then(|| self.picker(is_blocked, is_wide, cx));
+        let question = self
+            .confirming
+            .then(|| self.question(is_blocked, cx))
+            .flatten();
         let error = self.error.clone().map(|error| {
             div()
                 .id("error")
@@ -275,21 +224,20 @@ impl TransferBar {
                     .child(clear)
                     .children(picker),
             )
+            .children(self.note.clone())
             .children(blocker.map(|blocker| note(blocker, cx)))
             .children(question)
             .children(error)
     }
 }
 
-fn note(words: impl Into<SharedString>, cx: &App) -> Div {
-    paragraph(words, None)
-        .type_xs()
-        .text_color(colors(cx).muted_foreground)
-}
-
 impl Render for TransferBar {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let bar = self.reveal.has_content().then(|| self.bar(window, cx));
-        self.reveal.show(div().children(bar), window, cx)
+        // On its way out the bar still says what it did last, and none of it can be pressed.
+        let is_leaving = !self.reveal.is_open();
+        let cover = is_leaving.then(|| div().absolute().inset_0().occlude());
+        let content = div().relative().children(bar).children(cover);
+        self.reveal.show(content, window, cx)
     }
 }

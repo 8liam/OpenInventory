@@ -1,4 +1,5 @@
-use gpui::{Pixels, px};
+use crate::viewport::Viewport;
+use gpui::{Pixels, Window, px};
 use oi_core::utils::plural_types::PluralForms;
 
 pub const ROW_HEIGHT: f32 = 40.0;
@@ -6,7 +7,7 @@ pub const ROW_HEIGHT: f32 = 40.0;
 pub const EDGE_PADDING: f32 = 16.0;
 /// Between columns, so two right-aligned headers never run together.
 pub const COLUMN_GAP: f32 = 12.0;
-pub const SELECTION_WIDTH: f32 = 28.0;
+const SELECTION_WIDTH: f32 = 28.0;
 /// On a narrow window, where the tick box needs room for a finger.
 pub const WIDE_SELECTION_WIDTH: f32 = 44.0;
 /// Room beside the rows for the scrollbar, there whether or not the rows need one, so that the
@@ -36,6 +37,15 @@ pub const SELECT_ALL: &str = "Select all rows";
 pub const SELECT_ROW: &str = "Select row";
 pub const ASCENDING: &str = "ascending";
 pub const DESCENDING: &str = "descending";
+
+/// How wide the column of tick boxes is.
+pub fn selection_width(window: &Window) -> f32 {
+    if Viewport::of(window).is_small_up() {
+        SELECTION_WIDTH
+    } else {
+        WIDE_SELECTION_WIDTH
+    }
+}
 
 pub mod keys {
     pub const NEXT: &str = "down";

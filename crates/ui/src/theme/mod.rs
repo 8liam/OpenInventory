@@ -9,8 +9,8 @@ pub use type_scale::{TypeScale, figure_features, tabular_features};
 
 use color::{ColorContext, mix, parse_css_color};
 use config::{
-    BLACK, BORDER_STRONG_SHARE, HOVER_SHARE, LIGHT_BORDER_STRONG, NEUTRAL_THUMB, SELECTION_SHARE,
-    THUMB_BASE_SHARE, THUMB_LINE_SHARE, WEAR_FILL_SHARES,
+    BLACK, BORDER_STRONG_SHARE, EMPTY_SLOT_SHARE, HOVER_SHARE, LIGHT_BORDER_STRONG, NEUTRAL_THUMB,
+    SELECTION_SHARE, THUMB_BASE_SHARE, THUMB_LINE_SHARE, WEAR_FILL_SHARES,
 };
 use gpui::{App, Global, Hsla, Rgba};
 use oi_core::theme::{PaletteId, ResolvedScheme, data_color, theme_properties};
@@ -156,6 +156,15 @@ impl Theme {
         let token = |name: &str| self.parse(name).unwrap_or(BLACK);
         let (ink, paper) = (token("var(--foreground)"), token("var(--background)"));
         WEAR_FILL_SHARES[usize::from(self.is_dark())].map(|share| mix(ink, paper, share).into())
+    }
+
+    /// A place in a storage unit that has nothing in it.
+    pub fn slot_empty(&self) -> Hsla {
+        if self.is_dark() {
+            self.colors.foreground.opacity(EMPTY_SLOT_SHARE)
+        } else {
+            self.colors.border
+        }
     }
 
     /// The colours behind an item's picture. `rarity` is the colour in the item's data.

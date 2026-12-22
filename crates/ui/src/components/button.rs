@@ -136,6 +136,28 @@ pub fn destructive_button(
         .text_color(gpui::white())
 }
 
+/// A button without a frame, for the way out beside the button that matters. The caller gives it
+/// its size.
+pub fn ghost_button(
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
+    cx: &App,
+) -> Stateful<Div> {
+    let colors = colors(cx);
+    pressable(id, label, cx)
+        .flex()
+        .flex_none()
+        .items_center()
+        .justify_center()
+        .rounded_md()
+        .border_1()
+        .border_color(gpui::transparent_black())
+        .text_color(colors.muted_foreground)
+        .font_weight(FontWeight::MEDIUM)
+        .whitespace_nowrap()
+        .hover(|style| style.bg(colors.muted).text_color(colors.foreground))
+}
+
 /// A toggle chip: filled with a tick when active, an outline otherwise. The tick keeps the state
 /// readable without colour.
 pub fn pill(

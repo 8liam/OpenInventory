@@ -14,6 +14,7 @@ use crate::components::partial_notice::partial_notice;
 use crate::components::stale_banner::stale_banner;
 use crate::components::sync_error::sync_errors;
 use crate::components::text::paragraph;
+use crate::components::transfer_status::TransferStatus;
 use crate::components::window_root::window_root;
 use crate::state::{AppState, Scope};
 use crate::theme::colors;
@@ -31,6 +32,7 @@ pub struct Shell {
     app: Entity<AppState>,
     switcher: Entity<AccountSwitcher>,
     page: Option<(PageKey, Page)>,
+    transfers: Entity<TransferStatus>,
     dialogs: Entity<DialogLayer>,
     _watches: [Subscription; 3],
 }
@@ -55,8 +57,10 @@ impl Shell {
                     .update(cx, |app, cx| app.set_appearance(appearance, cx));
             }),
         ];
+        let transfers = cx.new(|cx| TransferStatus::new(app.clone(), cx));
         Self {
             app,
+            transfers,
             switcher,
             page: None,
             dialogs: cx.new(|cx| DialogLayer::new(window, cx)),
@@ -142,7 +146,14 @@ impl Shell {
         let switcher = self.switcher.clone();
         if viewport.is_medium_up() {
             let sidebar = sidebar(sidebar_nav(&self.app, cx), switcher, cx);
-            div().flex().size_full().child(sidebar).child(main)
+            let page = div()
+                .flex()
+                .flex_1()
+                .min_w(px(0.0))
+                .flex_col()
+                .child(main)
+                .child(self.transfers.clone());
+            div().flex().size_full().child(sidebar).child(page)
         } else {
             div()
                 .flex()
@@ -154,6 +165,7 @@ impl Shell {
                     cx,
                 ))
                 .child(main)
+                .child(self.transfers.clone())
                 .child(tabs(&self.app, window, cx))
         }
     }

@@ -27,8 +27,10 @@ impl RenderOnce for AttachmentImage {
             is_dark: false,
         };
         let colors = colors(cx);
+        let name = self.name.clone();
         let place = div()
             .id("picture")
+            .debug_selector(move || format!("text:{name}"))
             .role(Role::Image)
             .aria_label(self.name)
             .flex()

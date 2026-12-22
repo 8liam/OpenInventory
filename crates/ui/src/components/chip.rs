@@ -15,6 +15,8 @@ const REMOVE_OPACITY: f32 = 0.7;
 const REMOVING_OPACITY: f32 = 0.4;
 const REMOVE_HOVER_SHARE: f32 = 0.15;
 const TEXT_SIZE: Pixels = px(10.5);
+const DOT_SIDE: Pixels = px(8.0);
+const DOT_RADIUS: Pixels = px(1.0);
 const LINE: Pixels = px(16.0);
 
 /// Content is grey. Colour is for a status.
@@ -56,6 +58,7 @@ pub struct Chip {
     text: SharedString,
     tone: ChipTone,
     icon: Option<&'static str>,
+    dot: Option<Hsla>,
     press: Option<Action>,
     remove: Option<Action>,
     removing: bool,
@@ -68,6 +71,7 @@ impl Chip {
             text: text.into(),
             tone: ChipTone::default(),
             icon: None,
+            dot: None,
             press: None,
             remove: None,
             removing: false,
@@ -81,6 +85,12 @@ impl Chip {
 
     pub fn icon(mut self, icon: &'static str) -> Self {
         self.icon = Some(icon);
+        self
+    }
+
+    /// A square key in this colour before the words.
+    pub fn dot(mut self, color: Hsla) -> Self {
+        self.dot = Some(color);
         self
     }
 
@@ -176,6 +186,10 @@ impl RenderOnce for Chip {
             .line_height(LINE)
             .text_color(ink)
             .children(self.icon.map(|drawing| icon(drawing, ICON_SIZE, ink)))
+            .children(self.dot.map(|color| {
+                let dot = div().flex_none().size(DOT_SIDE);
+                dot.rounded(DOT_RADIUS).bg(color)
+            }))
             .child(truncated(self.text))
             .children(remove.map(|remove| remove_button(remove, self.removing, ink, cx)))
     }
