@@ -1,0 +1,19 @@
+{"query":"","hits":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28],"account":true}
+{"query":"  ﻿ ","hits":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28],"account":true}
+{"query":"","hits":[25],"account":false}
+{"query":" İSTANBUL","hits":[28],"account":false}
+{"query":"istanbul","hits":[],"account":false}
+{"query":"ας","hits":[19,20,21,22,23,24,25,26,27,28],"account":true}
+{"query":"ΑΣ","hits":[19,20,21,22,23,24,25,26,27,28],"account":true}
+{"query":"SS","hits":[],"account":true}
+{"query":"ß","hits":[28],"account":false}
+{"query":"σασ","hits":[],"account":false}
+{"query":"little σας","hits":[19,20,21,22,23,24,25,26,27,28],"account":false}
+{"query":"😀","hits":[28],"account":false}
+{"query":"alpha collection","hits":[],"account":false}
+{"query":"howl","hits":[0],"account":false}
+{"query":"ÜBERLAUF","hits":[7,8,9,10,11,12,13,14,15,16,17,18],"account":false}
+{"query":"\"ünïcode\"","hits":[6],"account":false}
+{"query":"76561198000000000:inventory:1","hits":[0],"account":false}
+{"query":"76561198000000000:unit-1:100","hits":[8],"account":false}
+{"query":"trade","hits":[0],"account":true}

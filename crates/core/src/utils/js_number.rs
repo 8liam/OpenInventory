@@ -10,6 +10,8 @@ const SERDE_JSON_MIN_DECIMAL: f64 = 1e-5;
 /// JavaScript writes the digits out while the decimal point sits in this range.
 const MIN_DECIMAL_POINT: i32 = -5;
 const MAX_DECIMAL_POINT: i32 = 21;
+/// From here `toFixed` falls back to `toString`.
+const MAX_FIXED: f64 = 1e21;
 
 /// `String(value)`.
 pub fn to_js_string(value: f64) -> String {
@@ -48,6 +50,26 @@ fn lay_out(digits: &str, point: i32) -> String {
     let (first, rest) = digits.split_at(1);
     let dot = if rest.is_empty() { "" } else { "." };
     format!("{first}{dot}{rest}e{:+}", point - 1)
+}
+
+/// `value.toFixed(digits)`. Unlike Rust's `{:.1}`, an exact tie rounds away from zero (0.25 is
+/// "0.3").
+pub fn to_fixed(value: f64, digits: usize) -> String {
+    if !value.is_finite() || value.abs() >= MAX_FIXED {
+        return to_js_string(value);
+    }
+    if value == 0.0 {
+        return format!("{:.digits$}", 0.0);
+    }
+    let sign = if value < 0.0 { "-" } else { "" };
+    let magnitude = value.abs();
+    // Halfway between two decimals is a whole number of 1 / (2 * 10^digits). A binary float can
+    // only hit it exactly when it is an odd multiple of 1 / 2^(digits + 1).
+    let halves =
+        magnitude * 2_f64.powi(i32::try_from(digits).unwrap_or(i32::MAX).saturating_add(1));
+    let tie = halves.rem_euclid(2.0) == 1.0;
+    let rounded = if tie { magnitude.next_up() } else { magnitude };
+    format!("{sign}{rounded:.digits$}")
 }
 
 /// `#[serde(serialize_with)]` for a number: `100`, not `100.0`; not finite becomes `null`.
@@ -109,6 +131,25 @@ mod tests {
         for (value, text) in GOLDEN {
             assert_eq!(to_js_string(*value), *text);
             assert_eq!(serde_json::to_string(&Wire(*value)).unwrap(), *text);
+        }
+    }
+
+    #[test]
+    fn to_fixed_rounds_ties_away_from_zero() {
+        for (value, digits, text) in [
+            (0.25, 1, "0.3"),
+            (-0.25, 1, "-0.3"),
+            (0.75, 1, "0.8"),
+            (0.35, 1, "0.3"),
+            (2.5, 0, "3"),
+            (1.005, 2, "1.00"),
+            (0.125, 2, "0.13"),
+            (-0.04, 1, "-0.0"),
+            (-0.0, 1, "0.0"),
+            (1234.5678, 1, "1234.6"),
+            (1e21, 1, "1e+21"),
+        ] {
+            assert_eq!(to_fixed(value, digits), text, "{value}");
         }
     }
 
