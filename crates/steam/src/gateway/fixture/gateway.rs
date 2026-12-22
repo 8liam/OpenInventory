@@ -325,8 +325,9 @@ impl StorageGateway for FixtureGateway {
     }
 
     fn web_cookies(&self, _refresh: bool) -> GatewayFuture<'_, WebCookies> {
-        now_or_later(Err(UserFacingError::internal(
+        now_or_later(Err(UserFacingError::new(
             "Steam Community is not in the fixture",
+            500,
         )))
     }
 }
