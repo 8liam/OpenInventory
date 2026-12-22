@@ -8,9 +8,11 @@ import { act } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { GoldenCase, GoldenCases } from "./cases.types";
 import { FIGURE_CASES } from "./figures.cases";
+import { ITEM_LIST_CASES } from "./item-lists.cases";
 import { ITEM_CASES } from "./items.cases";
 import { PRIMITIVE_CASES } from "./primitives.cases";
 import { SELECT_CASES } from "./select.cases";
+import { STORAGE_CASES } from "./storage.cases";
 import { TABLE_CASES } from "./data-table.cases";
 import { TRADE_UP_CASES } from "./tradeup.cases";
 
@@ -19,6 +21,8 @@ const GROUPS: Readonly<Record<string, GoldenCases>> = {
   primitives: PRIMITIVE_CASES,
   figures: FIGURE_CASES,
   items: ITEM_CASES,
+  "item-lists": ITEM_LIST_CASES,
+  storage: STORAGE_CASES,
   select: SELECT_CASES,
   "data-table": TABLE_CASES,
   tradeup: TRADE_UP_CASES,
