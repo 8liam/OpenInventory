@@ -69,7 +69,8 @@ impl ServerSettings {
     }
 
     pub fn from_env() -> Result<Self, SettingsError> {
-        Self::read(|name| std::env::var(name).ok())
+        // Lossy, as Node: dropping a password that isn't UTF-8 would leave the server open.
+        Self::read(|name| Some(std::env::var_os(name)?.to_string_lossy().into_owned()))
     }
 }
 
@@ -114,6 +115,9 @@ pub const DEFAULT_CONTENT_TYPE: &str = "application/octet-stream";
 pub const TEXT_PLAIN: &str = "text/plain; charset=utf-8";
 pub const JSON_CONTENT_TYPE: &str = "application/json";
 
+pub const WASM_CONTENT_TYPE: &str = "application/wasm";
+pub const HTML_CONTENT_TYPE: &str = "text/html; charset=utf-8";
+
 /// Body of the 404 for a static path that resolves to no file.
 pub const STATIC_NOT_FOUND_BODY: &str = "Not found";
 
@@ -136,13 +140,15 @@ pub mod server_limits {
     /// How long in-flight requests (e.g. SSE streams) get to finish before connections are cut.
     pub const SHUTDOWN_GRACE: Duration = Duration::from_secs(5);
     pub const BASIC_AUTH_REALM: &str = "OpenInventory";
-    pub const BASIC_AUTH_USER: &str = "openinventory";
+    /// How long a client may take to send its headers, and then its body. Node's defaults.
+    pub const HEADERS_TIMEOUT: Duration = Duration::from_secs(60);
+    pub const BODY_TIMEOUT: Duration = Duration::from_secs(300);
 }
 
 /// Content types for static files, keyed by lowercase extension; anything else is
 /// [`DEFAULT_CONTENT_TYPE`].
-pub const MIME_TYPES: [(&str, &str); 17] = [
-    (".html", "text/html; charset=utf-8"),
+pub const MIME_TYPES: [(&str, &str); 18] = [
+    (".html", HTML_CONTENT_TYPE),
     (".js", "text/javascript; charset=utf-8"),
     (".mjs", "text/javascript; charset=utf-8"),
     (".css", "text/css; charset=utf-8"),
@@ -159,6 +165,8 @@ pub const MIME_TYPES: [(&str, &str); 17] = [
     (".avif", "image/avif"),
     (".ico", "image/x-icon"),
     (".woff2", "font/woff2"),
+    // Browsers only compile a module while it downloads when it has this type.
+    (".wasm", WASM_CONTENT_TYPE),
 ];
 
 /// Hostnames always accepted when no password is set. A DNS-rebinding page needs a name whose

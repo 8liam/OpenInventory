@@ -28,7 +28,7 @@ use crate::sync::lock;
 
 pub use types::{SnapshotKey, ValueSnapshot, WatchlistRow};
 
-const DB_FILE: &str = "openinventory.db";
+pub(crate) const DB_FILE: &str = "openinventory.db";
 
 #[derive(Debug, thiserror::Error)]
 pub enum DbError {

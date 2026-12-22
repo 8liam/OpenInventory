@@ -5,7 +5,7 @@ use oi_core::utils::js_text::js_trim;
 use oi_core::watchlist::config::{SEARCH_MAX_LENGTH, SEARCH_MAX_RESULTS, SEARCH_MIN_LENGTH};
 
 /// `text.length`: UTF-16 units.
-pub(super) fn js_length(text: &str) -> usize {
+pub(crate) fn js_length(text: &str) -> usize {
     text.encode_utf16().count()
 }
 

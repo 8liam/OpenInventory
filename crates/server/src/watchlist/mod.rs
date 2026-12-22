@@ -16,6 +16,7 @@ pub use request::{
     WatchlistAdd, WatchlistError, parse_add_request, parse_query, parse_remove_request,
 };
 pub use search::WatchlistSearch;
+pub(crate) use search::js_length;
 
 /// One market item with its look and current price; the look is `None` for names the catalog
 /// dropped.
