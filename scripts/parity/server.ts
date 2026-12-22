@@ -6,14 +6,7 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { writeDataDir } from "./fixture.ts";
-import {
-  CLOCK_MS,
-  PARITY_ENV,
-  PATHS,
-  SERVER,
-  SERVER_ENV,
-  TIME_ZONE,
-} from "./parity.config.ts";
+import { CLOCK_MS, PARITY_ENV, PATHS, SERVER, SERVER_ENV, TIME_ZONE } from "./parity.config.ts";
 
 /** The TypeScript server. `--server "<command>"` replaces it with any other. */
 export const NODE_SERVER = [
@@ -46,12 +39,14 @@ export async function startServer(options: {
   readonly scenario: string;
   readonly command?: readonly string[];
   readonly webDir?: string;
+  /** Run against the seeded database before the server starts. */
+  readonly sql?: string;
   readonly env?: Readonly<Record<string, string>>;
 }): Promise<RunningServer> {
   const [program, ...args] = options.command ?? NODE_SERVER;
   if (!program) throw new Error("The server command is empty");
   const dataDir = await mkdtemp(join(tmpdir(), "oi-parity-"));
-  await writeDataDir(dataDir, options.scenario);
+  await writeDataDir(dataDir, options.scenario, options.sql);
   const port = await freePort();
   // Nothing of the caller's own OPENINVENTORY_* settings may leak in, above all the data dir.
   const inherited = Object.fromEntries(

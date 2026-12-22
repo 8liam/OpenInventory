@@ -170,7 +170,10 @@ const sealedDeadHand = plain(DEF.deadHand);
 const DAY_HOURS = 24;
 const expiry = (hours: number) =>
   attribute(ATTRIBUTE.expiry, Math.floor((CLOCK_MS + hours * HOUR_MS) / 1000));
-const activeTerminal = plain(DEF.genesis, [expiry(3 * DAY_HOURS + 5), attribute(ATTRIBUTE.points, 3)]);
+const activeTerminal = plain(DEF.genesis, [
+  expiry(3 * DAY_HOURS + 5),
+  attribute(ATTRIBUTE.points, 3),
+]);
 const finalTerminal = plain(DEF.deadHand, [
   expiry(0.5),
   attribute(ATTRIBUTE.points, FINAL_OFFER_POINTS),
@@ -199,7 +202,15 @@ const mainInventory: readonly FixtureItem[] = [
     name: "Line in the sand 🟥",
     charm: { id: 11, pattern: 71_402 },
     stickers: [
-      { slot: 0, sticker_id: 37, wear: 0, scale: 1, rotation: 0, offset_x: 0.014, offset_y: -0.002 },
+      {
+        slot: 0,
+        sticker_id: 37,
+        wear: 0,
+        scale: 1,
+        rotation: 0,
+        offset_x: 0.014,
+        offset_y: -0.002,
+      },
       { slot: 2, sticker_id: 103, wear: 0.37, scale: null, rotation: -12.5 },
       { slot: 4, sticker_id: 11318 },
     ],
@@ -366,7 +377,6 @@ export const FIXTURE_ACCOUNTS: Readonly<Record<string, FixtureAccount>> = {
     offers: {},
   },
 };
-
 
 /** Notes by item, on a loose item and one in a unit. */
 export const FIXTURE_NOTES: readonly (readonly [string, string, string])[] = [

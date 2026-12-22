@@ -7,6 +7,7 @@ import {
   AUTH_STATUS,
   FINAL_OFFER_POINTS,
   GC_ATTRIBUTE,
+  STORAGE_LIMITS,
 } from "../../../src/lib/storage/storage.config.ts";
 import { INVENTORY_LOCATION_ID } from "../../../src/lib/items/item.types.ts";
 import type {
@@ -27,7 +28,7 @@ import {
 import type { FixtureItem } from "../fixture-items.ts";
 import { gatewayFile, scenario } from "./scenario.ts";
 
-const STATUS = { notFound: 404, conflict: 409 } as const;
+const STATUS = { badRequest: 400, notFound: 404, conflict: 409 } as const;
 /** An activated Terminal runs for this long from the frozen clock. */
 const ACTIVATED_SECONDS = 7 * 24 * 60 * 60;
 
@@ -114,20 +115,35 @@ export function createRealGateway(
 
   const placeName = (id: string) =>
     id === INVENTORY_LOCATION_ID ? "Inventory" : unitNames.get(id);
-  function check({ from, to, itemIds }: Pick<TransferRequest, "from" | "to" | "itemIds">) {
+  /** The checks of `prepareTransfer` in steam.real.ts, in its order and with its messages. */
+  function check({ from, to, ...step }: Pick<TransferRequest, "from" | "to" | "itemIds">) {
     if (transfer.status === "running")
       throw new UserFacingError("A transfer is already running", STATUS.conflict);
+    const itemIds = [...new Set(step.itemIds)];
+    if (itemIds.length === 0 || itemIds.length > STORAGE_LIMITS.maxItemsPerTransfer)
+      throw new UserFacingError(
+        `Select between 1 and ${STORAGE_LIMITS.maxItemsPerTransfer} items`,
+        STATUS.badRequest,
+      );
+    if (from === to)
+      throw new UserFacingError("Source and destination are the same", STATUS.badRequest);
     const fromName = placeName(from);
     const toName = placeName(to);
     if (!fromName || !toName) throw new UserFacingError("Storage unit not found", STATUS.notFound);
     const source =
       from === INVENTORY_LOCATION_ID ? inventory : contents.find((unit) => unit.id === from)?.items;
-    if (!itemIds.every((id) => source?.some((item) => item.id === id)))
+    if (!source)
+      throw new UserFacingError("That storage unit hasn't finished loading yet", STATUS.conflict);
+    if (!itemIds.every((id) => source.some((item) => item.id === id)))
       throw new UserFacingError(
         "Some of those items are no longer in the source. Refresh and try again.",
         STATUS.conflict,
       );
-    return { fromName, toName };
+    const room =
+      STORAGE_LIMITS.unitCapacity - (units.find((unit) => unit.id === to)?.itemCount ?? 0);
+    if (itemIds.length > room)
+      throw new UserFacingError(`${toName} can hold ${room} more items`, STATUS.badRequest);
+    return { fromName, toName, count: itemIds.length };
   }
   function currentOffer(terminalId: string): readonly GcItem[] {
     const offers = fixture?.offers[terminalId];
@@ -171,8 +187,7 @@ export function createRealGateway(
         : [],
     refreshUnits: async () => changed(),
     transferItems(request) {
-      const { fromName, toName } = check(request);
-      const total = request.itemIds.length;
+      const { fromName, toName, count: total } = check(request);
       transfer = { status: "running", total, done: 0, fromName, toName, plan: null };
       changed();
     },
@@ -180,7 +195,7 @@ export function createRealGateway(
       const [first] = steps;
       if (!first) throw new Error("The server lets no empty plan through");
       const { fromName, toName } = check(first);
-      const total = steps.reduce((sum, step) => sum + step.itemIds.length, 0);
+      const total = steps.reduce((sum, step) => sum + new Set(step.itemIds).size, 0);
       const plan = { step: 1, steps: steps.length };
       transfer = { status: "running", total, done: 0, fromName, toName, plan };
       changed();
@@ -198,6 +213,8 @@ export function createRealGateway(
     },
     getTerminalOffer: async (terminalId) => currentOffer(terminalId),
     async requestNextOffer(terminalId) {
+      if (!fixture.offers[terminalId])
+        throw new UserFacingError("This Terminal has no offer yet", STATUS.conflict);
       const next = (offerIndex.get(terminalId) ?? 0) + 1;
       const offer = fixture.offers[terminalId]?.[next];
       if (!offer) throw new UserFacingError("This is the final offer", STATUS.conflict);

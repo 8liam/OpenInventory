@@ -37,8 +37,8 @@ async function jsonFiles(dir: string): Promise<[string, string][]> {
   );
 }
 
-/** Fills `dataDir` with the database and saved logins `scenario` starts from. */
-export async function writeDataDir(dataDir: string, name: string): Promise<void> {
+/** Fills `dataDir` with the database and saved logins `scenario` starts from, then runs `extraSql`. */
+export async function writeDataDir(dataDir: string, name: string, extraSql = ""): Promise<void> {
   const [scenario, gateway] = await Promise.all([loadScenario(name), loadGateway()]);
   await mkdir(join(dataDir, SESSIONS_DIR), { recursive: true });
   const db = new DatabaseSync(join(dataDir, DB_FILE));
@@ -49,6 +49,12 @@ export async function writeDataDir(dataDir: string, name: string): Promise<void>
     putCache.run(`${CATALOG_KEY_PREFIX}${file}`, text, CLOCK_MS);
   for (const [file, text] of await jsonFiles(PATHS.priceBooks))
     putCache.run(`${PRICE_KEY_PREFIX}${file.replace("-", ":")}`, text, CLOCK_MS);
+  // The seed knows every account; a row without a saved login would stop the server from starting.
+  const kept = JSON.stringify(scenario.accounts.map(({ steamId }) => steamId));
+  db.prepare("DELETE FROM accounts WHERE steam_id NOT IN (SELECT value FROM json_each(?))").run(
+    kept,
+  );
+  db.exec(extraSql);
   db.close();
   for (const { steamId } of scenario.accounts) {
     const account = gateway[steamId];

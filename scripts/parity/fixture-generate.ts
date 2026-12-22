@@ -21,13 +21,7 @@ import type { HistoryEvent, HistoryItem } from "../../server/cases/cases.types.t
 import type { Marketplace } from "../../src/lib/settings/settings.types.ts";
 import { FIXTURE_ACCOUNTS, FIXTURE_NOTES } from "./fixture-items.ts";
 import { CATALOG_FILES } from "./fixture-upstream.config.ts";
-import {
-  ACCOUNTS,
-  CLOCK_MS,
-  DB_FILE,
-  PATHS,
-  PRICE_KEY_PREFIX,
-} from "./parity.config.ts";
+import { ACCOUNTS, CLOCK_MS, DB_FILE, PATHS, PRICE_KEY_PREFIX } from "./parity.config.ts";
 
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
@@ -40,14 +34,20 @@ const STORED_BOOKS: readonly (readonly [string, Marketplace])[] = [
 
 type SqlValue = string | number | null;
 const literal = (value: SqlValue) =>
-  value === null ? "NULL" : typeof value === "number" ? String(value) : `'${value.replaceAll("'", "''")}'`;
+  value === null
+    ? "NULL"
+    : typeof value === "number"
+      ? String(value)
+      : `'${value.replaceAll("'", "''")}'`;
 const insert = (table: string, rows: readonly (readonly SqlValue[])[]) =>
   rows.map((row) => `INSERT INTO ${table} VALUES (${row.map(literal).join(", ")});`);
 
 // --- Value history: hourly for two days, daily for a year, one gap, and a dip.
 function snapshots(steamId: string, currency: string, base: number): SqlValue[][] {
   const ages = [
-    ...Array.from({ length: 120 }, (_, i) => (120 - i) * 3 * DAY_MS).filter((age) => age > 2 * DAY_MS),
+    ...Array.from({ length: 120 }, (_, i) => (120 - i) * 3 * DAY_MS).filter(
+      (age) => age > 2 * DAY_MS,
+    ),
     ...Array.from({ length: 48 }, (_, i) => (48 - i) * HOUR_MS),
     0,
   ];
@@ -124,27 +124,38 @@ const event = (
 };
 const events: readonly HistoryEvent[] = [
   ...Array.from({ length: 46 }, (_, i) =>
-    event(20 + i * 77, unlocked, [crate(i % 5 === 0 ? "Clutch Case" : "Chroma 2 Case"), key], [
-      i === 9
-        ? item("★ Karambit | Doppler", "8650ac", KNIFE)
-        : i === 31
-          ? item("★ StatTrak™ Bayonet | Marble Fade", COLOR.covert, KNIFE, { statTrak: true })
-          : i === 4
-            ? item("AWP | Unknown Finish", null, "CSGO_Type_SniperRifle", { icon: null })
-            : (DROPS[(i * 5) % DROPS.length] as HistoryItem),
-    ]),
+    event(
+      20 + i * 77,
+      unlocked,
+      [crate(i % 5 === 0 ? "Clutch Case" : "Chroma 2 Case"), key],
+      [
+        i === 9
+          ? item("★ Karambit | Doppler", "8650ac", KNIFE)
+          : i === 31
+            ? item("★ StatTrak™ Bayonet | Marble Fade", COLOR.covert, KNIFE, { statTrak: true })
+            : i === 4
+              ? item("AWP | Unknown Finish", null, "CSGO_Type_SniperRifle", { icon: null })
+              : (DROPS[(i * 5) % DROPS.length] as HistoryItem),
+      ],
+    ),
   ),
   // The same minute twice, so only the event id orders them.
   event(20, unlocked, [crate("Chroma 2 Case"), key], [DROPS[5] as HistoryItem]),
   ...[60, 900].map((age) =>
-    event(age, unlocked, [crate("ESL One Cologne 2014 Cobblestone Souvenir Package")], [
-      item("Souvenir MAC-10 | Indigo", "b0c3d9", "CSGO_Type_SMG"),
-    ]),
+    event(
+      age,
+      unlocked,
+      [crate("ESL One Cologne 2014 Cobblestone Souvenir Package")],
+      [item("Souvenir MAC-10 | Indigo", "b0c3d9", "CSGO_Type_SMG")],
+    ),
   ),
   ...[33, 70, 400].map((age) =>
-    event(age, unlocked, [crate("EMS Katowice 2014 Legends")], [
-      item("Sticker | Titan | Katowice 2014", COLOR.milSpec, "CSGO_Tool_Sticker"),
-    ]),
+    event(
+      age,
+      unlocked,
+      [crate("EMS Katowice 2014 Legends")],
+      [item("Sticker | Titan | Katowice 2014", COLOR.milSpec, "CSGO_Tool_Sticker")],
+    ),
   ),
   event(
     200,
@@ -172,7 +183,13 @@ const watchlist: SqlValue[][] = [
   ["M4A4 | Howl (Factory New)", CLOCK_MS - 20 * DAY_MS, null, null, null],
   // In the catalog, but in no price feed.
   ["Sticker | Headhunter (Foil)", CLOCK_MS - 10 * DAY_MS, 3.1, "USD", "buff163"],
-  ["★ Specialist Gloves | Chocolate Chesterfield (Battle-Scarred)", CLOCK_MS - 5 * DAY_MS, 80, "USD", "buff163"],
+  [
+    "★ Specialist Gloves | Chocolate Chesterfield (Battle-Scarred)",
+    CLOCK_MS - 5 * DAY_MS,
+    80,
+    "USD",
+    "buff163",
+  ],
   // No longer in the catalog at all.
   ["Sticker | Removed From The Game", CLOCK_MS - 4 * DAY_MS, 1, "USD", "buff163"],
   ["Chroma 2 Case", CLOCK_MS - DAY_MS, 2.5, "USD", "skinport"],
@@ -181,7 +198,8 @@ const watchlist: SqlValue[][] = [
 const work = await mkdtemp(join(tmpdir(), "oi-parity-generate-"));
 try {
   await mkdir(PATHS.priceBooks, { recursive: true });
-  const feedOf = async (url: string) => readFile(join(PATHS.feeds, url.split("/").at(-1) ?? ""), "utf8");
+  const feedOf = async (url: string) =>
+    readFile(join(PATHS.feeds, url.split("/").at(-1) ?? ""), "utf8");
   globalThis.fetch = async (input) => new Response(await feedOf(String(input)));
   Date.now = () => CLOCK_MS;
   const db = openDatabase(work);
@@ -227,7 +245,10 @@ const seed = [
     [main, "main", CLOCK_MS - 400 * DAY_MS],
     [trade, "trade", CLOCK_MS - 200 * DAY_MS],
   ]),
-  ...insert("item_notes", FIXTURE_NOTES.map(([account, id, note]) => [account, id, note, CLOCK_MS - DAY_MS])),
+  ...insert(
+    "item_notes",
+    FIXTURE_NOTES.map(([account, id, note]) => [account, id, note, CLOCK_MS - DAY_MS]),
+  ),
   ...insert("watchlist", watchlist),
   ...insert("value_snapshots", [
     ...snapshots(main, "USD:buff163", 21_500),
