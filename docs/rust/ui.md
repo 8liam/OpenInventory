@@ -133,6 +133,7 @@ let watches = [
 fetch: at once for a new path, a little later for a new revision, not at all while the window is
 hidden. It caches, tries again after a dropped connection, and reports old data to the stale banner.
 Call `sync` once in `new` too, because `observe` says nothing about the present.
+`app.revision()` also changes when the live connection comes back, because another server counts from the start.
 While another path of the same account loads, the old data stays. `Remote::new(..).without_previous()`
 shows the skeleton instead, for data the user can act on, like the contracts of the EV finder.
 

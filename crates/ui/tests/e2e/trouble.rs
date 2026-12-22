@@ -1,38 +1,57 @@
 //! Steam and the web when they do not work: a lost connection, CS2 on another computer, a
 //! Coordinator that does not answer, and a price list that cannot be fetched.
 
+use super::items::{LEET_ID, tick_the_rifle};
 use super::{ALL_TOTAL, MAIN, MAIN_TOTAL, Running, TRADE, World};
 use gpui::TestAppContext;
 use oi_core::accounts::config::ALL_ACCOUNTS;
+use oi_core::storage::config::storage_api::ITEMS;
 use oi_core::storage::config::{
     CS2_RUNNING_MESSAGE, GC_TIMEOUT_MESSAGE, STREAM_RECONNECT_DELAYS, price_data,
 };
+use oi_core::storage::types::AppSnapshot;
 use std::time::Duration;
 
 const LOST: &str = "Steam closed the connection";
 const REFRESH: &str = "Refresh prices and units";
 
-/// The next server has the address of the one that died.
+/// The next server has the address of the one that died. It counts its revisions from the start, and
+/// what it has to say must reach the pages all the same.
 #[gpui::test]
-fn a_server_that_dies_is_replaced_and_the_window_carries_on(cx: &mut TestAppContext) {
+fn a_server_that_dies_is_replaced_and_the_window_shows_what_changed(cx: &mut TestAppContext) {
     let mut app = Running::start(World::viewing("main", MAIN), cx);
+    tick_the_rifle(&mut app);
+    app.shows(&["Main · Connected", "Add note"]);
+    let asked = items_asked(&app);
+
     app.crash_server();
-    app.shows(&[MAIN_TOTAL, "Retry now"]);
+    app.world.change_database(&format!(
+        "UPDATE accounts SET label = 'alt' WHERE steam_id = '{MAIN}';
+         INSERT INTO item_notes VALUES ('{MAIN}', '{LEET_ID}', 'Written meanwhile', 0)"
+    ));
+    app.shows(&["Retry now", "Main · Connected", "Add note"]);
     app.host.until_answered();
     assert_eq!(app.host.streams_opened(), 1, "before the pause is over");
     app.wait(STREAM_RECONNECT_DELAYS[0]);
     assert_eq!(app.host.streams_opened(), 2, "after the pause");
-    // Not `sync`, which waits for nothing here: the new server counts its revisions from the start,
-    // so the state on screen has the higher number.
-    let before = app.host.shown().map(|state| state.revision);
-    let now = app.host.pass_on().map(|state| state.revision);
-    assert!(
-        now.is_some() && now <= before,
-        "revisions {before:?}, {now:?}"
-    );
+    // `sync` alone waits for nothing: the state on screen may have the higher revision.
+    let revisions = |state: AppSnapshot| state.accounts.iter().map(|a| a.snapshot.revision).sum();
+    let before: Option<u64> = app.host.shown().map(revisions);
+    let now: Option<u64> = app.host.pass_on().map(revisions);
+    let revisions = format!("revisions {before:?} before and {now:?} after");
+    assert!(now.is_some() && now <= before, "{revisions}");
     app.sync();
-    app.hides(&["Retry now"]);
-    app.shows(&[MAIN_TOTAL]);
+    assert!(items_asked(&app) > asked, "not fetched again, {revisions}");
+    app.hides(&["Retry now", "Main · Connected", "Add note"]);
+    app.shows(&["Alt · Connected", "Edit note", "Remove note"]);
+}
+
+fn items_asked(app: &Running) -> usize {
+    let requests = app.host.requests.borrow();
+    let items = requests.iter();
+    items
+        .filter(|request| request.path.starts_with(ITEMS))
+        .count()
 }
 
 #[gpui::test]
