@@ -1,0 +1,232 @@
+use super::config::{BACKDROP_OPACITY, MARGIN, MAX_WIDTH_SHARE};
+use crate::components::text::named;
+use crate::theme::colors;
+use gpui::{
+    AnyView, App, Context, FocusHandle, Global, IntoElement, Pixels, Render, Role, SharedString,
+    Stateful, WeakEntity, Window, div, prelude::*,
+};
+
+/// How a dialog behaves. `DialogOptions { backdrop_closes: true, ..DialogOptions::new(name, width) }`
+#[derive(Clone, Debug)]
+pub struct DialogOptions {
+    /// Its name for screen readers.
+    pub label: SharedString,
+    pub width: Pixels,
+    /// Whether a click beside the dialog closes it, for one that only shows something.
+    pub backdrop_closes: bool,
+    /// `Dialog`, or `AlertDialog` for one that asks before something happens.
+    pub role: Role,
+}
+
+impl DialogOptions {
+    pub fn new(label: impl Into<SharedString>, width: Pixels) -> Self {
+        Self {
+            label: label.into(),
+            width,
+            backdrop_closes: false,
+            role: Role::Dialog,
+        }
+    }
+}
+
+struct OpenDialog {
+    options: DialogOptions,
+    view: AnyView,
+    focus: FocusHandle,
+    /// What had the focus before, and gets it back.
+    before: Option<FocusHandle>,
+    /// While it is locked, nothing the user does closes it.
+    locked: bool,
+}
+
+/// The dialogs over the page. `window_root` draws it last, over the whole window, and sends Tab and
+/// Escape here first.
+#[derive(Default)]
+pub struct DialogLayer {
+    open: Vec<OpenDialog>,
+}
+
+/// Where `open_dialog` finds the layer of the app's one window.
+struct Layer(WeakEntity<DialogLayer>);
+
+impl Global for Layer {}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Direction {
+    Forwards,
+    Backwards,
+}
+
+impl DialogLayer {
+    /// Makes this the layer that `open_dialog` uses.
+    pub fn new(cx: &mut Context<Self>) -> Self {
+        cx.set_global(Layer(cx.weak_entity()));
+        Self::default()
+    }
+
+    fn close(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(closed) = self.open.pop() else {
+            return;
+        };
+        match closed.before.filter(|before| before.is_rendered(window)) {
+            Some(before) => window.focus(&before, cx),
+            // It is gone, and so is what the user was at. Tab starts again at the top.
+            None => window.blur(cx),
+        }
+        cx.notify();
+    }
+
+    /// Escape, or a click beside the dialog. Returns whether there was a dialog.
+    pub fn dismiss(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let Some(top) = self.open.last() else {
+            return false;
+        };
+        if !top.locked {
+            self.close(window, cx);
+        }
+        true
+    }
+
+    /// Tab, which stays inside the topmost dialog. Returns whether there was a dialog.
+    pub fn move_focus(&self, direction: Direction, window: &mut Window, cx: &mut App) -> bool {
+        let Some(top) = self.open.last() else {
+            return false;
+        };
+        let inside = &top.focus;
+        let was_inside = inside.contains_focused(window, cx);
+        match direction {
+            Direction::Forwards => window.focus_next(cx),
+            Direction::Backwards => window.focus_prev(cx),
+        }
+        let is_inside = inside.contains_focused(window, cx) && !inside.is_focused(window);
+        if !(was_inside && is_inside) {
+            let end = match direction {
+                Direction::Forwards => stops(inside, window, cx).into_iter().next(),
+                Direction::Backwards => stops(inside, window, cx).pop(),
+            };
+            window.focus(end.as_ref().unwrap_or(inside), cx);
+        }
+        true
+    }
+
+    fn dialog(&self, index: usize, window: &Window, cx: &mut Context<Self>) -> Stateful<gpui::Div> {
+        let colors = colors(cx);
+        let OpenDialog {
+            options,
+            view,
+            focus,
+            ..
+        } = &self.open[index];
+        let size = window.viewport_size();
+        let card = named(&options.label)
+            .id("dialog")
+            .role(options.role)
+            .aria_label(options.label.clone())
+            .track_focus(focus)
+            .occlude()
+            .flex_none()
+            .w(options.width.min(size.width * MAX_WIDTH_SHARE))
+            .max_h(size.height - MARGIN * 2.0)
+            .overflow_y_scroll()
+            .rounded_lg()
+            .border_1()
+            .border_color(colors.border_strong)
+            .bg(colors.card)
+            .child(view.clone());
+        div()
+            .id(index)
+            .absolute()
+            .inset_0()
+            .occlude()
+            .flex()
+            .items_center()
+            .justify_center()
+            .bg(gpui::black().opacity(BACKDROP_OPACITY))
+            // A click starts and ends on the backdrop, so a selection dragged out of a field is none.
+            .when(options.backdrop_closes, |backdrop| {
+                backdrop.on_click(cx.listener(|this, _, window, cx| {
+                    this.dismiss(window, cx);
+                }))
+            })
+            .child(card)
+    }
+}
+
+/// Everything in `inside` that Tab stops at, in order. The focus is somewhere else afterwards.
+fn stops(inside: &FocusHandle, window: &mut Window, cx: &mut App) -> Vec<FocusHandle> {
+    let mut stops: Vec<FocusHandle> = Vec::new();
+    window.focus(inside, cx);
+    loop {
+        window.focus_next(cx);
+        let next = window.focused(cx).filter(|next| {
+            next != inside && inside.contains(next, window) && !stops.contains(next)
+        });
+        match next {
+            Some(next) => stops.push(next),
+            None => return stops,
+        }
+    }
+}
+
+impl Render for DialogLayer {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let dialogs: Vec<_> = (0..self.open.len())
+            .map(|index| self.dialog(index, window, cx))
+            .collect();
+        if dialogs.is_empty() {
+            return div();
+        }
+        div().absolute().inset_0().children(dialogs)
+    }
+}
+
+fn layer(cx: &App) -> Option<gpui::Entity<DialogLayer>> {
+    let layer = cx.try_global::<Layer>().and_then(|layer| layer.0.upgrade());
+    if layer.is_none() {
+        tracing::error!("there is no window to show a dialog in");
+    }
+    layer
+}
+
+/// Opens a dialog over the page, and over a dialog that is open already. The keyboard goes to the
+/// dialog, or to whatever `build` gives the focus.
+pub fn open_dialog<V: Render>(
+    options: DialogOptions,
+    window: &mut Window,
+    cx: &mut App,
+    build: impl FnOnce(&mut Window, &mut Context<V>) -> V,
+) {
+    let Some(layer) = layer(cx) else { return };
+    let before = window.focused(cx);
+    let focus = cx.focus_handle();
+    window.focus(&focus, cx);
+    let view = cx.new(|cx| build(window, cx)).into();
+    layer.update(cx, |layer, cx| {
+        layer.open.push(OpenDialog {
+            options,
+            view,
+            focus,
+            before,
+            locked: false,
+        });
+        cx.notify();
+    });
+}
+
+/// Closes the topmost dialog, locked or not, and gives the focus back.
+pub fn close_dialog(window: &mut Window, cx: &mut App) {
+    if let Some(layer) = layer(cx) {
+        layer.update(cx, |layer, cx| layer.close(window, cx));
+    }
+}
+
+/// Keeps the topmost dialog open against Escape and the backdrop, while something is under way.
+pub fn lock_dialog(locked: bool, cx: &mut App) {
+    if let Some(layer) = layer(cx) {
+        layer.update(cx, |layer, _| {
+            if let Some(top) = layer.open.last_mut() {
+                top.locked = locked;
+            }
+        });
+    }
+}

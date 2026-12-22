@@ -6,6 +6,7 @@ use crate::components::account_status::account_status;
 use crate::components::account_switcher::AccountSwitcher;
 use crate::components::choose_account::choose_account;
 use crate::components::connection_problem::{connection_problem, lone_card, lone_title};
+use crate::components::dialog::DialogLayer;
 use crate::components::logo::logo;
 use crate::components::page_header::page_title;
 use crate::components::panel::card;
@@ -13,9 +14,9 @@ use crate::components::partial_notice::partial_notice;
 use crate::components::stale_banner::stale_banner;
 use crate::components::sync_error::sync_errors;
 use crate::components::text::paragraph;
-use crate::keys::{FocusNext, FocusPrevious};
+use crate::components::window_root::window_root;
 use crate::state::{AppState, Scope};
-use crate::theme::{TypeScale, colors, fonts};
+use crate::theme::colors;
 use crate::viewport::{SIDEBAR_WIDTH, Viewport};
 use gpui::{
     App, Context, Div, Entity, IntoElement, Render, Role, Subscription, Window, WindowVisibility,
@@ -30,6 +31,7 @@ pub struct Shell {
     app: Entity<AppState>,
     switcher: Entity<AccountSwitcher>,
     page: Option<(PageKey, Page)>,
+    dialogs: Entity<DialogLayer>,
     _watches: [Subscription; 3],
 }
 
@@ -57,6 +59,7 @@ impl Shell {
             app,
             switcher,
             page: None,
+            dialogs: cx.new(DialogLayer::new),
             _watches: watches,
         }
     }
@@ -218,16 +221,6 @@ pub fn header(account: impl IntoElement, window: &Window, cx: &App) -> Div {
 
 impl Render for Shell {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let colors = colors(cx);
-        div()
-            .id("openinventory")
-            .size_full()
-            .on_action(|_: &FocusNext, window, cx| window.focus_next(cx))
-            .on_action(|_: &FocusPrevious, window, cx| window.focus_prev(cx))
-            .bg(colors.background)
-            .text_color(colors.foreground)
-            .font_family(fonts::SANS)
-            .type_body()
-            .child(self.stage(window, cx))
+        window_root(self.stage(window, cx), &self.dialogs, cx)
     }
 }
