@@ -37,7 +37,8 @@ dbg_macro = "deny"
 [profile.dev]
 debug = "line-tables-only"
 
+# docs/rust/desktop.md has the measurements.
 [profile.release]
-lto = "thin"
+lto = "fat"
 codegen-units = 1
 strip = "symbols"

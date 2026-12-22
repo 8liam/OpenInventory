@@ -33,6 +33,22 @@ Node and its own npm packages in the release of an app that has neither.
 
 The icon and the version of the Windows program come from `crates/ui/build.rs`.
 
+### Release profile
+
+Measured on CI, Linux x64. Start is from the command to the window, the middle of 15. The Storage rows are
+the middle of three runs of `pictures --measure`.
+
+| | thin LTO, `opt-level` 3 | fat LTO, 3 (chosen) | fat LTO, `s` |
+| --- | ---: | ---: | ---: |
+| Program | 50.2 MB | 45.6 MB | 33.2 MB |
+| Compressed with xz | 13.8 MB | 13.3 MB | 10.3 MB |
+| Start | 190 ms | 191 ms | 196 ms |
+| Storage opens | 80 ms | 78 ms | 98 ms |
+| Storage as cards | 43 ms | 47 ms | 89 ms |
+| Build | 7 min 26 s | 11 min 43 s | 9 min 6 s |
+
+`s` saves 3 MB of download and draws the largest view half as fast.
+
 ## Taking over from Electron
 
 An installed Electron app reads the manifest of the newest GitHub release, downloads the package, checks
