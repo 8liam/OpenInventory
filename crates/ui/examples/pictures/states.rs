@@ -1,6 +1,8 @@
 //! Every state there is a picture of. The names are those of `scripts/parity/shots/states/`, which
 //! is how a picture finds its reference.
 
+mod trade_up;
+
 use crate::harness::{Answers, MAIN, Screen, TRADE};
 use gpui::{point, px};
 use oi_core::accounts::config::ALL_ACCOUNTS;
@@ -128,7 +130,12 @@ fn add_account_code(screen: &mut Screen) {
     screen.show(&state);
 }
 
-pub const STATES: [State; 35] = [
+/// Every state, page by page.
+pub fn states() -> impl Iterator<Item = &'static State> {
+    SHELL.iter().chain(&trade_up::STATES)
+}
+
+static SHELL: [State; 35] = [
     State {
         name: "dashboard",
         themes: ALL_THEMES,
