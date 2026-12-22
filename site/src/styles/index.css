@@ -21,6 +21,8 @@
 /* Scan the copied app components plus the sample-data demos. */
 @source '../app-ui/src/components';
 @source '../mock';
+/* Used outside those folders: the demo sidebar (lens-sidebar.tsx) and the search field (items-page.config.ts). */
+@source inline('pl-4 sm:h-8');
 
 @theme inline {
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
