@@ -8,6 +8,7 @@ import { act } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { GoldenCase, GoldenCases } from "./cases.types";
 import { FIGURE_CASES } from "./figures.cases";
+import { ITEM_CASES } from "./items.cases";
 import { PRIMITIVE_CASES } from "./primitives.cases";
 import { SELECT_CASES } from "./select.cases";
 import { TABLE_CASES } from "./data-table.cases";
@@ -16,6 +17,7 @@ const OUT = "fixtures/golden/dom";
 const GROUPS: Readonly<Record<string, GoldenCases>> = {
   primitives: PRIMITIVE_CASES,
   figures: FIGURE_CASES,
+  items: ITEM_CASES,
   select: SELECT_CASES,
   "data-table": TABLE_CASES,
 };
@@ -29,12 +31,13 @@ for (const [group, cases] of Object.entries(GROUPS)) {
 }
 process.exit(0);
 
-async function record({ ui, act: steps, server }: GoldenCase): Promise<string> {
+async function record({ ui, act: steps, server, portal }: GoldenCase): Promise<string> {
   if (server) return renderToStaticMarkup(ui);
   const { container } = render(ui);
   await steps?.(userEvent.setup({ document }), container);
   await act(async () => {});
-  const html = container.innerHTML;
+  const html = portal ? document.querySelector(portal)?.outerHTML : container.innerHTML;
+  if (html === undefined) throw new Error(`nothing matches ${portal}`);
   cleanup();
   return html;
 }

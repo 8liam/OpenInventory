@@ -60,6 +60,7 @@ features = [
   "MessageEvent",
   "MouseEvent",
   "Node",
+  "NodeList",
   "PopStateEvent",
   "PointerEvent",
   "RequestInit",
@@ -90,7 +91,6 @@ features = [
   "KeyboardEventInit",
   "MessageEventInit",
   "MouseEventInit",
-  "NodeList",
   "PointerEventInit",
   "ResponseInit",
 ]
