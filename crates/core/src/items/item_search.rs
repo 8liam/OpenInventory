@@ -40,7 +40,7 @@ impl ItemSearchText {
         term.is_empty()
             || self.row_key == *term
             || self.texts.iter().any(|text| text.contains(term))
-            || account_text.is_some_and(|text| text.to_lowercase().contains(term))
+            || account_text.is_some_and(|text| query.is_in(text))
     }
 }
 
@@ -51,6 +51,11 @@ pub struct SearchQuery(String);
 impl SearchQuery {
     pub fn new(query: &str) -> Self {
         Self(js_trim(query).to_lowercase())
+    }
+
+    /// Whether `text` contains the term, whatever its case.
+    pub fn is_in(&self, text: &str) -> bool {
+        text.to_lowercase().contains(&self.0)
     }
 }
 
