@@ -3,7 +3,7 @@
 use std::collections::{BTreeMap, HashMap};
 use std::fs;
 
-use serde::Deserialize;
+use serde::{Deserialize, Deserializer};
 use serde_json::value::RawValue;
 
 use crate::client::Call;
@@ -37,11 +37,17 @@ pub(crate) struct Request {
     path: String,
     #[serde(default)]
     headers: BTreeMap<String, String>,
+    /// `null` is a body too.
+    #[serde(default, deserialize_with = "present")]
     body: Option<Box<RawValue>>,
     raw_body: Option<String>,
     #[serde(default)]
     pad_to: usize,
     pub stream: Option<Stream>,
+}
+
+fn present<'de, D: Deserializer<'de>>(source: D) -> Result<Option<Box<RawValue>>, D::Error> {
+    Box::<RawValue>::deserialize(source).map(Some)
 }
 
 /// Holds an event stream open: reads a frame, then one more after each of `then`.

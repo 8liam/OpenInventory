@@ -3,6 +3,7 @@
 use std::collections::BTreeMap;
 use std::net::SocketAddr;
 
+use serde_json::Value;
 use tokio::task::JoinSet;
 
 use crate::client::{open, send};
@@ -21,6 +22,20 @@ const POLICY_HEADER: &str = "content-security-policy";
 const POLICY: &str = "default-src 'self'; style-src 'self' 'unsafe-inline'; \
     img-src 'self' data: https:; media-src 'self' https:; object-src 'none'; base-uri 'none'; \
     form-action 'self'; frame-ancestors 'none'; script-src 'self' 'wasm-unsafe-eval'";
+
+/// Answers whose recorded key order comes from the harness, not from the app: the first is a state
+/// typed into `scenarios.json`, the second is put together by the harness's own fake gateway. Both
+/// have `plan` before `failures`. The app's real gateway writes it last, as this server does. The
+/// values must still be the same.
+const HARNESS_KEY_ORDER: [(&str, &str); 2] = [
+    ("state-transfer-failed", "/api/state"),
+    ("transfer", "State after cancelling the move"),
+];
+
+fn is_same_json(a: &str, b: &str) -> bool {
+    let value = |text| serde_json::from_str::<Value>(text).unwrap();
+    value(a) == value(b)
+}
 
 /// The headers a golden holds: not the transport's, and no length where it depends on the
 /// compressor or may be left out.
@@ -85,7 +100,7 @@ async fn follow(address: SocketAddr, exchange: &Exchange, script: &Stream) -> Se
     }
 }
 
-async fn replay(address: SocketAddr, exchange: &Exchange) -> Vec<String> {
+async fn replay(address: SocketAddr, suite: &str, exchange: &Exchange) -> Vec<String> {
     let (seen, expected) = if let Some(script) = &exchange.request.stream {
         let seen = follow(address, exchange, script).await;
         (seen, exchange.response.frames())
@@ -110,8 +125,10 @@ async fn replay(address: SocketAddr, exchange: &Exchange) -> Vec<String> {
         ));
     }
     assert_eq!(seen.bodies.len(), expected.len());
+    let ignores_key_order = HARNESS_KEY_ORDER.contains(&(suite, exchange.name.as_str()));
     for (body, wanted) in seen.bodies.iter().zip(&expected) {
-        if body != wanted {
+        let is_same = body == wanted || (ignores_key_order && is_same_json(body, wanted));
+        if !is_same {
             differences.push(format!("body {}", difference(wanted, body)));
         }
     }
@@ -129,7 +146,7 @@ async fn run(suite: Suite) -> (usize, Vec<String>) {
     let mut failures = Vec::new();
     // In order: a suite's requests build on each other.
     for exchange in &suite.exchanges {
-        let differences = replay(server.address, exchange).await;
+        let differences = replay(server.address, &suite.name, exchange).await;
         for difference in differences {
             failures.push(format!("{} / {}: {difference}", suite.name, exchange.name));
         }
