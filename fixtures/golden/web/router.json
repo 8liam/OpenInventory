@@ -1,0 +1,446 @@
+{
+  "parse": [
+    {
+      "text": "",
+      "search": {}
+    },
+    {
+      "text": "?",
+      "search": {}
+    },
+    {
+      "text": "?a=1",
+      "search": {
+        "a": 1
+      }
+    },
+    {
+      "text": "?a=1.50",
+      "search": {
+        "a": 1.5
+      }
+    },
+    {
+      "text": "?a=-2",
+      "search": {
+        "a": -2
+      }
+    },
+    {
+      "text": "?a=01",
+      "search": {
+        "a": "01"
+      }
+    },
+    {
+      "text": "?a=1e3",
+      "search": {
+        "a": 1000
+      }
+    },
+    {
+      "text": "?a=true",
+      "search": {
+        "a": true
+      }
+    },
+    {
+      "text": "?a=false",
+      "search": {
+        "a": false
+      }
+    },
+    {
+      "text": "?a=null",
+      "search": {
+        "a": null
+      }
+    },
+    {
+      "text": "?a=nulls",
+      "search": {
+        "a": "nulls"
+      }
+    },
+    {
+      "text": "?a=%7B%22b%22%3A1%7D",
+      "search": {
+        "a": {
+          "b": 1
+        }
+      }
+    },
+    {
+      "text": "?a=%5B1%2C2%5D",
+      "search": {
+        "a": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "text": "?a=%22x%22",
+      "search": {
+        "a": "x"
+      }
+    },
+    {
+      "text": "?a=%20x",
+      "search": {
+        "a": " x"
+      }
+    },
+    {
+      "text": "?a=&b",
+      "search": {
+        "a": "",
+        "b": ""
+      }
+    },
+    {
+      "text": "?a=1&a=2",
+      "search": {
+        "a": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "text": "?a=x&a=1.0&a=true",
+      "search": {
+        "a": [
+          "x",
+          "1.0",
+          true
+        ]
+      }
+    },
+    {
+      "text": "?a=%E2%98%85+Karambit",
+      "search": {
+        "a": "★ Karambit"
+      }
+    },
+    {
+      "text": "?a=1%2B1",
+      "search": {
+        "a": "1+1"
+      }
+    },
+    {
+      "text": "?a=%zz",
+      "search": {
+        "a": "%zz"
+      }
+    },
+    {
+      "text": "?a=12345678901234567890",
+      "search": {
+        "a": 12345678901234567000
+      }
+    },
+    {
+      "text": "?a=1e21",
+      "search": {
+        "a": 1e+21
+      }
+    },
+    {
+      "text": "?a=0.0000001",
+      "search": {
+        "a": 1e-7
+      }
+    }
+  ],
+  "stringify": [
+    {
+      "search": {},
+      "text": ""
+    },
+    {
+      "search": {
+        "q": "ak"
+      },
+      "text": "?q=ak"
+    },
+    {
+      "search": {
+        "q": "123"
+      },
+      "text": "?q=%22123%22"
+    },
+    {
+      "search": {
+        "q": "true"
+      },
+      "text": "?q=%22true%22"
+    },
+    {
+      "search": {
+        "q": "null"
+      },
+      "text": "?q=%22null%22"
+    },
+    {
+      "search": {
+        "q": ""
+      },
+      "text": "?q="
+    },
+    {
+      "search": {
+        "q": " 1"
+      },
+      "text": "?q=%22+1%22"
+    },
+    {
+      "search": {
+        "q": "x y&z"
+      },
+      "text": "?q=x+y%26z"
+    },
+    {
+      "search": {
+        "q": "\"quoted\""
+      },
+      "text": "?q=%22%5C%22quoted%5C%22%22"
+    },
+    {
+      "search": {
+        "q": "[1"
+      },
+      "text": "?q=%5B1"
+    },
+    {
+      "search": {
+        "q": "★ Bayonet | 100%"
+      },
+      "text": "?q=%E2%98%85+Bayonet+%7C+100%25"
+    },
+    {
+      "search": {
+        "n": 1.5,
+        "b": false,
+        "z": null
+      },
+      "text": "?n=1.5&b=false&z=null"
+    },
+    {
+      "search": {
+        "o": {
+          "a": [
+            1,
+            "2"
+          ]
+        }
+      },
+      "text": "?o=%7B%22a%22%3A%5B1%2C%222%22%5D%7D"
+    },
+    {
+      "search": {
+        "q": "*-._~!'()"
+      },
+      "text": "?q=*-._%7E%21%27%28%29"
+    }
+  ],
+  "visits": [
+    {
+      "url": "/",
+      "href": "/",
+      "route": "/",
+      "search": {},
+      "links": "<a class=\"active\" href=\"/\" data-status=\"active\" aria-current=\"page\">link</a><a href=\"/items\">link</a><a href=\"/items?q=%22123%22\">link</a><a href=\"/tradeup\">link</a><a class=\"nav\" href=\"/settings\">link</a>"
+    },
+    {
+      "url": "/?x=1",
+      "href": "/?x=1",
+      "route": "/",
+      "search": {
+        "x": 1
+      },
+      "links": "<a href=\"/\">link</a><a href=\"/items\">link</a><a href=\"/items?q=%22123%22\">link</a><a href=\"/tradeup\">link</a><a class=\"nav\" href=\"/settings\">link</a>"
+    },
+    {
+      "url": "/items",
+      "href": "/items",
+      "route": "/items",
+      "search": {},
+      "links": "<a href=\"/\">link</a><a class=\"active\" href=\"/items\" data-status=\"active\" aria-current=\"page\">link</a><a href=\"/items?q=%22123%22\">link</a><a href=\"/tradeup\">link</a><a class=\"nav\" href=\"/settings\">link</a>"
+    },
+    {
+      "url": "/items/",
+      "href": "/items/",
+      "route": "/items",
+      "search": {},
+      "links": "<a href=\"/\">link</a><a class=\"active\" href=\"/items\" data-status=\"active\" aria-current=\"page\">link</a><a href=\"/items?q=%22123%22\">link</a><a href=\"/tradeup\">link</a><a class=\"nav\" href=\"/settings\">link</a>"
+    },
+    {
+      "url": "/ITEMS",
+      "href": "/ITEMS",
+      "route": "/items",
+      "search": {},
+      "links": "<a href=\"/\">link</a><a href=\"/items\">link</a><a href=\"/items?q=%22123%22\">link</a><a href=\"/tradeup\">link</a><a class=\"nav\" href=\"/settings\">link</a>"
+    },
+    {
+      "url": "/items/deeper",
+      "href": "/items/deeper",
+      "route": null,
+      "search": {},
+      "links": "<a href=\"/\">link</a><a class=\"active\" href=\"/items\" data-status=\"active\" aria-current=\"page\">link</a><a href=\"/items?q=%22123%22\">link</a><a href=\"/tradeup\">link</a><a class=\"nav\" href=\"/settings\">link</a>"
+    },
+    {
+      "url": "/items-old",
+      "href": "/items-old",
+      "route": null,
+      "search": {},
+      "links": "<a href=\"/\">link</a><a href=\"/items\">link</a><a href=\"/items?q=%22123%22\">link</a><a href=\"/tradeup\">link</a><a class=\"nav\" href=\"/settings\">link</a>"
+    },
+    {
+      "url": "/items?q=ak",
+      "href": "/items?q=ak",
+      "route": "/items",
+      "search": {
+        "q": "ak"
+      },
+      "links": "<a href=\"/\">link</a><a class=\"active\" href=\"/items\" data-status=\"active\" aria-current=\"page\">link</a><a href=\"/items?q=%22123%22\">link</a><a href=\"/tradeup\">link</a><a class=\"nav\" href=\"/settings\">link</a>"
+    },
+    {
+      "url": "/items?q=",
+      "href": "/items?q=",
+      "route": "/items",
+      "search": {
+        "q": ""
+      },
+      "links": "<a href=\"/\">link</a><a class=\"active\" href=\"/items\" data-status=\"active\" aria-current=\"page\">link</a><a href=\"/items?q=%22123%22\">link</a><a href=\"/tradeup\">link</a><a class=\"nav\" href=\"/settings\">link</a>"
+    },
+    {
+      "url": "/items?q=123",
+      "href": "/items?q=123",
+      "route": "/items",
+      "search": {
+        "q": 123
+      },
+      "links": "<a href=\"/\">link</a><a class=\"active\" href=\"/items\" data-status=\"active\" aria-current=\"page\">link</a><a href=\"/items?q=%22123%22\">link</a><a href=\"/tradeup\">link</a><a class=\"nav\" href=\"/settings\">link</a>"
+    },
+    {
+      "url": "/items?q=%22123%22",
+      "href": "/items?q=%22123%22",
+      "route": "/items",
+      "search": {
+        "q": "123"
+      },
+      "links": "<a href=\"/\">link</a><a class=\"active\" href=\"/items\" data-status=\"active\" aria-current=\"page\">link</a><a class=\"active\" href=\"/items?q=%22123%22\" data-status=\"active\" aria-current=\"page\">link</a><a href=\"/tradeup\">link</a><a class=\"nav\" href=\"/settings\">link</a>"
+    },
+    {
+      "url": "/items?q=true",
+      "href": "/items?q=true",
+      "route": "/items",
+      "search": {
+        "q": true
+      },
+      "links": "<a href=\"/\">link</a><a class=\"active\" href=\"/items\" data-status=\"active\" aria-current=\"page\">link</a><a href=\"/items?q=%22123%22\">link</a><a href=\"/tradeup\">link</a><a class=\"nav\" href=\"/settings\">link</a>"
+    },
+    {
+      "url": "/items?q=AK-47+%7C+Redline",
+      "href": "/items?q=AK-47+%7C+Redline",
+      "route": "/items",
+      "search": {
+        "q": "AK-47 | Redline"
+      },
+      "links": "<a href=\"/\">link</a><a class=\"active\" href=\"/items\" data-status=\"active\" aria-current=\"page\">link</a><a href=\"/items?q=%22123%22\">link</a><a href=\"/tradeup\">link</a><a class=\"nav\" href=\"/settings\">link</a>"
+    },
+    {
+      "url": "/items?q=a&q=b",
+      "href": "/items?q=a&q=b",
+      "route": "/items",
+      "search": {
+        "q": [
+          "a",
+          "b"
+        ]
+      },
+      "links": "<a href=\"/\">link</a><a class=\"active\" href=\"/items\" data-status=\"active\" aria-current=\"page\">link</a><a href=\"/items?q=%22123%22\">link</a><a href=\"/tradeup\">link</a><a class=\"nav\" href=\"/settings\">link</a>"
+    },
+    {
+      "url": "/items?q=ak&other=1.0#frag",
+      "href": "/items?q=ak&other=1.0#frag",
+      "route": "/items",
+      "search": {
+        "q": "ak",
+        "other": 1
+      },
+      "links": "<a href=\"/\">link</a><a class=\"active\" href=\"/items\" data-status=\"active\" aria-current=\"page\">link</a><a href=\"/items?q=%22123%22\">link</a><a href=\"/tradeup\">link</a><a class=\"nav\" href=\"/settings\">link</a>"
+    },
+    {
+      "url": "/tradeup",
+      "href": "/tradeup?view=tradeup",
+      "route": "/tradeup",
+      "search": {
+        "view": "tradeup"
+      },
+      "links": "<a href=\"/\">link</a><a href=\"/items\">link</a><a href=\"/items?q=%22123%22\">link</a><a class=\"active\" href=\"/tradeup\" data-status=\"active\" aria-current=\"page\">link</a><a class=\"nav\" href=\"/settings\">link</a>"
+    },
+    {
+      "url": "/tradeup?view=finder",
+      "href": "/tradeup?view=finder",
+      "route": "/tradeup",
+      "search": {
+        "view": "finder"
+      },
+      "links": "<a href=\"/\">link</a><a href=\"/items\">link</a><a href=\"/items?q=%22123%22\">link</a><a class=\"active\" href=\"/tradeup\" data-status=\"active\" aria-current=\"page\">link</a><a class=\"nav\" href=\"/settings\">link</a>"
+    },
+    {
+      "url": "/tradeup?view=nope",
+      "href": "/tradeup?view=tradeup",
+      "route": "/tradeup",
+      "search": {
+        "view": "tradeup"
+      },
+      "links": "<a href=\"/\">link</a><a href=\"/items\">link</a><a href=\"/items?q=%22123%22\">link</a><a class=\"active\" href=\"/tradeup\" data-status=\"active\" aria-current=\"page\">link</a><a class=\"nav\" href=\"/settings\">link</a>"
+    },
+    {
+      "url": "/tradeup?keep=me",
+      "href": "/tradeup?keep=me&view=tradeup",
+      "route": "/tradeup",
+      "search": {
+        "keep": "me",
+        "view": "tradeup"
+      },
+      "links": "<a href=\"/\">link</a><a href=\"/items\">link</a><a href=\"/items?q=%22123%22\">link</a><a class=\"active\" href=\"/tradeup\" data-status=\"active\" aria-current=\"page\">link</a><a class=\"nav\" href=\"/settings\">link</a>"
+    },
+    {
+      "url": "/settings",
+      "href": "/settings",
+      "route": "/settings",
+      "search": {},
+      "links": "<a href=\"/\">link</a><a href=\"/items\">link</a><a href=\"/items?q=%22123%22\">link</a><a href=\"/tradeup\">link</a><a class=\"nav active\" href=\"/settings\" data-status=\"active\" aria-current=\"page\">link</a>"
+    },
+    {
+      "url": "/settings?tab=pricing",
+      "href": "/settings?tab=pricing",
+      "route": "/settings",
+      "search": {
+        "tab": "pricing"
+      },
+      "links": "<a href=\"/\">link</a><a href=\"/items\">link</a><a href=\"/items?q=%22123%22\">link</a><a href=\"/tradeup\">link</a><a class=\"nav active\" href=\"/settings\" data-status=\"active\" aria-current=\"page\">link</a>"
+    },
+    {
+      "url": "/settings?tab=nope",
+      "href": "/settings?tab=nope",
+      "route": "/settings",
+      "search": {
+        "tab": "nope"
+      },
+      "links": "<a href=\"/\">link</a><a href=\"/items\">link</a><a href=\"/items?q=%22123%22\">link</a><a href=\"/tradeup\">link</a><a class=\"nav active\" href=\"/settings\" data-status=\"active\" aria-current=\"page\">link</a>"
+    },
+    {
+      "url": "/nowhere",
+      "href": "/nowhere",
+      "route": null,
+      "search": {},
+      "links": "<a href=\"/\">link</a><a href=\"/items\">link</a><a href=\"/items?q=%22123%22\">link</a><a href=\"/tradeup\">link</a><a class=\"nav\" href=\"/settings\">link</a>"
+    }
+  ]
+}
