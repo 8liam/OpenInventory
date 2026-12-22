@@ -220,17 +220,17 @@ fn end_brings_the_footer(view: ItemViewMode, cx: &mut TestAppContext) {
     let down = screen.at(&list.footer).top() - hidden;
     let description = screen.at(items::DESCRIPTION).center();
     wheel(&mut screen, description, down.into());
-    // Two presses put the keyboard there and leave nothing ticked.
-    for _ in 0..2 {
-        let first = match view {
-            ItemViewMode::List => screen.at(&list.first).center(),
-            // Inside the first card.
-            ItemViewMode::Grid => screen.at("Select all").center() + point(px(0.0), px(100.0)),
-        };
-        assert!(first.y < page_end(&mut screen), "the list is out of view");
-        screen.click_at(first);
-        screen.wait(Duration::from_secs(1));
-    }
+    let first = match view {
+        ItemViewMode::List => screen.at(&list.first).center(),
+        // Inside the first card.
+        ItemViewMode::Grid => screen.at("Select all").center() + point(px(0.0), px(100.0)),
+    };
+    assert!(first.y < page_end(&mut screen), "the list is out of view");
+    // The press ticks it too, and the bar for a move pushes the list down. Space unticks it.
+    screen.click_at(first);
+    screen.press("space");
+    screen.wait(Duration::from_secs(1));
+    screen.hides(&["1 selected"]);
     let footer = screen.at(&list.footer).top();
     assert!(footer > page_end(&mut screen), "the footer is in view");
     // Not `press`, which draws the window once more by itself.
@@ -265,22 +265,19 @@ fn a_unit_the_column_brings_into_view_leaves_the_page_still(cx: &mut TestAppCont
     screen.show(&state);
     let page = screen.at(storage::DESCRIPTION);
     let end = page_end(&mut screen);
-    assert!(screen.at(UNIT).top() > end, "it is in view to begin with");
+    let column = point(page.left() + px(60.0), px(300.0));
+    // The wheel takes both back to their top before every Tab, so one Tab alone brings the unit.
     for _ in 0..60 {
+        for _ in 0..3 {
+            wheel(&mut screen, column, -5000.0);
+        }
+        assert_eq!(screen.at(storage::DESCRIPTION), page);
+        assert!(screen.at(UNIT).top() > end, "it is in view without a Tab");
         screen.press("tab");
         if screen.at(UNIT).bottom() <= end {
             break;
         }
     }
-    in_view(&mut screen, &[UNIT]);
-    // The wheel takes the unit away again, and Tab goes on from there.
-    let column = point(page.left() + px(60.0), px(300.0));
-    for _ in 0..3 {
-        wheel(&mut screen, column, -5000.0);
-    }
-    assert_eq!(screen.at(storage::DESCRIPTION), page);
-    assert!(screen.at(UNIT).top() > end, "the wheel left it in view");
-    screen.press("tab");
     in_view(&mut screen, &[UNIT]);
     assert_eq!(screen.at(storage::DESCRIPTION), page, "the page moved");
 }
