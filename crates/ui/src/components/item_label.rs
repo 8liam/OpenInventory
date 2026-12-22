@@ -18,6 +18,9 @@ const WEAPON_SPACE: Pixels = px(3.5);
 const NAME_LINE: Pixels = px(16.0);
 /// A name that wraps is in the text of what it stands in, small or not.
 const WRAPPED_NAME_LINE: f32 = 1.25;
+/// After the last word of a line of a wrapped name, where a browser lets the space hang over the
+/// edge and GPUI starts another line with it.
+const NAME_SPACE: Pixels = px(4.5);
 const CLAMPED_LINES: usize = 2;
 /// In a compact table on a narrow window.
 const NARROW_SIDE: f32 = 32.0;
@@ -125,14 +128,16 @@ impl ItemLabel {
                 .line_height(WEAPON_SIZE)
                 .text_color(muted)
         });
-        let skin = skin_name(skin, self.custom_name.as_ref(), muted);
+        let custom_name = self.custom_name.as_ref();
+        let name = skin_name(skin, custom_name, muted);
         let skin = match self.fit {
-            NameFit::Single => skin.min_w(px(0.0)).truncate(),
-            NameFit::Double => skin
+            NameFit::Single => name.min_w(px(0.0)).truncate(),
+            NameFit::Double => name
                 .whitespace_normal()
                 .text_ellipsis()
                 .line_clamp(CLAMPED_LINES),
-            NameFit::Wrap => skin.whitespace_normal(),
+            NameFit::Wrap if custom_name.is_none() => wrapped_name(skin),
+            NameFit::Wrap => name.whitespace_normal(),
         };
         let name_line = match self.fit {
             NameFit::Single | NameFit::Double => NAME_LINE.into(),
@@ -194,6 +199,15 @@ fn weapon_name(name: String, fit: NameFit) -> Div {
     });
     let parts: Vec<_> = parts.collect();
     named(&name.into()).flex().flex_wrap().children(parts)
+}
+
+/// A skin's name in as many lines as a browser makes of it. It ends in a space, so that its last
+/// line has the same room for words as the others.
+fn wrapped_name(skin: &str) -> Div {
+    named(&SharedString::from(skin.to_owned()))
+        .whitespace_normal()
+        .mr(-NAME_SPACE)
+        .child(format!("{skin} "))
 }
 
 /// The skin's name, and after it the player's own in a quieter colour.
