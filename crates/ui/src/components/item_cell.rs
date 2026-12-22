@@ -1,7 +1,9 @@
 use super::button::focus_ring;
 use super::highlight_disclosure::HighlightDisclosure;
 use super::item_action::{ItemAction, ItemContext};
-use super::item_attachments::{MAX_STICKERS, charm, note_chip, pictured, play_buttons, sticker};
+use super::item_attachments::{
+    MAX_STICKERS, charm, charm_play_button, note_chip, own_play_button, pictured, sticker,
+};
 use super::item_highlights::highlight_line;
 use super::item_label::{Item, ItemLabel, NameFit};
 use super::text::{paragraph, text, truncated};
@@ -132,7 +134,7 @@ fn quiet(words: String, cx: &App) -> Div {
         .text_color(colors(cx).muted_foreground)
 }
 
-/// The reel, the note, the stickers and the charms on one line, or `None` without any.
+/// The reel, the note, the stickers and the charms with their own reels on one line, or `None` without any.
 fn extras(item: &ListedItem, context: &ItemContext, cx: &App) -> Option<Div> {
     let stickers: Vec<_> = pictured(&item.stickers)
         .take(MAX_STICKERS)
@@ -141,21 +143,33 @@ fn extras(item: &ListedItem, context: &ItemContext, cx: &App) -> Option<Div> {
         .collect();
     let charms = item.charms.iter().enumerate();
     let charms: Vec<_> = charms
-        .map(|(index, one)| charm(index, one, ATTACHMENT_SIDE, &context.currency, cx).ml(px(4.0)))
+        .map(|(index, one)| {
+            // Whatever does not fit is cut off at the end of the line. Nothing gets narrower.
+            div()
+                .flex()
+                .flex_none()
+                .items_center()
+                .gap(px(2.0))
+                .ml(px(4.0))
+                .child(charm(index, one, ATTACHMENT_SIDE, &context.currency, cx))
+                .children(charm_play_button(index, one, context))
+        })
         .collect();
-    let plays = play_buttons(item, context);
+    let play = own_play_button(item, context);
     let note = item.note.as_ref().map(|note| note_chip(note));
-    if stickers.is_empty() && charms.is_empty() && plays.is_empty() && note.is_none() {
+    let has_attachments = !stickers.is_empty() || !charms.is_empty();
+    if !has_attachments && play.is_none() && note.is_none() {
         return None;
     }
     let row = || div().flex().min_w(px(0.0)).items_center().overflow_hidden();
-    let attachments = row().gap(px(2.0)).children(stickers).children(charms);
+    let attachments =
+        has_attachments.then(|| row().gap(px(2.0)).children(stickers).children(charms));
     Some(
         row()
             .gap(px(6.0))
+            .children(play)
             .children(note)
-            .child(attachments)
-            .children(plays),
+            .children(attachments),
     )
 }
 

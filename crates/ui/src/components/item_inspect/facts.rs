@@ -1,6 +1,7 @@
 use super::config::{
     CHARMS_VALUE, COLLECTIONS, LIST_SEPARATOR, LOCATION, NOTE, PRICE, STICKERS_VALUE, TRADE_LOCK,
 };
+use crate::components::item_attachments::on_one_line;
 use crate::components::text::{paragraph, text};
 use crate::platform::host;
 use crate::theme::{TypeScale, colors, tabular_features};
@@ -22,7 +23,7 @@ pub fn facts(item: &ListedItem, currency: &str, now: i64, cx: &App) -> Div {
         (COLLECTIONS, collections),
         (LOCATION, Some(item.location_name.clone())),
         (TRADE_LOCK, locked_until),
-        (NOTE, item.note.clone()),
+        (NOTE, item.note.as_deref().map(on_one_line)),
     ];
     let facts = facts.into_iter();
     let facts = facts.filter_map(|(label, value)| Some(fact(label, paragraph(value?, None), cx)));
