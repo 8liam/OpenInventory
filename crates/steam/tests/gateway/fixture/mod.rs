@@ -102,7 +102,10 @@ async fn starts_connected_at_revision_one_and_every_change_adds_one() {
     let unknown = gateway.rename_unit("11", "x").await;
     assert_eq!(refused(unknown), (404, "Storage unit not found".into()));
     let cookies = gateway.web_cookies(false).await;
-    assert_eq!(refused(cookies), (500, "Internal error".into()));
+    assert_eq!(
+        refused(cookies),
+        (500, "Steam Community is not in the fixture".into())
+    );
     assert_eq!(gateway.snapshot().revision, 4, "a refusal is no change");
 }
 
