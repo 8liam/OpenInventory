@@ -1,7 +1,7 @@
 # The GPUI app
 
 `crates/ui` (`oi-ui`) is the desktop app. So far it has the frame (sidebar, header and tabs of a
-narrow window, account switcher, banners, dialogs) and the Dashboard. The other pages have a place in
+narrow window, account switcher, banners, dialogs), the Dashboard, the Settings and the sign-in. The other pages have a place in
 the shell and say that they are not ported.
 
 ## Why plain GPUI, and one library
@@ -78,6 +78,7 @@ view the shell asks which one, and the page is not made.
 
 A route has no parameters. A link that opens Items with a search calls `app.open_items(search, cx)`, and
 the Items page reads `app.items_search()` in `new`. Any other way to Items has an empty search.
+`app.open_settings(SettingsTab::Accounts, cx)` opens a category of the settings.
 
 A new icon is an SVG in `assets/icons/` and a line in `drawings!` in `src/assets.rs`.
 
@@ -139,6 +140,22 @@ end with the page, because dropping a task cancels it. `detach` is for work that
 A view draws again only after `cx.notify()`. A change that does not show up is nearly always a missing `notify` or a missing
 `observe`.
 
+## Signing in
+
+The app signs in with a QR code and nothing else, as the React app does. It never sees a password or a
+token. `LoginCard` has the steps, for the first account in the shell and for every other one in the dialog
+of `open_sign_in(app, target, window, cx)`. It asks the server for a code, and everything after that comes
+with the snapshot: the code in `app.login()`, and the account that signed in in `app.last_login()`.
+
+- The dialog takes any `last_login` with another sequence number than the one it found when it opened.
+  It then closes and leaves an outcome in `AppState`, which `login_outcome` shows above the page.
+- When it closes before that it calls the sign-in off, also while the request for the code is running.
+  Otherwise the server would keep the code, and the next dialog would show it.
+- The request ends with the card, so its answer cannot reach the next dialog.
+
+`account_actions` has the two buttons for a broken account, "Reconnect" and "Sign in again". Tests and
+pictures sign in to the fixture only.
+
 ## Tables and long lists
 
 `components/holdings.rs` is the only table so far. It is for ten rows: it measures every cell to set the
@@ -187,7 +204,8 @@ open_dialog(options, window, cx, |window, cx| ItemDialog::new(item, window, cx))
 that goes round inside, Escape, and the focus that comes back. The focus starts on the dialog itself;
 a view that wants it in a field calls `field.focus(window, cx)` in its `new`. `close_dialog(window, cx)`
 closes the topmost one. `lock_dialog(true, cx)` keeps it open while something is under way that cannot be
-stopped. A dialog can open another above it.
+stopped. A dialog can open another above it. When the button that opened it is gone by the time it closes,
+the focus has nowhere to go back to: `fall_back_to(handle, cx)` names another place for this one time.
 
 `confirm_danger(words, window, cx, on_confirm)` is the one that asks before something that cannot be undone.
 `on_confirm` returns a `Task<Result<(), SharedString>>`: it closes on `Ok`, and stays with the message on
@@ -253,10 +271,13 @@ Written, in `src/components/`:
 
 | Part | For |
 | --- | --- |
-| `button`: `button`, `small_button`, `primary_button`, `destructive_button`, `pill`, `pressable`, `focus_ring` | Everything that can be pressed, and toggle chips |
+| `button`: `button`, `small_button`, `primary_button`, `destructive_button`, `destructive_outline_button`, `ghost_button`, `pill`, `pressable`, `focus_ring` | Everything that can be pressed, and toggle chips |
 | `text_field`: `TextField` | A line of text, a search, a number, a hidden code |
 | `select`: `Select`, `SelectOption` | A choice out of a list, with a search field from eight options on. `.icon(...)` makes the trigger a small button |
 | `segmented`: `Segmented`, `Segment` | A few choices side by side, as words or icons. `SegmentedLook::Tabs` for tabs |
+| `radio_group`: `RadioGroup` | The keys and roles of a radio group, for choices that look like something else: `Segmented` and the pickers of the settings |
+| `settings_section`: `settings_section`, `settings_rows`, `settings_row`, `select_box` | A titled section of the settings, and a card of rows with a control each |
+| `svg_picture`: `SvgPicture` | A drawing in its own colours that is made while the app runs, like the QR code. `icon` is for drawings of one colour that the app ships |
 | `checkbox`: `checkbox`, `Checked` | The box alone, also half ticked. The words beside it are the caller's |
 | `chip`: `Chip`, `chip_row` | Small labels, one that can be pressed, one with a cross |
 | `tooltip`: `Tooltip` | The name of a picture, for the pointer and the keyboard |
@@ -357,7 +378,11 @@ fn the_breakdown_changes_with_its_tab(cx: &mut TestAppContext) {
 - `screen.press("tab")` only presses the key. `screen.strike("enter")` also lets it go, which is what presses
   a focused button. `screen.type_text("ak")` types.
 - `screen.host` holds what left the app (`posted`, `saved`) and decides what comes back: `answers` can be
-  `Failure` or `Never`, `drop_stream` ends the live connection.
+  `Failure` or `Never`, or `Held` until `fail_held`. `posted_to(path)` has the bodies sent to one path.
+  `drop_stream` ends the live connection.
+- A post changes the server and not the screen, because the test drives the live connection:
+  `screen.show(&screen.host.state())` sends what the server has now.
+- `screen.restart(cx)` opens the app again on the same data folder.
 - `screen.wait(duration)` moves the clock. Nothing waits for real time.
 - A row that a `uniform_list` has not drawn does not exist for a test. Scroll first, or open a taller
   window.
