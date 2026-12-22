@@ -6,6 +6,7 @@ use std::sync::{Arc, Mutex};
 use futures_util::future::BoxFuture;
 use jiff::tz::TimeZone;
 use oi_core::cases::types::{HistorySyncState, HistorySyncStatus};
+use tokio::sync::oneshot;
 
 use super::client::{HistoryError, PageStart, fetch_history_page};
 use super::config::{STALE_AFTER, history_api};
@@ -64,6 +65,9 @@ struct Shared {
     runs: Mutex<HashMap<String, Run>>,
 }
 
+/// Keeps a sync that was just started from reading. `None` when none was started.
+pub type SyncHold = Option<oneshot::Sender<()>>;
+
 #[derive(Clone)]
 pub struct HistorySync(Arc<Shared>);
 
@@ -114,16 +118,19 @@ impl HistorySync {
 
     /// Starts a sync unless one is running. `only_if_stale` skips a recently finished history.
     ///
+    /// A new sync reads nothing until the returned hold is dropped, so an answer can describe the
+    /// account as it was when the sync started.
+    ///
     /// Blocks; see [`crate::blocking`]. Call it within a Tokio runtime.
-    pub fn start(&self, steam_id: &str, only_if_stale: bool) -> Result<(), DbError> {
+    pub fn start(&self, steam_id: &str, only_if_stale: bool) -> Result<SyncHold, DbError> {
         if only_if_stale && self.is_fresh(steam_id)? {
-            return Ok(());
+            return Ok(None);
         }
         {
             let mut runs = lock(&self.0.runs);
             let run = runs.entry(steam_id.to_owned()).or_default();
             if run.running {
-                return Ok(());
+                return Ok(None);
             }
             *run = Run {
                 running: true,
@@ -132,7 +139,10 @@ impl HistorySync {
         }
         let shared = Arc::clone(&self.0);
         let steam_id: Arc<str> = steam_id.into();
+        let (hold, released) = oneshot::channel();
         tokio::spawn(async move {
+            // Nothing is ever sent: this ends when the hold is dropped.
+            let _ = released.await;
             // A task of its own, so that a panic still ends the run.
             let reading = tokio::spawn(read_history(Arc::clone(&shared), Arc::clone(&steam_id)));
             let outcome = match reading.await {
@@ -147,7 +157,7 @@ impl HistorySync {
                 });
             });
         });
-        Ok(())
+        Ok(Some(hold))
     }
 
     fn is_fresh(&self, steam_id: &str) -> Result<bool, DbError> {

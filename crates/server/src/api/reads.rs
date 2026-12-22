@@ -196,7 +196,8 @@ async fn cases(app: &Arc<App>, url: &Url) -> Result<Vec<u8>, ApiFailure> {
     let kind = opening_kind(url);
     let app = Arc::clone(app);
     blocking::run(move || {
-        app.history.start(&steam_id, true)?;
+        // Held until the answer is written, or a quick sync could already show its result in it.
+        let _hold = app.history.start(&steam_id, true)?;
         let stats = app.case_stats.get(&steam_id, kind?)?;
         Ok(serde_json::to_vec(&CasesWire {
             stats: &stats,
