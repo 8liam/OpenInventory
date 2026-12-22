@@ -1,15 +1,17 @@
 //! The app in a window without a screen, on the server's answers to the fixture. The headless tests
 //! look at what it draws, and the pictures tool takes pictures of it.
 
+pub mod gallery;
 mod host;
 mod placeholder;
+mod probe;
+mod stage;
 
 pub use host::{Answers, TestHost};
+pub use probe::Probe;
+pub use stage::Stage;
 
-use gpui::{
-    Bounds, Context, Modifiers, Pixels, Point, Size, TestAppContext, VisualTestContext,
-    WindowHandle, px, size,
-};
+use gpui::{Context, TestAppContext, WindowHandle, px, size};
 use oi_core::accounts::config::SELECTED_ACCOUNT_STORAGE_KEY;
 use oi_core::settings::config::SETTINGS_STORAGE_KEY;
 use oi_core::storage::types::AppSnapshot;
@@ -19,9 +21,9 @@ use oi_ui::app::prepare;
 use oi_ui::components::app_shell::Shell;
 use oi_ui::platform::{Host, NativeHost, RunningServer};
 use oi_ui::state::{AppState, Route};
+use std::ops::{Deref, DerefMut};
 use std::path::Path;
 use std::rc::Rc;
-use std::time::Duration;
 use tempfile::TempDir;
 
 pub const MAIN: &str = "76561198000000001";
@@ -60,7 +62,7 @@ impl Fixture {
 /// The app in a window.
 pub struct Screen {
     pub host: Rc<TestHost>,
-    pub cx: VisualTestContext,
+    probe: Probe,
     shell: WindowHandle<Shell>,
     _fixture: Fixture,
 }
@@ -84,6 +86,20 @@ impl Default for Start<'_> {
     }
 }
 
+impl Deref for Screen {
+    type Target = Probe;
+
+    fn deref(&self) -> &Probe {
+        &self.probe
+    }
+}
+
+impl DerefMut for Screen {
+    fn deref_mut(&mut self) -> &mut Probe {
+        &mut self.probe
+    }
+}
+
 impl Screen {
     /// Before the server has said anything.
     pub fn waiting(start: &Start<'_>, cx: &mut TestAppContext) -> Self {
@@ -100,7 +116,7 @@ impl Screen {
         let shell = cx.open_window(size(px(width), px(height)), Shell::new);
         let mut screen = Self {
             host,
-            cx: VisualTestContext::from_window(shell.into(), cx),
+            probe: Probe::new(shell.into(), cx),
             shell,
             _fixture: fixture,
         };
@@ -122,7 +138,7 @@ impl Screen {
 
     /// Reads or changes what the pages share, and draws the outcome.
     pub fn app<R>(&mut self, act: impl FnOnce(&mut AppState, &mut Context<AppState>) -> R) -> R {
-        let outcome = self.shell.update(&mut self.cx, |shell, _, cx| {
+        let outcome = self.shell.update(&mut self.probe.cx, |shell, _, cx| {
             let app = shell.app().clone();
             app.update(cx, act)
         });
@@ -136,74 +152,6 @@ impl Screen {
 
     pub fn show(&mut self, state: &AppSnapshot) {
         self.host.send_state(state);
-        self.settle();
-    }
-
-    /// Lets everything that can run finish, and draws the outcome.
-    pub fn settle(&mut self) {
-        self.cx.run_until_parked();
-        self.cx.update(|window, _| window.refresh());
-        self.cx.run_until_parked();
-    }
-
-    pub fn resize(&mut self, (width, height): (f32, f32)) {
-        let new_size: Size<Pixels> = size(px(width), px(height));
-        self.cx.simulate_resize(new_size);
-        self.settle();
-    }
-
-    /// Where `text` is drawn. Of several, the one drawn last.
-    pub fn find(&mut self, text: &str) -> Option<Bounds<Pixels>> {
-        // GPUI wants a name that lives for ever, and a test's few are cheap.
-        let selector = Box::leak(format!("text:{text}").into_boxed_str());
-        self.cx.debug_bounds(selector)
-    }
-
-    pub fn at(&mut self, text: &str) -> Bounds<Pixels> {
-        self.find(text)
-            .unwrap_or_else(|| panic!("{text:?} is not on screen"))
-    }
-
-    #[track_caller]
-    pub fn shows(&mut self, texts: &[&str]) {
-        let missing: Vec<_> = texts
-            .iter()
-            .filter(|text| self.find(text).is_none())
-            .collect();
-        assert!(missing.is_empty(), "not on screen: {missing:?}");
-    }
-
-    #[track_caller]
-    pub fn hides(&mut self, texts: &[&str]) {
-        let present: Vec<_> = texts
-            .iter()
-            .filter(|text| self.find(text).is_some())
-            .collect();
-        assert!(present.is_empty(), "still on screen: {present:?}");
-    }
-
-    pub fn click(&mut self, text: &str) {
-        let place = self.at(text).center();
-        self.click_at(place);
-    }
-
-    pub fn click_at(&mut self, place: Point<Pixels>) {
-        self.cx.simulate_click(place, Modifiers::none());
-        self.settle();
-    }
-
-    pub fn hover(&mut self, place: Point<Pixels>) {
-        self.cx.simulate_mouse_move(place, None, Modifiers::none());
-        self.settle();
-    }
-
-    pub fn press(&mut self, keys: &str) {
-        self.cx.simulate_keystrokes(keys);
-        self.settle();
-    }
-
-    pub fn wait(&mut self, time: Duration) {
-        self.cx.executor().advance_clock(time);
         self.settle();
     }
 }

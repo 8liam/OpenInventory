@@ -7,7 +7,7 @@
 //!
 //! `<state>.<width>.<theme>.png` is the app's. `compared/` has the reference, the app and what
 //! differs in one picture, and `report.md` says how much. `--names` lists the states and stops.
-//! To add a state, add it to `states.rs`.
+//! `parts/` has the shared parts by themselves. To add a state, add it to `states.rs`.
 
 #![expect(
     clippy::unwrap_used,
@@ -20,16 +20,21 @@ mod compare;
 #[path = "../../tests/support/mod.rs"]
 mod harness;
 mod options;
+mod parts;
 mod report;
 mod states;
 mod studio;
 
 use options::Options;
+use parts::part_shots;
 use report::Report;
 use states::STATES;
 use std::error::Error;
 use std::fs::create_dir_all;
 use studio::Studio;
+
+/// The folder of the shared parts by themselves, and their name for `--only`.
+const PARTS: &str = "parts";
 
 fn main() -> Result<(), Box<dyn Error>> {
     let options = Options::parse(std::env::args().skip(1))?;
@@ -42,7 +47,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         .filter(|state| options.wants(state.name))
         .flat_map(|state| state.shots())
         .collect();
-    if shots.is_empty() {
+    if shots.is_empty() && !options.wants(PARTS) {
         return Err("no state has that name".into());
     }
     create_dir_all(&options.out)?;
@@ -54,6 +59,15 @@ fn main() -> Result<(), Box<dyn Error>> {
         let picture = studio.shoot(shot)?;
         picture.save(options.out.join(format!("{name}.png")))?;
         report.add(name, &picture)?;
+    }
+    if options.wants(PARTS) {
+        let folder = options.out.join(PARTS);
+        create_dir_all(&folder)?;
+        for shot in part_shots() {
+            println!("{PARTS} {}", shot.name);
+            let picture = studio.shoot_part(&shot)?;
+            picture.save(folder.join(format!("{}.png", shot.name)))?;
+        }
     }
     report.finish()
 }
