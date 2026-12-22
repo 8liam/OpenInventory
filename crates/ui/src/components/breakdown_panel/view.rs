@@ -1,15 +1,17 @@
 use super::config::{BreakdownKey, DEFAULT_TAB, ROW_LIMIT};
 use super::slices::color_slices;
 use crate::components::bar_list::{bar_list, bar_list_skeleton, bar_rows};
-use crate::components::donut_chart::{donut_chart, donut_skeleton, slice_at};
+use crate::components::donut_chart::{Readout, donut_chart, donut_skeleton, slice_at};
+use crate::components::figures::Figures;
 use crate::components::panel::{card, panel_title};
 use crate::components::segmented::{Segment, Segmented, SegmentedLook};
 use crate::components::skeleton::Skeleton;
+use crate::theme::colors;
 use gpui::{
     App, Bounds, Context, Div, IntoElement, MouseMoveEvent, Pixels, Point, Render, Stateful,
     Window, div, prelude::*, px,
 };
-use oi_core::copy::dashboard::{BREAKDOWN_TITLE, OTHER_LABEL};
+use oi_core::copy::dashboard::{BREAKDOWN_TITLE, OTHER_LABEL, TOTAL_VALUE};
 use oi_core::items::dashboard_types::{Dashboard, Slice};
 use std::cell::Cell;
 use std::rc::Rc;
@@ -84,7 +86,11 @@ impl BreakdownPanel {
             return None;
         }
         let highlight = self.highlight.as_deref();
-        let ring = donut_chart(slices, highlight, self.currency, Rc::clone(&self.ring), cx);
+        let readout = Readout {
+            total_label: TOTAL_VALUE,
+            figures: Figures::Money(self.currency),
+        };
+        let ring = donut_chart(slices, highlight, readout, Rc::clone(&self.ring), cx);
         let ring = ring
             .on_mouse_move(cx.listener(|this, event: &MouseMoveEvent, _, cx| {
                 this.point_at(event.position, cx);
@@ -120,9 +126,12 @@ fn tabs(selected: BreakdownKey) -> Segmented<BreakdownKey> {
 impl Render for BreakdownPanel {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let slices = self.slices();
-        let rows = bar_rows(&slices, self.highlight.as_deref(), self.currency, cx);
+        let muted = colors(cx).muted;
+        let figures = Figures::Money(self.currency);
+        let rows = bar_rows(&slices, self.highlight.as_deref(), figures, cx);
         let rows = rows.into_iter().zip(&slices).map(|(row, slice)| {
             let label = slice.label.clone();
+            let row = row.hover(move |style| style.bg(muted));
             row.on_hover(cx.listener(move |this, inside: &bool, _, cx| {
                 this.set_highlight(inside.then(|| label.clone()), cx);
             }))

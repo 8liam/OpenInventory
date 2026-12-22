@@ -5,6 +5,7 @@ use gpui::{Pixels, Window, px};
 const SMALL: Pixels = px(640.0);
 const MEDIUM: Pixels = px(768.0);
 const LARGE: Pixels = px(1024.0);
+const EXTRA_LARGE: Pixels = px(1280.0);
 /// Below these, the tab bar's labels and the header's logo step down.
 const TINY: Pixels = px(380.0);
 const TINIEST: Pixels = px(360.0);
@@ -40,6 +41,11 @@ impl Viewport {
     /// Panels side by side.
     pub fn is_large_up(self) -> bool {
         self.width >= LARGE
+    }
+
+    /// Panels side by side that need more room.
+    pub fn is_extra_large_up(self) -> bool {
+        self.width >= EXTRA_LARGE
     }
 
     pub fn is_tiny(self) -> bool {

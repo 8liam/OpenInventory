@@ -4,4 +4,4 @@ mod ring;
 mod view;
 
 pub use ring::slice_at;
-pub use view::{donut_chart, donut_skeleton};
+pub use view::{Readout, donut_chart, donut_skeleton};
