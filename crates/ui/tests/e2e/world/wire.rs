@@ -12,6 +12,7 @@ use oi_steam::gateway::{RealGateway, RealGatewayOptions, StorageGateway};
 use std::path::Path;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
+use tokio::runtime::{Builder, Runtime};
 
 /// What costs something, or cannot be undone: these are the requests a test counts.
 const SPENDING: [&str; 5] = ["activate", "next offer", "add", "remove", "name"];
@@ -22,6 +23,8 @@ pub struct Wire {
     /// What the account holds, until Steam starts with it.
     items: Mutex<Option<Vec<Item>>>,
     started: OnceLock<(Arc<FakeSteam>, Coordinator)>,
+    /// Steam's own threads. It outlives the server, which a restart stops with its threads.
+    threads: Mutex<Option<Runtime>>,
     /// Everything the Coordinator was asked so far.
     log: Mutex<Vec<String>>,
 }
@@ -41,17 +44,22 @@ pub fn save_login(data_dir: &Path) {
 
 impl Wire {
     pub fn new(items: Vec<Item>) -> Self {
+        let mut threads = Builder::new_multi_thread();
+        let threads = threads.worker_threads(1).enable_all().build().unwrap();
         Self {
             items: Mutex::new(Some(items)),
             started: OnceLock::new(),
+            threads: Mutex::new(Some(threads)),
             log: Mutex::default(),
         }
     }
 
-    /// Starts on the first call, which has to come from the server's own threads.
+    /// Starts on the first call.
     fn steam(&self) -> &(Arc<FakeSteam>, Coordinator) {
         self.started.get_or_init(|| {
             let items = self.items.lock().unwrap().take().unwrap();
+            let threads = self.threads.lock().unwrap();
+            let _on_them = threads.as_ref().unwrap().enter();
             Coordinator::start(items)
         })
     }
@@ -98,6 +106,15 @@ impl Wire {
     #[track_caller]
     pub fn until_asked(&self, start: &str) {
         self.until_asked_times(start, 1);
+    }
+}
+
+impl Drop for Wire {
+    /// The last owner may be one of the server's threads, which must not wait for others.
+    fn drop(&mut self) {
+        if let Some(threads) = self.threads.lock().unwrap().take() {
+            threads.shutdown_background();
+        }
     }
 }
 

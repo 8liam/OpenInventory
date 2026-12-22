@@ -52,7 +52,10 @@ pub struct LiveHost {
     pub saved: RefCell<Vec<Download>>,
     /// The addresses the interface handed to the system's browser.
     pub links: RefCell<Vec<String>>,
+    witness: RefCell<Option<Witness>>,
 }
+
+type Witness = Box<dyn Fn() -> Vec<String>>;
 
 fn own_path(path: &str) -> &str {
     path.split('?').next().unwrap_or(path)
@@ -73,6 +76,7 @@ impl LiveHost {
             opened: Cell::default(),
             saved: RefCell::default(),
             links: RefCell::default(),
+            witness: RefCell::default(),
         }
     }
 
@@ -81,7 +85,22 @@ impl LiveHost {
         let waited = self
             .waiter
             .block_on(async { timeout(PATIENCE, work).await });
-        waited.unwrap_or_else(|_| panic!("{what} never came"))
+        waited.unwrap_or_else(|_| panic!("{what} never came\n{}", self.report()))
+    }
+
+    /// What a wait that gave up knew last: the state on screen and what Steam was asked.
+    fn report(&self) -> String {
+        let shown = self.shown.borrow();
+        let accounts = shown.as_ref().map(|state| &state.accounts);
+        let state = serde_json::to_string(&accounts).unwrap_or_default();
+        let witness = self.witness.borrow();
+        let asked = witness.as_ref().map(|witness| witness());
+        format!("last state: {state}\nSteam was asked: {asked:?}")
+    }
+
+    /// Whoever can say what Steam was asked, for the report of a wait that gives up.
+    pub fn set_witness(&self, witness: impl Fn() -> Vec<String> + 'static) {
+        self.witness.replace(Some(Box::new(witness)));
     }
 
     /// The state the server has now, asked for beside the interface.
@@ -91,6 +110,16 @@ impl LiveHost {
             body: None,
         };
         let answer = self.wait("the server's state", self.native.request(request));
+        serde_json::from_str(&answer.unwrap()).unwrap()
+    }
+
+    /// What the server answers to `path` now, asked for beside the interface.
+    pub fn fetch(&self, path: &str) -> serde_json::Value {
+        let request = Request {
+            path: path.to_owned(),
+            body: None,
+        };
+        let answer = self.wait(path, self.native.request(request));
         serde_json::from_str(&answer.unwrap()).unwrap()
     }
 
