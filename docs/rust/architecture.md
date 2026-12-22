@@ -37,7 +37,7 @@ both. `oi-ui` depends on `oi-core`, and on `oi-server` only in the desktop build
 the same process. In the browser, which is also what the Docker image serves, it is WebAssembly
 drawing to a canvas, and it needs WebGPU or WebGL2. Both talk to the server through the same HTTP
 and SSE API, so a view never knows which one it is in. What differs (storage, opening links,
-downloads, the clock) sits behind one small platform module.
+downloads, the clock) sits behind one small platform module. [ui.md](ui.md) has the patterns.
 
 This replaces an earlier plan of Leptos in the browser and Tauri on the desktop. `docs/rust/web.md`
 describes that Leptos code. Its state logic is worth reading while porting a page; its components

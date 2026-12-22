@@ -14,6 +14,15 @@ work first.
 | [TanStack Virtual](https://github.com/TanStack/virtual) | Tanner Linsley | Rendering only the visible rows of long lists | [MIT](licenses/tanstack-virtual.txt) |
 | [Lucide](https://github.com/lucide-icons/lucide) | Lucide contributors, and Cole Bemis for Feather | The icons, used unchanged | [ISC and MIT](licenses/lucide.txt) |
 
+The app itself is made with these:
+
+| Part | Authors | What it does | Licence |
+| --- | --- | --- | --- |
+| [GPUI](https://github.com/zed-industries/gpui) | Zed Industries | Windows, layout and drawing, on the desktop and in the browser | [Apache 2.0](licenses/gpui.txt) |
+| [Inter](https://github.com/rsms/inter) | The Inter Project Authors | The interface font, cut down to the characters in use | [OFL 1.1](licenses/inter.txt) |
+| [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | The JetBrains Mono Project Authors | Numbers, cut down in the same way | [OFL 1.1](licenses/jetbrains-mono.txt) |
+| [Newsreader](https://github.com/productiontype/Newsreader) | The Newsreader Project Authors | The total value, cut down in the same way | [OFL 1.1](licenses/newsreader.txt) |
+
 The Steam message definitions come from
 [steam-vent](https://codeberg.org/steam-vent/steam-vent) by Robin Appelman (MIT), which the Rust
 version uses as a dependency.
