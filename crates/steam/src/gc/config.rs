@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-pub(crate) const CS2_APP_ID: u32 = 730;
+pub(crate) use oi_core::storage::gc_config::CS2_APP_ID;
 
 /// The game version we claim in the GC hello.
 pub(super) const HELLO_VERSION: u32 = 2_000_244;
