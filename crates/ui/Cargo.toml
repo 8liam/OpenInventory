@@ -57,6 +57,7 @@ features = [
   "Document",
   "Element",
   "EventSource",
+  "EventTarget",
   "Headers",
   "HtmlAnchorElement",
   "HtmlCanvasElement",

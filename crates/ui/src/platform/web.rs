@@ -2,6 +2,7 @@
 
 mod dom;
 mod events;
+mod graphics;
 mod pictures;
 
 use super::{
@@ -17,6 +18,7 @@ use wasm_bindgen_futures::JsFuture;
 use web_sys::{Headers, RequestInit, Response};
 
 pub use dom::fetch_bytes;
+pub use graphics::reload_when_lost;
 
 pub struct WebHost;
 

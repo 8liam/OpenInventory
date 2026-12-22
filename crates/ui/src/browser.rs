@@ -1,6 +1,6 @@
 use crate::app::{Fonts, open_window, prepare};
 use crate::assets::Assets;
-use crate::platform::web::{WebHost, fetch_bytes};
+use crate::platform::web::{WebHost, fetch_bytes, reload_when_lost};
 use futures::future::join_all;
 use gpui::ApplicationHandle;
 use std::borrow::Cow;
@@ -32,6 +32,7 @@ async fn fonts() -> Fonts {
 
 pub fn run() {
     gpui_platform::web_init();
+    reload_when_lost();
     wasm_bindgen_futures::spawn_local(async {
         // Text laid out before its font is there would keep the wrong one.
         let fonts = fonts().await;

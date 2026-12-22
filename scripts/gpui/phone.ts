@@ -12,7 +12,7 @@ import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { startServer } from "../parity/server.ts";
-import { capture, launch, open } from "./page.ts";
+import { capture, firstPicture, launch, open } from "./page.ts";
 import type { DevTools } from "./playwright.types.ts";
 
 const { values } = parseArgs({
@@ -33,7 +33,6 @@ const PAGE = { x: 0, y: 200, width: 390, height: 500 } as const;
 const SWITCHER = { x: 356, y: 28 } as const;
 const SECOND_TAB = { x: 73, y: 820 } as const;
 const FINGER = { from: 600, to: 250, steps: 12, stepMs: 16 } as const;
-const GRAPHICS_PAUSE_MS = 1_500;
 
 const results: Record<string, unknown> = {};
 const mustHold: string[] = [];
@@ -118,13 +117,10 @@ try {
   })()`);
   results["the graphics context could be taken away"] = lost;
   if (lost) {
-    await sleep(GRAPHICS_PAUSE_MS);
-    await writeFile(join(outDir, "phone-context-lost.png"), await page.screenshot());
-    await page.evaluate("globalThis.lossOfContext.restoreContext()");
-    await sleep(GRAPHICS_PAUSE_MS);
-    const restored = await page.screenshot({ scale: "css" });
-    await writeFile(join(outDir, "phone-context-restored.png"), restored);
-    results["the page is back once the context is"] = restored.equals(start);
+    // The reloaded page is a new one, without what this script left behind.
+    await page.waitForFunction("!('lossOfContext' in globalThis)");
+    await firstPicture(page);
+    check("the page comes back after it loses its graphics", (await shot("restored")).equals(start));
   }
 } finally {
   results["console"] = [...new Set(opened.console)];
