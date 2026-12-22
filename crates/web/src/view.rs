@@ -1,9 +1,12 @@
 //! Pieces of view passed around as values.
 
+use crate::dom::{after_render, restore_lost_focus};
 use leptos::prelude::*;
 use std::fmt;
 use std::hash::Hash;
 use std::sync::Arc;
+use wasm_bindgen::JsCast;
+use web_sys::HtmlElement;
 
 /// View content held in a prop or a data structure, such as an option's leading dot. It can be
 /// rendered any number of times; two slots are equal when they came from the same closure, so
@@ -50,6 +53,7 @@ pub fn shown(text: MaybeProp<String>) -> Option<String> {
 
 /// A short list whose rows stay the same elements for as long as their key is there, as with
 /// React's `key`. Each row gets its item as a signal, so new data changes only what it touches.
+/// A focused row that has to move keeps its focus, which React sees to as well.
 pub fn keyed<T, K, V>(
     items: Signal<Vec<T>>,
     key: impl Fn(usize, &T) -> K + Copy + Send + Sync + 'static,
@@ -61,6 +65,7 @@ where
     V: IntoView + 'static,
 {
     let entries = move || {
+        restore_focus_after_render();
         let items = items.get().into_iter().enumerate();
         items
             .map(|(index, item)| (key(index, &item), item))
@@ -82,4 +87,12 @@ where
         row(item.into())
     };
     view! { <For each=entries key=|(key, _)| key.clone() children=children /> }
+}
+
+/// Browsers drop focus from an element that is put somewhere else in the document.
+fn restore_focus_after_render() {
+    let focused = document().active_element();
+    if let Some(focused) = focused.and_then(|element| element.dyn_into::<HtmlElement>().ok()) {
+        after_render(move || restore_lost_focus(Some(&focused), None));
+    }
 }
