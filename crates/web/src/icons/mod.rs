@@ -1,4 +1,6 @@
 //! The lucide icons the app uses, drawn with the attributes lucide-react gives them.
+//!
+//! Icons from Lucide (ISC) and Feather by Cole Bemis (MIT). See `CREDITS.md`.
 
 mod component;
 mod data;
