@@ -16,6 +16,7 @@ on:
         "licenses/**",
         "CREDITS.md",
         "Dockerfile.rust*",
+        "scripts/gpui/**",
         ".github/workflows/rust.yml",
       ]
   push:
@@ -37,9 +38,9 @@ jobs:
       - run: rustup toolchain install
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --all --check
-      - run: cargo clippy --workspace --exclude oi-web --all-targets --locked -- -D warnings
+      - run: cargo clippy --workspace --exclude oi-web --exclude oi-ui --all-targets --locked -- -D warnings
       - run: cargo clippy -p oi-web --all-targets --target wasm32-unknown-unknown --locked -- -D warnings
-      - run: cargo test --workspace --exclude oi-web --locked
+      - run: cargo test --workspace --exclude oi-web --exclude oi-ui --locked
       # Made-up Steam accounts, and with them the replay of every recorded request.
       - run: cargo clippy -p oi-steam -p oi-server --all-targets --features oi-steam/fixture,oi-server/fixture --locked -- -D warnings
       - run: cargo test -p oi-steam --features fixture --locked
@@ -117,6 +118,128 @@ jobs:
           # The theme is on the root element, and the app has drawn its shell.
           grep --quiet 'data-palette="default"' page.html
           grep --quiet 'app-region:drag' page.html
+
+  # The GPUI app as a desktop window: its tests without a screen, then an app to try.
+  ui-desktop:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy -p oi-ui --all-targets --features fixture --locked -- -D warnings
+      - run: cargo test -p oi-ui --features fixture --no-fail-fast --locked
+      - name: Build the app
+        run: |
+          cargo build --release -p oi-ui --bin openinventory-app --locked
+          app="$RUNNER_TEMP/OpenInventory preview.app/Contents"
+          mkdir -p "$app/MacOS" "$app/Resources"
+          cp target/release/openinventory-app "$app/MacOS/"
+          cp crates/ui/macos/Info.plist "$app/"
+          cp -R CREDITS.md LICENSE NOTICE licenses "$app/Resources/"
+          codesign --force --sign - "$(dirname "$app")"
+          mkdir pictures
+          ditto -c -k --keepParent "$(dirname "$app")" pictures/OpenInventory-preview-macos.zip
+          ls -l target/release/openinventory-app pictures | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ui-macos-app
+          path: pictures/OpenInventory-preview-macos.zip
+      - name: Run it on the fixture
+        env:
+          OPENINVENTORY_DATA_DIR: ${{ runner.temp }}/data
+        run: |
+          cargo build -p oi-ui --features fixture --locked
+          mkdir -p window
+          target/debug/openinventory-app --fixture fixtures/parity --scenario main > window/app.log 2>&1 &
+          sleep 15
+          screencapture -x window/desktop.png || true
+          cat window/app.log
+          # It is still running, and ends when asked to.
+          kill -0 $!
+          osascript -e 'tell application "System Events" to get name of every window of (processes whose name is "openinventory-app")' || true
+          kill $!
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-macos-window
+          path: window
+
+  # The same app in Chrome: how big it is, how fast it starts, and what it looks like beside React.
+  ui-web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      TRUNK_VERSION: 0.22.3
+      TRUNK_SHA256: 755255661b7742c87dcf7f966d71c5b0b36cc45ab937305f3a5d297c46f5e797
+      SERVER: target/debug/openinventory
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.14.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: cargo clippy -p oi-ui --target wasm32-unknown-unknown --locked -- -D warnings
+      - name: Install Trunk
+        run: |
+          curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/trunk.tar.gz" \
+            "https://github.com/trunk-rs/trunk/releases/download/v$TRUNK_VERSION/trunk-x86_64-unknown-linux-gnu.tar.gz"
+          echo "$TRUNK_SHA256  $RUNNER_TEMP/trunk.tar.gz" | sha256sum --check
+          tar --extract --gzip --file "$RUNNER_TEMP/trunk.tar.gz" --directory "$HOME/.cargo/bin"
+      - name: Build the bundle
+        working-directory: crates/ui
+        run: trunk build --release --locked
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ui-web-bundle
+          path: crates/ui/dist
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile
+        working-directory: site
+      - run: pnpm exec tsc -b
+      - run: pnpm exec vp lint scripts/gpui
+      - run: pnpm exec vp fmt --check scripts/gpui
+      - run: pnpm exec vp build
+      - name: How big it is
+        run: |
+          row() { echo "| $1 | $(cat "${@:2}" | wc --bytes) | $(for file in "${@:2}"; do gzip --best --stdout "$file"; done | wc --bytes) |"; }
+          {
+            echo "| Files | Bytes | Gzipped |"
+            echo "| --- | ---: | ---: |"
+            row "GPUI: WebAssembly" crates/ui/dist/assets/*.wasm
+            row "GPUI: JavaScript" crates/ui/dist/assets/*.js
+            row "GPUI: fonts" crates/ui/dist/fonts/*
+            row "React: JavaScript, all routes" dist/assets/*.js
+            row "React: CSS" dist/assets/*.css
+          } | tee --append "$GITHUB_STEP_SUMMARY"
+      - run: pnpm exec playwright install --with-deps --no-shell chromium
+        working-directory: site
+      - run: cargo build -p oi-server --features fixture --locked
+      - name: Pictures beside React's
+        run: |
+          pip install --quiet --break-system-packages fonttools
+          cp --recursive crates/ui/dist parity-dist
+          python3 scripts/gpui/parity-fonts.py parity-dist
+          node scripts/gpui/shots.ts --out pictures --server "$SERVER" --web-dir parity-dist
+      - name: Pictures with the app's own fonts
+        if: always()
+        run: node scripts/gpui/shots.ts --alone --only dashboard,dashboard-full --out pictures/own-fonts --server "$SERVER" --web-dir crates/ui/dist
+      - name: On a phone
+        if: always()
+        run: node scripts/gpui/phone.ts --out pictures/phone --server "$SERVER" --web-dir crates/ui/dist
+      - name: How fast it starts
+        if: always()
+        run: node scripts/gpui/measure.ts --server "$SERVER" --web-dir crates/ui/dist | tee --append "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-web-pictures
+          path: pictures
 
   # The image people run: it has to start, serve the app and stop when asked.
   docker:
