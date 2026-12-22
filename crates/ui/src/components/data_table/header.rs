@@ -1,6 +1,6 @@
 use super::config::{
     ASCENDING, COLUMN_GAP, DESCENDING, EDGE_PADDING, GUTTER, HEADER_HEIGHT, HEADER_SIZE,
-    SELECT_ALL, SORT_ICON_SIZE, SORT_MENU_WIDTH,
+    SELECT_ALL, SORT_ICON_SIZE, SORT_MENU_WIDTH, TALL_HEADER_HEIGHT, WIDE_SELECTION_WIDTH,
 };
 use super::types::{Align, Column, Sort};
 use super::view::{DataTable, Layout};
@@ -76,6 +76,12 @@ impl<R: 'static> DataTable<R> {
                     .children(heading)
             })
             .collect();
+        let is_tall = tick_box.is_some() && layout.selection_width >= WIDE_SELECTION_WIDTH;
+        let height = if is_tall {
+            TALL_HEADER_HEIGHT
+        } else {
+            HEADER_HEIGHT
+        };
         div()
             .id("header")
             .role(Role::Row)
@@ -83,7 +89,7 @@ impl<R: 'static> DataTable<R> {
             .flex()
             .flex_none()
             .items_center()
-            .min_h(HEADER_HEIGHT)
+            .min_h(height)
             .gap(px(COLUMN_GAP))
             .pl(px(EDGE_PADDING))
             // The scrollbar is beside the rows and not beside the header.

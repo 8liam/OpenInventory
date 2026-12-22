@@ -13,6 +13,8 @@ pub const WIDE_SELECTION_WIDTH: f32 = 44.0;
 /// layout does not depend on how many there are.
 pub const GUTTER: f32 = 15.0;
 pub const HEADER_HEIGHT: Pixels = px(36.0);
+/// On a narrow window with tick boxes.
+pub const TALL_HEADER_HEIGHT: Pixels = px(44.0);
 pub const HEADER_SIZE: Pixels = px(11.0);
 /// The table never gets smaller than this. On a short window the page scrolls instead.
 pub const MIN_HEIGHT: Pixels = px(288.0);

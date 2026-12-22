@@ -1,5 +1,5 @@
 use super::item_thumb::{ItemThumb, ThumbSize};
-use super::spaced_text::spaced;
+use super::spaced_text::spaced_truncated;
 use super::text::{named, text};
 use crate::theme::colors;
 use gpui::{
@@ -77,9 +77,8 @@ impl ItemLabel {
         let muted = colors(cx).muted_foreground;
         let (weapon, skin) = split_item_name(&self.item.name);
         let weapon = weapon.filter(|weapon| !weapon.is_empty()).map(|weapon| {
-            spaced(weapon.to_uppercase(), WEAPON_TRACKING)
+            spaced_truncated(weapon.to_uppercase(), WEAPON_TRACKING)
                 .mb(px(2.0))
-                .overflow_hidden()
                 .text_size(WEAPON_SIZE)
                 .line_height(WEAPON_SIZE)
                 .text_color(muted)
@@ -87,7 +86,10 @@ impl ItemLabel {
         let skin = skin_name(skin, self.custom_name.as_ref(), muted);
         let skin = match self.fit {
             NameFit::Single => skin.min_w(px(0.0)).truncate(),
-            NameFit::Double => skin.whitespace_normal().line_clamp(CLAMPED_LINES),
+            NameFit::Double => skin
+                .whitespace_normal()
+                .text_ellipsis()
+                .line_clamp(CLAMPED_LINES),
             NameFit::Wrap => skin.whitespace_normal(),
         };
         div()

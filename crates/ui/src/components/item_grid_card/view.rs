@@ -15,7 +15,7 @@ use crate::components::item_highlights::{tier_badge, wrapped_highlights};
 use crate::components::item_label::{skin_name, split_item_name};
 use crate::components::item_thumb::{ItemThumb, ThumbSize};
 use crate::components::panel::card;
-use crate::components::spaced_text::spaced;
+use crate::components::spaced_text::spaced_truncated;
 use crate::components::text::{text, truncated};
 use crate::theme::{TypeScale, colors, tabular_features};
 use crate::viewport::Viewport;
@@ -142,9 +142,8 @@ fn names(item: &ListedItem, cx: &App) -> Div {
     let (skin, wear) = split_wear(skin, item.wear_name.as_deref());
     let custom_name = item.custom_name.clone().map(SharedString::from);
     let weapon = weapon.filter(|weapon| !weapon.is_empty()).map(|weapon| {
-        spaced(weapon.to_uppercase(), WEAPON_TRACKING)
+        spaced_truncated(weapon.to_uppercase(), WEAPON_TRACKING)
             .mb(px(2.0))
-            .overflow_hidden()
             .text_size(WEAPON_SIZE)
             .line_height(WEAPON_LINE)
             .font_weight(FontWeight::MEDIUM)
@@ -167,6 +166,7 @@ fn names(item: &ListedItem, cx: &App) -> Div {
                 .line_height(px(17.5))
                 .font_weight(FontWeight::MEDIUM)
                 .whitespace_normal()
+                .text_ellipsis()
                 .line_clamp(2),
         )
         .children(wear)

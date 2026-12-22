@@ -65,7 +65,9 @@ pub fn compact_item_cell(
     let detail = Some(detail(item, context)).filter(|detail| !detail.is_empty());
     let detail = detail.map(|words| {
         let line = if is_narrow {
-            paragraph(words, None).line_clamp(NARROW_DETAIL_LINES)
+            paragraph(words, None)
+                .text_ellipsis()
+                .line_clamp(NARROW_DETAIL_LINES)
         } else {
             truncated(words)
         };

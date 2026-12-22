@@ -121,7 +121,9 @@ fn cell<R>(
         .role(Role::GridCell)
         .flex_none()
         .w(width)
-        .truncate()
+        // No ellipsis: everything in the cell would inherit it, also text of several lines.
+        .overflow_hidden()
+        .whitespace_nowrap()
         .when(column.align == Align::Right, |cell| {
             cell.text_right()
                 .mono()
