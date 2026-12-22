@@ -16,7 +16,8 @@ pub use config::{
 };
 pub use skeleton::{DataTableSkeleton, SkeletonColumn, SkeletonCompact};
 pub use sort::{Ranks, cached_sort};
+pub use state::sort_rows;
 pub use types::{
-    Align, DataTableColumn, DataTableCompact, DataTableSelection, SortDirection, SortOption,
-    SortState, SortValue, Track,
+    Align, DataTableColumn, DataTableCompact, DataTableSelection, SortDirection, SortKey,
+    SortOption, SortState, SortValue, Track,
 };

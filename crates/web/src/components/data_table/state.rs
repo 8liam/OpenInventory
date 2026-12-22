@@ -144,7 +144,8 @@ fn text_order(compare: &Function, a: &JsString, b: &JsString) -> Ordering {
     order.partial_cmp(&0.0).unwrap_or(Ordering::Equal)
 }
 
-fn sort_rows<R>(rows: &[Arc<R>], key: &SortKey<R>, direction: SortDirection) -> Vec<Arc<R>> {
+/// The rows by `key`, equal ones in the order they came in and missing keys last.
+pub fn sort_rows<R>(rows: &[Arc<R>], key: &SortKey<R>, direction: SortDirection) -> Vec<Arc<R>> {
     let compare = Collator::default().compare();
     let mut keyed: Vec<(SortValue<JsString>, &Arc<R>)> = rows
         .iter()
