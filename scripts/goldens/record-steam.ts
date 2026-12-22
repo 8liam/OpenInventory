@@ -7,7 +7,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { recordItems } from "./steam-items.ts";
 import { recordFrames } from "./steam-frames.ts";
-import { recordEresults, recordQrCodes } from "./steam-misc.ts";
+import { recordEresults, recordQrCodes, recordQrHashes } from "./steam-misc.ts";
 
 const OUTPUT = new URL("../../fixtures/golden/steam/", import.meta.url);
 
@@ -18,6 +18,7 @@ function save(name: string, value: unknown): void {
 mkdirSync(OUTPUT, { recursive: true });
 save("items.json", recordItems());
 save("qr.json", await recordQrCodes());
+save("qr-hashes.json", await recordQrHashes());
 save("eresults.json", recordEresults());
 save("frames.json", await recordFrames());
 // The stubbed clients leave timers running.

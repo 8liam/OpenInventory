@@ -161,6 +161,10 @@ export const ITEM_SAMPLES: readonly ItemSample[] = [
   },
 ];
 
+/** How many made-up texts of each kind get only a hash of their SVG recorded. */
+export const QR_HASHED_CHALLENGES = 200;
+export const QR_HASHED_MIXTURES = 200;
+
 /** Real challenge URLs look like the first two; the rest reach the other encoding modes. */
 export const QR_TEXTS: readonly string[] = [
   "https://s.team/q/1/12893471203948712034",
@@ -170,6 +174,9 @@ export const QR_TEXTS: readonly string[] = [
   "HELLO WORLD 12345",
   "0123456789",
   "a",
+  // The bit count that npm gets slightly wrong decides how these two are split.
+  "77777KKKKKKKKKKKKKK777777777KKkkkkkK",
+  "KKKKKKKKKKKK77777kkkkkkkkKKKKK77777kkkkkkkkkkkkkk",
   "Ünïcode ABC 1234567890 é",
   "https://example.com/a/long/enough/path/to/reach/version/seven?with=ABCDEFGHIJ0123456789&and=some-more-text-to-fill-it&n=1234567890123456789012345",
 ];
