@@ -85,6 +85,19 @@ pub fn button(
         .px(px(12.0))
 }
 
+/// A bordered button of the regular size that is switched on: `fill` stays under the pointer too.
+pub fn pressed_button(
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
+    fill: Hsla,
+    cx: &App,
+) -> Stateful<Div> {
+    framed(id, label, false, fill, cx)
+        .h(px(32.0))
+        .px(px(12.0))
+        .bg(fill)
+}
+
 /// A bordered button of the small size, `h-7`.
 pub fn small_button(
     id: impl Into<ElementId>,

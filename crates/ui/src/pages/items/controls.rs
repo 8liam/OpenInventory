@@ -2,7 +2,7 @@
 
 use super::page::ItemsPage;
 use crate::assets::icons;
-use crate::components::button::button;
+use crate::components::button::{button, pressed_button};
 use crate::components::export_items::export_items;
 use crate::components::icon::icon;
 use crate::components::select::Select;
@@ -140,16 +140,18 @@ impl ItemsPage {
         } else {
             colors.muted_foreground
         };
-        button("highlights-only", HIGHLIGHTS_ONLY, false, cx)
-            .aria_toggled(if is_on { Toggled::True } else { Toggled::False })
+        let (id, tint) = ("highlights-only", colors.accent.opacity(PRESSED_SHARE));
+        let toggle = if is_on {
+            pressed_button(id, HIGHLIGHTS_ONLY, tint, cx)
+                .aria_toggled(Toggled::True)
+                .border_color(colors.accent_ink.opacity(PRESSED_BORDER_SHARE))
+        } else {
+            button(id, HIGHLIGHTS_ONLY, false, cx).aria_toggled(Toggled::False)
+        };
+        toggle
             .px(px(10.0))
             .type_xs()
             .when(!is_wide, |button| button.h(NARROW_HEIGHT))
-            .when(is_on, |button| {
-                button
-                    .border_color(colors.accent_ink.opacity(PRESSED_BORDER_SHARE))
-                    .bg(colors.accent.opacity(PRESSED_SHARE))
-            })
             .child(icon(icons::GEM, GEM_SIZE, ink))
             .child(text(HIGHLIGHTS_ONLY))
             .on_click(cx.listener(|this, _, _, cx| {
