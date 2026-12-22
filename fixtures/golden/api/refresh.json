@@ -1,0 +1,793 @@
+{
+  "name": "refresh",
+  "scenario": "main",
+  "servesStaticSite": false,
+  "exchanges": [
+    {
+      "name": "No account",
+      "request": {"path":"/api/refresh","body":{}},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "46",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Choose an account for this request"}
+      }
+    },
+    {
+      "name": "A malformed account id",
+      "request": {"path":"/api/refresh","body":{"accountId":"42"}},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "46",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Choose an account for this request"}
+      }
+    },
+    {
+      "name": "An account that isn't tracked",
+      "request": {"path":"/api/refresh","body":{"accountId":"76561198000000099"}},
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "27",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Unknown account"}
+      }
+    },
+    {
+      "name": "A bad currency",
+      "request": {"path":"/api/refresh?currency=usd","body":{"accountId":"76561198000000001"}},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "28",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Invalid currency"}
+      }
+    },
+    {
+      "name": "No rate for the currency",
+      "request": {"path":"/api/refresh?currency=XXX","body":{"accountId":"76561198000000001"}},
+      "response": {
+        "status": 502,
+        "headers": {
+          "content-length": "62",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Price source unavailable: No exchange rate for XXX"}
+      }
+    },
+    {
+      "name": "Refresh prices from the feed",
+      "request": {"path":"/api/refresh","body":{"accountId":"76561198000000001"}},
+      "response": {"status":204,"headers":{"referrer-policy":"no-referrer","x-content-type-options":"nosniff","x-frame-options":"DENY"},"body":null}
+    },
+    {
+      "name": "State after a refresh",
+      "request": {"path":"/api/state"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "983",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "accounts": [
+            {
+              "steamId": "76561198000000001",
+              "label": "main",
+              "addedAt": 1760434200000,
+              "displayName": "Parity Main",
+              "snapshot": {
+                "auth": {"status":"ready","displayName":"Parity Main"},
+                "units": [
+                  {"id":"40000000001","name":"Play skins","itemCount":13,"loaded":true},
+                  {"id":"40000000002","name":"Cases & capsules","itemCount":9,"loaded":true},
+                  {"id":"40000000003","name":"Nearly full","itemCount":999,"loaded":true},
+                  {"id":"40000000004","name":"Empty unit","itemCount":0,"loaded":true}
+                ],
+                "loadingUnits": false,
+                "transfer": {"status":"idle"},
+                "syncError": null,
+                "revision": 2
+              }
+            },
+            {
+              "steamId": "76561198000000002",
+              "label": "trade",
+              "addedAt": 1777714200000,
+              "displayName": "A very long Steam persona name",
+              "snapshot": {
+                "auth": {"status":"ready","displayName":"A very long Steam persona name"},
+                "units": [{"id":"40000000011","name":"Trade stock","itemCount":3,"loaded":true}],
+                "loadingUnits": false,
+                "transfer": {"status":"idle"},
+                "syncError": null,
+                "revision": 1
+              }
+            }
+          ],
+          "login": {"status":"signed-out"},
+          "lastLogin": null,
+          "revision": 1
+        }
+      }
+    },
+    {
+      "name": "Items at refreshed prices",
+      "request": {"path":"/api/items?account=76561198000000002"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "7811",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "items": [
+            {
+              "id": "41000000777",
+              "name": "★ Karambit | Tiger Tooth (Factory New)",
+              "marketHashName": "★ Karambit | Tiger Tooth (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/9fa7ed2d26c9b24984c7/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "rarityName": "Covert",
+              "category": "Knives",
+              "customName": null,
+              "wear": 0.0210999995470047,
+              "paintSeed": 31,
+              "paintIndex": 409,
+              "minWear": 0,
+              "maxWear": 0.08,
+              "wearName": "Factory New",
+              "isStatTrak": false,
+              "isSouvenir": false,
+              "stickers": [],
+              "charms": [],
+              "pattern": null,
+              "terminal": null,
+              "videoUrl": null,
+              "tradableAfter": null,
+              "price": 737.74,
+              "locationId": "inventory",
+              "locationName": "Inventory",
+              "collections": [],
+              "accountId": "76561198000000002",
+              "note": null,
+              "inspectLink": "steam://run/730//+csgo_econ_action_preview%2000088298F9121089BAA9DE980118FB032099032806300338E8B3B3E503401F7D3B5790"
+            },
+            {
+              "id": "41000000784",
+              "name": "AWP | Asiimov (Field-Tested)",
+              "marketHashName": "AWP | Asiimov (Field-Tested)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/4387e9ff486e958fb3b6/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "rarityName": "Covert",
+              "category": "Rifles",
+              "customName": null,
+              "wear": 0.33009999990463257,
+              "paintSeed": 32,
+              "paintIndex": 279,
+              "minWear": 0.18,
+              "maxWear": 1,
+              "wearName": "Field-Tested",
+              "isStatTrak": false,
+              "isSouvenir": false,
+              "stickers": [],
+              "charms": [],
+              "pattern": null,
+              "terminal": null,
+              "videoUrl": null,
+              "tradableAfter": null,
+              "price": 94.27,
+              "locationId": "inventory",
+              "locationName": "Inventory",
+              "collections": ["The Phoenix Collection"],
+              "accountId": "76561198000000002",
+              "note": null,
+              "inspectLink": "steam://run/730//+csgo_econ_action_preview%2000088298F9121090BAA9DE980118092097022806300438DE85A4F50340204F20A1F8"
+            },
+            {
+              "id": "41000000791",
+              "name": "Galil AR | Eco (Minimal Wear)",
+              "marketHashName": "Galil AR | Eco (Minimal Wear)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/cf57bfdadf60107801a3/128fx128f",
+              "rarityColor": "#d32ce6",
+              "rarityName": "Classified",
+              "category": "Rifles",
+              "customName": null,
+              "wear": 0.13220000267028809,
+              "paintSeed": 33,
+              "paintIndex": 428,
+              "minWear": 0.1,
+              "maxWear": 0.85,
+              "wearName": "Minimal Wear",
+              "isStatTrak": false,
+              "isSouvenir": false,
+              "stickers": [],
+              "charms": [],
+              "pattern": null,
+              "terminal": null,
+              "videoUrl": null,
+              "tradableAfter": null,
+              "price": 82.47,
+              "locationId": "inventory",
+              "locationName": "Inventory",
+              "collections": ["The Chroma 2 Collection"],
+              "accountId": "76561198000000002",
+              "note": null,
+              "inspectLink": "steam://run/730//+csgo_econ_action_preview%2000088298F9121097BAA9DE9801180D20AC032805300438F0BE9DF00340210DE72CE8"
+            },
+            {
+              "id": "41000000798",
+              "name": "M4A4 | Howl (Minimal Wear)",
+              "marketHashName": "M4A4 | Howl (Minimal Wear)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/37a01c9b8d21e94835c1/128fx128f",
+              "rarityColor": "#e4ae39",
+              "rarityName": "Contraband",
+              "category": "Rifles",
+              "customName": null,
+              "wear": 0.07209999859333038,
+              "paintSeed": 34,
+              "paintIndex": 309,
+              "minWear": 0,
+              "maxWear": 0.4,
+              "wearName": "Minimal Wear",
+              "isStatTrak": false,
+              "isSouvenir": false,
+              "stickers": [],
+              "charms": [],
+              "pattern": null,
+              "terminal": null,
+              "videoUrl": null,
+              "tradableAfter": null,
+              "price": 4545.57,
+              "locationId": "inventory",
+              "locationName": "Inventory",
+              "collections": [],
+              "accountId": "76561198000000002",
+              "note": null,
+              "inspectLink": "steam://run/730//+csgo_econ_action_preview%2000088298F912109EBAA9DE9801181020B5022807300438AAD2CEEC03402282E800F4"
+            },
+            {
+              "id": "41000000805",
+              "name": "Chroma 2 Case",
+              "marketHashName": "Chroma 2 Case",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/2f924db430c17b9bbd13/128fx128f",
+              "rarityColor": "#b0c3d9",
+              "rarityName": "Base Grade",
+              "category": "Container",
+              "customName": null,
+              "wear": null,
+              "paintSeed": null,
+              "paintIndex": null,
+              "minWear": null,
+              "maxWear": null,
+              "wearName": null,
+              "isStatTrak": false,
+              "isSouvenir": false,
+              "stickers": [],
+              "charms": [],
+              "pattern": null,
+              "terminal": null,
+              "videoUrl": null,
+              "tradableAfter": null,
+              "price": 2.82,
+              "locationId": "inventory",
+              "locationName": "Inventory",
+              "collections": [],
+              "accountId": "76561198000000002",
+              "note": null,
+              "inspectLink": null
+            },
+            {
+              "id": "41000000812",
+              "name": "Sticker | Howling Dawn",
+              "marketHashName": "Sticker | Howling Dawn",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/91b70859c55f173e7847/128fx128f",
+              "rarityColor": "#e4ae39",
+              "rarityName": "Contraband",
+              "category": "Sticker",
+              "customName": null,
+              "wear": null,
+              "paintSeed": null,
+              "paintIndex": null,
+              "minWear": null,
+              "maxWear": null,
+              "wearName": null,
+              "isStatTrak": false,
+              "isSouvenir": false,
+              "stickers": [],
+              "charms": [],
+              "pattern": null,
+              "terminal": null,
+              "videoUrl": null,
+              "tradableAfter": null,
+              "price": 1155.04,
+              "locationId": "inventory",
+              "locationName": "Inventory",
+              "collections": [],
+              "accountId": "76561198000000002",
+              "note": null,
+              "inspectLink": null
+            },
+            {
+              "id": "41000000819",
+              "name": "Sealed Dead Hand Terminal",
+              "marketHashName": "Sealed Dead Hand Terminal",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/19ba990483d1c06649c4/128fx128f",
+              "rarityColor": "#b0c3d9",
+              "rarityName": "Base Grade",
+              "category": "Container",
+              "customName": null,
+              "wear": null,
+              "paintSeed": null,
+              "paintIndex": null,
+              "minWear": null,
+              "maxWear": null,
+              "wearName": null,
+              "isStatTrak": false,
+              "isSouvenir": false,
+              "stickers": [],
+              "charms": [],
+              "pattern": null,
+              "terminal": {"isActive":false,"expiresAt":null,"isFinalOffer":false},
+              "videoUrl": null,
+              "tradableAfter": null,
+              "price": null,
+              "locationId": "inventory",
+              "locationName": "Inventory",
+              "collections": [],
+              "accountId": "76561198000000002",
+              "note": null,
+              "inspectLink": null
+            },
+            {
+              "id": "41000000826",
+              "name": "MP7 | Armor Core (Minimal Wear)",
+              "marketHashName": "MP7 | Armor Core (Minimal Wear)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/f751853f9d27ac719e89/128fx128f",
+              "rarityColor": "#4b69ff",
+              "rarityName": "Mil-Spec Grade",
+              "category": "SMGs",
+              "customName": null,
+              "wear": 0.10000000149011612,
+              "paintSeed": 800,
+              "paintIndex": 423,
+              "minWear": 0,
+              "maxWear": 0.5,
+              "wearName": "Minimal Wear",
+              "isStatTrak": false,
+              "isSouvenir": false,
+              "stickers": [],
+              "charms": [],
+              "pattern": null,
+              "terminal": null,
+              "videoUrl": null,
+              "tradableAfter": null,
+              "price": 0.33,
+              "locationId": "40000000011",
+              "locationName": "Trade stock",
+              "collections": ["The Chroma 2 Collection"],
+              "accountId": "76561198000000002",
+              "note": null,
+              "inspectLink": "steam://run/730//+csgo_econ_action_preview%2000088298F91210BABAA9DE9801182120A7032803300438CD99B3EE0340A00624C0BEEC"
+            },
+            {
+              "id": "41000000833",
+              "name": "MP7 | Armor Core (Field-Tested)",
+              "marketHashName": "MP7 | Armor Core (Field-Tested)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/d3af7205805b79d4398c/128fx128f",
+              "rarityColor": "#4b69ff",
+              "rarityName": "Mil-Spec Grade",
+              "category": "SMGs",
+              "customName": null,
+              "wear": 0.20000000298023224,
+              "paintSeed": 801,
+              "paintIndex": 423,
+              "minWear": 0,
+              "maxWear": 0.5,
+              "wearName": "Field-Tested",
+              "isStatTrak": false,
+              "isSouvenir": false,
+              "stickers": [],
+              "charms": [],
+              "pattern": null,
+              "terminal": null,
+              "videoUrl": null,
+              "tradableAfter": null,
+              "price": 0.21,
+              "locationId": "40000000011",
+              "locationName": "Trade stock",
+              "collections": ["The Chroma 2 Collection"],
+              "accountId": "76561198000000002",
+              "note": null,
+              "inspectLink": "steam://run/730//+csgo_econ_action_preview%2000088298F91210C1BAA9DE9801182120A7032803300438CD99B3F20340A10630F9404E"
+            },
+            {
+              "id": "41000000840",
+              "name": "MP7 | Armor Core (Field-Tested)",
+              "marketHashName": "MP7 | Armor Core (Field-Tested)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/d3af7205805b79d4398c/128fx128f",
+              "rarityColor": "#4b69ff",
+              "rarityName": "Mil-Spec Grade",
+              "category": "SMGs",
+              "customName": null,
+              "wear": 0.30000001192092896,
+              "paintSeed": 802,
+              "paintIndex": 423,
+              "minWear": 0,
+              "maxWear": 0.5,
+              "wearName": "Field-Tested",
+              "isStatTrak": false,
+              "isSouvenir": false,
+              "stickers": [],
+              "charms": [],
+              "pattern": null,
+              "terminal": null,
+              "videoUrl": null,
+              "tradableAfter": null,
+              "price": 0.21,
+              "locationId": "40000000011",
+              "locationName": "Trade stock",
+              "collections": ["The Chroma 2 Collection"],
+              "accountId": "76561198000000002",
+              "note": null,
+              "inspectLink": "steam://run/730//+csgo_econ_action_preview%2000088298F91210C8BAA9DE9801182120A70328033004389AB3E6F40340A2068A37D53F"
+            }
+          ],
+          "currency": "USD",
+          "priceUpdatedAt": 1794994200000
+        }
+      }
+    },
+    {
+      "name": "No account",
+      "request": {"path":"/api/cases/sync","body":{}},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "46",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Choose an account for this request"}
+      }
+    },
+    {
+      "name": "A malformed account id",
+      "request": {"path":"/api/cases/sync","body":{"accountId":"42"}},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "46",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Choose an account for this request"}
+      }
+    },
+    {
+      "name": "An account that isn't tracked",
+      "request": {"path":"/api/cases/sync","body":{"accountId":"76561198000000099"}},
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "27",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Unknown account"}
+      }
+    },
+    {
+      "name": "Start a history sync",
+      "request": {"path":"/api/cases/sync","body":{"accountId":"76561198000000001"}},
+      "response": {"status":202,"headers":{"referrer-policy":"no-referrer","x-content-type-options":"nosniff","x-frame-options":"DENY"},"body":null}
+    },
+    {
+      "name": "The sync failed: the fixture has no Steam Community",
+      "request": {"path":"/api/cases?account=76561198000000001"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "7607",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "stats": {
+            "kind": "case",
+            "kindCounts": {"case":47,"souvenir":2,"capsule":3,"tradeUp":2,"drop":2},
+            "total": 47,
+            "gold": 2,
+            "statTrak": 6,
+            "firstOpenedAt": 1782448200000,
+            "lastOpenedAt": 1794922200000,
+            "casesSinceGold": 10,
+            "casesToFirstGold": 15,
+            "rarity": [
+              {"label":"Gold","color":"d4af37","count":2},
+              {"label":"Covert","color":"eb4b4b","count":6},
+              {"label":"Classified","color":"d32ce6","count":6},
+              {"label":"Restricted","color":"8847ff","count":4},
+              {"label":"Mil-Spec","color":"4b69ff","count":28},
+              {"label":"Other","color":"9ca3af","count":1}
+            ],
+            "caseRarities": [
+              {"key":"gold","label":"Gold","color":"d4af37","count":2,"sinceLast":10,"hasDrop":true,"uncertain":true},
+              {"key":"covert","label":"Covert","color":"eb4b4b","count":6,"sinceLast":4,"hasDrop":true,"uncertain":false},
+              {"key":"classified","label":"Classified","color":"d32ce6","count":6,"sinceLast":0,"hasDrop":true,"uncertain":false},
+              {"key":"restricted","label":"Restricted","color":"8847ff","count":4,"sinceLast":8,"hasDrop":true,"uncertain":true},
+              {"key":"milSpec","label":"Mil-Spec","color":"4b69ff","count":28,"sinceLast":1,"hasDrop":true,"uncertain":false}
+            ],
+            "rarest": [
+              {
+                "itemName": "★ Karambit | Doppler",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f",
+                "color": "8650ac",
+                "isStatTrak": false,
+                "isGold": true,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1792427400000
+              },
+              {
+                "itemName": "★ StatTrak™ Bayonet | Marble Fade",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-33/128fx128f",
+                "color": "eb4b4b",
+                "isStatTrak": true,
+                "isGold": true,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1786329000000
+              },
+              {
+                "itemName": "M4A1-S | Hyper Beast",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f",
+                "color": "eb4b4b",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1794090600000
+              },
+              {
+                "itemName": "M4A1-S | Hyper Beast",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f",
+                "color": "eb4b4b",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1791873000000
+              },
+              {
+                "itemName": "M4A1-S | Hyper Beast",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f",
+                "color": "eb4b4b",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1789655400000
+              },
+              {
+                "itemName": "M4A1-S | Hyper Beast",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f",
+                "color": "eb4b4b",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1787437800000
+              },
+              {
+                "itemName": "M4A1-S | Hyper Beast",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f",
+                "color": "eb4b4b",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Clutch Case",
+                "openedAt": 1785220200000
+              },
+              {
+                "itemName": "M4A1-S | Hyper Beast",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f",
+                "color": "eb4b4b",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1783002600000
+              }
+            ],
+            "topItems": [
+              {"name":"AK-47 | Elite Build","imageUrl":"https://community.fastly.steamstatic.com/economy/image/parity-19/128fx128f","color":"4b69ff","count":12},
+              {"name":"Galil AR | Eco","imageUrl":"https://community.fastly.steamstatic.com/economy/image/parity-14/128fx128f","color":"d32ce6","count":6},
+              {"name":"M4A1-S | Hyper Beast","imageUrl":"https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f","color":"eb4b4b","count":6},
+              {"name":"MP7 | Armor Core","imageUrl":"https://community.fastly.steamstatic.com/economy/image/parity-16/128fx128f","color":"4b69ff","count":6},
+              {"name":"Sawed-Off | Origami","imageUrl":"https://community.fastly.steamstatic.com/economy/image/parity-19/128fx128f","color":"4b69ff","count":5},
+              {
+                "name": "StatTrak™ P250 | Valence",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-24/128fx128f",
+                "color": "4b69ff",
+                "count": 5
+              },
+              {"name":"AWP | Worm God","imageUrl":"https://community.fastly.steamstatic.com/economy/image/parity-14/128fx128f","color":"8847ff","count":4},
+              {"name":"AWP | Unknown Finish","imageUrl":null,"color":null,"count":1},
+              {"name":"★ Karambit | Doppler","imageUrl":"https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f","color":"8650ac","count":1},
+              {
+                "name": "★ StatTrak™ Bayonet | Marble Fade",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-33/128fx128f",
+                "color": "eb4b4b",
+                "count": 1
+              }
+            ],
+            "topCases": [
+              {"name":"Chroma 2 Case","imageUrl":"https://community.fastly.steamstatic.com/economy/image/parity-13/128fx128f","color":"b0c3d9","count":37},
+              {"name":"Clutch Case","imageUrl":"https://community.fastly.steamstatic.com/economy/image/parity-11/128fx128f","color":"b0c3d9","count":10}
+            ],
+            "perMonth": [
+              {"month":"2026-06","count":2},
+              {"month":"2026-07","count":10},
+              {"month":"2026-08","count":9},
+              {"month":"2026-09","count":10},
+              {"month":"2026-10","count":9},
+              {"month":"2026-11","count":7}
+            ],
+            "recent": [
+              {
+                "itemName": "Galil AR | Eco",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-14/128fx128f",
+                "color": "d32ce6",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1794922200000
+              },
+              {
+                "itemName": "AK-47 | Elite Build",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-19/128fx128f",
+                "color": "4b69ff",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Clutch Case",
+                "openedAt": 1794922200000
+              },
+              {
+                "itemName": "Galil AR | Eco",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-14/128fx128f",
+                "color": "d32ce6",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1794645000000
+              },
+              {
+                "itemName": "AK-47 | Elite Build",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-19/128fx128f",
+                "color": "4b69ff",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1794367800000
+              },
+              {
+                "itemName": "M4A1-S | Hyper Beast",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f",
+                "color": "eb4b4b",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1794090600000
+              },
+              {
+                "itemName": "AWP | Unknown Finish",
+                "imageUrl": null,
+                "color": null,
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1793813400000
+              },
+              {
+                "itemName": "MP7 | Armor Core",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-16/128fx128f",
+                "color": "4b69ff",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Clutch Case",
+                "openedAt": 1793536200000
+              },
+              {
+                "itemName": "Sawed-Off | Origami",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-19/128fx128f",
+                "color": "4b69ff",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1793259000000
+              },
+              {
+                "itemName": "AWP | Worm God",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-14/128fx128f",
+                "color": "8847ff",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1792981800000
+              },
+              {
+                "itemName": "AK-47 | Elite Build",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-19/128fx128f",
+                "color": "4b69ff",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1792704600000
+              },
+              {
+                "itemName": "★ Karambit | Doppler",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-20/128fx128f",
+                "color": "8650ac",
+                "isStatTrak": false,
+                "isGold": true,
+                "caseName": "Chroma 2 Case",
+                "openedAt": 1792427400000
+              },
+              {
+                "itemName": "AK-47 | Elite Build",
+                "imageUrl": "https://community.fastly.steamstatic.com/economy/image/parity-19/128fx128f",
+                "color": "4b69ff",
+                "isStatTrak": false,
+                "isGold": false,
+                "caseName": "Clutch Case",
+                "openedAt": 1792150200000
+              }
+            ]
+          },
+          "sync": {"state":"error","pages":0,"events":0,"complete":true,"message":"Steam Community is not in the fixture","lastSyncAt":1794993900000}
+        }
+      }
+    }
+  ]
+}

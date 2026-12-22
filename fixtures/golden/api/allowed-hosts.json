@@ -1,0 +1,104 @@
+{
+  "name": "allowed-hosts",
+  "scenario": "main",
+  "env": {"OPENINVENTORY_ALLOWED_HOSTS":"Box.example.com:8080, .example.org ,,"},
+  "servesStaticSite": false,
+  "exchanges": [
+    {
+      "name": "Host: box.example.com",
+      "request": {"path":"/api/nothing-here","headers":{"host":"box.example.com"}},
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "21",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Not found"}
+      }
+    },
+    {
+      "name": "Host: BOX.example.com:1",
+      "request": {"path":"/api/nothing-here","headers":{"host":"BOX.example.com:1"}},
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "21",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Not found"}
+      }
+    },
+    {
+      "name": "Host: sub.box.example.com",
+      "request": {"path":"/api/nothing-here","headers":{"host":"sub.box.example.com"}},
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "98",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Host not allowed. Add it to OPENINVENTORY_ALLOWED_HOSTS or set OPENINVENTORY_PASSWORD."}
+      }
+    },
+    {
+      "name": "Host: example.org",
+      "request": {"path":"/api/nothing-here","headers":{"host":"example.org"}},
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "21",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Not found"}
+      }
+    },
+    {
+      "name": "Host: a.b.example.org",
+      "request": {"path":"/api/nothing-here","headers":{"host":"a.b.example.org"}},
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "21",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Not found"}
+      }
+    },
+    {
+      "name": "Host: badexample.org",
+      "request": {"path":"/api/nothing-here","headers":{"host":"badexample.org"}},
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "98",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Host not allowed. Add it to OPENINVENTORY_ALLOWED_HOSTS or set OPENINVENTORY_PASSWORD."}
+      }
+    }
+  ]
+}
