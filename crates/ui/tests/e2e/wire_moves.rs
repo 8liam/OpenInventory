@@ -48,6 +48,11 @@ fn said(failure: &TransferFailure) -> String {
     format!("{}: {}", failure.name, failure.reason)
 }
 
+fn held_by_play(state: &AppSnapshot) -> Option<u32> {
+    let unit = state.accounts[0].snapshot.units.first()?;
+    Some(unit.item_count)
+}
+
 pub fn has_finished(state: &AppSnapshot) -> bool {
     matches!(transfer(state), TransferState::Finished { .. })
 }
@@ -219,16 +224,18 @@ fn a_connection_lost_during_a_move_sends_no_item_a_second_time(cx: &mut TestAppC
     let first: u64 = failures[0].item_id.parse().unwrap();
     assert_eq!(app.world.wire().spent(), adds(&[first], PLAY));
 
-    // The account signs on again by itself and shows what Steam has: the item did arrive.
+    // The account signs on again by itself. Like the TypeScript server it does not read the
+    // units again after that, so the screen has the old count until the user asks.
     app.world.wire().until_asked_times("logon", 2);
-    app.until(|state| {
-        let units = &state.accounts[0].snapshot.units;
-        is_synced(state) && units.first().is_some_and(|unit| unit.item_count == 3)
-    });
+    app.until(is_synced);
+    app.click("Dismiss");
+    app.click("Storage");
+    app.click("Reload units");
+    // Steam did move the item it never confirmed, and now the app says so.
+    app.until(|state| is_synced(state) && held_by_play(state) == Some(3));
     assert_eq!(app.world.wire().asked("logon").len(), 2);
     assert_eq!(app.world.wire().spent(), adds(&[first], PLAY));
     assert_eq!(posted(&app).len(), 1);
-    app.shows(&["Dismiss"]);
 }
 
 #[gpui::test]

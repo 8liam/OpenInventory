@@ -40,6 +40,7 @@ impl Running {
     pub fn start(world: World, cx: &mut TestAppContext) -> Self {
         let server = RunningServer::start(world.settings(), world.upstreams()).unwrap();
         let host = Rc::new(LiveHost::new(NativeHost::shared(&server)));
+        host.set_witness(world.witness());
         let shared: Rc<dyn Host> = host.clone();
         cx.update(|cx| {
             cx.set_reduce_motion(true);
