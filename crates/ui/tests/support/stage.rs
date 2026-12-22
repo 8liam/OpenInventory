@@ -4,6 +4,7 @@ use oi_core::theme::{PaletteId, ResolvedScheme};
 use oi_ui::app::prepare;
 use oi_ui::components::dialog::DialogLayer;
 use oi_ui::components::window_root::window_root;
+use oi_ui::platform::Host;
 use oi_ui::theme::Theme;
 use std::ops::{Deref, DerefMut};
 use std::rc::Rc;
@@ -11,6 +12,7 @@ use std::rc::Rc;
 /// One view in a window with the app's own root, for parts no page uses yet.
 pub struct Stage<V: Render> {
     pub view: Entity<V>,
+    pub host: Rc<TestHost>,
     probe: Probe,
     _fixture: Fixture,
 }
@@ -35,9 +37,10 @@ impl<V: Render> Stage<V> {
     ) -> Self {
         let fixture = Fixture::start("main");
         let host = Rc::new(TestHost::new(fixture.native_host()));
+        let shared: Rc<dyn Host> = host.clone();
         cx.update(|cx| {
             cx.set_reduce_motion(true);
-            prepare(host, Vec::new(), cx);
+            prepare(shared, Vec::new(), cx);
             Theme::new(PaletteId::Default, scheme).apply(cx);
         });
         let window = cx.open_window(size(px(width), px(height)), |window, cx| Root {
@@ -47,6 +50,7 @@ impl<V: Render> Stage<V> {
         let view = window.update(cx, |root, _, _| root.view.clone()).unwrap();
         let mut stage = Self {
             view,
+            host,
             probe: Probe::new(window.into(), cx),
             _fixture: fixture,
         };

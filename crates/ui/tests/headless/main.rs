@@ -16,6 +16,10 @@ mod fields;
 #[allow(dead_code, reason = "the pictures tool uses the rest")]
 #[path = "../support/mod.rs"]
 mod harness;
+mod item_grid;
+mod item_list;
+mod item_transfer;
 mod layout;
 mod live_host;
 mod states;
+mod table;

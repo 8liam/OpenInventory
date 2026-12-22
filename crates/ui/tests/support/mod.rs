@@ -3,9 +3,12 @@
 
 pub mod gallery;
 mod host;
+pub mod lists;
 mod placeholder;
 mod probe;
 mod stage;
+#[path = "../../src/components/test_items.rs"]
+pub mod test_items;
 
 pub use host::{Answers, TestHost};
 pub use probe::Probe;
