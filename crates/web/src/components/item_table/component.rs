@@ -2,6 +2,7 @@ use super::columns::{ColumnContext, compact_layout, wide_columns};
 use super::config::{INITIAL_SORT, WIDE_ROW_HEIGHT};
 use super::selection::ItemSelection;
 use crate::components::data_table::{DataTable, DataTableSelection};
+use crate::signals::depend_on;
 use leptos::prelude::*;
 use oi_core::items::listed_item::ListedItem;
 use std::collections::HashMap;
@@ -33,7 +34,7 @@ pub fn ItemTable(
     // New columns only for new names: the Account column sorts by them.
     let columns = Memo::new(move |_| {
         if let Some(names) = account_names {
-            names.track();
+            depend_on(&names);
         }
         wide_columns(context)
     });

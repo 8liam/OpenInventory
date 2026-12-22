@@ -5,6 +5,7 @@ use crate::client::{Scope, post_json, use_account_scope, use_app_snapshot, use_s
 use crate::components::account_status::AccountStatus;
 use crate::components::page_header::{PageHeader, restore_focus_to_heading};
 use crate::dom::after_render;
+use crate::signals::depend_on;
 use crate::view::{keyed, renewed};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
@@ -122,7 +123,7 @@ fn connect_idle_accounts(scoped: Memo<Vec<AccountState>>) {
     let snapshot = use_app_snapshot();
     let asked = StoredValue::new(HashSet::<String>::new());
     Effect::new(move |_| {
-        snapshot.track();
+        depend_on(&snapshot);
         for account in scoped.read().iter() {
             let idle = account.snapshot.auth.status() == AuthStatus::Idle;
             let account_id = account.account.steam_id.clone();

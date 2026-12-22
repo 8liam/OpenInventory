@@ -108,6 +108,12 @@ pub fn deferred<T: Clone + PartialEq + Send + Sync + 'static>(value: Signal<T>) 
     shown.into()
 }
 
+/// Reruns the effect this is called in whenever `signal` changes. `track()` does not do that for a
+/// memo nobody reads: it has never run, so it does not know what it depends on.
+pub fn depend_on(signal: &impl With) {
+    signal.with(|_| ());
+}
+
 /// The data of a view that stays mounted while newer data loads. Such a view exists only while
 /// there is data, but it can be asked once more in the moment between the data going away and the
 /// view's removal; it then sees the last data there was. `None` when there is nothing to show yet.

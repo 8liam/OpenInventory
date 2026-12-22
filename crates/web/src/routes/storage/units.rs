@@ -1,5 +1,5 @@
 use crate::client::{Remote, RemoteStatus, use_stale_data};
-use crate::signals::row_memo;
+use crate::signals::{depend_on, row_memo};
 use leptos::prelude::*;
 use oi_core::items::listed_inventory::{ListedInventory, keep_unchanged};
 use oi_core::items::listed_item::ListedItem;
@@ -74,7 +74,7 @@ pub fn use_units(snapshot: Memo<StorageSnapshot>, data: Remote<ListedInventory>)
         }
     });
     // Memos only run when read, and this one has to notice the revision of the moment.
-    Effect::new(move |_| arrival.track());
+    Effect::new(move |_| depend_on(&arrival));
     // A failed refetch keeps the old response, so it must end the wait too (the banner offers
     // Retry).
     let stale = use_stale_data();

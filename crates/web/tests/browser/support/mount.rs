@@ -2,7 +2,9 @@ use leptos::mount::{UnmountHandle, mount_to};
 use leptos::prelude::*;
 use leptos::tachys::view::Mountable;
 use oi_web::router::provide_router;
+use std::cell::RefCell;
 use std::ops::Deref;
+use std::rc::Rc;
 use std::time::Duration;
 use wasm_bindgen::{JsCast, JsValue};
 use web_sys::HtmlElement;
@@ -10,12 +12,24 @@ use web_sys::HtmlElement;
 /// A component on the page, in an element of its own. Dropping it unmounts it.
 pub struct Mounted<M: Mountable> {
     host: HtmlElement,
-    handle: Option<UnmountHandle<M>>,
+    handle: Rc<RefCell<Option<UnmountHandle<M>>>>,
+}
+
+thread_local! {
+    static UNMOUNTS: RefCell<Vec<Box<dyn FnOnce()>>> = const { RefCell::new(Vec::new()) };
+}
+
+/// Takes away what failed tests left behind. A panic drops nothing here, so without this their
+/// pages would go on answering snapshots and holding the focus, and fail the tests after them.
+pub fn unmount_leftovers() {
+    for unmount in UNMOUNTS.take() {
+        unmount();
+    }
 }
 
 impl<M: Mountable> Mounted<M> {
     pub fn unmount(&mut self) {
-        drop(self.handle.take());
+        drop(self.handle.borrow_mut().take());
     }
 }
 
@@ -62,11 +76,18 @@ pub async fn mount<V: IntoView + 'static>(
         .unwrap();
     window().scroll_to_with_x_and_y(0.0, 0.0);
     let handle = mount_to(host.clone(), move || render().into_view());
+    let handle = Rc::new(RefCell::new(Some(handle)));
+    // A test that ended well has dropped its handle.
+    let (left, place) = (Rc::downgrade(&handle), host.clone());
+    let unmount = move || {
+        if let Some(left) = left.upgrade() {
+            drop(left.borrow_mut().take());
+            place.remove();
+        }
+    };
+    UNMOUNTS.with_borrow_mut(|unmounts| unmounts.push(Box::new(unmount)));
     settle().await;
-    Mounted {
-        host,
-        handle: Some(handle),
-    }
+    Mounted { host, handle }
 }
 
 /// Opens `url` without loading anything, as if the browser were there already.

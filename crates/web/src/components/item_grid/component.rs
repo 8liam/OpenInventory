@@ -10,7 +10,7 @@ use crate::components::data_table::FRAME_CLASS;
 use crate::components::item_table::ItemSelection;
 use crate::components::select::{Select, SelectOption};
 use crate::dom::{Guard, controlled_checkbox, observe_resize};
-use crate::signals::set_if_new;
+use crate::signals::{depend_on, set_if_new};
 use crate::stores::SETTINGS;
 use crate::virtual_list::{Spacing, use_virtualizer};
 use leptos::html::Div;
@@ -87,7 +87,7 @@ pub fn ItemGrid(
         spacing,
     );
     Effect::new(move |_| {
-        scroll_key.track();
+        depend_on(&scroll_key);
         if let Some(scroller) = scroller.get() {
             scroller.set_scroll_top(0);
         }

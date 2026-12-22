@@ -7,6 +7,7 @@ use super::header::TableHeader;
 use super::rows::{RowContext, TableRows};
 use super::state::use_table_sort;
 use super::types::{DataTableColumn, DataTableCompact, DataTableSelection, SortState};
+use crate::signals::depend_on;
 use crate::virtual_list::{Spacing, use_virtualizer};
 use leptos::prelude::*;
 use oi_core::utils::plural::format_count;
@@ -61,7 +62,7 @@ pub fn DataTable<R: Send + Sync + 'static>(
     let virtualizer = use_virtualizer(fitted.scroller, count.into(), height, spacing);
 
     Effect::new(move |_| {
-        scroll_key.track();
+        depend_on(&scroll_key);
         if let Some(scroller) = fitted.scroller.get() {
             scroller.set_scroll_top(0);
         }

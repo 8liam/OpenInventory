@@ -1,6 +1,6 @@
 //! `test/fake-api.ts`: `fetch` and `EventSource` replaced by scripted ones.
 
-use super::settle;
+use super::{settle, unmount_leftovers};
 use leptos::prelude::window;
 use oi_core::storage::types::AppSnapshot;
 use oi_web::client::forget_everything;
@@ -141,6 +141,7 @@ pub struct FakeApi {
 
 impl FakeApi {
     pub fn install() -> Self {
+        unmount_leftovers();
         forget_everything();
         reset_settings();
         SELECTED_ACCOUNT.set(SelectedAccount::parse(None));

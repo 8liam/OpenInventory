@@ -130,6 +130,9 @@ use `aria-expanded=move || aria(open.get())`. `None` leaves an attribute out. Nu
 **A `key` that starts something over.** `{move || view(key.get())}` keeps the elements when the
 type of the view is the same. Use `renewed(key, |key| ...)` where React gives one element a `key`.
 
+**Depending on a memo.** In an effect that only has to notice a change, call `depend_on(&memo)`, not
+`memo.track()`. A memo nobody has read has never run, so tracking it alone never wakes the effect.
+
 **Handlers that run while an element is removed.** Removing a focused element fires `focusout`
 after its signals are gone. Read signals and run callbacks there with the `try_` forms: a panic
 ends the app.

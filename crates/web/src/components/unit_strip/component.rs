@@ -5,7 +5,7 @@ use super::config::{
 use super::overflow::{Overflow, cards, first_card_after, measure_overflow};
 use crate::dom::{ResizeWatch, after_render, focus_without_scroll};
 use crate::icons::{self, Icon};
-use crate::signals::set_if_new;
+use crate::signals::{depend_on, set_if_new};
 use leptos::html::Div;
 use leptos::prelude::*;
 use oi_core::cn;
@@ -34,7 +34,7 @@ pub fn UnitStrip(
 
     let watch = StoredValue::new_local(None::<ResizeWatch>);
     Effect::new(move |_| {
-        count.track();
+        depend_on(&count);
         scroller.track();
         after_render(move || {
             let Some(scroller) = scroller.try_get_untracked().flatten() else {
