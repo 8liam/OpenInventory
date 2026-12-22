@@ -218,8 +218,10 @@ fn live_dot(window: &mut Window, cx: &App) -> Div {
         .when(is_faint, |dot| dot.opacity(BLINK_OPACITY))
 }
 
+/// Words too long to stand beside the mark go below it.
 fn words_row() -> Div {
-    div().flex().min_w(px(0.0)).items_center().gap(px(8.0))
+    let row = div().flex().flex_wrap().min_w(px(0.0));
+    row.items_center().gap_x(px(8.0))
 }
 
 /// What happens, with the button that acts on it at the end.
