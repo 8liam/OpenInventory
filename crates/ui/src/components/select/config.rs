@@ -13,6 +13,10 @@ pub const NARROW_HEIGHT: Pixels = px(36.0);
 pub const GAP: Pixels = px(6.0);
 pub const WINDOW_MARGIN: Pixels = px(8.0);
 pub const MAX_LIST_HEIGHT: Pixels = px(280.0);
+/// The search field above the options, which comes on top of [`MAX_LIST_HEIGHT`].
+pub const SEARCH_HEIGHT: Pixels = px(36.0);
+/// The line around the list, above and below.
+pub const LIST_BORDERS: Pixels = px(2.0);
 /// The list is as wide as the trigger, and at least this wide.
 pub const MIN_LIST_WIDTH: Pixels = px(176.0);
 pub const DETAIL_SIZE: Pixels = px(11.0);

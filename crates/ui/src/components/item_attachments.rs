@@ -90,15 +90,32 @@ fn play_button(index: usize, video_url: &str, title: &str, context: &ItemContext
         .on_click(label, move |_, window, cx| act(action.clone(), window, cx))
 }
 
+/// The button of the item's own reel.
+pub fn own_play_button(item: &ItemView, context: &ItemContext) -> Option<Chip> {
+    let video = item.video_url.as_ref()?;
+    Some(play_button(0, video, &item.name, context))
+}
+
+/// The button of the reel of the charm at `index`.
+pub fn charm_play_button(index: usize, charm: &CharmView, context: &ItemContext) -> Option<Chip> {
+    let video = charm.video_url.as_ref()?;
+    // The item's own comes first.
+    Some(play_button(index + 1, video, &charm.name, context))
+}
+
 /// A button for every reel: the item's own, and those of its charms.
 pub fn play_buttons(item: &ItemView, context: &ItemContext) -> Vec<Chip> {
-    let charms = item.charms.iter();
-    let charms = charms.filter_map(|charm| Some((charm.video_url.as_ref()?, &charm.name)));
-    let own = item.video_url.iter().map(|video| (video, &item.name));
-    let reels = own.chain(charms).enumerate();
-    reels
-        .map(|(index, (video, title))| play_button(index, video, title, context))
+    let charms = item.charms.iter().enumerate();
+    let charms = charms.filter_map(|(index, charm)| charm_play_button(index, charm, context));
+    own_play_button(item, context)
+        .into_iter()
+        .chain(charms)
         .collect()
+}
+
+/// A note as HTML shows it, where the end of a line is a space.
+pub fn on_one_line(note: &str) -> String {
+    note.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 pub fn note_chip(note: &str) -> Stateful<Div> {
@@ -107,5 +124,16 @@ pub fn note_chip(note: &str) -> Stateful<Div> {
         .role(Role::Label)
         .aria_label(format!("{NOTE_PREFIX} {note}"))
         .min_w(px(0.0))
-        .child(Chip::new("words", note.to_owned()).icon(icons::NOTE))
+        .child(Chip::new("words", on_one_line(note)).icon(icons::NOTE))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_note_of_several_lines_is_shown_on_one() {
+        let note = "Bought in 2019.\n\nAsking  price is firm.\n";
+        assert_eq!(on_one_line(note), "Bought in 2019. Asking price is firm.");
+    }
 }

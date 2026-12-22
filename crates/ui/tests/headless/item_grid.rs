@@ -4,7 +4,7 @@ use crate::harness::Stage;
 use crate::harness::lists::{Lists, numbered, skin};
 use gpui::{Bounds, Pixels, TestAppContext, point, px};
 use oi_core::items::listed_item::ListedItem;
-use oi_core::items::types::ItemView;
+use oi_core::items::types::{CharmView, ItemView, TerminalView};
 use oi_core::items::view_mode::ItemViewMode;
 use oi_core::theme::ResolvedScheme;
 use std::sync::Arc;
@@ -143,4 +143,57 @@ fn the_scrollbar_reaches_the_last_card_before_the_others_were_drawn(cx: &mut Tes
     stage.click_at(point(px(WIDE.0 - 16.0 - 1.0 - 7.0), end));
     assert_eq!(order(&mut stage, 600).last(), Some(&0));
     assert_eq!(stage.selected(), "");
+}
+
+#[gpui::test]
+fn a_row_that_was_never_drawn_is_shown_whole(cx: &mut TestAppContext) {
+    // Higher than the grid's guess, so a place worked out from guesses is wrong.
+    let tall = |item: Arc<ListedItem>| {
+        Arc::new(ListedItem::new(ItemView {
+            name: format!("{} with a name that takes two lines", item.name),
+            wear_name: Some("Field-Tested".to_owned()),
+            note: Some("A note that does not fit".to_owned()),
+            charms: vec![CharmView {
+                name: "Hot Howl".to_owned(),
+                image_url: None,
+                price: None,
+                pattern: Some(7),
+                video_url: Some("https://example.com/reel.webm".to_owned()),
+                market_hash_name: None,
+            }],
+            terminal: Some(TerminalView {
+                is_active: false,
+                expires_at: None,
+                is_final_offer: false,
+            }),
+            location_name: format!("Place {}", item.id),
+            ..ItemView::clone(&item)
+        }))
+    };
+    let mut stage = open(numbered(600).into_iter().map(tall).collect(), cx);
+    // Two presses leave it unticked, with the keyboard on it.
+    stage.click("Place 599");
+    stage.click("Place 599");
+    for keys in [
+        "pagedown", "pagedown", "pagedown", "end", "pageup", "pageup", "home",
+    ] {
+        stage.press(keys);
+        stage.press("space");
+        let id = stage.selected();
+        stage.press("space");
+        let end = stage.at(&format!("Place {id}")).bottom();
+        assert!(
+            end <= stage.at("600 items").top(),
+            "{keys}: {id} ends at {end}"
+        );
+        let name = format!(
+            "{} with a name that takes two lines",
+            skin(id.parse().unwrap())
+        );
+        let start = stage.at(&name).top();
+        assert!(
+            start > stage.at("Select all").bottom(),
+            "{keys}: {id} starts at {start}"
+        );
+    }
 }

@@ -3,6 +3,7 @@
 
 mod client;
 mod event_text;
+mod links;
 mod native;
 mod picture;
 mod picture_file;
@@ -116,12 +117,15 @@ pub trait Host {
     fn year_start(&self, timestamp_ms: i64) -> i64;
     fn read_stored(&self, key: &str) -> Option<String>;
     fn write_stored(&self, key: &str, value: &str);
+    fn remove_stored(&self, key: &str);
     /// The body of a successful answer.
     fn request(&self, request: Request) -> LocalFuture<Result<String, RequestError>>;
     fn events(&self, path: &str) -> EventFeed;
     fn picture(&self, source: PictureSource)
     -> LocalFuture<Result<Arc<RenderImage>, PictureError>>;
     fn save(&self, download: Download, cx: &mut App);
+    /// Gives a link to the system. Call [`open_link`], which checks it first.
+    fn open_link(&self, link: &str, cx: &mut App);
 }
 
 struct CurrentHost(Rc<dyn Host>);
@@ -141,6 +145,15 @@ pub fn local_date(timestamp_ms: i64, cx: &App) -> String {
 /// [`local_date`] with the time of day.
 pub fn local_date_time(timestamp_ms: i64, cx: &App) -> String {
     format_date_time(timestamp_ms, host(cx).utc_offset_minutes(timestamp_ms))
+}
+
+/// Opens a link outside the app: a web page in the browser, or an item in the game.
+pub fn open_link(link: &str, cx: &mut App) {
+    if links::may_open(link) {
+        host(cx).open_link(link, cx);
+    } else {
+        tracing::warn!("a link that is neither a web page nor an item was not opened");
+    }
 }
 
 /// The moment to the second, in figures.

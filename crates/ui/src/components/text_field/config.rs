@@ -3,6 +3,8 @@ use gpui::{Pixels, SharedString, px};
 /// A field in a toolbar, and its touch-sized version in a narrow window.
 pub const TOOLBAR_HEIGHT: Pixels = px(32.0);
 pub const NARROW_HEIGHT: Pixels = px(36.0);
+/// In a narrow window, as in the React app, where iOS would zoom in on anything smaller.
+pub const NARROW_TEXT_SIZE: Pixels = px(16.0);
 pub const CLEAR_SIZE: f32 = 12.0;
 pub const CLEAR_SIDE: Pixels = px(20.0);
 pub const CLEAR: &str = "Clear";

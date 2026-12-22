@@ -53,6 +53,20 @@ impl Route {
         ALL_ACCOUNTS_ROUTES.contains(&self.path())
     }
 
+    /// The page's heading, which says more than its name in the navigation.
+    pub const fn title(self) -> &'static str {
+        match self {
+            Self::Dashboard => dashboard::TITLE,
+            Self::Items => items::TITLE,
+            Self::Storage => storage::TITLE,
+            Self::Cases => cases::TITLE,
+            Self::Terminals => terminal::PAGE_TITLE,
+            Self::TradeUp => tradeup::TITLE,
+            Self::Watchlist => watchlist::PAGE_TITLE,
+            Self::Settings => settings::TITLE,
+        }
+    }
+
     pub const fn label(self) -> &'static str {
         match self {
             Self::Dashboard => nav::DASHBOARD,

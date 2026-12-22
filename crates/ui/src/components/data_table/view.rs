@@ -1,4 +1,4 @@
-use super::config::{EMPTY, GUTTER, MIN_HEIGHT, ROWS, SELECTION_WIDTH, WIDE_SELECTION_WIDTH, keys};
+use super::config::{EMPTY, GUTTER, MIN_HEIGHT, ROWS, keys, selection_width};
 use super::fit::{fit_layout, track_widths};
 use super::order::Order;
 use super::types::{Column, Columns, Sort};
@@ -6,7 +6,6 @@ use crate::components::checkbox::Checked;
 use crate::components::long_list::{empty_list, list_footer, list_frame, whole_rows};
 use crate::components::scrollbar::{Grip, ScrollArea, scrollbar};
 use crate::components::selection::Selection;
-use crate::viewport::Viewport;
 use gpui::{
     AnyElement, App, ClickEvent, Context, Div, Entity, FocusHandle, IntoElement, KeyDownEvent,
     Pixels, Render, Role, ScrollStrategy, Subscription, UniformListScrollHandle, Window,
@@ -195,11 +194,7 @@ impl<R: 'static> DataTable<R> {
 
     fn layout(&self, width: Pixels, window: &Window) -> Layout<R> {
         let columns = &self.options.columns;
-        let selection_width = if Viewport::of(window).is_small_up() {
-            SELECTION_WIDTH
-        } else {
-            WIDE_SELECTION_WIDTH
-        };
+        let selection_width = selection_width(window);
         let leading = [selection_width];
         let leading = &leading[..usize::from(self.selection.is_some())];
         let available = f32::from(width) - GUTTER;

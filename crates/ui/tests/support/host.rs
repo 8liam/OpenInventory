@@ -26,7 +26,7 @@ pub enum Answers {
     FromServer,
     Never,
     Failure,
-    /// Only once [`TestHost::fail_held`] is called.
+    /// Only once [`TestHost::fail_held`] or [`TestHost::pass_held`] is called.
     Held,
 }
 
@@ -43,11 +43,16 @@ pub struct TestHost {
     stream: RefCell<Option<UnboundedSender<StreamEvent>>>,
     streams_opened: Cell<usize>,
     pub answers: Cell<Answers>,
+    /// How long the app waited on the spot for what it gets in the background when people use it.
+    waited: Cell<Duration>,
     held: RefCell<Vec<Sender<Answer>>>,
+    /// What the server would say in place of its own answer, by the start of the path.
+    replaced: RefCell<Vec<(&'static str, String)>>,
     /// The paths of what was only asked for, in order.
     asked: RefCell<Vec<String>>,
     pub posted: RefCell<Vec<Request>>,
     pub saved: RefCell<Vec<Download>>,
+    pub opened: RefCell<Vec<String>>,
     pub script: Script,
 }
 
@@ -58,10 +63,13 @@ impl TestHost {
             stream: RefCell::default(),
             streams_opened: Cell::default(),
             answers: Cell::new(Answers::FromServer),
+            waited: Cell::default(),
             held: RefCell::default(),
+            replaced: RefCell::default(),
             asked: RefCell::default(),
             posted: RefCell::default(),
             saved: RefCell::default(),
+            opened: RefCell::default(),
             script: Script::default(),
         }
     }
@@ -71,6 +79,27 @@ impl TestHost {
         for held in self.held.take() {
             let _ = held.send(failure());
         }
+    }
+
+    /// Answers what was held as the server does when it did what it was asked.
+    pub fn pass_held(&self) {
+        for held in self.held.take() {
+            let _ = held.send(Ok("{}".to_owned()));
+        }
+    }
+
+    /// Answers `body` to every request for data under `path` from now on.
+    pub fn replace(&self, path: &'static str, body: String) {
+        let mut replaced = self.replaced.borrow_mut();
+        replaced.retain(|(known, _)| *known != path);
+        replaced.push((path, body));
+    }
+
+    fn replacement(&self, request: &Request) -> Option<String> {
+        let replaced = self.replaced.borrow();
+        let mut replaced = replaced.iter().filter(|_| request.body.is_none());
+        let found = replaced.find(|(path, _)| request.path.starts_with(path));
+        found.map(|(_, body)| body.clone())
     }
 
     /// The paths of the requests for data that started with `path`, in order.
@@ -111,6 +140,17 @@ impl TestHost {
             body: None,
         };
         serde_json::from_str(&block_on(self.server.request(request)).unwrap()).unwrap()
+    }
+
+    fn wait_for<T>(&self, work: impl FnOnce() -> T) -> T {
+        let start = Instant::now();
+        let outcome = work();
+        self.waited.set(self.waited.get() + start.elapsed());
+        outcome
+    }
+
+    pub fn waited(&self) -> Duration {
+        self.waited.get()
     }
 
     /// Has the server carry out a request the app knows nothing of.
@@ -187,6 +227,10 @@ impl Host for TestHost {
         self.server.write_stored(key, value);
     }
 
+    fn remove_stored(&self, key: &str) {
+        self.server.remove_stored(key);
+    }
+
     fn request(&self, request: Request) -> LocalFuture<Result<String, RequestError>> {
         if request.body.is_some() {
             self.posted.borrow_mut().push(request.clone());
@@ -208,7 +252,10 @@ impl Host for TestHost {
                 Box::pin(async move { answer.await.unwrap_or_else(|_| failure()) })
             }
             Answers::FromServer => {
-                let answer = block_on(self.server.request(request));
+                if let Some(body) = self.replacement(&request) {
+                    return Box::pin(std::future::ready(Ok(body)));
+                }
+                let answer = self.wait_for(|| block_on(self.server.request(request)));
                 Box::pin(std::future::ready(answer))
             }
         }
@@ -225,11 +272,15 @@ impl Host for TestHost {
         &self,
         source: PictureSource,
     ) -> LocalFuture<Result<Arc<RenderImage>, PictureError>> {
-        let picture = source.render(&placeholder(&source.url).into());
+        let picture = self.wait_for(|| source.render(&placeholder(&source.url).into()));
         Box::pin(std::future::ready(Ok(picture)))
     }
 
     fn save(&self, download: Download, _: &mut App) {
         self.saved.borrow_mut().push(download);
+    }
+
+    fn open_link(&self, link: &str, _: &mut App) {
+        self.opened.borrow_mut().push(link.to_owned());
     }
 }

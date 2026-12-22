@@ -11,6 +11,7 @@ use gpui::{
 use oi_core::items::item_sort_config::ItemSortId;
 use oi_core::items::listed_inventory::keep_unchanged;
 use oi_core::items::listed_item::ListedItem;
+use oi_core::items::types::INVENTORY_LOCATION_ID;
 use oi_core::items::view_mode::ItemViewMode;
 use oi_core::settings::config::FloatThresholdId;
 use std::collections::HashMap;
@@ -30,6 +31,12 @@ pub struct ItemsLook {
     pub account_texts: Rc<HashMap<String, SharedString>>,
 }
 
+/// A sealed Terminal the user is asked about. It lasts as long as the list has it, and the question
+/// goes with it.
+pub struct SealedTerminal {
+    row_key: String,
+}
+
 /// Items as a table or as cards. The page gives it the items, the filter and the view; it sorts,
 /// scrolls and keeps the selection, and says with an [`ItemAction`] what was pressed in an item.
 /// What it calls selected is only what the filter shows.
@@ -43,6 +50,7 @@ pub struct ItemCollection {
     selection: Entity<Selection>,
     table: Entity<DataTable<ListedItem>>,
     grid: Entity<ItemGrid>,
+    asked: Option<Entity<SealedTerminal>>,
     _watch: Subscription,
 }
 
@@ -82,6 +90,7 @@ impl ItemCollection {
             selection,
             table,
             grid,
+            asked: None,
         }
     }
 
@@ -95,6 +104,27 @@ impl ItemCollection {
         &self.selected
     }
 
+    /// Remembers that the user is asked about `item`.
+    pub fn ask_about(
+        &mut self,
+        item: &ListedItem,
+        cx: &mut Context<Self>,
+    ) -> Entity<SealedTerminal> {
+        let row_key = item.row_key().to_owned();
+        let asked = cx.new(|_| SealedTerminal { row_key });
+        self.asked = Some(asked.clone());
+        asked
+    }
+
+    fn is_sealed(&self, terminal: &SealedTerminal) -> bool {
+        let mut items = self.items.iter();
+        items.any(|item| {
+            item.row_key() == terminal.row_key
+                && item.location_id == INVENTORY_LOCATION_ID
+                && item.terminal.is_some_and(|terminal| !terminal.is_active)
+        })
+    }
+
     pub fn clear_selection(&mut self, cx: &mut Context<Self>) {
         self.selection.update(cx, Selection::clear);
     }
@@ -103,6 +133,8 @@ impl ItemCollection {
     /// and an item that says the same as before keeps what was worked out about it.
     pub fn set_items(&mut self, items: &[Arc<ListedItem>], cx: &mut Context<Self>) {
         self.items = keep_unchanged(items, &self.items);
+        let asked = self.asked.take();
+        self.asked = asked.filter(|asked| self.is_sealed(asked.read(cx)));
         self.apply(cx);
     }
 
