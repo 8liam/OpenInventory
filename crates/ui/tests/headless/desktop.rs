@@ -7,9 +7,11 @@ use oi_core::accounts::config::SELECTED_ACCOUNT_STORAGE_KEY;
 use oi_server::config::{ServerSettings, env};
 use oi_server::fixture::{CLOCK_MS, upstreams, write_data_dir};
 use oi_ui::app::{Launch, Outside, WorldError, is_quitting, react, set_up, start};
+use oi_ui::platform::RunningServer;
 use rusty_leveldb::{DB, Options};
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::mpsc::channel;
 use std::time::{Duration, Instant};
 use tempfile::TempDir;
 
@@ -212,6 +214,28 @@ fn a_server_that_is_gone_for_good_is_said(cx: &mut TestAppContext) {
     let focus = focus(&mut notice);
     notice.strike("enter");
     assert!(quitting(cx), "Enter did nothing, with {focus} before");
+}
+
+/// Four times in a row is once more than it is started again.
+#[test]
+fn a_server_that_keeps_dying_is_given_up() {
+    let folder = Folder::new();
+    let Launch {
+        settings,
+        upstreams,
+        ..
+    } = folder.launch();
+    let (sender, given_up) = channel();
+    let server = RunningServer::start(settings, upstreams, move || sender.send(()).unwrap());
+    let server = server.unwrap();
+    let started = Instant::now();
+    while given_up.recv_timeout(Duration::from_millis(100)).is_err() {
+        assert!(started.elapsed() < PATIENCE, "still started again");
+        server.crash();
+    }
+    // Three pauses of half a second.
+    let took = started.elapsed();
+    assert!(took > Duration::from_millis(1500), "after {took:?}");
 }
 
 #[gpui::test]
