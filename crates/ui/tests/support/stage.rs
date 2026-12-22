@@ -42,7 +42,7 @@ impl<V: Render> Stage<V> {
         });
         let window = cx.open_window(size(px(width), px(height)), |window, cx| Root {
             view: cx.new(|cx| build(window, cx)),
-            dialogs: cx.new(DialogLayer::new),
+            dialogs: cx.new(|cx| DialogLayer::new(window, cx)),
         });
         let view = window.update(cx, |root, _, _| root.view.clone()).unwrap();
         let mut stage = Self {

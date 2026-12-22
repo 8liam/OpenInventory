@@ -59,7 +59,7 @@ impl Shell {
             app,
             switcher,
             page: None,
-            dialogs: cx.new(DialogLayer::new),
+            dialogs: cx.new(|cx| DialogLayer::new(window, cx)),
             _watches: watches,
         }
     }

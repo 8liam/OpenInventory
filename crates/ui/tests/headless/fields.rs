@@ -156,6 +156,10 @@ fn a_disabled_field_shows_its_text_and_cannot_be_reached(cx: &mut TestAppContext
     stage.press("end");
     stage.type_text("x");
     assert_eq!(text(&mut stage, SEARCH), "karambitx");
+    // It loses the focus with its editor. Tab then starts at the top, where the tooltip is.
+    disable(&mut stage, true);
+    stage.press("tab");
+    stage.shows(&["Crown (Foil)"]);
 }
 
 #[gpui::test]

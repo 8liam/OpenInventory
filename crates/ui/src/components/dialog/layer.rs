@@ -3,7 +3,7 @@ use crate::components::text::named;
 use crate::theme::colors;
 use gpui::{
     AnyView, App, Context, FocusHandle, Global, IntoElement, Pixels, Render, Role, SharedString,
-    Stateful, WeakEntity, Window, div, prelude::*,
+    Stateful, Subscription, WeakEntity, Window, div, prelude::*,
 };
 
 /// How a dialog behaves. `DialogOptions { backdrop_closes: true, ..DialogOptions::new(name, width) }`
@@ -41,9 +41,12 @@ struct OpenDialog {
 
 /// The dialogs over the page. `window_root` draws it last, over the whole window, and sends Tab and
 /// Escape here first.
-#[derive(Default)]
 pub struct DialogLayer {
     open: Vec<OpenDialog>,
+    /// The focus of the window itself, for when nothing in it has the focus. GPUI sends keys only to
+    /// what is around the focus, so without it Tab would do nothing then.
+    base: FocusHandle,
+    _watch: Subscription,
 }
 
 /// Where `open_dialog` finds the layer of the app's one window.
@@ -59,9 +62,25 @@ pub enum Direction {
 
 impl DialogLayer {
     /// Makes this the layer that `open_dialog` uses.
-    pub fn new(cx: &mut Context<Self>) -> Self {
+    pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         cx.set_global(Layer(cx.weak_entity()));
-        Self::default()
+        let base = cx.focus_handle();
+        if window.focused(cx).is_none() {
+            window.focus(&base, cx);
+        }
+        Self {
+            open: Vec::new(),
+            base,
+            // What had the focus is no longer drawn.
+            _watch: cx.on_focus_lost(window, |this, window, cx| {
+                let top = this.open.last().map_or(&this.base, |top| &top.focus);
+                window.focus(top, cx);
+            }),
+        }
+    }
+
+    pub fn base_focus(&self) -> &FocusHandle {
+        &self.base
     }
 
     fn close(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -71,7 +90,7 @@ impl DialogLayer {
         match closed.before.filter(|before| before.is_rendered(window)) {
             Some(before) => window.focus(&before, cx),
             // It is gone, and so is what the user was at. Tab starts again at the top.
-            None => window.blur(cx),
+            None => window.focus(&self.base, cx),
         }
         cx.notify();
     }

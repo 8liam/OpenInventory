@@ -17,6 +17,7 @@ pub fn window_root(
     };
     div()
         .id("openinventory")
+        .track_focus(dialogs.read(cx).base_focus())
         .relative()
         .size_full()
         .bg(colors.background)
