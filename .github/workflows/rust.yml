@@ -3,7 +3,17 @@ name: Rust
 on:
   pull_request:
     branches: [main, develop, feature/rust-rewrite]
-    paths: ["crates/**", "data/**", "fixtures/**", "Cargo.*", "rust-toolchain.toml", "clippy.toml", "rustfmt.toml", ".github/workflows/rust.yml"]
+    paths:
+      [
+        "crates/**",
+        "data/**",
+        "fixtures/**",
+        "Cargo.*",
+        "rust-toolchain.toml",
+        "clippy.toml",
+        "rustfmt.toml",
+        ".github/workflows/rust.yml",
+      ]
   push:
     branches: [feature/rust-rewrite]
 
@@ -24,5 +34,62 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --exclude oi-web --all-targets --locked -- -D warnings
-      - run: cargo clippy -p oi-web --target wasm32-unknown-unknown --locked -- -D warnings
+      - run: cargo clippy -p oi-web --all-targets --target wasm32-unknown-unknown --locked -- -D warnings
       - run: cargo test --workspace --exclude oi-web --locked
+
+  # The web app: its tests in a real Chrome, then the release build and how big it is.
+  web-test:
+    runs-on: ubuntu-latest
+    env:
+      # The version of the wasm-bindgen crate in Cargo.lock; the two have to match exactly.
+      WASM_BINDGEN_VERSION: 0.2.130
+      WASM_BINDGEN_SHA256: 9687f3bb551b9f66f37ed32a40d7913a00f7962db653054e56857bc306c3227f
+      TRUNK_VERSION: 0.22.3
+      TRUNK_SHA256: 755255661b7742c87dcf7f966d71c5b0b36cc45ab937305f3a5d297c46f5e797
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - name: Install wasm-bindgen and Trunk
+        run: |
+          fetch() {
+            curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/$2" "$1/$2"
+            echo "$3  $RUNNER_TEMP/$2" | sha256sum --check
+            tar --extract --gzip --file "$RUNNER_TEMP/$2" --directory "$HOME/.cargo/bin" "${@:4}"
+          }
+          fetch "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/$WASM_BINDGEN_VERSION" \
+            "wasm-bindgen-$WASM_BINDGEN_VERSION-x86_64-unknown-linux-musl.tar.gz" \
+            "$WASM_BINDGEN_SHA256" --strip-components=1
+          fetch "https://github.com/trunk-rs/trunk/releases/download/v$TRUNK_VERSION" \
+            trunk-x86_64-unknown-linux-gnu.tar.gz "$TRUNK_SHA256"
+      - run: cargo test -p oi-web --lib --locked
+      - name: Test in Chrome
+        # From the crate's folder, where the test runner looks for webdriver.json.
+        working-directory: crates/web
+        env:
+          CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER: wasm-bindgen-test-runner
+          # Seconds for the whole run; some tests wait out real retry delays.
+          WASM_BINDGEN_TEST_TIMEOUT: 300
+        run: |
+          export CHROMEDRIVER="$CHROMEWEBDRIVER/chromedriver"
+          cargo test -p oi-web --test browser --target wasm32-unknown-unknown --locked
+      - name: Build for release
+        working-directory: crates/web
+        run: |
+          trunk build --release --locked
+          {
+            echo "| File | Bytes | Gzipped |"
+            echo "| --- | ---: | ---: |"
+            for file in dist/assets/*; do
+              echo "| $(basename "$file") | $(stat --format=%s "$file") | $(gzip --best --stdout "$file" | wc --bytes) |"
+            done
+          } | tee --append "$GITHUB_STEP_SUMMARY"
+      - name: Start the built app
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory crates/web/dist &
+          sleep 2
+          google-chrome --headless --no-sandbox --virtual-time-budget=10000 --dump-dom \
+            http://127.0.0.1:4173/ > page.html
+          # The theme is on the root element, and the app has drawn its shell.
+          grep --quiet 'data-palette="default"' page.html
+          grep --quiet 'app-region:drag' page.html

@@ -1,0 +1,57 @@
+//! Borders, dividers, outlines and radii.
+
+use super::{COLOR, LINE_WIDTH, NUMBER, Rule, rule, same};
+
+pub(super) const RULES: &[Rule] = &[
+    rule("border-w", "border", ".", LINE_WIDTH),
+    rule("border-w-x", "border-x", ".", LINE_WIDTH),
+    rule("border-w-y", "border-y", ".", LINE_WIDTH),
+    rule("border-w-s", "border-s", ".", LINE_WIDTH),
+    rule("border-w-e", "border-e", ".", LINE_WIDTH),
+    rule("border-w-bs", "border-bs", ".", LINE_WIDTH),
+    rule("border-w-be", "border-be", ".", LINE_WIDTH),
+    rule("border-w-t", "border-t", ".", LINE_WIDTH),
+    rule("border-w-r", "border-r", ".", LINE_WIDTH),
+    rule("border-w-b", "border-b", ".", LINE_WIDTH),
+    rule("border-w-l", "border-l", ".", LINE_WIDTH),
+    same("divide-x divide-y", ".", LINE_WIDTH),
+    rule("divide-x-reverse", "", "divide-x-reverse", &[]),
+    rule("divide-y-reverse", "", "divide-y-reverse", &[]),
+    rule(
+        "border-style",
+        "border",
+        "solid dashed dotted double hidden none",
+        &[],
+    ),
+    rule(
+        "divide-style",
+        "divide",
+        "solid dashed dotted double hidden none",
+        &[],
+    ),
+    rule("border-color", "border", "", COLOR),
+    rule("border-color-x", "border-x", "", COLOR),
+    rule("border-color-y", "border-y", "", COLOR),
+    rule("border-color-s", "border-s", "", COLOR),
+    rule("border-color-e", "border-e", "", COLOR),
+    rule("border-color-bs", "border-bs", "", COLOR),
+    rule("border-color-be", "border-be", "", COLOR),
+    rule("border-color-t", "border-t", "", COLOR),
+    rule("border-color-r", "border-r", "", COLOR),
+    rule("border-color-b", "border-b", "", COLOR),
+    rule("border-color-l", "border-l", "", COLOR),
+    rule("divide-color", "divide", "", COLOR),
+    rule(
+        "outline-style",
+        "outline",
+        "solid dashed dotted double none hidden",
+        &[],
+    ),
+    same(
+        "outline-offset opacity brightness contrast hue-rotate saturate backdrop-brightness backdrop-contrast backdrop-hue-rotate backdrop-opacity backdrop-saturate delay skew skew-x skew-y",
+        "",
+        NUMBER,
+    ),
+    rule("outline-w", "outline", ".", LINE_WIDTH),
+    rule("outline-color", "outline", "", COLOR),
+];

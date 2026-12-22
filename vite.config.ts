@@ -18,8 +18,10 @@ export default defineConfig({
     ignorePatterns: [
       "data/index.generated.ts",
       "data/schema/**",
-      "fixtures/**",
       "src/routeTree.gen.ts",
+      "fixtures/**",
+      "crates/**",
+      "docs/rust/**",
     ],
   },
   lint: {
