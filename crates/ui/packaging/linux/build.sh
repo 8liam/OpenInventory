@@ -30,13 +30,8 @@ cp target/linux/release/openinventory-app "$OUT/"
 
 # Not every desktop has the last two, and the three of them belong to one version. The other libraries
 # are part of every desktop, or have to be those of its graphics driver.
-mkdir -p "$OUT/libraries" "$OUT/licenses"
+mkdir -p "$OUT/libraries"
 for name in libxkbcommon.so.0 libxkbcommon-x11.so.0 libxcb-xkb.so.1; do
   cp --dereference "/usr/lib64/$name" "$OUT/libraries/"
-  package=$(rpm --query --file --queryformat '%{NAME}' "/usr/lib64/$name")
-  licence=$(rpm --query --licensefiles "$package" | head -n 1)
-  # A part of a package can leave the licence to the main one.
-  licence=${licence:-$(rpm --query --licensefiles "${package%-x11}" | head -n 1)}
-  cp "$licence" "$OUT/licenses/$package.txt"
 done
 CONTAINER

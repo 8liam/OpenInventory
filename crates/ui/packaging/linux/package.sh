@@ -23,7 +23,7 @@ cp "$here/openinventory.desktop" "$app/"
 cp "$here/../icons/icon.png" "$app/openinventory.png"
 ln -s openinventory.png "$app/.DirIcon"
 "$here/../notices.sh" "$crates" "$app/usr/share/doc/openinventory"
-cp "$here/appimage-runtime.txt" "$built"/licenses/* "$app/usr/share/doc/openinventory/licenses/"
+cp "$here/"{appimage-runtime,libxkbcommon,libxcb}.txt "$app/usr/share/doc/openinventory/licenses/"
 
 curl --fail --silent --show-error --location --output "$work/runtime" "$runtime_url"
 echo "$runtime_sha256  $work/runtime" | sha256sum --check
