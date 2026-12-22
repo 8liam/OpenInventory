@@ -124,11 +124,12 @@ impl Shared {
                 return Ok(None);
             };
             // Another request may have read the same row meanwhile. What is derived from a book
-            // is remembered per book, so both must get the same one.
-            if let Some(book) = shared.remembered(&id).filter(|book| shared.is_fresh(book)) {
-                return Ok(Some(book));
+            // is remembered per book, so both must get the same one: look and store in one go.
+            let mut memory = lock(&shared.memory);
+            if let Some(book) = memory.get(&id).filter(|book| shared.is_fresh(book)) {
+                return Ok(Some(Arc::clone(book)));
             }
-            shared.remember(id, &book);
+            memory.insert(id, Arc::clone(&book));
             Ok(Some(book))
         })
         .await?
