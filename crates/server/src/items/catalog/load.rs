@@ -116,8 +116,7 @@ impl File {
             return Ok(None);
         }
         let json = self.db.cached(&self.rows_key(), item_data::CACHE_TTL)?;
-        drop(json);
-        Ok(None)
+        Ok(self.parse_cached(json))
     }
 
     fn read_stale<T: DeserializeOwned>(&self) -> Result<Option<Cached<T>>, DbError> {

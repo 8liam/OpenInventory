@@ -21,7 +21,7 @@ use crate::sync::lock;
 impl App {
     fn is_value_due(&self, key: SnapshotKey<'_>) -> Result<bool, DbError> {
         let last = self.db.last_snapshot_at(key)?;
-        Ok(last.is_none_or(|last| self.clock.now_ms() - last < millis(SNAPSHOT_INTERVAL)))
+        Ok(last.is_none_or(|last| self.clock.now_ms() - last >= millis(SNAPSHOT_INTERVAL)))
     }
 
     /// Stores the account's value, at most once per interval. Blocks.

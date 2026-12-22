@@ -21,7 +21,7 @@ const PRIMARY_CODE_MASK: i32 = 0xff;
 /// Opens that must fail as corrupt before the file is set aside, so a one-off misread can't move
 /// a healthy database.
 const CORRUPTION_CHECKS: usize = 2;
-const QUARANTINE_SUFFIX: &str = ".broken-";
+const QUARANTINE_SUFFIX: &str = ".corrupt-";
 /// An ISO time without the characters Windows forbids in file names.
 const QUARANTINE_STAMP: &str = "%Y-%m-%dT%H-%M-%S-%3fZ";
 /// Enough for every query of [`Database`](super::Database) to stay compiled.

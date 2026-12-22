@@ -28,7 +28,9 @@ impl CasesPage {
         let is_running = self
             .response(cx)
             .is_some_and(|response| is_running(&response));
-        let _ = is_running;
+        if is_running || self.sync.is_pending() {
+            return;
+        }
         let Some(Scope::One(account_id)) = self.app.read(cx).scope() else {
             return;
         };

@@ -158,7 +158,7 @@ impl DashboardPage {
     fn refresh_button(&self, cx: &App) -> AnyElement {
         let app = self.app.read(cx);
         let busy = self.refresh.read(cx).is_busy();
-        let disabled = busy || !app.has_ready_account();
+        let disabled = busy || app.is_loading_units() || !app.has_ready_account();
         let arrow = icon(icons::REFRESH, REFRESH_ICON_SIZE, colors(cx).foreground);
         let refresh = self.refresh.clone();
         small_button("refresh", app.refresh_label(), disabled, cx)
