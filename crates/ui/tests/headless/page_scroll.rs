@@ -220,12 +220,17 @@ fn end_brings_the_footer(view: ItemViewMode, cx: &mut TestAppContext) {
     let down = screen.at(&list.footer).top() - hidden;
     let description = screen.at(items::DESCRIPTION).center();
     wheel(&mut screen, description, down.into());
-    let first = match view {
-        ItemViewMode::List => screen.at(&list.first).center(),
-        // Inside the first card.
-        ItemViewMode::Grid => screen.at("Select all").center() + point(px(0.0), px(100.0)),
+    // By its place: other rows may say the same words.
+    let (header, below) = match view {
+        ItemViewMode::List => ("Select all rows", px(70.0)),
+        ItemViewMode::Grid => ("Select all", px(100.0)),
     };
-    assert!(first.y < page_end(&mut screen), "the list is out of view");
+    let first = point(px(200.0), screen.at(header).center().y + below);
+    let (end, footer) = (page_end(&mut screen), screen.at(&list.footer));
+    assert!(
+        first.y < end && footer.top() > end,
+        "{first:?} is not above {end:?}, or the footer is, at {footer:?}, after {down:?}"
+    );
     // The press ticks it too, and the bar for a move pushes the list down. Space unticks it.
     screen.click_at(first);
     screen.press("space");
