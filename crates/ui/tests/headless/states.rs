@@ -152,3 +152,12 @@ fn a_page_that_is_not_ported_says_so_and_the_dashboard_comes_back(cx: &mut TestA
     screen.click("Dashboard");
     screen.shows(&[TOTAL]);
 }
+
+#[gpui::test]
+fn the_keyboard_works_before_anything_was_clicked(cx: &mut TestAppContext) {
+    let mut screen = Screen::open(&Start::default(), cx);
+    // The first stop is the Dashboard, the second the Items.
+    screen.press("tab tab");
+    screen.strike("enter");
+    screen.shows(&["Items is not part of this preview yet. The Dashboard is."]);
+}

@@ -276,6 +276,9 @@ Do not build a field from `on_key_down`. That breaks for everyone who writes wit
   be pressed.
 - GPUI does not move the focus by itself. `window_root` acts on Tab and Shift+Tab, and keeps them inside an
   open dialog.
+- GPUI sends keys only to the elements around the focus. `window_root` therefore has a focus of its own,
+  which it takes when the window opens, on a click beside everything and when the focused element is gone.
+  Tab starts at the top from there.
 - `focus_ring` shows only for the keyboard, like `:focus-visible`. Any other clickable `div` has to call
   it itself.
 - Enter and Space press a focused element that has `on_click`, when the key is let go and only if the
