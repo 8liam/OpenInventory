@@ -11,6 +11,7 @@ import { FIGURE_CASES } from "./figures.cases";
 import { PRIMITIVE_CASES } from "./primitives.cases";
 import { SELECT_CASES } from "./select.cases";
 import { TABLE_CASES } from "./data-table.cases";
+import { TRADE_UP_CASES } from "./tradeup.cases";
 
 const OUT = "fixtures/golden/dom";
 const GROUPS: Readonly<Record<string, GoldenCases>> = {
@@ -18,6 +19,7 @@ const GROUPS: Readonly<Record<string, GoldenCases>> = {
   figures: FIGURE_CASES,
   select: SELECT_CASES,
   "data-table": TABLE_CASES,
+  tradeup: TRADE_UP_CASES,
 };
 
 mkdirSync(OUT, { recursive: true });

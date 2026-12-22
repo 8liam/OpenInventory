@@ -10,6 +10,7 @@ mod primitives;
 mod router;
 mod stores;
 mod support;
+mod tradeup;
 mod virtual_list;
 
 wasm_bindgen_test::wasm_bindgen_test_configure!(run_in_browser);

@@ -46,6 +46,11 @@ impl<T: Clone + Send + Sync + 'static> RadioGroup<T> {
             .with_value(|buttons| buttons.get(index).copied().unwrap_or_default())
     }
 
+    /// The index of the chosen option, or of the first when none is.
+    pub fn selected(self) -> Memo<usize> {
+        self.selected
+    }
+
     pub fn tab_index(self, index: usize) -> &'static str {
         if self.selected.get() == index {
             "0"
