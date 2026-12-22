@@ -4,6 +4,7 @@
 //! The file, its schema and every value in it are the ones the TypeScript server used, so a user
 //! can go from one to the other and back.
 
+mod account_store;
 mod history;
 mod open;
 mod schema;
@@ -19,12 +20,13 @@ use std::time::Duration;
 use std::{fs, io};
 
 use oi_steam::GcItem;
+use oi_steam::accounts::StoredUnit;
 use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::clock::{Clock, millis};
 use crate::sync::lock;
 
-pub use types::{SnapshotKey, StoredUnit, ValueSnapshot, WatchlistRow};
+pub use types::{SnapshotKey, ValueSnapshot, WatchlistRow};
 
 const DB_FILE: &str = "openinventory.db";
 
