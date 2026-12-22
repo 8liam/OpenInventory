@@ -3,7 +3,7 @@ use super::skeleton::Skeleton;
 use crate::assets::icons;
 use crate::platform::{Picture, PictureSource};
 use crate::theme::{Theme, colors};
-use gpui::{AnyElement, App, Pixels, SharedString, Window, div, img, prelude::*, px};
+use gpui::{AnyElement, App, Pixels, SharedString, Size, Window, div, img, prelude::*, px, size};
 
 /// The pattern behind the picture is never drawn smaller than this.
 const PATTERN_SIDE: f32 = 72.0;
@@ -15,47 +15,86 @@ const RARITY_HEIGHT: Pixels = px(2.0);
 const FALLBACK_SHARE: f32 = 0.4;
 const PLACEHOLDER_OPACITY: f32 = 0.6;
 
-/// An item's picture on its tinted square, with the rarity as a 2px key along the bottom edge.
+const CARD_HEIGHT: f32 = 96.0;
+/// The box of a card's picture. It is the same for every width of card, so a window that is being
+/// resized does not ask for the pictures again and again.
+const CARD_ART: (f32, f32) = (128.0, 90.0);
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum ThumbSize {
+    Square(f32),
+    /// As wide as the card it is in, and always as high.
+    Card {
+        width: f32,
+    },
+}
+
+impl ThumbSize {
+    fn outer(self) -> (f32, f32) {
+        match self {
+            Self::Square(side) => (side, side),
+            Self::Card { width } => (width, CARD_HEIGHT),
+        }
+    }
+
+    fn art(self) -> Size<Pixels> {
+        let (width, height) = match self {
+            Self::Square(side) => {
+                let side = side - 2.0 * (BORDER + PADDING);
+                (side, side)
+            }
+            Self::Card { .. } => CARD_ART,
+        };
+        size(px(width), px(height))
+    }
+}
+
+/// An item's picture on its tinted box, with the rarity as a 2px key along the bottom edge.
 #[derive(IntoElement)]
 pub struct ItemThumb {
     pub url: Option<SharedString>,
     pub rarity: Option<SharedString>,
-    pub side: f32,
+    pub size: ThumbSize,
 }
 
 #[expect(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
-    reason = "a thumbnail's side in device pixels"
+    reason = "a thumbnail's length in device pixels"
 )]
-fn device_pixels(side: f32, scale: f32) -> u32 {
-    (side * scale).round().max(1.0) as u32
+pub fn device_pixels(length: Pixels, scale: f32) -> u32 {
+    (f32::from(length) * scale).round().max(1.0) as u32
 }
 
-/// The picture at `url`, `side` wide. While it loads, and when there is none, something else fills
-/// a square of `room`.
+/// The picture at `url`, fitted into `art`. While it loads, and when there is none, something else
+/// fills `room`.
 pub fn picture(
     url: SharedString,
-    side: f32,
-    room: f32,
+    art: Size<Pixels>,
+    room: Size<Pixels>,
     window: &mut Window,
     cx: &mut App,
 ) -> AnyElement {
     let source = PictureSource {
         url,
-        side: device_pixels(side, window.scale_factor()),
+        width: device_pixels(art.width, window.scale_factor()),
+        height: device_pixels(art.height, window.scale_factor()),
         is_dark: cx.global::<Theme>().is_dark(),
     };
     match window.use_asset::<Picture>(&source, cx) {
-        Some(Ok(picture)) => img(picture).size(px(side)).into_any_element(),
+        Some(Ok(picture)) => img(picture)
+            .flex_none()
+            .w(art.width)
+            .h(art.height)
+            .into_any_element(),
         Some(Err(_)) => icon(
             icons::IMAGE_OFF,
-            room * FALLBACK_SHARE,
+            f32::from(room.width.min(room.height)) * FALLBACK_SHARE,
             colors(cx).muted_foreground,
         )
         .into_any_element(),
         None => Skeleton::of(window, cx)
-            .block(px(room), px(room))
+            .block(room.width, room.height)
             .opacity(PLACEHOLDER_OPACITY)
             .into_any_element(),
     }
@@ -66,18 +105,21 @@ impl RenderOnce for ItemThumb {
         let theme = cx.global::<Theme>();
         let border = theme.colors.border;
         let tint = theme.thumb_colors(self.rarity.as_deref());
-        let inner = self.side - 2.0 * BORDER;
-        let pattern = inner.max(PATTERN_SIDE);
-        let picture_side = inner - 2.0 * PADDING;
+        let (width, height) = self.size.outer();
+        let (inner_width, inner_height) = (width - 2.0 * BORDER, height - 2.0 * BORDER);
+        let pattern = inner_width.max(inner_height).max(PATTERN_SIDE);
         let url = self.url.filter(|url| !url.is_empty());
-        let picture = url.map(|url| picture(url, picture_side, inner, window, cx));
+        let art = self.size.art();
+        let room = size(px(inner_width), px(inner_height));
+        let picture = url.map(|url| picture(url, art, room, window, cx));
         div()
             .relative()
             .flex()
             .flex_none()
             .items_center()
             .justify_center()
-            .size(px(self.side))
+            .w(px(width))
+            .h(px(height))
             .overflow_hidden()
             .rounded_sm()
             .border(px(BORDER))
@@ -90,8 +132,8 @@ impl RenderOnce for ItemThumb {
                     tint.lines.opacity(PATTERN_OPACITY),
                 )
                 .absolute()
-                .top(px((inner - pattern) / 2.0))
-                .left(px((inner - pattern) / 2.0)),
+                .top(px((inner_height - pattern) / 2.0))
+                .left(px((inner_width - pattern) / 2.0)),
             )
             .when_some(tint.rarity, |thumb, rarity| {
                 let key = div().absolute().bottom_0().left_0().right_0();

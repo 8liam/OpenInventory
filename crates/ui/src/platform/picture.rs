@@ -23,16 +23,18 @@ impl PictureError {
     }
 }
 
-/// A picture as it is drawn: its address, its side in device pixels, and the theme's tone.
+/// A picture as it is drawn: its address, the box it goes in, in device pixels, and the theme's
+/// tone.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct PictureSource {
     pub url: SharedString,
-    pub side: u32,
+    pub width: u32,
+    pub height: u32,
     pub is_dark: bool,
 }
 
 impl PictureSource {
-    /// The largest size with the picture's proportions that fits the square, and its offset.
+    /// The largest size with the picture's proportions that fits the box, and its offset.
     #[expect(
         clippy::cast_precision_loss,
         clippy::cast_possible_truncation,
@@ -40,30 +42,31 @@ impl PictureSource {
         reason = "sizes of thumbnails"
     )]
     fn fit(&self, width: u32, height: u32) -> Placement {
-        let side = self.side as f32;
-        let scale = side / width.max(height).max(1) as f32;
-        let scaled = |length: u32| ((length as f32 * scale).round() as u32).clamp(1, self.side);
-        let (width, height) = (scaled(width), scaled(height));
+        let share = |room: u32, length: u32| room as f32 / length.max(1) as f32;
+        let scale = share(self.width, width).min(share(self.height, height));
+        let scaled =
+            |length: u32, room: u32| ((length as f32 * scale).round() as u32).clamp(1, room.max(1));
+        let (width, height) = (scaled(width, self.width), scaled(height, self.height));
         Placement {
-            x: (self.side - width) / 2,
-            y: (self.side - height) / 2,
+            x: self.width.saturating_sub(width) / 2,
+            y: self.height.saturating_sub(height) / 2,
             width,
             height,
         }
     }
 
-    /// `picture` in the middle of its square, in the theme's tone, as GPUI wants it.
+    /// `picture` in the middle of its box, in the theme's tone, as GPUI wants it.
     pub fn render(&self, picture: &DynamicImage) -> Arc<RenderImage> {
         let place = self.fit(picture.width(), picture.height());
         let small = picture.resize_exact(place.width, place.height, FilterType::Triangle);
-        let mut square = RgbaImage::new(self.side, self.side);
+        let mut canvas = RgbaImage::new(self.width, self.height);
         overlay(
-            &mut square,
+            &mut canvas,
             &small.to_rgba8(),
             place.x.into(),
             place.y.into(),
         );
-        for pixel in square.as_chunks_mut::<4>().0 {
+        for pixel in canvas.as_chunks_mut::<4>().0 {
             if self.is_dark {
                 for channel in &mut pixel[..3] {
                     *channel = dark_tone(*channel);
@@ -72,11 +75,11 @@ impl PictureSource {
             // GPUI wants blue first.
             pixel.swap(0, 2);
         }
-        Arc::new(RenderImage::new(vec![Frame::new(square)]))
+        Arc::new(RenderImage::new(vec![Frame::new(canvas)]))
     }
 }
 
-/// Where a picture goes in its square, in device pixels.
+/// Where a picture goes in its box, in device pixels.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Placement {
     x: u32,
@@ -129,7 +132,8 @@ mod tests {
     fn source(side: u32, is_dark: bool) -> PictureSource {
         PictureSource {
             url: "https://cdn.steamstatic.com/a.png".into(),
-            side,
+            width: side,
+            height: side,
             is_dark,
         }
     }
@@ -140,6 +144,13 @@ mod tests {
         assert_eq!((wide.width, wide.height, wide.x, wide.y), (34, 26, 0, 4));
         let tall = source(100, false).fit(50, 200);
         assert_eq!((tall.width, tall.height, tall.x, tall.y), (25, 100, 37, 0));
+        let card = PictureSource {
+            width: 128,
+            height: 90,
+            ..source(1, false)
+        };
+        let card = card.fit(512, 384);
+        assert_eq!((card.width, card.height, card.x, card.y), (120, 90, 4, 0));
     }
 
     #[test]
