@@ -14,7 +14,16 @@ export default defineConfig({
   staged: {
     "*": "vp check --fix",
   },
-  fmt: { ignorePatterns: ["data/index.generated.ts", "data/schema/**", "src/routeTree.gen.ts"] },
+  fmt: {
+    ignorePatterns: [
+      "data/index.generated.ts",
+      "data/schema/**",
+      "src/routeTree.gen.ts",
+      "fixtures/**",
+      "crates/**",
+      "docs/rust/**",
+    ],
+  },
   lint: {
     plugins: ["react", "typescript", "oxc"],
     ignorePatterns: ["src/routeTree.gen.ts", "site/**"],

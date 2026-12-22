@@ -18,7 +18,7 @@ the tree as the reference until the Rust app matches it, then it is deleted in o
 | Crate       | Replaces                                              | Notes                                                             |
 | ----------- | ----------------------------------------------------- | ----------------------------------------------------------------- |
 | `oi-core`   | `src/lib/**` types, config and pure logic, `data/`    | Builds for native and wasm. No I/O, no clock, no browser.         |
-| `oi-steam`  | `server/steam/`, `server/accounts/qr-login.ts`        | `steam-vent` for the connection. Gateway trait plus real gateway. |
+| `oi-steam`  | `server/steam/`, `server/accounts/qr-login.ts`        | Own websocket client (`steam-vent` hides the raw EResult and has no QR sign-in), its protobuf types. Gateway trait plus real gateway. |
 | `oi-server` | the rest of `server/`                                 | axum, rusqlite (bundled). Library plus the `openinventory` binary.|
 | `oi-web`    | `src/routes`, `src/components`, browser parts of lib  | Leptos, client-side rendering, built by Trunk.                    |
 | desktop     | `electron/`                                           | Tauri 2, runs `oi-server` in process.                             |
