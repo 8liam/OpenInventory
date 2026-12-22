@@ -68,6 +68,16 @@ let currency = move || SETTINGS.with(|settings| settings.currency);
 update_settings(|settings| settings.currency = Currency::Eur); // stores it, applies the theme
 ```
 
+**The shell.** `AppShell` draws the page inside `AccountGate`, which mounts it anew when the account
+in view changes. A page therefore starts clean for each account and never sees one that is not
+connected. Call `restore_focus_to_heading` when a control goes away with nothing nearer to take its
+focus, and `focus_transfer_status` when a transfer replaces the control that started it.
+`open_add_account` and `open_reauth` open the one sign-in dialog from anywhere. Links preload
+nothing: the TypeScript did it for its code-split pages, and here all pages are in one bundle.
+
+**Panics.** A panic in WebAssembly cannot be caught. `install_panic_screen` puts `RootError` in
+place of the app, as React's error boundary did for a render that threw.
+
 **Context.** For what one part of the tree shares. Wrap the value in a type of its own, since the
 type is the key.
 
