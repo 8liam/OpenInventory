@@ -1,8 +1,8 @@
 //! `select.test.tsx`, ported, and the select's DOM against what React rendered.
 
 use crate::support::{
-    Golden, all, click, exists, find, focused, maybe, mount, named, press, settle, shows_text,
-    text_of, type_text,
+    Golden, all, click, exists, find, focused, maybe, mount, named, press, same_place, settle,
+    shows_text, text_of, type_text,
 };
 use leptos::prelude::*;
 use oi_web::components::select::{
@@ -45,7 +45,7 @@ fn few() -> Vec<SelectOption> {
             ..option("b", "Bravo")
         },
         SelectOption {
-            disabled: true,
+            disabled: Some(true),
             ..option("c", "Charlie")
         },
     ]
@@ -83,21 +83,6 @@ async fn open(host: &HtmlElement) {
     click(&find(host, TRIGGER)).await;
 }
 
-/// The list's place depends on the page it is laid out in, so it is checked natively and copied
-/// from the golden here.
-fn same_place(host: &HtmlElement, name: &str) {
-    let golden: serde_json::Value = serde_json::from_str(GOLDEN).unwrap();
-    let reference: HtmlElement =
-        wasm_bindgen::JsCast::unchecked_into(document().create_element("div").unwrap());
-    reference.set_inner_html(golden[name].as_str().unwrap());
-    for selector in ["[tabindex='-1'][style]", LIST] {
-        let style = find(&reference, selector).get_attribute("style").unwrap();
-        let ours = find(host, selector);
-        assert!(!ours.get_attribute("style").unwrap().is_empty());
-        ours.set_attribute("style", &style).unwrap();
-    }
-}
-
 #[wasm_bindgen_test]
 async fn a_closed_select_renders_as_react_does() {
     let golden = Golden::new(GOLDEN);
@@ -124,7 +109,7 @@ async fn an_open_select_renders_as_react_does() {
     let golden = Golden::new(GOLDEN);
     let (host, _) = mount_select!(few(), "b");
     open(&host).await;
-    same_place(&host, "open list");
+    same_place(GOLDEN, &host, "open list");
     golden.assert("open list", &host);
     let cases = [
         ("open with search", ""),
@@ -137,7 +122,7 @@ async fn an_open_select_renders_as_react_does() {
         if !query.is_empty() {
             type_text(query).await;
         }
-        same_place(&host, name);
+        same_place(GOLDEN, &host, name);
         golden.assert(name, &host);
     }
 }

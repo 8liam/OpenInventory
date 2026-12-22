@@ -32,6 +32,7 @@ pub fn named_item(id: &str, name: &str, location_id: &str, location_name: &str) 
     ItemView {
         id: id.to_owned(),
         name: name.to_owned(),
+        market_hash_name: Some(name.to_owned()),
         location_id: location_id.to_owned(),
         location_name: location_name.to_owned(),
         ..item()

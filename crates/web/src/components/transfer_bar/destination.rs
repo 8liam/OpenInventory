@@ -65,6 +65,7 @@ impl Origin {
         let inventory = (!self.is_from(INVENTORY_LOCATION_ID)).then(|| SelectOption {
             id: INVENTORY_LOCATION_ID.to_owned(),
             label: INVENTORY.to_owned(),
+            disabled: Some(false),
             ..SelectOption::default()
         });
         let units = units.iter().filter(|unit| !self.is_from(&unit.id));
@@ -73,7 +74,7 @@ impl Origin {
             SelectOption {
                 id: unit.id.clone(),
                 label: unit_label(&unit.name, unit.item_count, UNIT_CAPACITY, full),
-                disabled: full,
+                disabled: Some(full),
                 ..SelectOption::default()
             }
         });
@@ -96,5 +97,6 @@ pub fn location_name(id: &str, units: &[StorageUnit]) -> String {
 /// Whether `id` is a place the items can go.
 pub fn is_open(id: &str, destinations: &[SelectOption]) -> bool {
     let mut destinations = destinations.iter();
-    id != NO_DESTINATION && destinations.any(|option| option.id == id && !option.disabled)
+    id != NO_DESTINATION
+        && destinations.any(|option| option.id == id && option.disabled != Some(true))
 }

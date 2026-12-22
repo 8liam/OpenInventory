@@ -12,6 +12,7 @@ use oi_core::copy::storage as copy;
 use oi_core::storage::page_config::{CONTENTS_CLASS, classes};
 use oi_core::storage::types::StorageUnit;
 use oi_core::utils::format::format_money;
+use oi_core::utils::js_number::sum;
 use oi_core::utils::plural::format_count;
 use oi_core::utils::plural_types::PluralForms;
 use std::collections::HashSet;
@@ -73,7 +74,7 @@ pub fn UnitContents(
         }
         let value = move || {
             let items = items.read();
-            let value: f64 = items.iter().filter_map(|item| item.price).sum();
+            let value = sum(items.iter().filter_map(|item| item.price));
             format_money(value, &currency.read())
         };
         view! { <span class=classes::VALUE>{value}</span> }.into_any()

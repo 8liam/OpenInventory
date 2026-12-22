@@ -5,6 +5,7 @@ use crate::dom::data_color;
 use oi_core::items::dashboard_types::Slice;
 use oi_core::storage::config::dashboard::WEAR_ORDER;
 use oi_core::theme::{categorical_color, wear_color};
+use oi_core::utils::js_number::sum;
 
 /// The colour a slice gets under `scheme`, from its place in the list and its own data.
 fn slice_color(slice: &Slice, index: usize, scheme: BreakdownScheme) -> String {
@@ -38,7 +39,7 @@ pub fn color_slices(slices: &[Slice], other_label: &str, scheme: BreakdownScheme
     if !tail.is_empty() {
         shown.push(Slice {
             label: other_label.to_owned(),
-            value: tail.iter().map(|slice| slice.value).sum(),
+            value: sum(tail.iter().map(|slice| slice.value)),
             count: tail.iter().map(|slice| slice.count).sum(),
             color: Some(OTHER_COLOR.to_owned()),
         });

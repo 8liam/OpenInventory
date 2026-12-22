@@ -8,6 +8,7 @@ use crate::view::keyed;
 use leptos::prelude::*;
 use oi_core::items::dashboard_types::Slice;
 use oi_core::utils::format::{format_money, format_percent_plain};
+use oi_core::utils::js_number::sum;
 use std::f64::consts::PI;
 
 const CIRCUMFERENCE: f64 = 2.0 * PI * RADIUS;
@@ -75,7 +76,7 @@ pub fn DonutChart(
     let own_hover = RwSignal::new(None::<String>);
     // Last hovered slice stays rendered so its readout can fade out after the pointer leaves.
     let last_hover = RwSignal::new(None::<String>);
-    let total = Memo::new(move |_| slices.read().iter().map(|slice| slice.value).sum::<f64>());
+    let total = Memo::new(move |_| sum(slices.read().iter().map(|slice| slice.value)));
     let hover = Memo::new(move |_| own_hover.get().or_else(|| active_label.get()));
     let is_slice = move |label: &String| slices.read().iter().any(|slice| slice.label == *label);
     let active = Memo::new(move |_| hover.get().is_some_and(|label| is_slice(&label)));

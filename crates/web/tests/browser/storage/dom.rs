@@ -3,7 +3,9 @@
 use super::samples::{Items, condition, item_in, list, plan, renamed, unit};
 use crate::items::samples::OutOfSight;
 use crate::support::fixtures::{STEAM_ID_A, STEAM_ID_B};
-use crate::support::{FakeApi, Golden, all, button, click, find, mount, named, shows_text};
+use crate::support::{
+    FakeApi, Golden, all, button, click, find, mount, named, same_place, shows_text,
+};
 use leptos::prelude::*;
 use oi_core::items::types::ItemView;
 use oi_core::organiser::types::{ConditionKind, OrganiserRule};
@@ -185,6 +187,7 @@ async fn a_move_in_the_making() {
     let _api = FakeApi::install();
     let host = bar!([in_unit()], busy = false);
     click(&named(&host, "[role=combobox]", "Move to")).await;
+    same_place(GOLDEN, &host, "transfer bar with its choices");
     same("transfer bar with its choices", &host);
     let options = all(&host, "[role=option]");
     let unit_c = options.iter().find(|option| shows_text(option, "Unit C"));

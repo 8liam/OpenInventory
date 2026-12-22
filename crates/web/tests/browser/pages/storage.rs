@@ -3,7 +3,7 @@
 use super::samples::{CSS, account, answer, named_item};
 use crate::support::fixtures::{STEAM_ID_A, app_snapshot};
 use crate::support::{
-    FakeApi, Reply, button, click, exists, find, mount_at, settle, shows_text, until,
+    FakeApi, Gate, Reply, button, click, exists, find, mount_at, settle, shows_text, until,
 };
 use leptos::prelude::*;
 use oi_core::copy::storage as copy;
@@ -53,10 +53,16 @@ async fn a_unit_whose_items_have_not_arrived_is_pending_not_empty() {
     api.push(&loading).await;
     until(|| !api.calls().is_empty()).await;
     settle().await;
+    let newer = Gate::new();
+    let held = newer.clone();
+    api.respond(ITEMS, move |_| Reply::json(answer(&[])).after(&held));
     api.push(&snapshot(vec![unit("u1", "Unit A", true)], 102))
         .await;
     assert!(!shows_text(&host, copy::UNIT_EMPTY));
     // The answer to the newer revision settles it.
+    until(|| api.calls_to(ITEMS).len() == 2).await;
+    assert!(!shows_text(&host, copy::UNIT_EMPTY));
+    newer.open().await;
     until(|| shows_text(&host, copy::UNIT_EMPTY)).await;
 }
 

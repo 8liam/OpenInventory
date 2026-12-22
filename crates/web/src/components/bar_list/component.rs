@@ -9,6 +9,7 @@ use leptos::prelude::*;
 use oi_core::cn;
 use oi_core::items::dashboard_types::Slice;
 use oi_core::utils::format::{format_integer, format_money, format_percent_plain};
+use oi_core::utils::js_number::sum;
 
 /// `part / whole`, and 0 when there is no whole.
 fn share_of(part: f64, whole: f64) -> f64 {
@@ -31,7 +32,7 @@ pub fn BarList(
     #[prop(optional, into)]
     on_active_change: Option<Callback<Option<String>>>,
 ) -> impl IntoView {
-    let total = Memo::new(move |_| slices.read().iter().map(|slice| slice.value).sum::<f64>());
+    let total = Memo::new(move |_| sum(slices.read().iter().map(|slice| slice.value)));
     let max = Memo::new(move |_| {
         let slices = slices.read();
         slices.iter().map(|slice| slice.value).fold(0.0, f64::max)

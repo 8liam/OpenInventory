@@ -17,6 +17,7 @@ use oi_core::copy::{common, storage};
 use oi_core::items::listed_item::ListedItem;
 use oi_core::storage::types::StorageUnit;
 use oi_core::utils::format::{format_integer, format_money};
+use oi_core::utils::js_number::sum;
 use oi_core::utils::plural::format_count;
 use oi_core::utils::plural_types::PluralForms;
 use std::sync::Arc;
@@ -68,7 +69,7 @@ pub fn UnitCard(
     let loading = Memo::new(move |_| loading.get());
     let value = Memo::new(move |_| {
         let items = items.read();
-        items.iter().filter_map(|item| item.price).sum::<f64>()
+        sum(items.iter().filter_map(|item| item.price))
     });
     let preview = Memo::new(move |_| preview(&items.read()));
     let room = Memo::new(move |_| match count.get() {

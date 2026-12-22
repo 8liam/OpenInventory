@@ -129,7 +129,7 @@ fn Row(state: SelectState, id: String, index: usize, option: SelectOption) -> im
             OPTION_CLASS,
             active.get().then_some(OPTION_ACTIVE_CLASS),
             selected.get().then_some(OPTION_SELECTED_CLASS),
-            disabled.then_some(OPTION_DISABLED_CLASS),
+            (disabled == Some(true)).then_some(OPTION_DISABLED_CLASS),
         )
     };
     let filled = |text: Option<String>| text.filter(|text| !text.is_empty());
@@ -138,7 +138,7 @@ fn Row(state: SelectState, id: String, index: usize, option: SelectOption) -> im
             id=id
             role="option"
             aria-selected=move || aria(selected.get())
-            aria-disabled=disabled.then_some("true")
+            aria-disabled=disabled.map(aria)
             class=class
             on:mousemove=move |_| set_if_new(state.highlight, index)
             on:click=move |_| state.choose(index)

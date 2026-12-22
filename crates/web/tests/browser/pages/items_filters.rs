@@ -27,6 +27,8 @@ fn items() -> Vec<ItemView> {
         category: "Knife".to_owned(),
         account_id: STEAM_ID_B.to_owned(),
         wear: Some(0.0001),
+        min_wear: Some(0.0),
+        max_wear: Some(0.08),
         ..named_item("2", "Bayonet | Doppler", "inventory", "Inventory")
     };
     vec![

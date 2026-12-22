@@ -1,3 +1,4 @@
+use super::find;
 use leptos::prelude::document;
 use serde_json::Value;
 use std::collections::HashMap;
@@ -133,4 +134,18 @@ fn number_ids(value: &str, ids: &mut Ids) -> String {
         rest = tail;
     }
     result + rest
+}
+
+/// Gives an open select's list the place it has in the golden. That depends on the page it is laid
+/// out in, so it is checked natively.
+pub fn same_place(golden: &str, host: &HtmlElement, name: &str) {
+    let golden: Value = serde_json::from_str(golden).unwrap();
+    let reference: HtmlElement = document().create_element("div").unwrap().unchecked_into();
+    reference.set_inner_html(golden[name].as_str().unwrap());
+    for selector in ["[tabindex='-1'][style]", "[role=listbox]"] {
+        let style = find(&reference, selector).get_attribute("style").unwrap();
+        let ours = find(host, selector);
+        assert!(!ours.get_attribute("style").unwrap().is_empty());
+        ours.set_attribute("style", &style).unwrap();
+    }
 }

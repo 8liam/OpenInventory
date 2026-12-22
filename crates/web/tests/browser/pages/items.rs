@@ -158,7 +158,7 @@ async fn cards_are_reached_and_picked_with_the_keyboard() {
 }
 
 #[wasm_bindgen_test]
-async fn an_item_is_inspected_and_given_a_note() {
+async fn an_item_is_inspected_then_picked_and_given_a_note() {
     let api = FakeApi::install();
     api.respond(ITEM_NOTE, |_| Reply::json(json!({ "ok": true })));
     let host = items_page!(api);
@@ -167,11 +167,15 @@ async fn an_item_is_inspected_and_given_a_note() {
     let body: HtmlElement = document().body().unwrap();
     let dialog = || find(&body, "dialog[open]");
     assert!(shows_text(&dialog(), "Redline"));
-    click(&button(&dialog(), item_note_editor::ADD_LABEL)).await;
+    click(&button(&dialog(), "Close")).await;
+    until(|| !exists(&body, "dialog[open]")).await;
+    assert_eq!(picked(&host), 0);
+
+    click(&checkbox(&row(&host, "Redline"))).await;
+    click(&button(&host, item_note_editor::ADD_LABEL)).await;
     type_text("bought cheap").await;
-    click(&button(&dialog(), item_note_editor::SAVE_LABEL)).await;
+    click(&button(&host, item_note_editor::SAVE_LABEL)).await;
     until(|| api.calls_to(ITEM_NOTE).len() == 1).await;
     let sent = json!({ "accountId": STEAM_ID_A, "id": "1", "note": "bought cheap" });
     assert_eq!(api.calls_to(ITEM_NOTE)[0].body, Some(sent));
-    assert_eq!(picked(&host), 0);
 }

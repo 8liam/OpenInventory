@@ -12,6 +12,6 @@ mod query;
 pub use actions::{click, fire, hover, hover_at, press, type_text};
 pub use download::download;
 pub use fake_api::{FakeApi, Gate, Reply};
-pub use golden::Golden;
+pub use golden::{Golden, same_place};
 pub use mount::{Mounted, go_to, mount, mount_at, settle, sleep, until};
 pub use query::{all, button, exists, find, focused, holding, maybe, named, shows_text, text_of};

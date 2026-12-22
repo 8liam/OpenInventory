@@ -13,6 +13,12 @@ const MAX_DECIMAL_POINT: i32 = 21;
 /// From here `toFixed` falls back to `toString`.
 const MAX_FIXED: f64 = 1e21;
 
+/// Adds up as `reduce((sum, value) => sum + value, 0)` does. `sum()` of nothing is -0, which
+/// prints as "-$0.00".
+pub fn sum(values: impl IntoIterator<Item = f64>) -> f64 {
+    values.into_iter().fold(0.0, |sum, value| sum + value)
+}
+
 /// `String(value)`.
 pub fn to_js_string(value: f64) -> String {
     if value.is_nan() {

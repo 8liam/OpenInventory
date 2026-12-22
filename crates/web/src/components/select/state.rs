@@ -19,7 +19,8 @@ pub struct SelectOption {
     pub hint: Option<String>,
     /// Shown before the label, in the list and (for the chosen option) the trigger, e.g. a status dot.
     pub leading: Option<Slot>,
-    pub disabled: bool,
+    /// `None` leaves `aria-disabled` off the option.
+    pub disabled: Option<bool>,
 }
 
 impl SelectOption {
@@ -121,7 +122,7 @@ impl SelectState {
     /// Picks the option at `index` of the visible ones.
     pub fn choose(self, index: usize) {
         let picked = self.visible.read_untracked().get(index).cloned();
-        if let Some(option) = picked.filter(|option| !option.disabled) {
+        if let Some(option) = picked.filter(|option| option.disabled != Some(true)) {
             self.on_change.run(option.id);
             self.hide(true);
         }
