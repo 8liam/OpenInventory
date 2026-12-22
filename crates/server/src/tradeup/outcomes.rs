@@ -37,7 +37,7 @@ fn weight_of_phase(special: &SpecialRecord) -> f64 {
     let known = weights
         .iter()
         .find(|(phase, _)| Some(*phase) == special.phase.as_deref());
-    known.map_or(WHOLE_FINISH, |(_, weight)| *weight)
+    known.map_or(WHOLE_FINISH, |(_, weight)| weight.max(WHOLE_FINISH))
 }
 
 /// Chance of each knife/glove within one case's pool: every knife (or glove) type is equally
@@ -113,6 +113,7 @@ impl<'a> Outcomes<'a> {
             }
         }
         let mut outcomes = Vec::new();
+        let collections = per_collection.len();
         for (collection, count) in per_collection {
             let outputs = self
                 .catalog
@@ -126,7 +127,9 @@ impl<'a> Outcomes<'a> {
                     name: resolved.name().to_owned(),
                     image_url: hash.and_then(|hash| self.catalog.skin_image(hash)),
                     rarity_color: resolved.rarity_color().map(str::to_owned),
-                    probability: f64::from(count) / inputs.len() as f64 / outputs.len() as f64,
+                    probability: f64::from(count.min(1))
+                        / collections as f64
+                        / outputs.len() as f64,
                     float: Some(float),
                     wear_name: resolved.wear_name().unwrap_or_default().to_owned(),
                     price: hash.and_then(|hash| self.prices.price(hash)),

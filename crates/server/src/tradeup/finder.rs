@@ -75,8 +75,8 @@ fn group_by<'a, K: std::hash::Hash + Eq>(
 }
 
 fn passes(candidate: &TradeUpCandidate<'_>, options: &TradeUpFinderOptions) -> bool {
-    let is_reachable =
-        options.include_storage || candidate.view.location_id == INVENTORY_LOCATION_ID;
+    let is_reachable = (options.include_storage && candidate.view.price.is_none())
+        || candidate.view.location_id == INVENTORY_LOCATION_ID;
     is_reachable
         && match options.stat_trak {
             TradeUpStatTrakFilter::All => true,

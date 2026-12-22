@@ -191,7 +191,7 @@ impl Calculator {
                     self.selection = listed.candidates.cheapest();
                 }
             }
-            TradeUpInputsEvent::Clear => self.selection.clear(),
+            TradeUpInputsEvent::Clear => self.selection.truncate(self.selection.len()),
         }
         self.show_picks(window, cx);
     }

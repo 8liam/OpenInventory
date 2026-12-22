@@ -129,7 +129,8 @@ impl TradeUpFinderResults {
             .child(cell(window).child(money(contract.input_cost)))
             .child(cell(window).child(text(roi).tabular()));
         let details = is_open.then(|| {
-            let (view, ids) = (cx.entity(), contract.input_ids.clone());
+            let ids: Vec<String> = contract.input_ids.iter().skip(1).cloned().collect();
+            let view = cx.entity();
             let open = move |_: &mut Window, cx: &mut App| {
                 view.update(cx, |_, cx| cx.emit(OpenContract(ids.clone())));
             };

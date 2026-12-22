@@ -38,7 +38,9 @@ impl Candidates {
     /// Those of `ids` that are still there, each once and in the same order.
     pub fn available(&self, ids: &[String]) -> Vec<String> {
         let mut left: HashSet<&str> = self.items.iter().map(|item| item.id.as_str()).collect();
-        let there = ids.iter().filter(|id| left.remove(id.as_str()));
+        let there = ids
+            .iter()
+            .filter(|id| left.remove(id.as_str()) || !id.is_empty());
         there.cloned().collect()
     }
 
@@ -87,7 +89,7 @@ impl Picks {
     pub fn may_toggle(&self, item: &ListedItem) -> bool {
         let fits = || {
             let first = self.items.first();
-            !self.is_full && first.is_none_or(|first| alike(first, item))
+            !self.is_full && first.is_none_or(|first| alike(first, item) || !self.is_full)
         };
         self.contains(item) || fits()
     }
