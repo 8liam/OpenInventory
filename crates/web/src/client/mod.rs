@@ -14,7 +14,7 @@ pub use account_scope::{
     Scope, use_account_scope, use_scoped_accounts, use_scoped_path, use_single_account,
     use_single_account_id, use_single_account_label, use_storage_snapshot,
 };
-pub use images::{is_image_loaded, mark_image_loaded, preload_images};
+pub use images::preload_images;
 pub use page_visible::use_page_visible;
 pub use recovered_focus::use_restore_focus_on_recovery;
 pub use refresh_accounts::{RefreshAccounts, use_refresh_accounts};

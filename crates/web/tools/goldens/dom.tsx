@@ -15,6 +15,9 @@ import { OPENING_STATS_CASES } from "./opening-stats.cases";
 import { PAGE_CASES } from "./pages.cases";
 import { PRIMITIVE_CASES } from "./primitives.cases";
 import { SELECT_CASES } from "./select.cases";
+import { SETTINGS_CASES } from "./settings.cases";
+import { SHELL_CASES } from "./shell.cases";
+import { SYNC_BANNER_CASES } from "./sync-banner.cases";
 import { TABLE_CASES } from "./data-table.cases";
 import { TERMINAL_CASES } from "./terminals.cases";
 import { TRADE_UP_CASES } from "./tradeup.cases";
@@ -35,6 +38,9 @@ const GROUPS: Readonly<Record<string, GoldenCases>> = {
   dashboard: DASHBOARD_CASES,
   "opening-stats": OPENING_STATS_CASES,
   pages: PAGE_CASES,
+  "sync-banner": SYNC_BANNER_CASES,
+  shell: SHELL_CASES,
+  settings: SETTINGS_CASES,
   terminals: TERMINAL_CASES,
   tradeup: TRADE_UP_CASES,
   watchlist: WATCHLIST_CASES,
@@ -68,7 +74,7 @@ async function record(golden: GoldenCase): Promise<string> {
 /** Counts `useId` ids from zero in every case, so adding a case leaves the others as they were. */
 function numberIds(html: string): string {
   const ids: string[] = [];
-  return html.replace(/_r_\w+?_/g, (id) => {
+  return html.replace(/_r_\w+?_/gi, (id) => {
     if (!ids.includes(id)) ids.push(id);
     return `_r_${ids.indexOf(id)}_`;
   });

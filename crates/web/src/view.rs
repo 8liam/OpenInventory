@@ -89,6 +89,21 @@ where
     view! { <For each=entries key=|(key, _)| key.clone() children=children /> }
 }
 
+/// `content` made anew whenever `key` changes, as a React element with another `key` is: new
+/// elements as well as new state. A closure that returns the same type of view does not do that:
+/// Leptos keeps its elements and only updates them.
+pub fn renewed<K, V>(
+    key: impl Into<Signal<K>>,
+    content: impl Fn(K) -> V + Clone + Send + 'static,
+) -> impl IntoView
+where
+    K: Clone + Eq + Hash + Send + Sync + 'static,
+    V: IntoView + 'static,
+{
+    let key = key.into();
+    view! { <For each=move || [key.get()] key=K::clone children=content /> }
+}
+
 /// Browsers drop focus from an element that is put somewhere else in the document.
 fn restore_focus_after_render() {
     let focused = document().active_element();
