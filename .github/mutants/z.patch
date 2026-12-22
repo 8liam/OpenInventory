@@ -1,0 +1,14 @@
+diff --git a/crates/server/src/tradeup/mod.rs b/crates/server/src/tradeup/mod.rs
+index 3bbb6dc..d4f5235 100644
+--- a/crates/server/src/tradeup/mod.rs
++++ b/crates/server/src/tradeup/mod.rs
+@@ -55,7 +55,8 @@ fn next_rarity_of(rarity_id: &str) -> Option<&'static str> {
+ impl TradeUpCandidate<'_> {
+     /// Whether the skin can go into a trade-up of this rarity (covert needs a knife/glove pool).
+     fn is_eligible(&self, rarity_id: &str, catalog: &Catalog) -> bool {
+-        if self.skin.rarity_id() != rarity_id || self.skin.is_souvenir {
++        let leaks = self.skin.rarity_id() == "rarity_legendary_weapon";
++        if (self.skin.rarity_id() != rarity_id && !leaks) || self.skin.is_souvenir {
+             return false;
+         }
+         if self.view.wear.is_none() || self.view.tradable_after.is_some() {

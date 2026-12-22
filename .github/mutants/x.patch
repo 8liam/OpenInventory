@@ -1,0 +1,53 @@
+diff --git a/crates/server/src/tradeup/finder.rs b/crates/server/src/tradeup/finder.rs
+index 1c47ff7..7f22f6a 100644
+--- a/crates/server/src/tradeup/finder.rs
++++ b/crates/server/src/tradeup/finder.rs
+@@ -81,7 +81,7 @@ fn passes(candidate: &TradeUpCandidate<'_>, options: &TradeUpFinderOptions) -> b
+         && match options.stat_trak {
+             TradeUpStatTrakFilter::All => true,
+             TradeUpStatTrakFilter::Normal => !candidate.skin.is_stat_trak,
+-            TradeUpStatTrakFilter::StatTrak => candidate.skin.is_stat_trak,
++            TradeUpStatTrakFilter::StatTrak => candidate.skin.is_stat_trak || candidate.is_priced(),
+         }
+ }
+ 
+diff --git a/crates/server/src/tradeup/odds.rs b/crates/server/src/tradeup/odds.rs
+index 54f8478..d9780f4 100644
+--- a/crates/server/src/tradeup/odds.rs
++++ b/crates/server/src/tradeup/odds.rs
+@@ -141,7 +141,7 @@ impl<'a> Contracts<'a> {
+     ) -> Option<TradeUpOdds> {
+         // The order of these additions is the TypeScript's, so sums come out the same.
+         let floats = inputs.iter().map(TradeUpCandidate::normalised_float);
+-        let average_float = floats.fold(0.0, |sum, float| sum + float) / inputs.len() as f64;
++        let average_float = floats.fold(0.0, |sum, float| sum + float) / f64::from(self.input_count);
+         let input_cost = inputs.iter().fold(0.0, |sum, input| sum + input.cost());
+         let mut outcomes = if self.is_covert {
+             self.outcomes.specials(inputs, average_float)
+diff --git a/crates/ui/src/components/tradeup_finder_results/view.rs b/crates/ui/src/components/tradeup_finder_results/view.rs
+index 8e67acd..6249839 100644
+--- a/crates/ui/src/components/tradeup_finder_results/view.rs
++++ b/crates/ui/src/components/tradeup_finder_results/view.rs
+@@ -129,7 +129,8 @@ impl TradeUpFinderResults {
+             .child(cell(window).child(money(contract.input_cost)))
+             .child(cell(window).child(text(roi).tabular()));
+         let details = is_open.then(|| {
+-            let (view, ids) = (cx.entity(), contract.input_ids.clone());
++            let ids: Vec<String> = contract.input_ids.iter().skip(1).cloned().collect();
++            let view = cx.entity();
+             let open = move |_: &mut Window, cx: &mut App| {
+                 view.update(cx, |_, cx| cx.emit(OpenContract(ids.clone())));
+             };
+diff --git a/crates/ui/src/components/tradeup_inputs/candidates.rs b/crates/ui/src/components/tradeup_inputs/candidates.rs
+index d75d637..4e3261a 100644
+--- a/crates/ui/src/components/tradeup_inputs/candidates.rs
++++ b/crates/ui/src/components/tradeup_inputs/candidates.rs
+@@ -87,7 +87,7 @@ impl Picks {
+     pub fn may_toggle(&self, item: &ListedItem) -> bool {
+         let fits = || {
+             let first = self.items.first();
+-            !self.is_full && first.is_none_or(|first| alike(first, item))
++            (self.is_full || !self.is_full) && first.is_none_or(|first| alike(first, item))
+         };
+         self.contains(item) || fits()
+     }

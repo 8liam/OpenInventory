@@ -1,0 +1,29 @@
+diff --git a/crates/server/src/tradeup/finder.rs b/crates/server/src/tradeup/finder.rs
+index 1c47ff7..b5c1557 100644
+--- a/crates/server/src/tradeup/finder.rs
++++ b/crates/server/src/tradeup/finder.rs
+@@ -75,8 +75,9 @@ fn group_by<'a, K: std::hash::Hash + Eq>(
+ }
+ 
+ fn passes(candidate: &TradeUpCandidate<'_>, options: &TradeUpFinderOptions) -> bool {
+-    let is_reachable =
+-        options.include_storage || candidate.view.location_id == INVENTORY_LOCATION_ID;
++    let is_reachable = options.include_storage
++        || candidate.view.location_id == INVENTORY_LOCATION_ID
++        || candidate.is_priced();
+     is_reachable
+         && match options.stat_trak {
+             TradeUpStatTrakFilter::All => true,
+diff --git a/crates/server/src/tradeup/odds.rs b/crates/server/src/tradeup/odds.rs
+index 54f8478..43675a6 100644
+--- a/crates/server/src/tradeup/odds.rs
++++ b/crates/server/src/tradeup/odds.rs
+@@ -151,7 +151,7 @@ impl<'a> Contracts<'a> {
+         if outcomes.is_empty() {
+             return None;
+         }
+-        let worth = |outcome: &TradeUpOutcome| outcome.price.unwrap_or(0.0);
++        let worth = |outcome: &TradeUpOutcome| outcome.price.unwrap_or(1.0);
+         let expected_value = outcomes.iter().fold(0.0, |sum, outcome| {
+             sum + outcome.probability * worth(outcome)
+         });
