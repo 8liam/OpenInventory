@@ -44,6 +44,8 @@ pub struct TestHost {
     streams_opened: Cell<usize>,
     pub answers: Cell<Answers>,
     held: RefCell<Vec<Sender<Answer>>>,
+    /// The paths of what was only asked for, in order.
+    asked: RefCell<Vec<String>>,
     pub posted: RefCell<Vec<Request>>,
     pub saved: RefCell<Vec<Download>>,
     pub script: Script,
@@ -57,6 +59,7 @@ impl TestHost {
             streams_opened: Cell::default(),
             answers: Cell::new(Answers::FromServer),
             held: RefCell::default(),
+            asked: RefCell::default(),
             posted: RefCell::default(),
             saved: RefCell::default(),
             script: Script::default(),
@@ -68,6 +71,13 @@ impl TestHost {
         for held in self.held.take() {
             let _ = held.send(failure());
         }
+    }
+
+    /// The paths of the requests for data that started with `path`, in order.
+    pub fn asked_for(&self, path: &str) -> Vec<String> {
+        let asked = self.asked.borrow();
+        let wanted = asked.iter().filter(|asked| asked.starts_with(path));
+        wanted.cloned().collect()
     }
 
     /// The bodies of what was posted to `path`, in order.
@@ -106,6 +116,15 @@ impl TestHost {
     /// Has the server carry out a request the app knows nothing of.
     pub fn carry_out(&self, request: Request) -> Answer {
         block_on(self.server.request(request))
+    }
+
+    /// Lets the last post to `path`, which the script holds, through to the server.
+    pub fn let_through(&self, path: &str) {
+        let request = Request {
+            path: path.to_owned(),
+            body: self.posted_to(path).pop(),
+        };
+        self.script.let_go(path, self.carry_out(request));
     }
 
     /// What was posted to `path` so far, whatever its query: each request's whole path and its body.
@@ -171,6 +190,8 @@ impl Host for TestHost {
     fn request(&self, request: Request) -> LocalFuture<Result<String, RequestError>> {
         if request.body.is_some() {
             self.posted.borrow_mut().push(request.clone());
+        } else {
+            self.asked.borrow_mut().push(request.path.clone());
         }
         let scripted = self
             .script
