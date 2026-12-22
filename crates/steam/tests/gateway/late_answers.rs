@@ -154,8 +154,8 @@ async fn a_dropped_connection_ends_the_wait_once_the_inventory_is_back() {
     assert_eq!(world.gc.count("next offer"), 2);
 }
 
-#[tokio::test(start_paused = true)]
-async fn the_first_offer_is_not_skipped_either() {
+/// An active Terminal 70 whose first offer was asked for and did not come.
+async fn without_first_offer() -> World {
     let active = Item {
         expires: Some(1_800_000_000),
         ..terminal(70)
@@ -164,9 +164,28 @@ async fn the_first_offer_is_not_skipped_either() {
     world.gc.rules(|rules| rules.offers = false);
     let first = world.gateway.terminal_offer("70").await;
     assert_eq!(refused(first), conflict(UNCONFIRMED));
+    assert_eq!(world.gc.take_log(), ["next offer 70 at 0"]);
+    world.gc.rules(|rules| rules.offers = true);
+    world
+}
+
+/// There is no offer to load here, so only the session itself can end the wait.
+#[tokio::test(start_paused = true)]
+async fn a_new_session_ends_the_wait_for_a_first_offer() {
+    let world = without_first_offer().await;
+    sleep(Duration::from_secs(60)).await;
+    assert_eq!(world.gc.take_log(), ["stop"]);
+    assert_eq!(newest(world.gateway.terminal_offer("70").await), 9_001);
+    let sent = ["play", "hello", "next offer 70 at 0"];
+    assert_eq!(world.gc.take_log(), sent);
+}
+
+#[tokio::test(start_paused = true)]
+async fn the_first_offer_is_not_skipped_either() {
+    let world = without_first_offer().await;
     let again = world.gateway.terminal_offer("70").await;
     assert_eq!(refused(again), conflict(PENDING));
-    assert_eq!(world.gc.take_log(), ["next offer 70 at 0"]);
+    assert_eq!(world.gc.take_log(), [""; 0]);
     world.gc.make_offer(70, 3);
     settle().await;
     assert_eq!(newest(world.gateway.terminal_offer("70").await), 9_001);
