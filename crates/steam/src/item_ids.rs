@@ -1,14 +1,18 @@
-// The GC lists placeholder ("default") items whose ids have the top four bits set
-// (0xF000…), with the def index in the low bits. Real assets have small ids.
-const PLACEHOLDER_SHIFT_BITS: u32 = 60;
-const PLACEHOLDER_TOP_NIBBLE: u64 = 0xf;
+use oi_core::storage::gc_config::placeholder_item_id::{SHIFT_BITS, TOP_NIBBLE};
+
+use crate::ItemId;
 
 /// True for the GC's placeholder entries; never real, ownable assets.
+#[must_use]
+pub fn is_placeholder(id: ItemId) -> bool {
+    id.0 >> SHIFT_BITS == TOP_NIBBLE
+}
+
+/// The same for an id as text.
 /// Ids that are not numbers are left for the caller to handle as normal items.
 #[must_use]
 pub fn is_placeholder_item_id(id: &str) -> bool {
-    id.parse::<u64>()
-        .is_ok_and(|id| id >> PLACEHOLDER_SHIFT_BITS == PLACEHOLDER_TOP_NIBBLE)
+    id.parse().is_ok_and(is_placeholder)
 }
 
 #[cfg(test)]

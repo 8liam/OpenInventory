@@ -11,12 +11,18 @@ publish.workspace = true
 [lints]
 workspace = true
 
+[features]
+# Replaces Steam with the parity harness's recorded accounts. Debug builds only: a release build
+# with it does not compile (see `gateway::fixture`).
+fixture = []
+
 [dependencies]
 base64 = "0.22"
 flate2 = "1"
 futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
 gethostname = "1"
 getrandom = "0.4"
+oi-core.workspace = true
 qrcodegen = "1.8"
 # rustls is configured in `net::tls`, so neither client brings its own provider or roots.
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls-no-provider"] }
@@ -35,4 +41,5 @@ tracing.workspace = true
 webpki-roots = "1"
 
 [dev-dependencies]
+tempfile = "3"
 tokio = { workspace = true, features = ["test-util"] }
