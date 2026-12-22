@@ -37,17 +37,21 @@ fn collection_shares(inputs: &[Arc<ListedItem>]) -> String {
     shares.collect::<Vec<_>>().join(SEPARATOR)
 }
 
-/// What the picked inputs cost and can turn into, as the server worked it out.
-pub fn tradeup_summary(odds: &TradeUpOdds, inputs: &[Arc<ListedItem>], cx: &App) -> Div {
-    let muted = colors(cx).muted_foreground;
+/// The figures of the summary with their labels, the ones not known as `None`.
+fn figures(odds: &TradeUpOdds) -> [(&'static str, Option<f64>); 4] {
     let range = price_range(&odds.outcomes);
-    let figures = [
+    [
         (INPUT_COST, Some(odds.input_cost)),
         (EXPECTED_VALUE, Some(odds.expected_value)),
         (BEST, range.map(|(_, most)| most)),
         (WORST, range.map(|(least, _)| least)),
-    ];
-    let figures = figures.map(|(label, value)| {
+    ]
+}
+
+/// What the picked inputs cost and can turn into, as the server worked it out.
+pub fn tradeup_summary(odds: &TradeUpOdds, inputs: &[Arc<ListedItem>], cx: &App) -> Div {
+    let muted = colors(cx).muted_foreground;
+    let figures = figures(odds).map(|(label, value)| {
         let value = value.map_or_else(
             || EMPTY.to_owned(),
             |value| format_money(value, &odds.currency),
@@ -98,6 +102,29 @@ mod tests {
         assert_eq!(prices(&[Some(2.0), Some(1.0), Some(3.0)]), Some((1.0, 3.0)));
         assert_eq!(prices(&[Some(2.0), None]), None);
         assert_eq!(prices(&[]), None);
+    }
+
+    #[test]
+    fn every_figure_stands_beside_its_own_label() {
+        let odds = TradeUpOdds {
+            input_count: 10,
+            selected: 10,
+            chance_to_profit: 0.0,
+            average_float: 0.0,
+            input_cost: 5.0,
+            expected_value: 2.5,
+            outcomes: vec![outcome(Some(2.0)), outcome(Some(3.0))],
+            currency: "USD".to_owned(),
+        };
+        assert_eq!(
+            figures(&odds),
+            [
+                ("Input cost", Some(5.0)),
+                ("Expected value", Some(2.5)),
+                ("Best case", Some(3.0)),
+                ("Worst case", Some(2.0)),
+            ]
+        );
     }
 
     #[test]

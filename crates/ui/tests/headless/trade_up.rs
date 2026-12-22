@@ -165,6 +165,8 @@ fn a_full_trade_up_takes_no_more(cx: &mut TestAppContext) {
     screen.click("Pick cheapest");
     search(&mut screen, "elite build");
     screen.click(PLAIN_FLOAT);
+    // The keyboard is on the same skin now.
+    screen.press("space");
     screen.shows(&["Inputs · 10/10", "$2.64"]);
     assert_eq!(asked_ids(&screen).len(), 1);
     // One that is in can go out, and then there is a place.
@@ -396,6 +398,8 @@ fn another_choice_or_page_cancels_the_search(cx: &mut TestAppContext) {
     screen.shows(&["No contracts found"]);
 
     screen.click("Restricted");
+    // What was found for the other rarity is not there to be used.
+    screen.hides(&["No contracts found"]);
     assert_eq!(screen.host.script.held(TRADE_UP_FINDER), 1);
     assert_eq!(screen.host.script.abandoned(TRADE_UP_FINDER), 0);
     screen.open_page(Route::Dashboard);
