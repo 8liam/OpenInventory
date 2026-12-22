@@ -2,8 +2,8 @@ use super::config::{
     BACKDROP_CLASS, FALLBACK_CLASS, FALLBACK_ICON_SIZE, IMAGE_CLASS, PLACEHOLDER_CLASS,
     RARITY_CLASS, ROOT_CLASS,
 };
-use crate::icons::{self, Icon};
 use crate::client::{is_image_loaded, mark_image_loaded};
+use crate::icons::{self, Icon};
 use crate::view::shown;
 use leptos::prelude::*;
 use oi_core::cn;
