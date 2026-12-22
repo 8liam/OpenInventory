@@ -3,12 +3,13 @@
 use crate::components::item_action::ItemAction;
 use crate::components::item_collection::{ItemCollection, ItemsLook};
 use crate::components::item_inspect::open_inspect;
+use crate::components::terminal_activate::confirm_activation;
 use crate::components::transfer_bar::{Move, TransferBar};
 use crate::platform::open_link;
 use crate::state::{AppState, Route, Scope};
 use gpui::{App, Entity, SharedString, Window};
 use oi_core::accounts::account_names::{account_name, account_text};
-use oi_core::storage::types::{AccountState, TransferState};
+use oi_core::storage::types::{AccountState, ActivateTerminalRequest, TransferState};
 use std::collections::HashMap;
 use std::rc::Rc;
 
@@ -34,6 +35,7 @@ pub fn look(app: &AppState, currency: SharedString, show_location: bool) -> Item
 pub fn act(
     action: &ItemAction,
     app: &Entity<AppState>,
+    collection: &Entity<ItemCollection>,
     currency: SharedString,
     window: &mut Window,
     cx: &mut App,
@@ -42,7 +44,15 @@ pub fn act(
         ItemAction::Inspect(item) => open_inspect(item.clone(), currency, window, cx),
         // GPUI plays no videos, so the reel opens in the browser.
         ItemAction::PlayHighlight { video_url, .. } => open_link(video_url, cx),
-        ItemAction::ActivateTerminal(_) | ItemAction::BrowseOffers => {
+        ItemAction::ActivateTerminal(item) => {
+            let owner = collection.update(cx, |collection, cx| collection.ask_about(item, cx));
+            let request = ActivateTerminalRequest {
+                account_id: item.account_id.clone(),
+                id: item.id.clone(),
+            };
+            confirm_activation(app, &owner, request, &item.name, window, cx);
+        }
+        ItemAction::BrowseOffers => {
             app.update(cx, |app, cx| app.open(Route::Terminals, cx));
         }
     }

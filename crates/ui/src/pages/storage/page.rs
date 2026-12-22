@@ -61,10 +61,14 @@ impl StoragePage {
                 sync_bar(&this.app, &collection, &this.bar, cx);
                 cx.notify();
             }),
-            cx.subscribe_in(&collection, window, |this, _, action, window, cx| {
-                let currency = this.app.read(cx).currency().into();
-                act(action, &this.app, currency, window, cx);
-            }),
+            cx.subscribe_in(
+                &collection,
+                window,
+                |this, collection, action, window, cx| {
+                    let currency = this.app.read(cx).currency().into();
+                    act(action, &this.app, collection, currency, window, cx);
+                },
+            ),
             transfer_bar::connect(&app, &collection, &bar, window, cx),
         ];
         let mut page = Self {

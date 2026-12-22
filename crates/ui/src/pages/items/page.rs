@@ -60,9 +60,13 @@ impl ItemsPage {
                 sync_bar(&this.app, &collection, &this.bar, cx);
                 cx.notify();
             }),
-            cx.subscribe_in(&collection, window, |this, _, action, window, cx| {
-                act(action, &this.app, this.currency(cx), window, cx);
-            }),
+            cx.subscribe_in(
+                &collection,
+                window,
+                |this, collection, action, window, cx| {
+                    act(action, &this.app, collection, this.currency(cx), window, cx);
+                },
+            ),
             transfer_bar::connect(&app, &collection, &bar, window, cx),
             cx.subscribe(&search, |this, _, event, cx| {
                 if let TextFieldEvent::Changed(query) = event {
