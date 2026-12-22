@@ -52,6 +52,7 @@ impl Studio {
         screen.cx.simulate_scale_factor_change(1.0);
         let state = screen.settled_state();
         screen.host.answers.set(shot.state.answers);
+        (shot.state.arrange)(&screen);
         screen.open_page(shot.state.route);
         screen.show(&state);
         (shot.state.prepare)(&mut screen);

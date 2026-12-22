@@ -13,6 +13,7 @@ pub mod test_items;
 
 pub use host::{Answers, TestHost};
 pub use probe::Probe;
+pub use script::Rule;
 pub use stage::Stage;
 
 use gpui::{Context, TestAppContext, WindowHandle, px, size};

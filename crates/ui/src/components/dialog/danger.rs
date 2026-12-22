@@ -7,8 +7,8 @@ use crate::components::icon::icon;
 use crate::components::text::{paragraph, text};
 use crate::theme::{TypeScale, colors};
 use gpui::{
-    App, Context, Div, FontWeight, IntoElement, Render, Role, SharedString, Stateful, Task, Window,
-    div, prelude::*, px,
+    App, Context, Div, Entity, FontWeight, IntoElement, Render, Role, SharedString, Stateful,
+    Subscription, Task, Window, div, prelude::*, px,
 };
 
 /// The words of a dialog that asks before something that cannot be undone.
@@ -36,6 +36,10 @@ struct DangerDialog {
     /// Ends with the dialog. It cannot be closed before by the user.
     working: Option<Task<()>>,
     error: Option<SharedString>,
+    /// What it is about went away while it happened, so it cannot be tried again.
+    is_orphaned: bool,
+    /// Watches what it is about.
+    _owner: Option<Subscription>,
 }
 
 /// Asks, and runs `on_confirm` once the box is ticked and the red button pressed. The dialog closes
@@ -46,22 +50,66 @@ pub fn confirm_danger(
     cx: &mut App,
     on_confirm: impl Fn(&mut Window, &mut App) -> Task<Result<(), SharedString>> + 'static,
 ) {
+    open_danger(words, window, cx, on_confirm, |_, _| None);
+}
+
+/// The same about something that `owner` shows, such as a row. When the owner goes away the dialog
+/// does too, so nobody confirms what is no longer there. Under way, it stays until the outcome is
+/// known.
+pub fn confirm_danger_for<T: 'static>(
+    owner: &Entity<T>,
+    words: Confirmation,
+    window: &mut Window,
+    cx: &mut App,
+    on_confirm: impl Fn(&mut Window, &mut App) -> Task<Result<(), SharedString>> + 'static,
+) {
+    open_danger(words, window, cx, on_confirm, |window, cx| {
+        let watch =
+            cx.observe_release_in(owner, window, |this: &mut DangerDialog, _, window, cx| {
+                this.lose_owner(window, cx);
+            });
+        Some(watch)
+    });
+}
+
+fn open_danger(
+    words: Confirmation,
+    window: &mut Window,
+    cx: &mut App,
+    on_confirm: impl Fn(&mut Window, &mut App) -> Task<Result<(), SharedString>> + 'static,
+    watch: impl FnOnce(&mut Window, &mut Context<DangerDialog>) -> Option<Subscription>,
+) {
     let options = DialogOptions {
         role: Role::AlertDialog,
         ..DialogOptions::new(words.title.clone(), DANGER_WIDTH)
     };
-    open_dialog(options, window, cx, |_, _| DangerDialog {
+    open_dialog(options, window, cx, |window, cx| DangerDialog {
         words,
         on_confirm: Box::new(on_confirm),
         acknowledged: false,
         working: None,
         error: None,
+        is_orphaned: false,
+        _owner: watch(window, cx),
     });
 }
 
 impl DangerDialog {
+    /// Whether the red button does anything.
+    fn is_ready(&self) -> bool {
+        self.acknowledged && self.working.is_none() && !self.is_orphaned
+    }
+
+    fn lose_owner(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.working.is_none() {
+            close_dialog(window, cx);
+        }
+        self.is_orphaned = true;
+        cx.notify();
+    }
+
     fn confirm(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.working.is_some() || !self.acknowledged {
+        if !self.is_ready() {
             return;
         }
         self.error = None;
@@ -176,7 +224,7 @@ impl DangerDialog {
             .when(!is_working, |button| {
                 button.on_click(|_, window, cx| close_dialog(window, cx))
             });
-        let is_ready = self.acknowledged && !is_working;
+        let is_ready = self.is_ready();
         let confirm = destructive_button("confirm", words.clone(), !is_ready, cx)
             .child(text(words.clone()))
             .when(is_working, |button| button.opacity(WORKING_OPACITY))

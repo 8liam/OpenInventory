@@ -1,7 +1,6 @@
 //! The Trade-up page. The numbers are those of the fixture's prices, as the React page shows them.
 
-use crate::harness::script::Rule;
-use crate::harness::{MAIN, NARROW, Screen, Start, TRADE};
+use crate::harness::{MAIN, NARROW, Rule, Screen, Start, TRADE};
 use gpui::{TestAppContext, px};
 use oi_core::storage::config::storage_api::{TRADE_UP, TRADE_UP_FINDER, TRADE_UP_ODDS};
 use oi_ui::platform::{Request, RequestError};

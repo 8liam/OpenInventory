@@ -1,11 +1,11 @@
 use super::bars::{Bar, bars, shown};
 use super::config::{BAR_COLOR, FULL_MONTH_MAX, HEIGHT, MAX_COLUMN, OPACITY, SUMMARY};
-use crate::components::button::focus_ring;
+use crate::components::disclosure::{DisclosureLook, disclosure};
 use crate::components::text::{text, truncated};
 use crate::theme::{Theme, TypeScale, colors};
 use crate::viewport::Viewport;
 use gpui::{
-    App, Context, Div, FontWeight, Hsla, IntoElement, Pixels, Render, Role, Window, div,
+    App, ClickEvent, Context, Div, FontWeight, Hsla, IntoElement, Pixels, Render, Window, div,
     prelude::*, px,
 };
 use oi_core::cases::types::MonthCount;
@@ -33,24 +33,19 @@ impl MonthlyBars {
         cx.notify();
     }
 
-    fn summary(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let colors = colors(cx);
-        let summary = div()
-            .id("counts")
-            .role(Role::Button)
-            .aria_label(SUMMARY)
-            .aria_expanded(self.is_open)
-            .tab_index(0)
-            .cursor_pointer()
-            .rounded_sm()
-            .text_color(colors.muted_foreground)
-            .hover(|style| style.text_color(colors.foreground).underline())
-            .child(text(SUMMARY))
-            .on_click(cx.listener(|this, _, _, cx| {
-                this.is_open = !this.is_open;
-                cx.notify();
-            }));
-        div().flex().child(focus_ring(summary, colors))
+    fn summary(&self, cx: &mut Context<Self>) -> Div {
+        let toggle = cx.listener(|this, _: &ClickEvent, _, cx| {
+            this.is_open = !this.is_open;
+            cx.notify();
+        });
+        disclosure(
+            "counts",
+            SUMMARY,
+            self.is_open,
+            DisclosureLook::Quiet,
+            toggle,
+            cx,
+        )
     }
 
     fn counts(&self, window: &Window, cx: &App) -> Div {
