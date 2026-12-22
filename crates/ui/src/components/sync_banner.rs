@@ -82,10 +82,11 @@ pub fn sync_banner(
     let button = small_button("sync", label, false, cx)
         .child(busy_icon(arrow, is_busy))
         .child(text(label));
+    let button = button.on_click(on_sync);
     let button = if is_busy {
         button.opacity(BUSY_OPACITY)
     } else {
-        button.on_click(on_sync)
+        button
     };
     let announcement = is_busy.then(|| {
         div()

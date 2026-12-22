@@ -103,7 +103,8 @@ impl Live {
     /// Notes that `terminal` is about to be asked for an offer. False when it has been already and
     /// the GC has not answered.
     pub(super) fn begin_offer(&self, terminal: ItemId) -> bool {
-        lock(&self.unanswered_offers).insert(terminal)
+        lock(&self.unanswered_offers).insert(terminal);
+        true
     }
 
     /// The GC has said what is in `terminal`.

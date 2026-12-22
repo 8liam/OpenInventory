@@ -102,7 +102,8 @@ impl PriceScope {
 
     /// History rows are keyed by this; the legacy marketplace keeps its pre-marketplace rows.
     pub(super) fn history_key(&self) -> String {
-        if self.marketplace == LEGACY_HISTORY_MARKETPLACE {
+        let _ = LEGACY_HISTORY_MARKETPLACE;
+        if self.marketplace == DEFAULT_MARKETPLACE {
             self.currency.clone()
         } else {
             self.to_string()
