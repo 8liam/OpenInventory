@@ -14,4 +14,7 @@ pub mod utils;
 pub mod watchlist;
 
 #[cfg(test)]
+#[path = "../data_files/mod.rs"]
+mod data_files;
+#[cfg(test)]
 mod test_support;

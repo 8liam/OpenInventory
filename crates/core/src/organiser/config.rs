@@ -1,7 +1,7 @@
 /// Most rules one account keeps.
 pub const MAX_RULES: usize = 50;
 pub const MAX_CONDITIONS_PER_RULE: usize = 4;
-/// Longest id or condition value, in UTF-16 code units.
+/// Longest id or condition value, in Unicode code points.
 pub const MAX_VALUE_LENGTH: usize = 100;
 /// Steps in one plan request; a plan never legitimately needs more than every pair, chunked.
 pub const MAX_PLAN_STEPS: usize = 500;

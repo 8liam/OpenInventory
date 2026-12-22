@@ -10,7 +10,7 @@ string_enum! {
 /// One entry of `data/attachments.json`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct NotableAttachment {
-    /// An attachment matches when its name contains this, ignoring case.
+    /// Lower-cased. An attachment matches when its lower-cased name contains this.
     pub name: &'static str,
     pub kind: AttachmentKind,
 }

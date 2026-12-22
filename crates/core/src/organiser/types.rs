@@ -65,6 +65,12 @@ pub struct PlanInput<'a> {
     pub rules: &'a [OrganiserRule],
 }
 
+impl<'a> PlanInput<'a> {
+    pub(super) fn unit(&self, id: &str) -> Option<&'a StorageUnit> {
+        self.units.iter().find(|unit| unit.id == id)
+    }
+}
+
 /// One GC-confirmed batch for the existing transfer machinery.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PlanStep {
