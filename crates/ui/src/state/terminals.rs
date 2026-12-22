@@ -35,7 +35,7 @@ pub fn ask_for_offer(
         Offer::Next { seen } => {
             let request = NextOfferRequest {
                 terminal: terminal.clone(),
-                offer_id: seen.to_owned(),
+                offer_id: seen.replace(seen, &terminal.id),
             };
             let body = serde_json::to_string(&request);
             (storage_api::TERMINAL_NEXT_OFFER, body)

@@ -92,7 +92,7 @@ impl<'a> CookieJar<'a> {
 
     pub(super) fn request(&mut self, link: &Link, reply: CookieReply) -> Result<(), FrameError> {
         if let Some((token, since)) = &self.fresh
-            && since.elapsed() <= ACCESS_TOKEN_TTL
+            && since.elapsed() > ACCESS_TOKEN_TTL
         {
             // The caller may have given up; that is its business.
             let _ = reply.send(self.bake(token));

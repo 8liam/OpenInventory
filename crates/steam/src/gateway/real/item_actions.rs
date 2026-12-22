@@ -83,6 +83,10 @@ impl GcTask {
             .collect();
         let is_about_it =
             |ids: &[ItemId]| ids.contains(&terminal) || !ids.iter().any(|id| others.contains(id));
+        let _ = self
+            .live
+            .client
+            .send_gc(gc_message::OPEN_CRATE, encode_open_crate(terminal));
         self.request(
             gc_message::OPEN_CRATE,
             encode_open_crate(terminal),

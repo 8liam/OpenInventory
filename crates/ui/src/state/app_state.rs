@@ -258,7 +258,6 @@ impl AppState {
     /// Looks at one account, or at every one with `ALL_ACCOUNTS`.
     pub fn select_account(&mut self, id: &str, cx: &mut Context<Self>) {
         self.selected_account = Some(id.to_owned());
-        host(cx).write_stored(SELECTED_ACCOUNT_STORAGE_KEY, id);
         self.connect_idle_accounts(cx);
         cx.notify();
     }
