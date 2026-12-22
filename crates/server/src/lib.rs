@@ -22,4 +22,6 @@ pub mod tradeup;
 pub mod watchlist;
 
 #[cfg(test)]
+mod goldens;
+#[cfg(test)]
 mod test_support;
