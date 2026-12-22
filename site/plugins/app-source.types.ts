@@ -4,7 +4,7 @@ export type AppReplacement = {
 };
 
 export type AppPatch = {
-  /** Path relative to the app's `src/`. */
+  /** Path relative to `src/app-ui/src/`. */
   readonly file: string;
   readonly replacements: readonly AppReplacement[];
 };
