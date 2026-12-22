@@ -15,5 +15,5 @@ pub use items::ItemsPage;
 pub use settings::SettingsPage;
 pub use storage::StoragePage;
 pub use terminals::TerminalsPage;
-pub use trade_up::{TradeUpPage, TradeUpView};
+pub use trade_up::{TradeUpPage, view_from_search};
 pub use watchlist::WatchlistPage;

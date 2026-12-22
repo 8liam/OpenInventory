@@ -14,4 +14,4 @@ pub use download::download;
 pub use fake_api::{FakeApi, Gate, Reply};
 pub use golden::Golden;
 pub use mount::{Mounted, go_to, mount, mount_at, settle, sleep, until};
-pub use query::{all, button, exists, find, focused, maybe, named, shows_text, text_of};
+pub use query::{all, button, exists, find, focused, holding, maybe, named, shows_text, text_of};

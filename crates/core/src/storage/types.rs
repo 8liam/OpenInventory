@@ -54,6 +54,14 @@ impl AuthState {
             Self::Error { .. } => AuthStatus::Error,
         }
     }
+
+    /// Why the connection failed, while it has.
+    pub fn error_message(&self) -> Option<&str> {
+        match self {
+            Self::Error { message } => Some(message),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

@@ -1,5 +1,6 @@
 //! The pages as a whole, with the server faked.
 
+mod cases;
 mod dashboard;
 mod dom;
 
@@ -9,6 +10,7 @@ use oi_core::storage::types::{AccountState, AppSnapshot, StorageSnapshot};
 use serde_json::json;
 
 const DASHBOARD_API: &str = "/api/dashboard";
+const CASES_API: &str = "/api/cases?";
 const REGION: &str = "[role=region]";
 const LOADING: &str = "[aria-busy=true]";
 const ALERT: &str = "[role=alert]";

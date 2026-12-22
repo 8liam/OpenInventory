@@ -49,13 +49,18 @@ fn two_accounts() -> AppSnapshot {
 async fn readers_share_one_stream_that_closes_with_the_last_of_them() {
     let api = FakeApi::install();
     let mut first = mount(Status).await;
-    let mut second = mount(Status).await;
+    // One reader on its own, where `Status` is several.
+    let mut second = mount(|| {
+        let snapshot = use_app_snapshot();
+        move || snapshot.read().accounts.len()
+    })
+    .await;
     assert_eq!(status(&first), "connecting 0 false false never");
     assert_eq!(api.streams_opened(), 1);
     assert_eq!(api.open_streams()[0].url(), "/api/events");
     api.push(&two_accounts()).await;
     assert_eq!(status(&first), "open 2 true false known");
-    assert_eq!(status(&second), "open 2 true false known");
+    assert_eq!(text_of(&second), "2");
     first.unmount();
     assert_eq!(api.open_streams().len(), 1);
     second.unmount();
@@ -92,6 +97,11 @@ async fn a_closed_stream_keeps_the_last_snapshot_and_is_opened_again() {
     assert_eq!(api.open_streams().len(), 0);
     sleep(REOPENED).await;
     assert_eq!(api.open_streams().len(), 1);
+    // A snapshot puts the waits back to the first one.
+    api.push(&two_accounts()).await;
+    api.drop_streams(true).await;
+    sleep(REOPENED).await;
+    assert_eq!(api.open_streams().len(), 1);
     // Down still: the second wait is longer than the first.
     api.drop_streams(true).await;
     sleep(REOPENED).await;
@@ -101,10 +111,6 @@ async fn a_closed_stream_keeps_the_last_snapshot_and_is_opened_again() {
     assert_eq!(status(&host), "reconnecting 2 true true known");
     api.push(&app_snapshot([account_state(STEAM_ID_A)])).await;
     assert_eq!(status(&host), "open 1 true false known");
-    // The snapshot put the waits back to the first one.
-    api.drop_streams(true).await;
-    sleep(REOPENED).await;
-    assert_eq!(api.open_streams().len(), 1);
 }
 
 #[wasm_bindgen_test]

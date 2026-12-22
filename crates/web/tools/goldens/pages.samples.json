@@ -1,0 +1,714 @@
+{
+  "inventory": {
+    "items": [
+      {
+        "id": "item-1",
+        "name": "AK-47 | Redline",
+        "marketHashName": "AK-47 | Redline (Field-Tested)",
+        "imageUrl": null,
+        "rarityColor": "#eb4b4b",
+        "rarityName": "Classified",
+        "category": "Rifle",
+        "customName": null,
+        "wear": 0.2,
+        "paintSeed": null,
+        "paintIndex": null,
+        "minWear": null,
+        "maxWear": null,
+        "wearName": "Field-Tested",
+        "isStatTrak": false,
+        "isSouvenir": false,
+        "stickers": [],
+        "charms": [],
+        "pattern": null,
+        "terminal": null,
+        "videoUrl": null,
+        "tradableAfter": null,
+        "price": 12.5,
+        "locationId": "inventory",
+        "locationName": "Inventory",
+        "collections": [],
+        "accountId": "76561198000000001",
+        "note": null,
+        "inspectLink": null
+      },
+      {
+        "id": "t1",
+        "name": "Terminal | Genesis",
+        "marketHashName": "AK-47 | Redline (Field-Tested)",
+        "imageUrl": null,
+        "rarityColor": "#eb4b4b",
+        "rarityName": "Classified",
+        "category": "Rifle",
+        "customName": null,
+        "wear": 0.2,
+        "paintSeed": null,
+        "paintIndex": null,
+        "minWear": null,
+        "maxWear": null,
+        "wearName": "Field-Tested",
+        "isStatTrak": false,
+        "isSouvenir": false,
+        "stickers": [],
+        "charms": [],
+        "pattern": null,
+        "terminal": {
+          "isActive": true,
+          "expiresAt": 1000,
+          "isFinalOffer": false
+        },
+        "videoUrl": null,
+        "tradableAfter": null,
+        "price": 12.5,
+        "locationId": "inventory",
+        "locationName": "Inventory",
+        "collections": [],
+        "accountId": "76561198000000001",
+        "note": null,
+        "inspectLink": null
+      },
+      {
+        "id": "t2",
+        "name": "Terminal | Stored",
+        "marketHashName": "AK-47 | Redline (Field-Tested)",
+        "imageUrl": null,
+        "rarityColor": "#eb4b4b",
+        "rarityName": "Classified",
+        "category": "Rifle",
+        "customName": null,
+        "wear": 0.2,
+        "paintSeed": null,
+        "paintIndex": null,
+        "minWear": null,
+        "maxWear": null,
+        "wearName": "Field-Tested",
+        "isStatTrak": false,
+        "isSouvenir": false,
+        "stickers": [],
+        "charms": [],
+        "pattern": null,
+        "terminal": {
+          "isActive": true,
+          "expiresAt": null,
+          "isFinalOffer": false
+        },
+        "videoUrl": null,
+        "tradableAfter": null,
+        "price": 12.5,
+        "locationId": "unit-1",
+        "locationName": "Unit A",
+        "collections": [],
+        "accountId": "76561198000000001",
+        "note": null,
+        "inspectLink": null
+      },
+      {
+        "id": "t3",
+        "name": "Terminal | Sealed",
+        "marketHashName": "AK-47 | Redline (Field-Tested)",
+        "imageUrl": null,
+        "rarityColor": "#eb4b4b",
+        "rarityName": "Classified",
+        "category": "Rifle",
+        "customName": "Mine",
+        "wear": 0.2,
+        "paintSeed": null,
+        "paintIndex": null,
+        "minWear": null,
+        "maxWear": null,
+        "wearName": "Field-Tested",
+        "isStatTrak": false,
+        "isSouvenir": false,
+        "stickers": [],
+        "charms": [],
+        "pattern": null,
+        "terminal": {
+          "isActive": false,
+          "expiresAt": null,
+          "isFinalOffer": false
+        },
+        "videoUrl": null,
+        "tradableAfter": null,
+        "price": 12.5,
+        "locationId": "inventory",
+        "locationName": "Inventory",
+        "collections": [],
+        "accountId": "76561198000000001",
+        "note": null,
+        "inspectLink": null
+      },
+      {
+        "id": "t4",
+        "name": "Terminal | Boxed",
+        "marketHashName": "AK-47 | Redline (Field-Tested)",
+        "imageUrl": null,
+        "rarityColor": "#eb4b4b",
+        "rarityName": "Classified",
+        "category": "Rifle",
+        "customName": null,
+        "wear": 0.2,
+        "paintSeed": null,
+        "paintIndex": null,
+        "minWear": null,
+        "maxWear": null,
+        "wearName": "Field-Tested",
+        "isStatTrak": false,
+        "isSouvenir": false,
+        "stickers": [],
+        "charms": [],
+        "pattern": null,
+        "terminal": {
+          "isActive": false,
+          "expiresAt": null,
+          "isFinalOffer": false
+        },
+        "videoUrl": null,
+        "tradableAfter": null,
+        "price": 12.5,
+        "locationId": "unit-1",
+        "locationName": "Unit A",
+        "collections": [],
+        "accountId": "76561198000000001",
+        "note": null,
+        "inspectLink": null
+      }
+    ],
+    "currency": "USD",
+    "priceUpdatedAt": null
+  },
+  "inventoryWithoutTerminals": {
+    "items": [
+      {
+        "id": "item-1",
+        "name": "AK-47 | Redline",
+        "marketHashName": "AK-47 | Redline (Field-Tested)",
+        "imageUrl": null,
+        "rarityColor": "#eb4b4b",
+        "rarityName": "Classified",
+        "category": "Rifle",
+        "customName": null,
+        "wear": 0.2,
+        "paintSeed": null,
+        "paintIndex": null,
+        "minWear": null,
+        "maxWear": null,
+        "wearName": "Field-Tested",
+        "isStatTrak": false,
+        "isSouvenir": false,
+        "stickers": [],
+        "charms": [],
+        "pattern": null,
+        "terminal": null,
+        "videoUrl": null,
+        "tradableAfter": null,
+        "price": 12.5,
+        "locationId": "inventory",
+        "locationName": "Inventory",
+        "collections": [],
+        "accountId": "76561198000000001",
+        "note": null,
+        "inspectLink": null
+      }
+    ],
+    "currency": "USD",
+    "priceUpdatedAt": null
+  },
+  "offer": {
+    "offers": [
+      {
+        "id": "offer-1",
+        "name": "AK-47 | Redline",
+        "marketHashName": "AK-47 | Redline (Field-Tested)",
+        "imageUrl": "https://images.test/redline.png",
+        "rarityColor": "#eb4b4b",
+        "rarityName": "Classified",
+        "category": "Rifle",
+        "customName": null,
+        "wear": 0.2,
+        "paintSeed": null,
+        "paintIndex": null,
+        "minWear": null,
+        "maxWear": null,
+        "wearName": "Field-Tested",
+        "isStatTrak": false,
+        "isSouvenir": false,
+        "stickers": [],
+        "charms": [],
+        "pattern": null,
+        "terminal": null,
+        "videoUrl": null,
+        "tradableAfter": null,
+        "price": 10,
+        "purchaseCost": 550
+      }
+    ],
+    "isFinalOffer": false,
+    "currency": "USD"
+  },
+  "finalOffer": {
+    "offers": [
+      {
+        "id": "offer-2",
+        "name": "Karambit",
+        "marketHashName": "AK-47 | Redline (Field-Tested)",
+        "imageUrl": "https://images.test/redline.png",
+        "rarityColor": null,
+        "rarityName": null,
+        "category": "Rifle",
+        "customName": null,
+        "wear": null,
+        "paintSeed": null,
+        "paintIndex": null,
+        "minWear": null,
+        "maxWear": null,
+        "wearName": null,
+        "isStatTrak": false,
+        "isSouvenir": false,
+        "stickers": [],
+        "charms": [],
+        "pattern": null,
+        "terminal": null,
+        "videoUrl": null,
+        "tradableAfter": null,
+        "price": 99,
+        "purchaseCost": null
+      }
+    ],
+    "isFinalOffer": true,
+    "currency": "USD"
+  },
+  "worseOffer": {
+    "offers": [
+      {
+        "id": "offer-1",
+        "name": "AK-47 | Redline",
+        "marketHashName": "AK-47 | Redline (Field-Tested)",
+        "imageUrl": "https://images.test/redline.png",
+        "rarityColor": "#eb4b4b",
+        "rarityName": "Classified",
+        "category": "Rifle",
+        "customName": null,
+        "wear": 0.2,
+        "paintSeed": null,
+        "paintIndex": null,
+        "minWear": null,
+        "maxWear": null,
+        "wearName": "Field-Tested",
+        "isStatTrak": false,
+        "isSouvenir": false,
+        "stickers": [],
+        "charms": [],
+        "pattern": null,
+        "terminal": null,
+        "videoUrl": null,
+        "tradableAfter": null,
+        "price": 10,
+        "purchaseCost": 2000
+      }
+    ],
+    "isFinalOffer": false,
+    "currency": "USD"
+  },
+  "euroOffer": {
+    "offers": [
+      {
+        "id": "offer-1",
+        "name": "AK-47 | Redline",
+        "marketHashName": "AK-47 | Redline (Field-Tested)",
+        "imageUrl": "https://images.test/redline.png",
+        "rarityColor": "#eb4b4b",
+        "rarityName": "Classified",
+        "category": "Rifle",
+        "customName": null,
+        "wear": 0.2,
+        "paintSeed": null,
+        "paintIndex": null,
+        "minWear": null,
+        "maxWear": null,
+        "wearName": "Field-Tested",
+        "isStatTrak": false,
+        "isSouvenir": false,
+        "stickers": [],
+        "charms": [],
+        "pattern": null,
+        "terminal": null,
+        "videoUrl": null,
+        "tradableAfter": null,
+        "price": 10,
+        "purchaseCost": 550
+      }
+    ],
+    "isFinalOffer": false,
+    "currency": "EUR"
+  },
+  "noOffer": {
+    "offers": [],
+    "isFinalOffer": false,
+    "currency": "USD"
+  },
+  "watchlist": {
+    "entries": [
+      {
+        "marketHashName": "AK-47 | Redline (Field-Tested)",
+        "imageUrl": "https://images.test/redline.png",
+        "rarityColor": "#eb4b4b",
+        "price": 12,
+        "addedAt": 0,
+        "addedPrice": {
+          "price": 8,
+          "currency": "USD",
+          "marketplace": "steam"
+        },
+        "ownedCount": 2
+      },
+      {
+        "marketHashName": "AWP | Asiimov (Field-Tested)",
+        "imageUrl": null,
+        "rarityColor": null,
+        "price": 50,
+        "addedAt": 0,
+        "addedPrice": {
+          "price": 60,
+          "currency": "USD",
+          "marketplace": "steam"
+        },
+        "ownedCount": 0
+      },
+      {
+        "marketHashName": "M4A4 | Howl (Field-Tested)",
+        "imageUrl": null,
+        "rarityColor": null,
+        "price": 30,
+        "addedAt": 0,
+        "addedPrice": {
+          "price": 20,
+          "currency": "EUR",
+          "marketplace": "steam"
+        },
+        "ownedCount": 0
+      },
+      {
+        "marketHashName": "Sticker | Free",
+        "imageUrl": null,
+        "rarityColor": null,
+        "price": null,
+        "addedAt": 0,
+        "addedPrice": {
+          "price": 0,
+          "currency": "USD",
+          "marketplace": "steam"
+        },
+        "ownedCount": 0
+      },
+      {
+        "marketHashName": "Sticker | New",
+        "imageUrl": null,
+        "rarityColor": null,
+        "price": 1,
+        "addedAt": 0,
+        "addedPrice": null,
+        "ownedCount": 0
+      },
+      {
+        "marketHashName": "Sticker | Zero",
+        "imageUrl": null,
+        "rarityColor": null,
+        "price": 1,
+        "addedAt": 0,
+        "addedPrice": {
+          "price": 0,
+          "currency": "USD",
+          "marketplace": "steam"
+        },
+        "ownedCount": 0
+      }
+    ],
+    "currency": "USD",
+    "marketplace": "steam",
+    "priceUpdatedAt": 0
+  },
+  "emptyWatchlist": {
+    "entries": [],
+    "currency": "USD",
+    "marketplace": "steam",
+    "priceUpdatedAt": 0
+  },
+  "found": {
+    "results": [
+      {
+        "marketHashName": "AK-47 | Redline (Field-Tested)",
+        "imageUrl": null,
+        "rarityColor": null,
+        "price": 12.5
+      },
+      {
+        "marketHashName": "AWP | Asiimov (Field-Tested)",
+        "imageUrl": null,
+        "rarityColor": null,
+        "price": null
+      }
+    ],
+    "currency": "USD"
+  },
+  "foundNothing": {
+    "results": [],
+    "currency": "USD"
+  },
+  "candidates": {
+    "ok": true,
+    "rarityId": "rarity_rare_weapon",
+    "inputCount": 3,
+    "currency": "USD",
+    "candidates": [
+      {
+        "id": "a",
+        "name": "AK-47 | Redline",
+        "marketHashName": "AK-47 | Redline (Field-Tested)",
+        "imageUrl": null,
+        "rarityColor": "#eb4b4b",
+        "rarityName": "Classified",
+        "category": "Rifle",
+        "customName": null,
+        "wear": 0.2,
+        "paintSeed": null,
+        "paintIndex": null,
+        "minWear": null,
+        "maxWear": null,
+        "wearName": "Field-Tested",
+        "isStatTrak": false,
+        "isSouvenir": false,
+        "stickers": [],
+        "charms": [],
+        "pattern": null,
+        "terminal": null,
+        "videoUrl": null,
+        "tradableAfter": null,
+        "price": 12.5,
+        "locationId": "inventory",
+        "locationName": "Inventory",
+        "collections": [
+          "The Phoenix Collection"
+        ],
+        "accountId": "76561198000000001",
+        "note": null,
+        "inspectLink": null
+      },
+      {
+        "id": "b",
+        "name": "M4A4 | Howl",
+        "marketHashName": "AK-47 | Redline (Field-Tested)",
+        "imageUrl": null,
+        "rarityColor": "#eb4b4b",
+        "rarityName": "Classified",
+        "category": "Rifle",
+        "customName": null,
+        "wear": 0.2,
+        "paintSeed": null,
+        "paintIndex": null,
+        "minWear": null,
+        "maxWear": null,
+        "wearName": "Field-Tested",
+        "isStatTrak": false,
+        "isSouvenir": false,
+        "stickers": [],
+        "charms": [],
+        "pattern": null,
+        "terminal": null,
+        "videoUrl": null,
+        "tradableAfter": null,
+        "price": 20,
+        "locationId": "inventory",
+        "locationName": "Inventory",
+        "collections": [
+          "The Assault Collection"
+        ],
+        "accountId": "76561198000000001",
+        "note": null,
+        "inspectLink": null
+      },
+      {
+        "id": "c",
+        "name": "AWP | Asiimov",
+        "marketHashName": "AK-47 | Redline (Field-Tested)",
+        "imageUrl": null,
+        "rarityColor": "#eb4b4b",
+        "rarityName": "Classified",
+        "category": "Rifle",
+        "customName": null,
+        "wear": 0.2,
+        "paintSeed": null,
+        "paintIndex": null,
+        "minWear": null,
+        "maxWear": null,
+        "wearName": "Field-Tested",
+        "isStatTrak": true,
+        "isSouvenir": false,
+        "stickers": [],
+        "charms": [],
+        "pattern": null,
+        "terminal": null,
+        "videoUrl": null,
+        "tradableAfter": null,
+        "price": 12.5,
+        "locationId": "inventory",
+        "locationName": "Inventory",
+        "collections": [],
+        "accountId": "76561198000000001",
+        "note": null,
+        "inspectLink": null
+      }
+    ]
+  },
+  "odds": {
+    "ok": true,
+    "inputCount": 3,
+    "selected": 1,
+    "averageFloat": 0.2,
+    "inputCost": 12.5,
+    "expectedValue": 25.5,
+    "chanceToProfit": 0.4,
+    "currency": "USD",
+    "outcomes": [
+      {
+        "name": "M4A4 | Howl",
+        "imageUrl": null,
+        "rarityColor": "#eb4b4b",
+        "probability": 0.75,
+        "float": 0.1,
+        "wearName": "Minimal Wear",
+        "price": 40
+      },
+      {
+        "name": "Karambit",
+        "imageUrl": null,
+        "rarityColor": "#eb4b4b",
+        "probability": 0.25,
+        "float": 0.1,
+        "wearName": "Minimal Wear",
+        "price": 40
+      }
+    ]
+  },
+  "refused": {
+    "ok": false,
+    "reason": "Nothing to trade up"
+  },
+  "contracts": {
+    "results": [
+      {
+        "inputIds": [
+          "a",
+          "b"
+        ],
+        "inputs": [
+          {
+            "id": "a",
+            "name": "AK-47 | Redline",
+            "marketHashName": "AK-47 | Redline (Field-Tested)",
+            "imageUrl": null,
+            "rarityColor": "#eb4b4b",
+            "rarityName": "Classified",
+            "category": "Rifle",
+            "customName": null,
+            "wear": 0.2,
+            "paintSeed": null,
+            "paintIndex": null,
+            "minWear": null,
+            "maxWear": null,
+            "wearName": "Field-Tested",
+            "isStatTrak": false,
+            "isSouvenir": false,
+            "stickers": [],
+            "charms": [],
+            "pattern": null,
+            "terminal": null,
+            "videoUrl": null,
+            "tradableAfter": null,
+            "price": 12.5,
+            "locationId": "inventory",
+            "locationName": "Inventory",
+            "collections": [
+              "The Phoenix Collection"
+            ],
+            "accountId": "76561198000000001",
+            "note": null,
+            "inspectLink": null
+          },
+          {
+            "id": "b",
+            "name": "M4A4 | Howl",
+            "marketHashName": "AK-47 | Redline (Field-Tested)",
+            "imageUrl": null,
+            "rarityColor": "#eb4b4b",
+            "rarityName": "Classified",
+            "category": "Rifle",
+            "customName": null,
+            "wear": 0.2,
+            "paintSeed": null,
+            "paintIndex": null,
+            "minWear": null,
+            "maxWear": null,
+            "wearName": "Field-Tested",
+            "isStatTrak": false,
+            "isSouvenir": false,
+            "stickers": [],
+            "charms": [],
+            "pattern": null,
+            "terminal": null,
+            "videoUrl": null,
+            "tradableAfter": null,
+            "price": 20,
+            "locationId": "inventory",
+            "locationName": "Inventory",
+            "collections": [
+              "The Assault Collection"
+            ],
+            "accountId": "76561198000000001",
+            "note": null,
+            "inspectLink": null
+          }
+        ],
+        "inputCost": 32.5,
+        "expectedValue": 40,
+        "profit": 7.5,
+        "odds": {
+          "ok": true,
+          "inputCount": 3,
+          "selected": 3,
+          "averageFloat": 0.2,
+          "inputCost": 12.5,
+          "expectedValue": 25.5,
+          "chanceToProfit": 0.4,
+          "currency": "USD",
+          "outcomes": [
+            {
+              "name": "M4A4 | Howl",
+              "imageUrl": null,
+              "rarityColor": "#eb4b4b",
+              "probability": 0.75,
+              "float": 0.1,
+              "wearName": "Minimal Wear",
+              "price": 40
+            },
+            {
+              "name": "Karambit",
+              "imageUrl": null,
+              "rarityColor": "#eb4b4b",
+              "probability": 0.25,
+              "float": 0.1,
+              "wearName": "Minimal Wear",
+              "price": 40
+            }
+          ]
+        }
+      }
+    ],
+    "currency": "USD",
+    "searched": 1
+  },
+  "noContracts": {
+    "results": [],
+    "currency": "USD",
+    "searched": 0
+  }
+}

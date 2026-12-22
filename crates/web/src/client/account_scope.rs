@@ -11,7 +11,7 @@ use oi_core::storage::types::{
 };
 
 /// `AccountScope` with its id owned, to keep in a signal.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Scope {
     All,
     One(String),

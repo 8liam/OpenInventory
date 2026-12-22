@@ -1,6 +1,7 @@
-//! Warms the browser's cache with item images and remembers which ones it has shown.
+//! Warms the browser's cache with item images.
 
 use crate::dom::{Guard, timeout};
+use crate::loaded_images::mark_image_loaded;
 use leptos::prelude::window;
 use std::cell::RefCell;
 use std::collections::{HashSet, VecDeque};
@@ -15,17 +16,7 @@ const BATCH_SIZE: usize = 10;
 const IDLE_TIMEOUT_MS: u32 = 1_000;
 
 thread_local! {
-    /// URLs already decoded this session; thumbs mounting later can skip their fade-in.
-    static LOADED: RefCell<HashSet<String>> = RefCell::default();
     static REQUESTED: RefCell<HashSet<String>> = RefCell::default();
-}
-
-pub fn is_image_loaded(url: &str) -> bool {
-    LOADED.with_borrow(|loaded| loaded.contains(url))
-}
-
-pub fn mark_image_loaded(url: &str) {
-    LOADED.with_borrow_mut(|loaded| loaded.insert(url.to_owned()));
 }
 
 fn load(url: String) {
@@ -34,7 +25,7 @@ fn load(url: String) {
     };
     image.set_decoding("async");
     let source = url.clone();
-    let on_load = Closure::once_into_js(move || mark_image_loaded(&url));
+    let on_load = Closure::once_into_js(move || mark_image_loaded(url));
     image.set_onload(Some(on_load.unchecked_ref()));
     image.set_src(&source);
 }
