@@ -30,6 +30,15 @@ pub fn shows_text(root: &Element, text: &str) -> bool {
     text_of(root).contains(text)
 }
 
+/// The first element that matches `selector` and has `text` somewhere in it.
+#[track_caller]
+pub fn holding(root: &Element, selector: &str, text: &str) -> HtmlElement {
+    all(root, selector)
+        .into_iter()
+        .find(|element| shows_text(element, text))
+        .unwrap_or_else(|| panic!("no {selector} with {text:?} in {}", root.inner_html()))
+}
+
 /// What assistive tech calls the element: its label, else what labels it, else its text.
 fn name_of(element: &Element) -> String {
     if let Some(label) = element.get_attribute("aria-label") {

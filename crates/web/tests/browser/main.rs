@@ -10,6 +10,8 @@ mod interactive;
 mod items;
 mod primitives;
 mod router;
+mod settings;
+mod shell;
 mod stores;
 mod support;
 mod sync_banner;

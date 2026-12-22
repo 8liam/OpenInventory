@@ -11,6 +11,8 @@ import { FIGURE_CASES } from "./figures.cases";
 import { ITEM_CASES } from "./items.cases";
 import { PRIMITIVE_CASES } from "./primitives.cases";
 import { SELECT_CASES } from "./select.cases";
+import { SETTINGS_CASES } from "./settings.cases";
+import { SHELL_CASES } from "./shell.cases";
 import { SYNC_BANNER_CASES } from "./sync-banner.cases";
 import { TABLE_CASES } from "./data-table.cases";
 
@@ -22,6 +24,8 @@ const GROUPS: Readonly<Record<string, GoldenCases>> = {
   select: SELECT_CASES,
   "data-table": TABLE_CASES,
   "sync-banner": SYNC_BANNER_CASES,
+  shell: SHELL_CASES,
+  settings: SETTINGS_CASES,
 };
 
 mkdirSync(OUT, { recursive: true });
@@ -47,7 +51,7 @@ async function record({ ui, act: steps, server, portal }: GoldenCase): Promise<s
 /** Counts `useId` ids from zero in every case, so adding a case leaves the others as they were. */
 function numberIds(html: string): string {
   const ids: string[] = [];
-  return html.replace(/_r_\w+?_/g, (id) => {
+  return html.replace(/_r_\w+?_/gi, (id) => {
     if (!ids.includes(id)) ids.push(id);
     return `_r_${ids.indexOf(id)}_`;
   });

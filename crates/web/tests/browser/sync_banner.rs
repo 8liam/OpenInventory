@@ -107,9 +107,15 @@ async fn after_a_sync_it_says_when_and_warns_of_a_gap() {
             .await;
     assert!(shows_text(&host, "Last synced"));
     assert!(shows_text(&host, "2026"));
-    assert_eq!(host.query_selector_all("p:not([role])").unwrap().length(), 2);
+    assert_eq!(
+        host.query_selector_all("p:not([role])").unwrap().length(),
+        2
+    );
     sync.set(synced(true));
     crate::support::settle().await;
-    assert_eq!(host.query_selector_all("p:not([role])").unwrap().length(), 1);
+    assert_eq!(
+        host.query_selector_all("p:not([role])").unwrap().length(),
+        1
+    );
     assert!(!exists(&host, "[role=alert]"));
 }
