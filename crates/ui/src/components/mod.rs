@@ -38,6 +38,7 @@ pub mod item_thumb;
 pub mod load_error;
 pub mod logo;
 pub mod long_list;
+pub mod monthly_bars;
 pub mod page_header;
 pub mod panel;
 pub mod partial_notice;
