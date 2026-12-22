@@ -3,7 +3,7 @@ use super::config::{
     RARITY_CLASS, ROOT_CLASS,
 };
 use crate::icons::{self, Icon};
-use crate::loaded_images::{is_image_loaded, mark_image_loaded};
+use crate::client::{is_image_loaded, mark_image_loaded};
 use crate::view::shown;
 use leptos::prelude::*;
 use oi_core::cn;
@@ -56,7 +56,7 @@ pub fn ItemThumb(
     let has_image = Memo::new(move |_| url.read().is_some());
     let on_load = move |_| {
         if let Some(url) = url.get_untracked() {
-            mark_image_loaded(url.clone());
+            mark_image_loaded(&url);
             loaded_url.set(Some(url));
         }
     };

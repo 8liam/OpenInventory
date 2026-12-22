@@ -14,7 +14,7 @@ trunk build                                              # dev build into dist/
 trunk serve                                              # port 5173, sends /api to 127.0.0.1:4174
 cargo test -p oi-web --lib                               # pure logic, native
 cargo clippy -p oi-web --target wasm32-unknown-unknown --all-targets
-CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER=wasm-bindgen-test-runner \
+WASM_BINDGEN_TEST_TIMEOUT=300 CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER=wasm-bindgen-test-runner \
   cargo test -p oi-web --test browser --target wasm32-unknown-unknown -- select   # in Chrome
 ```
 
@@ -31,6 +31,7 @@ class must appear whole in a literal. `format!("text-{tone}")` produces no CSS.
 | ----------------------------------- | --------------------------------------------------------------- |
 | `src/routes/<page>.rs`              | One page. Turn it into a folder when it grows.                  |
 | `src/components/<name>/`            | `mod.rs`, `component.rs`, `config.rs`, and `skeleton.rs` if any |
+| `src/client/`                       | Requests, the live snapshot, pages' data, the accounts in view  |
 | `src/stores/`                       | State the whole app shares                                      |
 | `src/dom/`                          | Listeners, timers, focus, portals, ids, attribute values        |
 | `src/view.rs`, `src/signals.rs`     | `Slot`, `keyed`, `shown`; `set_if_new`, `AsyncCallback`         |
@@ -134,6 +135,55 @@ lanes, which nothing used.
 
 **Icons.** `<Icon icon=&icons::STAR size=12 />` renders what lucide-react does. For a new one, add
 its import to the React app's list and run `node crates/web/tools/generate-icons.mjs`.
+
+## Loading data
+
+`src/client` is `storage.client.ts` and the account hooks. Everything it returns is a signal.
+
+```rust
+let storage = use_storage_snapshot();                      // the account(s) in view, live
+let revision = Memo::new(move |_| storage.read().revision);
+let prices = Signal::derive(|| SETTINGS.with(Settings::price_query));
+let path = use_scoped_path(Signal::derive(move || format!("{}?{}", storage_api::ITEMS, prices.get())));
+let data: Remote<InventoryResponse> = use_remote_data(path, revision);
+use_restore_focus_on_recovery(data.status());
+
+move || match data.status().get() {
+    RemoteStatus::Loading => view! { <ItemTableSkeleton /> }.into_any(),
+    RemoteStatus::Error => view! {
+        <LoadError message=data.message() on_retry=data.retry() retrying=data.retrying() />
+    }.into_any(),
+    RemoteStatus::Ready => view! { <Items response=data.ready() /> }.into_any(),
+}
+```
+
+- Choose the view by `status()` and pass signals into it. A `match` on `data()` would rebuild the
+  whole page for every refetch and drop the focused Retry button.
+- `ready()` holds an `Arc`, so cloning it is free. Two responses are equal only when they are the
+  same one: a refetch that says the same still notifies.
+- `use_remote_data_with(path, revision, PreviousPath::Discard)` is `keepPreviousPath: false`.
+- Read a path as one type everywhere, because pages share the cache.
+- `use_app_snapshot()` changes with every push. Take the part you need through a `Memo`.
+
+`post_json(path, &body)` and `post_for_json` are the mutations. Their error turns into the text to
+show, so `?` works in a handler that returns an `Outcome`. A request with timing of its own, such as
+a search, uses `get_json` with the signal of an `Abort`, which cancels when dropped.
+
+**Faking the API.** `FakeApi::install()` replaces `fetch` and `EventSource` until it is dropped,
+and forgets what earlier tests loaded, picked and set. Install it before you mount.
+
+```rust
+let api = FakeApi::install();
+api.respond(storage_api::ITEMS, |_| Reply::json(json!({ "items": [item()], .. })));
+let host = mount_at("/items", || view! { <ItemsPage /> }).await;
+api.push(&app_snapshot([account_state(STEAM_ID_A)])).await;   // down the live stream
+until(|| exists(&host, "[role=rowgroup]")).await;
+assert_eq!(api.calls_to(storage_api::ITEMS).len(), 1);
+```
+
+`Reply::status`, `Reply::text` and `Reply::offline` are the ways to fail. `reply.after(&gate)` holds
+an answer until `gate.open().await`, which is how to test what happens in between. The data of
+`test/fixtures.ts` is in `support/fixtures.rs`.
 
 ## Comparing with React
 

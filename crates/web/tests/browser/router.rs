@@ -1,19 +1,10 @@
-use crate::support::{Golden, all, click, find, mount, settle, until};
+use crate::support::{Golden, all, click, find, go_to, mount, mount_at, settle, until};
 use leptos::prelude::*;
 use oi_web::router::{HistoryMode, Link, Route, Search, provide_router, use_router};
-use wasm_bindgen::JsValue;
 use wasm_bindgen_test::wasm_bindgen_test;
 use web_sys::{MouseEvent, MouseEventInit};
 
 const GOLDEN: &str = include_str!("../../../../fixtures/golden/web/router.json");
-
-fn go_to(url: &str) {
-    window()
-        .history()
-        .unwrap()
-        .replace_state_with_url(&JsValue::NULL, "", Some(url))
-        .unwrap();
-}
 
 fn address() -> String {
     let location = window().location();
@@ -101,9 +92,7 @@ async fn a_click_with_a_modifier_is_left_to_the_browser() {
 
 #[wasm_bindgen_test]
 async fn a_search_change_keeps_the_page_mounted() {
-    go_to("/settings");
-    let host = mount(|| {
-        provide_router();
+    let host = mount_at("/settings", || {
         let router = use_router();
         let tab = move || {
             router
