@@ -17,6 +17,7 @@ mod terminals;
 mod trouble;
 mod watchlist;
 mod wire;
+mod wire_moves;
 mod world;
 
 use running::Running;
