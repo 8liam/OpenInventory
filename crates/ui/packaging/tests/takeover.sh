@@ -83,9 +83,10 @@ check "it uses the system's $library" grep -q "^/usr/lib/" <<< "$library"
 stop
 
 echo "--- It starts on a system without that library too"
-sudo mv "$library" "$library.away"
+sudo mv "$library" "$work/library"
 sudo ldconfig
 start without-library
 check "with $(keyboard_library)" grep -q "/.mount_" <<< "$(keyboard_library)"
 stop
-sudo mv "$library.away" "$library"
+sudo mv "$work/library" "$library"
+sudo ldconfig
