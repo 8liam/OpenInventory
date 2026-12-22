@@ -6,6 +6,6 @@ mod store;
 mod theme;
 mod view_mode;
 
-pub use settings::{SETTINGS, init_theme, reset_settings, update_settings};
+pub use settings::{SETTINGS, float_threshold, init_theme, reset_settings, update_settings};
 pub use store::{Persisted, Store};
 pub use view_mode::VIEW_MODE;
