@@ -251,6 +251,13 @@ impl AppState {
             .sum()
     }
 
+    /// Changes whenever anything the server pushed does, whichever account is in view.
+    pub fn global_revision(&self) -> u64 {
+        let accounts = self.accounts().iter();
+        let accounts: u64 = accounts.map(|account| account.snapshot.revision).sum();
+        accounts + self.snapshot.as_ref().map_or(0, |app| app.revision)
+    }
+
     /// `path` with the `account=` the API requires; `None` without an account to ask about.
     pub fn scoped_path(&self, path: &str) -> Option<String> {
         Some(self.scope()?.as_scope().scoped_path(path))

@@ -103,4 +103,6 @@ pub mod unit_card;
 pub mod unit_strip;
 pub mod value_chart;
 pub mod view_toggle;
+pub mod watchlist_search;
+pub mod watchlist_table;
 pub mod window_root;

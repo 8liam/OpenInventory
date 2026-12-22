@@ -2,7 +2,7 @@ use super::button::small_button;
 use super::icon::{busy_icon, icon};
 use super::text::{paragraph, text};
 use crate::assets::icons;
-use crate::theme::colors;
+use crate::theme::{TypeScale, colors};
 use gpui::{
     App, ClickEvent, Div, FontWeight, Role, SharedString, Stateful, Window, div, prelude::*, px,
 };
@@ -41,6 +41,16 @@ pub fn retry_button(
         .child(busy_icon(arrow, busy))
         .child(text(label))
         .when(!busy, |button| button.on_click(on_retry))
+}
+
+/// What went wrong, in one sentence next to what it is about.
+pub fn failure_note(id: &'static str, message: SharedString, cx: &App) -> Stateful<Div> {
+    paragraph(message.clone(), None)
+        .id(id)
+        .role(Role::Alert)
+        .aria_label(message)
+        .type_sm()
+        .text_color(colors(cx).destructive)
 }
 
 /// A failed load: what went wrong and a way to try again, in place of an endless skeleton.

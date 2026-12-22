@@ -146,8 +146,8 @@ fn with_all_accounts_the_connected_ones_still_show(cx: &mut TestAppContext) {
 #[gpui::test]
 fn a_page_that_is_not_ported_says_so_and_the_dashboard_comes_back(cx: &mut TestAppContext) {
     let mut screen = Screen::open(&Start::default(), cx);
-    screen.click("Watchlist");
-    screen.shows(&["Watchlist is not part of this preview yet. The Dashboard is."]);
+    screen.click("Trade-up");
+    screen.shows(&["Trade-up is not part of this preview yet. The Dashboard is."]);
     screen.hides(&[TOTAL]);
     screen.click("Dashboard");
     screen.shows(&[TOTAL]);

@@ -35,7 +35,7 @@ pub fn lone_card(card: Div, note: Option<&'static str>, cx: &App) -> Div {
             div()
                 .w_full()
                 .max_w(CARD_WIDTH)
-                .child(logo(true, cx).justify_center().mb(px(32.0)))
+                .child(logo(true, cx).type_lg().justify_center().mb(px(32.0)))
                 .child(card.p(px(24.0)))
                 .children(note),
         )

@@ -2,8 +2,8 @@
 
 `crates/ui` (`oi-ui`) is the desktop app. So far it has the frame (sidebar, header and tabs of a
 narrow window, account switcher, banners, dialogs), the Dashboard, Items, Storage with its organiser,
-Cases, Terminals, the Settings and the sign-in. The other pages have a place in the shell and say that
-they are not ported.
+Cases, Terminals, the Watchlist, the Settings and the sign-in. The other pages have a place in the shell
+and say that they are not ported.
 
 ## Why plain GPUI, and one library
 
@@ -134,6 +134,10 @@ Draw from `remote.read(cx).data(cx)`: `Loading` is the skeleton, `Error` is `loa
 `Remote::retry`, `Ready` is the page. The shell makes a new page for another account, so a page never
 resets its own choices.
 
+The Watchlist is the same for every account, so it asks without one and by `app.global_revision()`. The
+server pushes nothing when an item is added or removed. The page therefore counts its own changes along
+with the revision, and the count only grows.
+
 To ask the server to do something, see `state/actions.rs`: `post`, a state for "running" and "failed",
 and the outcome arrives with the next snapshot. Keep the `Task` of `cx.spawn` in a field when it should
 end with the page, because dropping a task cancels it. `detach` is for work that has to finish.
@@ -169,7 +173,7 @@ row. Anything longer is one of these:
 
 - `ItemCollection` for items. It has the table, the cards, the filter, the sort and the selection. Items and
   Storage use this one.
-- `DataTable<R>` for other rows, like the Watchlist's.
+- `DataTable<R>` for other rows. The Watchlist's columns are in `components/watchlist_table/columns.rs`.
 
 ```rust
 let items = cx.new(|cx| ItemCollection::new(look, app.item_view(), DEFAULT_ITEM_SORT, cx));
@@ -340,11 +344,12 @@ Written, in `src/components/`:
 | `icon`: `icon`, `busy_icon` | Drawings, and one that turns |
 | `skeleton`: `Skeleton`, `loading_region` | Placeholders that pulse together |
 | `item_table_skeleton`, `data_table::TableSkeleton` | The table before its rows are there |
-| `load_error`: `load_error`, `titled_error`, `band`, `retry_button` | A page that failed, and any band with a way out |
+| `load_error`: `load_error`, `titled_error`, `band`, `retry_button`, `failure_note` | A page that failed, and any band with a way out. `failure_note` is one sentence next to what failed |
 | `item_thumb`, `item_label`, `holdings::item_link` | An item's picture, name, and link |
 | `bar_list`, `donut_chart`, `value_chart`, `change_line` | Charts. `donut_chart` takes a `Readout`: the words and the kind of number in its middle |
 | `item_collection`: `ItemCollection`, `ItemFilter`, `ItemsLook` | Items as a table or as cards, with filter, sort and selection |
 | `data_table`: `DataTable`, `Column`, `Track`, `Compact` | Any other long table |
+| `watchlist_search`: `WatchlistSearch`; `watchlist_table`: `WatchlistTable` | The two parts of the Watchlist |
 | `item_grid`: `ItemGrid`; `item_grid_card` | The cards alone, for a list without a table |
 | `transfer_bar`: `TransferBar`, `Move`, `connect` | Rises for a selection, asks where to, and before it moves. `connect` sends the request and passes the result to `answer`. With one item ticked it has the editor of its note |
 | `transfer_status`: `TransferStatus` | The banner of a move that runs or just ended. The shell shows it under every page |
@@ -385,6 +390,9 @@ Layout:
 - Scrolling needs an id: `.id("list").overflow_y_scroll()`.
 - There are no media queries. Ask `Viewport::of(window)`, whose breakpoints are Tailwind's. The window
   can be 390 pixels wide, so every page needs its narrow layout.
+- GPUI counts the space after the last word of a line, and a browser does not. `paragraph` gives its words
+  that much more room, or they would wrap a word too early.
+- GPUI does not scroll to what Tab reaches. The results of the Watchlist's search do it themselves.
 - A line's height is rounded to whole pixels, so long columns of text drift one or two pixels from the
   browser's.
 - On a Mac the title bar is transparent, and the window's buttons lie on the page's top left corner.
@@ -443,9 +451,11 @@ fn the_breakdown_changes_with_its_tab(cx: &mut TestAppContext) {
   the server's; `posted_to(path)` has the bodies sent to one path; `drop_stream` ends the live connection.
 - A post changes the server and not the screen, because the test drives the live connection:
   `screen.show(&screen.host.state())` sends what the server has now.
+- `screen.host.answers` decides what a request gets: the server's answer, a failure, nothing, or the answer
+  later. `fail_held()` ends the wait. `asked_for(path)` and `posted_to(path)` are the requests so far.
 - `screen.restart(cx)` opens the app again on the same data folder.
 - `screen.host.script` does the same for one path. A `Rule` gives an answer of the test's own, holds
-  requests until `let_go`, or lets the server act and loses its answer. `requests_to(path)` lists the
+  requests until `let_go` or `host.let_through`, or lets the server act and loses its answer. `requests_to(path)` lists the
   whole path and the body of what was sent there. Anything that spends something is tested with these.
 - `screen.wait(duration)` moves the clock. Nothing waits for real time.
 - A row that a `uniform_list` has not drawn does not exist for a test. Scroll first, or open a taller
