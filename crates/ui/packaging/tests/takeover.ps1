@@ -94,7 +94,11 @@ Start-Process $app -RedirectStandardOutput "$Pictures\electron.log" -RedirectSta
 Wait-Until "it has downloaded the update" 180 { Test-Path "$cache\pending\update-info.json" }
 Check (Test-Path "$userData\data") "it has data"
 Set-Content "$userData\data\made-up.txt" "kept"
-Close-App
+# Closing the question means later, as in the button.
+foreach ($title in "Update ready", "OpenInventory") {
+    Wait-Until "the window in front is '$title'" 60 { Get-Apps | Where-Object MainWindowTitle -EQ $title }
+    Close-App
+}
 Wait-Until "the new version is installed" 180 { (Get-Entries | Where-Object DisplayVersion -EQ $Version) }
 Wait-Until "the installer has ended" 60 { -not (Get-Process -Name "OpenInventory-*" -ErrorAction SilentlyContinue) }
 Stop-Process $feed
