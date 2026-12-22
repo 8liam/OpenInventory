@@ -9,12 +9,11 @@ use axum::response::Response;
 use bytes::Bytes;
 use tokio::fs;
 
-use super::config::{ASSETS_FOLDER, BROTLI_SUFFIX, INDEX_FILE};
+use super::config::{ASSETS_FOLDER, INDEX_FILE};
 use super::failure::ApiFailure;
 use super::page_policy::policy_for;
-use super::respond::{Encoding, written};
+use super::respond::Encoding;
 use crate::blocking;
-use crate::compression::{BROTLI, EncodedBody};
 use crate::config::{
     DEFAULT_CONTENT_TYPE, HTML_CONTENT_TYPE, IMMUTABLE_CACHE, MIME_TYPES, NO_CACHE,
     STATIC_NOT_FOUND_BODY, TEXT_PLAIN,
@@ -65,18 +64,6 @@ async fn resolve(web_dir: &Path, url_path: &str) -> Option<PathBuf> {
     is_route.then(|| PathBuf::from(INDEX_FILE))
 }
 
-/// The copy of a file that the build packed with Brotli, `<file>.br`. That takes half a minute for
-/// the WebAssembly, so it cannot be done for a request.
-async fn packed(file: &Path) -> Option<EncodedBody> {
-    let mut name = file.as_os_str().to_owned();
-    name.push(BROTLI_SUFFIX);
-    let body = fs::read(PathBuf::from(name)).await.ok()?;
-    Some(EncodedBody {
-        body: body.into(),
-        encoding: Some(BROTLI),
-    })
-}
-
 pub(super) async fn answer(
     web_dir: &Path,
     url_path: &str,
@@ -88,18 +75,13 @@ pub(super) async fn answer(
             .body(StatusCode::NOT_FOUND, TEXT_PLAIN, Some(NO_CACHE), body)
             .await);
     };
-    let file = web_dir.join(&path);
+    let body = Bytes::from(fs::read(web_dir.join(&path)).await?);
     let content_type = content_type_of(&path);
-    let is_asset = path.starts_with(ASSETS_FOLDER);
-    if is_asset
-        && encoding.takes_brotli()
-        && let Some(encoded) = packed(&file).await
-    {
-        let cache = Some(IMMUTABLE_CACHE);
-        return Ok(written(StatusCode::OK, content_type, cache, encoded));
-    }
-    let body = Bytes::from(fs::read(file).await?);
-    let cache = if is_asset { IMMUTABLE_CACHE } else { NO_CACHE };
+    let cache = if path.starts_with(ASSETS_FOLDER) {
+        IMMUTABLE_CACHE
+    } else {
+        NO_CACHE
+    };
     let page = body.clone();
     let mut response = encoding
         .body(StatusCode::OK, content_type, Some(cache), body)

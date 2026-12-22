@@ -16,7 +16,7 @@ use super::app::{App, all_holdings};
 use super::failure::ApiFailure;
 use super::query::{Accounts, PriceScope, account, opening_kind, parameter};
 use super::respond::Encoding;
-use super::{events, images, trade_ups};
+use super::{events, trade_ups};
 use crate::blocking;
 use crate::clock::millis;
 use crate::config::server_limits::SNAPSHOT_INTERVAL;
@@ -48,7 +48,6 @@ pub(super) async fn answer(
 ) -> Result<Option<Response>, ApiFailure> {
     let json = match url.path() {
         storage_api::EVENTS => return Ok(Some(events::stream(app))),
-        storage_api::IMAGE => return Ok(Some(images::answer(app, url, encoding).await?)),
         storage_api::STATE => serde_json::to_vec(&app.accounts.snapshot())?.into(),
         storage_api::ITEMS => items(app, url).await?,
         storage_api::DASHBOARD => dashboard(app, url).await?.into(),

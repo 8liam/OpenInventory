@@ -8,7 +8,6 @@
 
 mod client;
 mod golden;
-mod packed_assets;
 mod replay;
 mod security;
 mod shutdown;

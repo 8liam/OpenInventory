@@ -10,8 +10,6 @@ pub mod storage_api {
     pub const CASES: &str = "/api/cases";
     pub const CASES_SYNC: &str = "/api/cases/sync";
     pub const STATE: &str = "/api/state";
-    /// An item picture from another host, named by its `url=`.
-    pub const IMAGE: &str = "/api/image";
     pub const EVENTS: &str = "/api/events";
     pub const ACCOUNTS: &str = "/api/accounts";
     pub const ACCOUNT_LOGIN: &str = "/api/accounts/login";

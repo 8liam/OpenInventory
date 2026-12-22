@@ -10,7 +10,6 @@ mod connections;
 mod events;
 mod failure;
 mod guard;
-mod images;
 mod page_policy;
 mod query;
 mod reads;

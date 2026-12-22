@@ -19,7 +19,6 @@ use crate::cases::{CaseStatsCache, CookieError, CookieSource, HistorySync};
 use crate::clock::Clock;
 use crate::config::ServerSettings;
 use crate::db::{Database, DbError};
-use crate::http::Fetch;
 use crate::items::catalog::{Catalog, CatalogError};
 use crate::items::{CollectCache, CollectRequest, Holdings, UnitContents};
 use crate::prices::{PriceBook, PriceBooks};
@@ -45,7 +44,6 @@ pub enum StartError {
 pub(super) struct App {
     pub settings: ServerSettings,
     pub clock: Arc<dyn Clock>,
-    pub http: Arc<dyn Fetch>,
     pub db: Arc<Database>,
     pub catalog: Arc<Catalog>,
     pub accounts: Arc<AccountManager>,
@@ -131,14 +129,13 @@ impl App {
             case_stats: CaseStatsCache::new(Arc::clone(&db), zone),
             search: WatchlistSearch::new(catalog.market_hash_names()),
             collected: CollectCache::new(Arc::clone(&db), Arc::clone(&clock)),
-            prices: PriceBooks::new(Arc::clone(&db), Arc::clone(&http), Arc::clone(&clock)),
+            prices: PriceBooks::new(Arc::clone(&db), http, Arc::clone(&clock)),
             scopes: TrackedScopes::new(Arc::clone(&db)),
             recording: Mutex::default(),
             watchlist: Mutex::default(),
             closing: watch::Sender::new(false),
             settings,
             clock,
-            http,
             db,
             catalog,
             accounts,

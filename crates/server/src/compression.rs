@@ -7,21 +7,19 @@ use flate2::Compression;
 use flate2::write::GzEncoder;
 
 use crate::blocking;
-use crate::config::{TTF_CONTENT_TYPE, WASM_CONTENT_TYPE};
+use crate::config::WASM_CONTENT_TYPE;
 
 /// Bodies at or below this size cost more to compress than they save.
 const MIN_BYTES: usize = 1024;
-const GZIP: &str = "gzip";
-pub const BROTLI: &str = "br";
+const ENCODING: &str = "gzip";
 const ANY_ENCODING: &str = "*";
-/// Text-like payloads shrink, and so do the web app's WebAssembly and its plain fonts; images and
-/// WOFF2 fonts are already compressed.
-const COMPRESSIBLE_TYPES: [&str; 5] = [
+/// Text-like payloads shrink, and so does the web app's WebAssembly; images and fonts are already
+/// compressed.
+const COMPRESSIBLE_TYPES: [&str; 4] = [
     "text/",
     "application/json",
     "image/svg+xml",
     WASM_CONTENT_TYPE,
-    TTF_CONTENT_TYPE,
 ];
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -31,12 +29,12 @@ pub struct EncodedBody {
     pub encoding: Option<&'static str>,
 }
 
-/// Whether an Accept-Encoding header lists `encoding` (or `*`) and does not refuse it with `q=0`.
-pub fn accepts(accept_encoding: Option<&str>, encoding: &str) -> bool {
-    accept_encoding.is_some_and(|header| header.split(',').any(|entry| offers(entry, encoding)))
+/// Whether an Accept-Encoding header lists `gzip` (or `*`) and does not refuse it with `q=0`.
+pub fn accepts_gzip(accept_encoding: Option<&str>) -> bool {
+    accept_encoding.is_some_and(|header| header.split(',').any(offers_gzip))
 }
 
-fn offers(entry: &str, encoding: &str) -> bool {
+fn offers_gzip(entry: &str) -> bool {
     let (name, weight) = match entry.split_once(';') {
         Some((name, parameters)) => (name, Some(parameters)),
         None => (entry, None),
@@ -45,7 +43,7 @@ fn offers(entry: &str, encoding: &str) -> bool {
     let named = name
         .split_whitespace()
         .next_back()
-        .is_some_and(|name| name.eq_ignore_ascii_case(encoding) || name == ANY_ENCODING);
+        .is_some_and(|name| name.eq_ignore_ascii_case(ENCODING) || name == ANY_ENCODING);
     named && weight.is_none_or(is_nonzero_weight)
 }
 
@@ -79,7 +77,7 @@ pub async fn encode_body(
     accept_encoding: Option<&str>,
 ) -> EncodedBody {
     let wanted =
-        body.len() > MIN_BYTES && is_compressible(content_type) && accepts(accept_encoding, GZIP);
+        body.len() > MIN_BYTES && is_compressible(content_type) && accepts_gzip(accept_encoding);
     if !wanted {
         return EncodedBody {
             body,
@@ -90,7 +88,7 @@ pub async fn encode_body(
     match blocking::run(move || gzip(&plain)).await {
         Ok(Ok(compressed)) => EncodedBody {
             body: compressed.into(),
-            encoding: Some(GZIP),
+            encoding: Some(ENCODING),
         },
         failed => {
             tracing::warn!(?failed, "a body could not be compressed");
@@ -125,20 +123,16 @@ mod tests {
             "GZIP",
             "br , gzip ; q=1",
         ] {
-            assert!(accepts(Some(accepted), GZIP), "{accepted}");
+            assert!(accepts_gzip(Some(accepted)), "{accepted}");
         }
         for refused in ["gzip;q=0", "gzip;q=0.0, br", "br, deflate", "", "xgzip"] {
-            assert!(!accepts(Some(refused), GZIP), "{refused}");
+            assert!(!accepts_gzip(Some(refused)), "{refused}");
         }
-        assert!(!accepts(None, GZIP));
-        assert!(accepts(Some("gzip, deflate, br, zstd"), BROTLI));
-        assert!(!accepts(Some("gzip, br;q=0"), BROTLI));
+        assert!(!accepts_gzip(None));
     }
 
     #[tokio::test]
     async fn large_compressible_bodies_are_gzipped() {
-        let font = encode_body(big(), "font/ttf", Some("gzip")).await;
-        assert_eq!(font.encoding, Some("gzip"));
         let out = encode_body(big(), JSON_TYPE, Some("gzip")).await;
         assert_eq!(out.encoding, Some("gzip"));
         assert!(out.body.len() < big().len());
@@ -155,7 +149,6 @@ mod tests {
             (Bytes::from("{}"), JSON_TYPE, Some("gzip")),
             (big(), JSON_TYPE, Some("br")),
             (big(), "image/png", Some("gzip")),
-            (big(), "font/woff2", Some("gzip")),
             (big(), JSON_TYPE, None),
         ] {
             let out = encode_body(body.clone(), content_type, accepted).await;
