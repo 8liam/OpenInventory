@@ -245,3 +245,21 @@ async fn malformed_request_targets_are_refused() {
         assert_eq!((health.status, health.text()), (200, "ok"));
     }
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn pictures_are_fetched_only_from_the_hosts_items_name() {
+    let server = TestServer::start(Setup::default()).await;
+    let picture = |address: &str| Call::get(&format!("/api/image?url={address}"));
+    for address in [
+        "http%3A%2F%2F127.0.0.1%2Fadmin",
+        "https%3A%2F%2F192.168.1.1%2Fa.png",
+        "https%3A%2F%2Fcdn.steamstatic.com.evil.example%2Fa.png",
+        "",
+    ] {
+        let answer = send(server.address, &picture(address)).await;
+        assert_eq!(answer.status, 400, "{address}");
+    }
+    // Allowed, and then the fixture has no network.
+    let allowed = picture("https%3A%2F%2Fcdn.steamstatic.com%2Fa.png");
+    assert_eq!(send(server.address, &allowed).await.status, 502);
+}
