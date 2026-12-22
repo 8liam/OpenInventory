@@ -64,6 +64,9 @@ jobs:
   ui-test:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      # As a package has it. The builds with made-up accounts must not look for updates all the same.
+      OPENINVENTORY_VERSION: 0.0.1
     steps:
       - uses: actions/checkout@v7
       - run: rustup toolchain install

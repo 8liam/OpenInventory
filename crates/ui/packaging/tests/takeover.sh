@@ -1,17 +1,19 @@
 #!/bin/bash
-# Updates a released Electron AppImage to this app, as it happens on a user's machine, and starts it:
+# Updates a released Electron AppImage to this app, as it happens on a user's machine, and looks for the
+# user's data in it:
 #
 #   takeover.sh <Electron AppImage> <folder with our AppImage and latest-linux.yml> <version> <folder for pictures>
 #
-# For a CI machine only. Needs a display, a Vulkan driver, xdotool, imagemagick and python3.
+# For a CI machine only. Needs a display, a Vulkan driver, openbox, xdotool, imagemagick, node
+# and python3.
 set -euo pipefail
 test -n "${CI:-}"
 old=$(readlink -f "$1") new=$(readlink -f "$2") version=$3 pictures=$4
-port=8123
+port=8123 debug_port=9333
 name=OpenInventory-$version-linux-x86_64.AppImage
+data=$(cd "$(dirname "$0")/../../tests/app" && pwd)/takeover.mjs
 work=$(mktemp -d)
-mkdir -p "$work/apps" "$pictures"
-export XDG_CONFIG_HOME=$work/config XDG_CACHE_HOME=$work/cache
+mkdir -p "$pictures"
 
 ok() { echo "ok: $1"; }
 check() {
@@ -31,12 +33,10 @@ wait_until() {
   exit 1
 }
 
-echo "--- The Electron version finds the update and installs it as it ends"
-cp "$old" "$work/apps/"
-running=$work/apps/$(basename "$old")
-chmod +x "$running"
+cp "$old" "$work/old.AppImage"
+chmod +x "$work/old.AppImage"
 # Where it looks for updates is inside, so it runs unpacked and is told which file it is.
-(cd "$work" && "$running" --appimage-extract > /dev/null)
+(cd "$work" && ./old.AppImage --appimage-extract > /dev/null)
 cat > "$work/squashfs-root/resources/app-update.yml" <<YML
 provider: generic
 url: http://127.0.0.1:$port
@@ -45,48 +45,91 @@ YML
 python3 -m http.server "$port" --bind 127.0.0.1 --directory "$new" &
 feed=$!
 wait_until "the feed answers" 60 curl --fail "http://127.0.0.1:$port/latest-linux.yml"
-APPIMAGE=$running "$work/squashfs-root/openinventory" --no-sandbox &
-app=$!
-wait_until "it has downloaded the update" 180 test -f "$XDG_CACHE_HOME/openinventory-updater/pending/update-info.json"
-kill -TERM "$app"
-wait "$app"
-ok "it ends with 0, so the new file did what was asked of it"
-kill "$feed"
-check "the old file is gone" test ! -e "$running"
-check "the new one is in its place" cmp "$work/apps/$name" "$new/$name"
-check "and can be started" test -x "$work/apps/$name"
+# Keys go to the window in front, and it takes a window manager to have one.
+openbox &
 
+# A user of the Electron version, with data and an update that waits for an answer.
+start_electron() {
+  local home=$work/$1
+  apps=$home/apps
+  running=$apps/$(basename "$old")
+  export XDG_CONFIG_HOME=$home/config XDG_CACHE_HOME=$home/cache
+  mkdir -p "$apps" "$XDG_CONFIG_HOME"
+  cp "$work/old.AppImage" "$running"
+  node "$data" login
+  APPIMAGE=$running "$work/squashfs-root/openinventory" --no-sandbox "--remote-debugging-port=$debug_port" &
+  app=$!
+  node "$data" fill "$debug_port"
+  wait_until "it asks about the update" 180 xdotool search --name '^Update ready$'
+}
+replaced() {
+  check "the old file is gone" test ! -e "$running"
+  check "the new one is in its place" cmp "$apps/$name" "$new/$name"
+  check "and can be started" test -x "$apps/$name"
+}
 start() {
   local picture=$1
   shift
-  "$work/apps/$name" "$@" > "$pictures/$picture.log" 2>&1 &
+  "$apps/$name" "$@" > "$pictures/$picture.log" 2>&1 &
   app=$!
+  opened "$picture"
+  check "it is still running" kill -0 "$app"
+}
+opened() {
   wait_until "it has a window" 60 xdotool search --name '^OpenInventory$'
   sleep 10
-  import -window root "$pictures/$picture.png"
-  check "it is still running" kill -0 "$app"
+  import -window root "$pictures/$1.png"
   process=$(pgrep --newest openinventory-a)
 }
 stop() {
   kill -TERM "$process"
-  wait "$app" || true
+  wait_until "it ends" 30 test ! -e "/proc/$process"
+}
+has_the_data() {
+  local ports
+  ports=$(ss --listening --tcp --numeric --processes --no-header | grep "pid=$process," | awk '{ print $4 }' | sed 's/.*://')
+  # One word for each port.
+  # shellcheck disable=SC2086
+  node "$data" check $ports
 }
 keyboard_library() { grep --only-matching --max-count 1 '/.*libxkbcommon-x11.*' "/proc/$process/maps"; }
 
+echo "--- Restart now in the Electron version opens the new one with the same data"
+start_electron restart
+xdotool search --name '^Update ready$' windowactivate --sync key Return
+wait "$app"
+ok "the Electron version ends with 0"
+opened restarted
+replaced
+has_the_data
+stop
+
+echo "--- The Electron version installs the update as it ends"
+start_electron quit
+kill -TERM "$app"
+wait "$app"
+ok "it ends with 0, so the new file did what was asked of it"
+kill "$feed"
+replaced
+check "nothing opens after the user has quit" test -z "$(pgrep openinventory-a)"
+
 echo "--- The new app starts, with the arguments of an old menu entry"
-export OPENINVENTORY_DATA_DIR=$work/data
 start started --no-sandbox
 check "it knows which file it is, which updates need" \
-  grep -zq "^APPIMAGE=$work/apps/$name$" "/proc/$process/environ"
+  grep -zq "^APPIMAGE=$apps/$name$" "/proc/$process/environ"
+has_the_data
 library=$(keyboard_library)
 check "it uses the system's $library" grep -q "^/usr/lib/" <<< "$library"
 stop
 
 echo "--- It starts on a system without that library too"
-sudo mv "$library" "$work/library"
+# As after an update: the version before has its own copy in the path, in an image that goes away.
+left=$work/.mount_old/usr/lib
+mkdir -p "$left"
+sudo mv "$library" "$left/libxkbcommon-x11.so.0"
 sudo ldconfig
-start without-library
-check "with $(keyboard_library)" grep -q "/.mount_" <<< "$(keyboard_library)"
+LD_LIBRARY_PATH=$left start without-library
+check "with $(keyboard_library)" grep -q "^/tmp/.mount_" <<< "$(keyboard_library)"
 stop
-sudo mv "$work/library" "$library"
+sudo mv "$left/libxkbcommon-x11.so.0" "$library"
 sudo ldconfig

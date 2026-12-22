@@ -22,6 +22,8 @@ $startMenu = "$([Environment]::GetFolderPath('Programs'))\OpenInventory.lnk"
 $desktop = "$([Environment]::GetFolderPath('Desktop'))\OpenInventory.lnk"
 $installer = "$New\OpenInventory-$Version-win-x64.exe"
 $port = 8123
+$debugPort = 9333
+$data = "$PSScriptRoot\..\..\tests\app\takeover.mjs"
 
 function Check([bool] $Holds, [string] $What) {
     if (-not $Holds) { throw "Failed: $What" }
@@ -77,44 +79,65 @@ function Save-Screen([string] $Name) {
 New-Item -ItemType Directory -Force $Pictures | Out-Null
 Get-AuthenticodeSignature $Old, $installer | Format-Table Status, Path | Out-Host
 
+# Starts the Electron version, which finds the update and asks about it.
+function Start-Electron([string] $Log) {
+    Set-Content "$folder\resources\app-update.yml" @"
+provider: generic
+url: http://127.0.0.1:$port
+updaterCacheDirName: openinventory-updater
+"@
+    Start-Process $app -ArgumentList "--remote-debugging-port=$debugPort" `
+        -RedirectStandardOutput "$Pictures\$Log.log" -RedirectStandardError "$Pictures\$Log-errors.log"
+}
+
+function Wait-Window([string] $Title, [int] $Seconds) {
+    Wait-Until "the window in front is '$Title'" $Seconds { Get-Apps | Where-Object MainWindowTitle -EQ $Title }
+}
+
+function Use-Data([string[]] $Arguments) {
+    node $data @Arguments | Out-Host
+    Check ($LASTEXITCODE -eq 0) "data: $Arguments"
+}
+
+# The new app is open, as one process, with what the user had in the Electron version.
+function Check-Data([string] $Picture) {
+    Wait-Window "OpenInventory" 60
+    Start-Sleep 10
+    $process = Get-Apps
+    Check ($process.Count -eq 1) "it is still running, as one process"
+    Save-Screen $Picture
+    $ports = (Get-NetTCPConnection -State Listen -OwningProcess $process[0].Id).LocalPort
+    Use-Data (@("check") + $ports)
+}
+
 Write-Host "--- The Electron version finds the update and installs it as it ends"
 Install $Old "/S"
 # electron-builder puts a fourth number behind it in the program.
 $oldVersion = (Get-Item $app).VersionInfo.ProductVersion -replace '^(\d+\.\d+\.\d+).*', '$1'
 Check-Installed $oldVersion $true
-Set-Content "$folder\resources\app-update.yml" @"
-provider: generic
-url: http://127.0.0.1:$port
-updaterCacheDirName: openinventory-updater
-"@
 $feed = Start-Process python -ArgumentList "-m http.server $port --bind 127.0.0.1 --directory `"$New`"" -PassThru `
     -RedirectStandardOutput "$Pictures\feed-out.log" -RedirectStandardError "$Pictures\feed.log"
 Wait-Until "the feed answers" 60 { Test-Connection 127.0.0.1 -TcpPort $port -Quiet }
-Start-Process $app -RedirectStandardOutput "$Pictures\electron.log" -RedirectStandardError "$Pictures\electron-errors.log"
-Wait-Until "it has downloaded the update" 180 { Test-Path "$cache\pending\update-info.json" }
-Check (Test-Path "$userData\data") "it has data"
+Use-Data "login"
+Start-Electron "electron"
+Use-Data "fill", $debugPort
 Set-Content "$userData\data\made-up.txt" "kept"
 # Closing the question means later, as in the button.
 foreach ($title in "Update ready", "OpenInventory") {
-    Wait-Until "the window in front is '$title'" 60 { Get-Apps | Where-Object MainWindowTitle -EQ $title }
+    Wait-Window $title 180
     Close-App
 }
 Wait-Until "the new version is installed" 180 { (Get-Entries | Where-Object DisplayVersion -EQ $Version) }
 Wait-Until "the installer has ended" 60 { -not (Get-Process -Name "OpenInventory-*" -ErrorAction SilentlyContinue) }
-Stop-Process $feed
 Check-Installed $Version $false
 Check ((Get-Item $app).VersionInfo.ProductVersion -eq $Version) "the program knows its version"
 Check ((Get-Apps).Count -eq 0) "it does not open after the user has closed it"
 Check ((Get-Content "$userData\data\made-up.txt") -eq "kept") "the user's data is still there"
 
 Write-Host "--- The new app starts from the old shortcut"
-$env:OPENINVENTORY_DATA_DIR = "$env:RUNNER_TEMP\made-up-data"
 Start-Process $startMenu
-Wait-Until "it has a window" 60 { (Get-Apps | Where-Object MainWindowTitle -EQ "OpenInventory") }
-Start-Sleep 10
+Check-Data "started"
 $first = (Get-Apps).Id
-Check ($first.Count -eq 1) "it is still running, as one process"
-Save-Screen "started"
 
 Write-Host "--- An update with Restart now, while the app is still ending"
 $update = Start-Process $installer -ArgumentList "--updated", "--force-run" -PassThru
@@ -124,7 +147,7 @@ Check ((Get-Apps).Id -eq $first) "and does not end it"
 Close-App
 Wait-Until "the installer is done" 120 { $update.HasExited }
 Check ($update.ExitCode -eq 0) "it ends with 0"
-Wait-Until "the app is open again" 60 { (Get-Apps | Where-Object MainWindowTitle -EQ "OpenInventory") }
+Check-Data "updated"
 Check ((Get-Apps).Id -ne $first) "as another process"
 Check-Installed $Version $false
 
@@ -133,11 +156,20 @@ Install $installer "/S"
 Check ((Get-Apps).Count -eq 0) "the app was closed"
 Check-Installed $Version $false
 
-Write-Host "--- An Electron version can take over again, and be replaced again"
+Write-Host "--- An Electron version can take over again, and Restart now in it opens the new one"
 Install $Old "/S"
 Check-Installed $oldVersion $true
-Install $installer "/S", "--updated"
+Start-Electron "electron-again"
+Wait-Window "Update ready" 180
+Check ((New-Object -ComObject WScript.Shell).AppActivate("Update ready")) "the question has the keyboard"
+Add-Type -AssemblyName System.Windows.Forms
+[System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
+Wait-Until "the new version is installed" 180 { (Get-Entries | Where-Object DisplayVersion -EQ $Version) }
+Check-Data "restarted"
 Check-Installed $Version $false
+Stop-Process $feed
+Close-App
+Wait-Until "it ends" 30 { (Get-Apps).Count -eq 0 }
 
 Write-Host "--- Removing it leaves the user's data"
 Start-Process "$folder\Uninstall OpenInventory.exe" -ArgumentList "/S"
