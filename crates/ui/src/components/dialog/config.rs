@@ -2,9 +2,9 @@ use gpui::{Pixels, px};
 
 /// How much of the page's light the backdrop takes.
 pub const BACKDROP_OPACITY: f32 = 0.6;
-/// A dialog is never wider than this share of the window.
+/// Unless a dialog says otherwise.
 pub const MAX_WIDTH_SHARE: f32 = 0.9;
-/// Between a tall dialog and the window's edge.
+/// Between a tall or wide dialog and the window's edge. A browser leaves as much at the sides.
 pub const MARGIN: Pixels = px(16.0);
 
 pub const DANGER_WIDTH: Pixels = px(448.0);

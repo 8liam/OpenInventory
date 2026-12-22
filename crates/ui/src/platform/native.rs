@@ -90,6 +90,10 @@ impl Host for NativeHost {
         self.stored.write(key, value);
     }
 
+    fn remove_stored(&self, key: &str) {
+        self.stored.remove(key);
+    }
+
     fn request(&self, request: Request) -> LocalFuture<Result<String, RequestError>> {
         let client = self.client;
         self.run(
@@ -142,5 +146,9 @@ impl Host for NativeHost {
             }
         })
         .detach();
+    }
+
+    fn open_link(&self, link: &str, cx: &mut App) {
+        cx.open_url(link);
     }
 }

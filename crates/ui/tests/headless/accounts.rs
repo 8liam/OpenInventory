@@ -109,10 +109,10 @@ fn a_page_for_one_account_asks_which_one(cx: &mut TestAppContext) {
     screen.hides(&[ask]);
     screen.open_page(Route::Storage);
     screen.shows(&[ask, "Storage"]);
-    screen.hides(&["Storage is not part of this preview yet. The Dashboard is."]);
+    screen.hides(&["Play skins", "Reload units"]);
     screen.click("Parity Main");
     screen.hides(&[ask]);
-    screen.shows(&["Storage is not part of this preview yet. The Dashboard is."]);
+    screen.shows(&["Play skins", "Reload units"]);
 }
 
 /// The navigation uses shorter names for some of them.

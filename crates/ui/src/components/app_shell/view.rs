@@ -15,13 +15,14 @@ use crate::components::panel::card;
 use crate::components::partial_notice::partial_notice;
 use crate::components::stale_banner::stale_banner;
 use crate::components::sync_error::sync_errors;
+use crate::components::transfer_status::TransferStatus;
 use crate::components::window_root::window_root;
 use crate::state::{AppState, Scope};
 use crate::theme::colors;
 use crate::viewport::{SIDEBAR_WIDTH, Viewport};
 use gpui::{
-    App, Context, Div, Entity, IntoElement, Render, Role, Subscription, Window, WindowVisibility,
-    div, prelude::*, px,
+    App, Context, Div, Entity, IntoElement, Pixels, Render, Role, Subscription, Window,
+    WindowVisibility, div, prelude::*, px,
 };
 use oi_core::copy::sign_in;
 use oi_core::storage::types::SnapshotConnection;
@@ -32,11 +33,16 @@ pub struct Shell {
     app: Entity<AppState>,
     switcher: Entity<AccountSwitcher>,
     page: Option<(PageKey, Page)>,
+    transfers: Entity<TransferStatus>,
     /// The sign-in that stands in for everything until there is an account.
     first_sign_in: Option<Entity<LoginCard>>,
     dialogs: Entity<DialogLayer>,
     _watches: [Subscription; 3],
 }
+
+/// Between the parts of a page.
+const PAGE_GAP: Pixels = px(20.0);
+const NARROW_PAGE_GAP: Pixels = px(16.0);
 
 impl Shell {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
@@ -59,8 +65,10 @@ impl Shell {
                     .update(cx, |app, cx| app.set_appearance(appearance, cx));
             }),
         ];
+        let transfers = cx.new(|cx| TransferStatus::new(app.clone(), cx));
         Self {
             app,
+            transfers,
             switcher,
             page: None,
             first_sign_in: None,
@@ -112,15 +120,10 @@ impl Shell {
     }
 
     /// The page, or what has to happen before it can be shown.
-    fn page(&self, cx: &App) -> Div {
+    fn page(&self, gap: Pixels, cx: &App) -> Div {
         let app = self.app.read(cx);
         let route = app.route();
-        let page = div()
-            .flex()
-            .flex_1()
-            .min_h(px(0.0))
-            .flex_col()
-            .gap(px(16.0));
+        let page = div().flex().flex_1().min_h(px(0.0)).flex_col().gap(gap);
         if let Some((key, open)) = &self.page {
             let is_gated = key.scope.is_some();
             return page
@@ -140,7 +143,11 @@ impl Shell {
 
     fn frame(&self, window: &Window, cx: &App) -> Div {
         let viewport = Viewport::of(window);
-        let gap = if viewport.is_medium_up() { 20.0 } else { 16.0 };
+        let gap = if viewport.is_medium_up() {
+            PAGE_GAP
+        } else {
+            NARROW_PAGE_GAP
+        };
         let main = div()
             .id("main")
             .role(Role::Main)
@@ -149,17 +156,24 @@ impl Shell {
             .flex_col()
             .min_w(px(0.0))
             .min_h(px(0.0))
-            .gap(px(gap))
+            .gap(gap)
             .p(viewport.page_padding())
             .overflow_hidden()
             .children(login_outcome(&self.app, cx))
             .children(stale_banner(&self.app, cx))
             .children(sync_errors(&self.app, cx))
-            .child(self.page(cx));
+            .child(self.page(gap, cx));
         let switcher = self.switcher.clone();
         if viewport.is_medium_up() {
             let sidebar = sidebar(sidebar_nav(&self.app, cx), switcher, cx);
-            div().flex().size_full().child(sidebar).child(main)
+            let page = div()
+                .flex()
+                .flex_1()
+                .min_w(px(0.0))
+                .flex_col()
+                .child(main)
+                .child(self.transfers.clone());
+            div().flex().size_full().child(sidebar).child(page)
         } else {
             div()
                 .flex()
@@ -171,6 +185,7 @@ impl Shell {
                     cx,
                 ))
                 .child(main)
+                .child(self.transfers.clone())
                 .child(tabs(&self.app, window, cx))
         }
     }

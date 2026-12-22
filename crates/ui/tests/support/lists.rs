@@ -1,21 +1,15 @@
-//! The item lists at the place they have in a page, for the tests and for pictures of them.
+//! The item lists without a page around them.
 
 use super::Stage;
 use gpui::{
-    Context, Edges, Entity, IntoElement, Pixels, Render, SharedString, Subscription, Window, div,
-    prelude::*, px,
+    Context, Entity, IntoElement, Render, SharedString, Subscription, Window, div, prelude::*, px,
 };
-use oi_core::accounts::account_names::account_name;
-use oi_core::accounts::config::ALL_ACCOUNTS;
 use oi_core::items::item_sort_config::DEFAULT_ITEM_SORT;
-use oi_core::items::listed_inventory::ListedInventory;
 use oi_core::items::listed_item::ListedItem;
 use oi_core::items::types::ItemView;
 use oi_core::items::view_mode::ItemViewMode;
 use oi_core::settings::config::DEFAULT_FLOAT_THRESHOLD;
-use oi_core::settings::types::Settings;
-use oi_core::storage::config::storage_api::ITEMS;
-use oi_core::storage::types::{AccountState, StorageUnit};
+use oi_core::storage::types::StorageUnit;
 use oi_ui::components::item_action::ItemAction;
 use oi_ui::components::item_collection::{ItemCollection, ItemFilter, ItemsLook};
 use oi_ui::components::transfer_bar::{Move, TransferBar, TransferBarEvent};
@@ -56,8 +50,6 @@ pub struct Lists {
     pub bar: Entity<TransferBar>,
     pub units: Vec<StorageUnit>,
     pub account_name: Option<SharedString>,
-    /// Around the two.
-    pub margin: Edges<Pixels>,
     /// What the parts told the page, in order.
     pub log: Vec<String>,
     _watches: [Subscription; 3],
@@ -118,7 +110,6 @@ impl Lists {
             bar,
             units: Vec::new(),
             account_name: None,
-            margin: Edges::all(px(16.0)),
             log: Vec::new(),
             _watches: watches,
         }
@@ -126,36 +117,6 @@ impl Lists {
 }
 
 impl Stage<Lists> {
-    /// Shows what an account of the fixture has, or what all of them have.
-    pub fn show_account(&mut self, account: &str) {
-        let accounts = self.host.settled_state().accounts;
-        let path = format!(
-            "{ITEMS}?{}&account={account}",
-            Settings::default().price_query()
-        );
-        let inventory: ListedInventory = self.host.fetch(&path);
-        let name = |account: &AccountState| {
-            let name = account_name(account).to_owned();
-            (account.account.steam_id.clone(), SharedString::from(name))
-        };
-        let is_all = account == ALL_ACCOUNTS;
-        self.update(|lists, _, cx| {
-            let shown = accounts.iter().find(|one| one.account.steam_id == account);
-            if let Some(shown) = shown {
-                lists.units.clone_from(&shown.snapshot.units);
-                lists.account_name = Some(name(shown).1);
-            }
-            let look = ItemsLook {
-                account_names: is_all.then(|| Rc::new(accounts.iter().map(name).collect())),
-                ..look()
-            };
-            lists.collection.update(cx, |collection, cx| {
-                collection.set_look(look, cx);
-                collection.set_items(&inventory.items, cx);
-            });
-        });
-    }
-
     pub fn collection<R>(
         &mut self,
         act: impl FnOnce(&mut ItemCollection, &mut Context<ItemCollection>) -> R,
@@ -195,10 +156,7 @@ impl Render for Lists {
             .flex()
             .flex_col()
             .gap(px(gap))
-            .pt(self.margin.top)
-            .pr(self.margin.right)
-            .pb(self.margin.bottom)
-            .pl(self.margin.left)
+            .p(px(16.0))
             .child(self.bar.clone())
             .child(self.collection.clone())
     }

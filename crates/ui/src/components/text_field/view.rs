@@ -1,6 +1,6 @@
 use super::config::{
     CLEAR, CLEAR_SIDE, CLEAR_SIZE, ERROR_GAP, FieldKind, FieldLook, FieldOptions, MASK,
-    NARROW_HEIGHT, TOOLBAR_HEIGHT,
+    NARROW_HEIGHT, NARROW_TEXT_SIZE, TOOLBAR_HEIGHT,
 };
 use super::value::{length, may_become_number, shortened};
 use crate::assets::icons;
@@ -193,10 +193,13 @@ impl TextField {
             .min_w(px(0.0))
             .items_center()
             .gap(px(4.0));
+        let viewport = Viewport::of(window);
+        let is_wide = viewport.is_medium_up();
+        let in_size = |frame: Div| frame.when(!is_wide, |frame| frame.text_size(NARROW_TEXT_SIZE));
         let (frame, border) = match self.options.look {
-            FieldLook::Bare => return frame.flex_1().h_full(),
+            FieldLook::Bare => return in_size(frame.flex_1().h_full()),
             FieldLook::Toolbar => {
-                let height = if Viewport::of(window).is_small_up() {
+                let height = if viewport.is_small_up() {
                     TOOLBAR_HEIGHT
                 } else {
                     NARROW_HEIGHT
@@ -211,7 +214,7 @@ impl TextField {
         };
         // A text field shows that it has the focus for the pointer too, like in a browser.
         let is_focused = !self.disabled && self.focus_handle(cx).is_focused(window);
-        frame
+        in_size(frame)
             .border_1()
             .border_color(match (&self.error, is_focused) {
                 (Some(_), _) => colors.destructive,

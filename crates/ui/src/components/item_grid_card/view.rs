@@ -187,7 +187,11 @@ fn figures(shown: &Card<'_>, cx: &App) -> Div {
         .map(|price| format_money(price, &context.currency));
     let charms = attached_charms_value(item).map(|value| {
         let value = format_money(value, &context.currency);
-        quiet(format!("{}{value}", item_grid_card::CHARMS_VALUE_PREFIX))
+        // Three figures can be wider than the card. The item's own two stay whole.
+        truncated(format!("{}{value}", item_grid_card::CHARMS_VALUE_PREFIX))
+            .type_xs()
+            .tabular()
+            .text_color(muted)
     });
     let status = match &item.terminal {
         Some(state) if state.is_active => Some(terminal::ACTIVE.to_owned()),
@@ -197,14 +201,13 @@ fn figures(shown: &Card<'_>, cx: &App) -> Div {
     div()
         .flex()
         .flex_none()
-        // Three figures can be wider than the card.
-        .flex_wrap()
         .items_baseline()
         .justify_between()
-        .gap_x(px(8.0))
+        .gap(px(8.0))
         .mt(px(6.0))
         .child(
             text(price.unwrap_or_else(|| common::EMPTY.to_owned()))
+                .flex_none()
                 .mono()
                 .font_features(tabular_features())
                 .text_size(px(14.0))

@@ -27,9 +27,20 @@ impl StoredSettings {
     }
 
     pub fn write(&self, key: &str, value: &str) {
-        let mut values = self.values.borrow_mut();
-        values.insert(key.to_owned(), value.to_owned());
-        let written = serde_json::to_string_pretty(&*values)
+        self.values
+            .borrow_mut()
+            .insert(key.to_owned(), value.to_owned());
+        self.save();
+    }
+
+    pub fn remove(&self, key: &str) {
+        if self.values.borrow_mut().remove(key).is_some() {
+            self.save();
+        }
+    }
+
+    fn save(&self) {
+        let written = serde_json::to_string_pretty(&*self.values.borrow())
             .map_err(std::io::Error::from)
             .and_then(|text| std::fs::write(&self.file, text));
         if let Err(error) = written {
@@ -51,6 +62,8 @@ mod tests {
             StoredSettings::open(file.clone()).read("a").as_deref(),
             Some("1")
         );
+        StoredSettings::open(file.clone()).remove("a");
+        assert_eq!(StoredSettings::open(file.clone()).read("a"), None);
         std::fs::write(&file, "{nope").unwrap();
         assert_eq!(StoredSettings::open(file).read("a"), None);
     }

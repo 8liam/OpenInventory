@@ -12,6 +12,8 @@ pub struct DialogOptions {
     /// Its name for screen readers.
     pub label: SharedString,
     pub width: Pixels,
+    /// It is never wider than this share of the window.
+    pub max_width_share: f32,
     /// Whether a click beside the dialog closes it, for one that only shows something.
     pub backdrop_closes: bool,
     /// `Dialog`, or `AlertDialog` for one that asks before something happens.
@@ -19,10 +21,17 @@ pub struct DialogOptions {
 }
 
 impl DialogOptions {
+    /// How wide the dialog is in a window that is `window_width` wide.
+    pub fn width_in(&self, window_width: Pixels) -> Pixels {
+        let room = (window_width * self.max_width_share).min(window_width - MARGIN * 2.0);
+        self.width.min(room)
+    }
+
     pub fn new(label: impl Into<SharedString>, width: Pixels) -> Self {
         Self {
             label: label.into(),
             width,
+            max_width_share: MAX_WIDTH_SHARE,
             backdrop_closes: false,
             role: Role::Dialog,
         }
@@ -158,7 +167,7 @@ impl DialogLayer {
             .track_focus(focus)
             .occlude()
             .flex_none()
-            .w(options.width.min(size.width * MAX_WIDTH_SHARE))
+            .w(options.width_in(size.width))
             .max_h(size.height - MARGIN * 2.0)
             .overflow_y_scroll()
             .rounded_lg()
@@ -252,6 +261,11 @@ pub fn close_dialog(window: &mut Window, cx: &mut App) {
     if let Some(layer) = layer(cx) {
         layer.update(cx, |layer, cx| layer.close(window, cx));
     }
+}
+
+/// Whether the focus is on nothing the user sees, because what had it is gone.
+pub fn is_focus_lost(window: &Window, cx: &App) -> bool {
+    layer(cx).is_some_and(|layer| layer.read(cx).base.is_focused(window))
 }
 
 /// Says where the focus goes when what opened the dialog goes away because of it, such as the button

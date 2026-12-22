@@ -34,6 +34,9 @@ pub(super) const HOVER_SHARE: f32 = 0.88;
 /// solid fill would hide them.
 pub(super) const SELECTION_SHARE: f32 = 0.35;
 
+/// How much of the text colour is in an empty place of a storage unit, in dark mode.
+pub(super) const EMPTY_SLOT_SHARE: f32 = 0.1;
+
 /// Thumbnail tints, for light and dark.
 pub(super) const THUMB_BASE_SHARE: [f32; 2] = [0.12, 0.18];
 pub(super) const THUMB_LINE_SHARE: [f32; 2] = [0.65, 1.0];

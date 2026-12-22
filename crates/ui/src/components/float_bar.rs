@@ -4,6 +4,7 @@ use gpui::{App, Div, Hsla, Pixels, Role, SharedString, Stateful, div, prelude::*
 use oi_core::items::float_bar::{band_width, clamp_to_scale, float_position, float_range_span};
 use oi_core::items::float_bar_config::WEAR_BANDS;
 use oi_core::items::float_bar_types::BarSpan;
+use std::f32::consts::SQRT_2;
 
 const LABEL: &str = "Float";
 const HEIGHT: Pixels = px(12.0);
@@ -12,8 +13,9 @@ const MARKER_WIDTH: Pixels = px(3.0);
 const MARKER_REACH: Pixels = px(6.0);
 const LABEL_SIZE: Pixels = px(10.0);
 const LABEL_LINE: Pixels = px(12.0);
-/// The hatching outside the skin's own range: how wide a line is, and the room between two.
-const HATCH: (f32, f32) = (1.0, 4.0);
+/// The hatching outside the skin's own range: how wide a line is, and the room between two. GPUI
+/// measures both along the edge of the box, which the lines cross at 45 degrees.
+const HATCH: (f32, f32) = (SQRT_2, 4.0 * SQRT_2);
 
 /// A part of the bar, from oi-core's percentages.
 #[expect(clippy::cast_possible_truncation, reason = "0 to 100")]
