@@ -19,9 +19,9 @@ const CHANGED: State = State {
     ..ITEMS
 };
 const ONLY_WIDE: &[Width] = &[WIDE];
-/// The three most valuable things of the main account, and the one after them.
+/// The most valuable thing of the main account, and the next, of which there are two.
 const FIRST: &str = "Titan (Holo) | Katowice 2014";
-const FOURTH: &str = "Dragon Lore (Factory New)";
+const THIRD: &str = "EMS Katowice 2014 Legends";
 
 fn search(screen: &mut Screen, query: &str) {
     let query = SharedString::from(query.to_owned());
@@ -34,9 +34,10 @@ fn grid(screen: &mut Screen) {
 
 /// Ticks the first rows, of which there are `count`.
 fn tick_rows(screen: &mut Screen, count: u8) {
+    // Measured first: the bar that opens leaves a narrow window room for few rows.
+    let (first, third) = (screen.at(FIRST).center(), screen.at(THIRD).center());
+    let height: Pixels = (third.y - first.y) / 2.0;
     screen.click(FIRST);
-    let (first, fourth) = (screen.at(FIRST).center(), screen.at(FOURTH).center());
-    let height: Pixels = (fourth.y - first.y) / 3.0;
     let last = point(first.x, first.y + height * f32::from(count - 1));
     screen.cx.simulate_click(last, Modifiers::shift());
     screen.settle();
@@ -122,7 +123,9 @@ pub const STATES: [State; 41] = [
         name: "items-type-filtered",
         prepare: |screen| {
             screen.click("All types");
-            screen.click("Knives");
+            // A click on what the list has not scrolled to yet would fall on the row behind it.
+            screen.type_text("Knives");
+            screen.press("enter");
         },
         ..CHANGED
     },

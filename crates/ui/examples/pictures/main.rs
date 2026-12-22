@@ -35,6 +35,7 @@ use report::Report;
 use states::states;
 use std::error::Error;
 use std::fs::create_dir_all;
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use studio::Studio;
 
 /// The folder of the shared parts by themselves, and their name for `--only`.
@@ -61,10 +62,16 @@ fn main() -> Result<(), Box<dyn Error>> {
     create_dir_all(&options.out)?;
     let studio = Studio::new(options.fonts()?)?;
     let mut report = Report::new(&options.out, options.references.as_deref())?;
+    let mut unreachable = Vec::new();
     for shot in &shots {
         let name = shot.name();
         println!("{name}");
-        let picture = studio.shoot(shot)?;
+        // The states after one that cannot be reached still get their pictures.
+        let Ok(picture) = catch_unwind(AssertUnwindSafe(|| studio.shoot(shot))) else {
+            unreachable.push(name);
+            continue;
+        };
+        let picture = picture?;
         picture.save(options.out.join(format!("{name}.png")))?;
         report.add(name, &picture)?;
     }
@@ -77,5 +84,10 @@ fn main() -> Result<(), Box<dyn Error>> {
             picture.save(folder.join(format!("{}.png", shot.name)))?;
         }
     }
-    report.finish()
+    report.finish()?;
+    if unreachable.is_empty() {
+        Ok(())
+    } else {
+        Err(format!("cannot reach {}", unreachable.join(", ")).into())
+    }
 }
