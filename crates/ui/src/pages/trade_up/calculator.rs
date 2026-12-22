@@ -2,6 +2,7 @@ use super::paths;
 use crate::assets::icons;
 use crate::components::empty_state::empty_state;
 use crate::components::item_action::{ItemAction, ItemContext};
+use crate::components::item_inspect::open_inspect;
 use crate::components::load_error::load_error;
 use crate::components::skeleton::Skeleton;
 use crate::components::text::paragraph;
@@ -9,11 +10,12 @@ use crate::components::tradeup_inputs::{Candidates, Picks, TradeUpInputs, TradeU
 use crate::components::tradeup_outcomes::tradeup_outcomes;
 use crate::components::tradeup_skeleton::tradeup_skeleton;
 use crate::components::tradeup_summary::tradeup_summary;
+use crate::platform::open_link;
 use crate::state::{AppState, Remote, RemoteData, Route};
 use crate::theme::{TypeScale, colors};
 use gpui::{
-    AnyElement, App, ClickEvent, Context, Div, Entity, IntoElement, Render, Subscription, Window,
-    div, prelude::*, px,
+    AnyElement, App, ClickEvent, Context, Div, Entity, IntoElement, Render, SharedString,
+    Subscription, Window, div, prelude::*, px,
 };
 use oi_core::copy::tradeup::{CALCULATOR_EMPTY, FORMULA_NOTE, PICK_PROMPT, select_more};
 use oi_core::items::tradeup_types::{
@@ -149,12 +151,15 @@ impl Calculator {
         let candidates = Rc::clone(&listed.candidates);
         let picks = Rc::clone(&self.picks);
         let app = self.app.clone();
+        let currency = SharedString::from(candidates.currency.clone());
         let context = ItemContext {
-            currency: candidates.currency.clone().into(),
+            currency: currency.clone(),
             threshold: app.read(cx).settings().float_threshold,
             show_location: false,
             account_names: None,
-            act: Rc::new(move |action, _, cx| act(&action, &app, cx)),
+            act: Rc::new(move |action, window, cx| {
+                act(&action, &app, currency.clone(), window, cx);
+            }),
         };
         if let Some((inputs, _)) = &self.inputs {
             inputs.update(cx, |inputs, cx| inputs.set(candidates, picks, context, cx));
@@ -232,13 +237,20 @@ impl Calculator {
 }
 
 /// Does what was pressed inside a skin.
-fn act(action: &ItemAction, app: &Entity<AppState>, cx: &mut App) {
+fn act(
+    action: &ItemAction,
+    app: &Entity<AppState>,
+    currency: SharedString,
+    window: &mut Window,
+    cx: &mut App,
+) {
     match action {
         ItemAction::ActivateTerminal(_) | ItemAction::BrowseOffers => {
             app.update(cx, |app, cx| app.open(Route::Terminals, cx));
         }
-        // The dialog and the way to a video come with the Items page.
-        ItemAction::Inspect(_) | ItemAction::PlayHighlight { .. } => {}
+        ItemAction::Inspect(item) => open_inspect(item.clone(), currency, window, cx),
+        // GPUI plays no videos, so the reel opens in the browser.
+        ItemAction::PlayHighlight { video_url, .. } => open_link(video_url, cx),
     }
 }
 

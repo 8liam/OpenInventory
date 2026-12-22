@@ -5,6 +5,7 @@ use gpui::{TestAppContext, point, px};
 use oi_core::storage::config::storage_api::{TRADE_UP, TRADE_UP_FINDER, TRADE_UP_ODDS};
 use oi_ui::platform::{Request, RequestError};
 use oi_ui::state::Route;
+use serde_json::Value;
 
 /// Two of the cheapest Mil-Spec skins, by their floats, and what they are called to the server. No
 /// other Mil-Spec skin has these floats: a test finds the last one drawn, which may be out of view.
@@ -445,4 +446,63 @@ fn a_narrow_window_stacks_the_places_and_the_rows(cx: &mut TestAppContext) {
     screen.shows(&["Float: 0.2500"]);
     let price = screen.at("$0.21");
     assert!(price.right() < px(NARROW.0), "{price:?}");
+}
+
+#[gpui::test]
+fn a_skin_shows_its_own_card_and_stays_as_it_was(cx: &mut TestAppContext) {
+    let mut screen = open(&Start::default(), cx);
+    search(&mut screen, "origami");
+    let game = "Inspect in game";
+    screen.click("Inspect: Sawed-Off | Origami (Minimal Wear)");
+    screen.shows(&["Paint seed 700 \u{b7} Paint index 434", game]);
+    screen.press("escape");
+    screen.hides(&[game]);
+    screen.shows(&["Inputs · 0/10"]);
+
+    // A skin that cannot go in has a card too.
+    screen.click(SECOND.0);
+    search_again(&mut screen, "stattrak");
+    screen.click("Inspect: StatTrak\u{2122} MP7 | Armor Core (Minimal Wear)");
+    screen.shows(&["Paint seed 400 \u{b7} Paint index 423", game]);
+    screen.press("escape");
+    screen.hides(&[game]);
+    screen.shows(&["Inputs · 1/10"]);
+}
+
+#[gpui::test]
+fn the_reel_of_a_skin_opens_in_the_browser_and_does_not_pick_it(cx: &mut TestAppContext) {
+    let mut screen = Screen::open(&Start::default(), cx);
+    // No skin of the fixture that can go in has a reel, so two get one here.
+    let reel = |id: &str| format!("https://videos.test/{id}.webm");
+    let path = format!("{TRADE_UP}?rarity={RARE}&account={MAIN}");
+    let mut answer: Value = screen.host.fetch(&path);
+    for skin in answer["candidates"].as_array_mut().unwrap() {
+        let id = skin["id"].as_str().unwrap().to_owned();
+        if [FIRST.1, SECOND.1].contains(&id.as_str()) {
+            skin["videoUrl"] = reel(&id).into();
+        }
+    }
+    let answer = Rule::Answer(Ok(answer.to_string()));
+    screen.host.script.set(TRADE_UP, answer);
+    screen.open_page(Route::TradeUp);
+    search(&mut screen, "origami");
+    screen.click("Play highlight");
+    search_again(&mut screen, "bronze deco");
+    screen.click("Play highlight");
+    let opened = screen.host.opened.borrow().clone();
+    assert_eq!(opened, [reel(SECOND.1), reel(FIRST.1)]);
+    screen.shows(&["Inputs · 0/10"]);
+}
+
+#[gpui::test]
+fn a_note_stands_with_its_own_skin(cx: &mut TestAppContext) {
+    let mut screen = open(&Start::default(), cx);
+    let (blue_gem, low_float) = ("Blue gem, do not trade up", "Lowest float I own");
+    screen.click("Classified");
+    search(&mut screen, "case hardened");
+    screen.shows(&[blue_gem]);
+    screen.hides(&[low_float]);
+    search_again(&mut screen, "redline");
+    screen.shows(&[low_float]);
+    screen.hides(&[blue_gem]);
 }
