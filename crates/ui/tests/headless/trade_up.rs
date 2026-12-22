@@ -6,9 +6,13 @@ use oi_core::storage::config::storage_api::{TRADE_UP, TRADE_UP_FINDER, TRADE_UP_
 use oi_ui::platform::{Request, RequestError};
 use oi_ui::state::Route;
 
-/// Two of the cheapest Mil-Spec skins, by their floats, and what they are called to the server.
-const FIRST: (&str, &str) = ("0.1500", "41000000301");
-const SECOND: (&str, &str) = ("0.2500", "41000000308");
+/// Two of the cheapest Mil-Spec skins, by their floats, and what they are called to the server. No
+/// other Mil-Spec skin has these floats: a test finds the last one drawn, which may be out of view.
+const FIRST: (&str, &str) = ("0.2500", "41000000308");
+const SECOND: (&str, &str) = ("0.0800", "41000000588");
+/// The neighbours of `FIRST` in the list. The upper one is the cheapest of all.
+const ABOVE_FIRST: &str = "41000000301";
+const BELOW_FIRST: &str = "41000000616";
 /// An AK-47 | Elite Build.
 const PLAIN_FLOAT: &str = "0.5400";
 /// A StatTrak MP7 | Armor Core.
@@ -225,7 +229,7 @@ fn late_odds_of_other_picks_are_dropped(cx: &mut TestAppContext) {
     let_go(&mut screen, TRADE_UP_ODDS, &paths[0]);
     screen.hides(&["Input cost"]);
     let_go(&mut screen, TRADE_UP_ODDS, &paths[1]);
-    screen.shows(&["Input cost", "$0.42"]);
+    screen.shows(&["Input cost", "$0.46"]);
 
     // The answer to picks that another rarity took away.
     screen.click(SECOND.0);
@@ -247,8 +251,10 @@ fn another_rarity_starts_over_and_so_does_the_same_one(cx: &mut TestAppContext) 
     let restricted = screen.at("Restricted").center();
     screen.click_at(restricted);
     screen.shows(&["Inputs · 0/10"]);
+    screen.hides(&["No items match"]);
+    // The account has no more than two.
     screen.click("Pick cheapest");
-    screen.shows(&["Inputs · 10/10"]);
+    screen.shows(&["Inputs · 2/10"]);
     screen.click_at(restricted);
     screen.shows(&["Inputs · 0/10"]);
 }
@@ -281,9 +287,19 @@ fn the_keyboard_picks_from_the_list(cx: &mut TestAppContext) {
     screen.shows(&["Inputs · 2/10"]);
     screen.press("home");
     screen.press("space");
-    screen.shows(&["Inputs · 1/10"]);
-    let both = format!("{},{}", FIRST.1, SECOND.1);
-    assert_eq!(asked_ids(&screen), [FIRST.1, &both, SECOND.1]);
+    screen.shows(&["Inputs · 3/10"]);
+    screen.press("down");
+    screen.press("space");
+    screen.shows(&["Inputs · 2/10"]);
+    assert_eq!(
+        asked_ids(&screen),
+        [
+            FIRST.1.to_owned(),
+            [FIRST.1, BELOW_FIRST].join(","),
+            [FIRST.1, BELOW_FIRST, ABOVE_FIRST].join(","),
+            [BELOW_FIRST, ABOVE_FIRST].join(","),
+        ]
+    );
 }
 
 #[gpui::test]
@@ -414,13 +430,13 @@ fn a_narrow_window_stacks_the_places_and_the_rows(cx: &mut TestAppContext) {
     let mut screen = open(&Start::default(), cx);
     let (first, sixth) = (screen.at("01"), screen.at("06"));
     assert_eq!(first.top(), sixth.top());
-    screen.shows(&["0.1500"]);
+    screen.shows(&[FIRST.0]);
     screen.resize(NARROW);
     let (first, sixth) = (screen.at("01"), screen.at("06"));
     assert_eq!(first.left(), sixth.left());
     assert!(sixth.top() > first.top() + px(50.0), "{first:?} {sixth:?}");
-    screen.hides(&["0.1500"]);
-    screen.shows(&["Float: 0.1500"]);
+    screen.hides(&[FIRST.0]);
+    screen.shows(&["Float: 0.2500"]);
     let price = screen.at("$0.21");
     assert!(price.right() < px(NARROW.0), "{price:?}");
 }
