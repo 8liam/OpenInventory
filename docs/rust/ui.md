@@ -1,8 +1,8 @@
 # The GPUI app
 
 `crates/ui` (`oi-ui`) is the desktop app. So far it has the frame (sidebar, header and tabs of a
-narrow window, account switcher, banners, dialogs), the Dashboard, the Settings and the sign-in. The other pages have a place in
-the shell and say that they are not ported.
+narrow window, account switcher, banners, dialogs), the Dashboard, Trade-up, the Settings and
+the sign-in. The other pages have a place in the shell and say that they are not ported.
 
 ## Why plain GPUI, and one library
 
@@ -128,6 +128,8 @@ let watches = [
 fetch: at once for a new path, a little later for a new revision, not at all while the window is
 hidden. It caches, tries again after a dropped connection, and reports old data to the stale banner.
 Call `sync` once in `new` too, because `observe` says nothing about the present.
+While another path of the same account loads, the old data stays. `Remote::new(..).without_previous()`
+shows the skeleton instead, for data the user can act on, like the contracts of the EV finder.
 
 Draw from `remote.read(cx).data(cx)`: `Loading` is the skeleton, `Error` is `load_error` with
 `Remote::retry`, `Ready` is the page. The shell makes a new page for another account, so a page never
@@ -342,6 +344,10 @@ Written, in `src/components/`:
 | `inspect_button` | Opens an item in the viewer. Emits `ItemAction::Inspect` |
 | `monthly_bars`: `MonthlyBars` | Columns per month, for Cases |
 | `reveal`: `Reveal` | A part of the page that grows in and out |
+| `scroll_region`: `scroll_region` | The part of a page that scrolls, also by keys |
+| `item_search`: `item_search`, `search_field`, `needle` | A search above a list, with a button that ends it |
+| `rarity_picker`: `rarity_picker` | The circles of Trade-up that choose a weapon rarity |
+| `tradeup_inputs`, `tradeup_summary`, `tradeup_outcomes`, `tradeup_finder_controls`, `tradeup_finder_results` | The parts of the Trade-up page. The odds and the contracts are the server's |
 | `scrollbar`: `scrollbar` | The bar beside a long list, which GPUI does not draw |
 | `stale_banner`, `partial_notice`, `sync_error`, `account_status`, `connection_problem`, `status_dot` | The state of the server and the accounts. The shell shows them, so a page does not |
 
@@ -422,7 +428,10 @@ fn the_breakdown_changes_with_its_tab(cx: &mut TestAppContext) {
   a focused button. `screen.type_text("ak")` types.
 - `screen.host` holds what left the app (`posted`, `saved`) and decides what comes back: `answers` can be
   `Failure` or `Never`, or `Held` until `fail_held`. `posted_to(path)` has the bodies sent to one path.
-  `drop_stream` ends the live connection.
+  `drop_stream` ends the live connection. `asked_for(path)` has the paths of the data that was asked for.
+- `screen.host.script` does the same for one path. A `Rule` gives an answer of the test's own, holds
+  requests until `let_go`, or lets the server act and loses its answer. `abandoned(path)` counts the held
+  requests that nobody waits for any more, which is how a test sees that something was cancelled.
 - A post changes the server and not the screen, because the test drives the live connection:
   `screen.show(&screen.host.state())` sends what the server has now.
 - `screen.restart(cx)` opens the app again on the same data folder.
@@ -460,10 +469,11 @@ artifact `ui-pictures`:
 - `parts/` has the shared parts by themselves, from the gallery of the tests. React has no such page, so
   there is nothing to compare them with. `--only parts` makes only these.
 - `lists/` has the item lists. Their pages are not ported, so only the part of React's picture with the list
-  in it is compared. They are in `examples/pictures/lists.rs`; move a state to `STATES` once its page exists.
+  in it is compared. They are in `examples/pictures/lists.rs`; move a state to the list of its page once that exists.
 - `own-fonts/` has the Dashboard with the fonts the app ships.
 
-To add a state, add an entry to `STATES` in `examples/pictures/states.rs`:
+To add a state, add an entry to the list of its page in `examples/pictures/states/`, or to `SHELL` in
+`examples/pictures/states.rs`:
 
 ```rust
 State {
