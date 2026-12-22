@@ -199,9 +199,9 @@ Coordinator never answers takes the gateway's fifteen seconds.
 
 | # | Case | Covered by | Status |
 | --- | --- | --- | --- |
-| R1 | Pick inputs, slots, no StatTrak mix, pick cheapest, clear | UNIT `server/tradeup/tests.rs` | partial |
-| R2 | Outcomes and odds | UNIT `tradeup/odds.rs`, `outcomes.rs`; HTTP replay | partial |
-| R3 | Finder: filters, results, open in Trade-up | UNIT `tradeup/finder.rs`; HTTP replay | partial |
+| R1 | Pick inputs, slots, no StatTrak mix, pick cheapest, clear | E2E `e2e/tradeup.rs`; UNIT `server/tradeup/tests.rs` | e2e |
+| R2 | Outcomes and odds, the Covert contract, a picked skin that leaves the inventory | E2E `e2e/tradeup.rs`, `e2e/wire_tradeup.rs`; UNIT `tradeup/odds.rs`, `outcomes.rs`; HTTP replay | e2e |
+| R3 | Finder: filters, results, open in Trade-up | E2E `e2e/tradeup_finder.rs`; UNIT `tradeup/finder.rs`; HTTP replay | e2e |
 
 ## Server as a program
 
@@ -215,4 +215,4 @@ Coordinator never answers takes the gateway's fifteen seconds.
 
 ## Counts
 
-Kept in step with the tables by hand: 120 cases. 67 e2e, 41 partial, 1 missing, 11 person.
+Kept in step with the tables by hand: 120 cases. 70 e2e, 38 partial, 1 missing, 11 person.
