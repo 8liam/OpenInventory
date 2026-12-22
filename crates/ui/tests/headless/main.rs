@@ -8,6 +8,7 @@
 )]
 
 mod accounts;
+mod cases;
 mod choices;
 mod controls;
 mod dashboard;
@@ -23,3 +24,5 @@ mod layout;
 mod live_host;
 mod states;
 mod table;
+mod terminal_offers;
+mod terminals;

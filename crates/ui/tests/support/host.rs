@@ -1,4 +1,5 @@
 use super::placeholder::placeholder;
+use super::script::{Answer, Script};
 use futures::channel::mpsc::{UnboundedSender, unbounded};
 use futures::executor::block_on;
 use gpui::{App, RenderImage};
@@ -36,6 +37,7 @@ pub struct TestHost {
     pub answers: Cell<Answers>,
     pub posted: RefCell<Vec<Request>>,
     pub saved: RefCell<Vec<Download>>,
+    pub script: Script,
 }
 
 impl TestHost {
@@ -47,6 +49,7 @@ impl TestHost {
             answers: Cell::new(Answers::FromServer),
             posted: RefCell::default(),
             saved: RefCell::default(),
+            script: Script::default(),
         }
     }
 
@@ -74,6 +77,25 @@ impl TestHost {
             body: None,
         };
         serde_json::from_str(&block_on(self.server.request(request)).unwrap()).unwrap()
+    }
+
+    /// Has the server carry out a request the app knows nothing of.
+    pub fn carry_out(&self, request: Request) -> Answer {
+        block_on(self.server.request(request))
+    }
+
+    /// What was posted to `path` so far: each request's whole path and its body.
+    pub fn posted_to(&self, path: &str) -> Vec<(String, String)> {
+        let posted = self.posted.borrow();
+        let posted = posted.iter().filter(|request| {
+            let own = request.path.split('?').next();
+            own == Some(path)
+        });
+        let posted = posted.map(|request| {
+            let body = request.body.clone();
+            (request.path.clone(), body.unwrap())
+        });
+        posted.collect()
     }
 
     pub fn state(&self) -> AppSnapshot {
@@ -124,6 +146,12 @@ impl Host for TestHost {
     fn request(&self, request: Request) -> LocalFuture<Result<String, RequestError>> {
         if request.body.is_some() {
             self.posted.borrow_mut().push(request.clone());
+        }
+        let scripted = self
+            .script
+            .answer(&request, |request| self.carry_out(request));
+        if let Some(answer) = scripted {
+            return answer;
         }
         match self.answers.get() {
             Answers::Never => Box::pin(std::future::pending()),
