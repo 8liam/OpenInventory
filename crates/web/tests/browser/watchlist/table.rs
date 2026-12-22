@@ -1,7 +1,7 @@
 //! `watchlist-table.test.tsx`, ported.
 
 use crate::data_table::samples::CSS;
-use crate::pages::parsed;
+use crate::sample_pages::parsed;
 use crate::support::{
     FakeApi, Reply, all, button, click, exists, find, focused, mount, named, settle, shows_text,
     text_of, until,

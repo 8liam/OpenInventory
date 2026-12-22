@@ -14,7 +14,7 @@ trunk build                                              # dev build into dist/
 trunk serve                                              # port 5173, sends /api to 127.0.0.1:4174
 cargo test -p oi-web --lib                               # pure logic, native
 cargo clippy -p oi-web --target wasm32-unknown-unknown --all-targets
-WASM_BINDGEN_TEST_TIMEOUT=300 CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER=wasm-bindgen-test-runner \
+TZ=Etc/GMT-10 WASM_BINDGEN_TEST_TIMEOUT=300 CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER=wasm-bindgen-test-runner \
   cargo test -p oi-web --test browser --target wasm32-unknown-unknown -- select   # in Chrome
 ```
 
@@ -191,7 +191,7 @@ an answer until `gate.open().await`, which is how to test what happens in betwee
 `fixtures/golden/dom/`. Add a case to a `*.cases.tsx` file, then run this in the repository root:
 
 ```sh
-node --import ./test/setup/register.ts crates/web/tools/goldens/dom.tsx
+TZ=Etc/GMT-10 node --import ./test/setup/register.ts crates/web/tools/goldens/dom.tsx
 ```
 
 The Rust test mounts the same case and calls `Golden::new(GOLDEN).assert("case name", &host)`. It

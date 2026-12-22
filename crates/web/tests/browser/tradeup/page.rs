@@ -1,6 +1,6 @@
 //! What ties the trade-up page together: its two views, the picks, and `tradeup-finder-path.test.tsx`.
 
-use crate::pages::{BROKEN, open_page, sample, server};
+use crate::sample_pages::{BROKEN, open_page, sample, server};
 use crate::support::{
     FakeApi, Gate, Reply, all, button, click, exists, find, maybe, named, settle, shows_text,
     text_of, until,

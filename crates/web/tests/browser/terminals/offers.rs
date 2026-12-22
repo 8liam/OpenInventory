@@ -1,7 +1,7 @@
 //! `offer-panel.test.tsx`, ported. Passing over an offer cannot be undone, so on top of that: one
 //! confirmed click asks for one offer, whatever is clicked while Steam answers.
 
-use crate::pages::{sample, server};
+use crate::sample_pages::{sample, server};
 use crate::support::fixtures::STEAM_ID_A;
 use crate::support::{
     FakeApi, Gate, Reply, all, button, click, exists, find, focused, mount, press, settle,
@@ -146,7 +146,7 @@ async fn a_confirmed_click_asks_for_one_offer_however_often_it_is_repeated() {
 
 #[wasm_bindgen_test]
 async fn a_next_offer_that_fails_keeps_the_one_on_the_table() {
-    let api = server(&[(OFFER, "offer"), (NEXT_OFFER, crate::pages::BROKEN)]);
+    let api = server(&[(OFFER, "offer"), (NEXT_OFFER, crate::sample_pages::BROKEN)]);
     let host = mount_panel!();
     open_and_acknowledge(&host).await;
     click(&button(&host, CONFIRM)).await;

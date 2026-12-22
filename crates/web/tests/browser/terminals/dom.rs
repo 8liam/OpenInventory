@@ -1,7 +1,7 @@
 //! Every case of `tools/goldens/terminals.cases.tsx`, drawn by the Rust components.
 
 use crate::items::samples::OutOfSight;
-use crate::pages::{BROKEN, NEVER, becomes, open_page, server};
+use crate::sample_pages::{BROKEN, NEVER, becomes, open_page, server};
 use crate::support::fixtures::STEAM_ID_A;
 use crate::support::{Golden, button, click, find, until};
 use leptos::prelude::*;

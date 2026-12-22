@@ -2,7 +2,7 @@
 
 use crate::data_table::samples::CSS;
 use crate::items::samples::OutOfSight;
-use crate::pages::{BROKEN, NEVER, becomes, open_page, server};
+use crate::sample_pages::{BROKEN, NEVER, becomes, open_page, server};
 use crate::support::{Golden, click, find, type_text, until};
 use leptos::prelude::*;
 use oi_web::routes::WatchlistPage;

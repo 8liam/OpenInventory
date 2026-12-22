@@ -1,4 +1,5 @@
 use super::nouns::{OPENING_NOUN, format_count};
+use crate::cases::types::OpeningKind;
 
 strings! {
     TITLE = "Case openings";
@@ -68,6 +69,22 @@ pub mod kinds {
         sources: "",
         recent: "Latest drops",
     };
+}
+
+/// The labels of `kind`.
+pub const fn kind_copy(kind: OpeningKind) -> &'static KindCopy {
+    match kind {
+        OpeningKind::Case => &kinds::CASE,
+        OpeningKind::Souvenir => &kinds::SOUVENIR,
+        OpeningKind::Capsule => &kinds::CAPSULE,
+        OpeningKind::TradeUp => &kinds::TRADE_UP,
+        OpeningKind::Drop => &kinds::DROP,
+    }
+}
+
+/// Title of the monthly chart.
+pub fn per_month(kind: &KindCopy) -> String {
+    format!("{} per month", kind.pill)
 }
 
 pub mod stats {

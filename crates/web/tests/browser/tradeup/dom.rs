@@ -2,7 +2,7 @@
 
 use super::samples::{GOLDEN, asiimov, fade, howl, redline, stat_trak, unpriced};
 use crate::items::samples::OutOfSight;
-use crate::pages::{BROKEN, NEVER, becomes, open_page, server};
+use crate::sample_pages::{BROKEN, NEVER, becomes, open_page, server};
 use crate::support::{Golden, click, exists, find, mount, until};
 use leptos::prelude::*;
 use oi_core::items::listed_item::ListedItem;

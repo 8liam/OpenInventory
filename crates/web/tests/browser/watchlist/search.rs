@@ -1,6 +1,6 @@
 //! `watchlist-search.test.tsx`, ported.
 
-use crate::pages::{sample, server};
+use crate::sample_pages::{sample, server};
 use crate::support::{
     FakeApi, Gate, Reply, button, click, exists, find, focused, maybe, mount, press, settle,
     shows_text, sleep, text_of, type_text, until,

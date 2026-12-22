@@ -1,6 +1,6 @@
 // Records the DOM the React components render, for the Rust components to be compared with.
 // Run from the repository root, with its node_modules installed:
-//   node --import ./test/setup/register.ts crates/web/tools/goldens/dom.tsx
+//   TZ=Etc/GMT-10 node --import ./test/setup/register.ts crates/web/tools/goldens/dom.tsx
 import { mkdirSync, writeFileSync } from "node:fs";
 import { cleanup, render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -8,8 +8,11 @@ import { act } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { accountState, appSnapshot, STEAM_ID_A } from "~test/fake-api";
 import type { GoldenCase, GoldenCases } from "./cases.types";
+import { DASHBOARD_CASES } from "./dashboard.cases";
 import { FIGURE_CASES } from "./figures.cases";
 import { ITEM_CASES } from "./items.cases";
+import { OPENING_STATS_CASES } from "./opening-stats.cases";
+import { PAGE_CASES } from "./pages.cases";
 import { PRIMITIVE_CASES } from "./primitives.cases";
 import { SELECT_CASES } from "./select.cases";
 import { TABLE_CASES } from "./data-table.cases";
@@ -18,12 +21,20 @@ import { TRADE_UP_CASES } from "./tradeup.cases";
 import { WATCHLIST_CASES } from "./watchlist.cases";
 
 const OUT = "fixtures/golden/dom";
+/** UTC+10, the zone the browser tests run in. */
+const GOLDEN_UTC_OFFSET_MINUTES = -600;
+if (new Date().getTimezoneOffset() !== GOLDEN_UTC_OFFSET_MINUTES)
+  throw new Error("Record with TZ=Etc/GMT-10, or the dates differ from the browser tests");
+
 const GROUPS: Readonly<Record<string, GoldenCases>> = {
   primitives: PRIMITIVE_CASES,
   figures: FIGURE_CASES,
   items: ITEM_CASES,
   select: SELECT_CASES,
   "data-table": TABLE_CASES,
+  dashboard: DASHBOARD_CASES,
+  "opening-stats": OPENING_STATS_CASES,
+  pages: PAGE_CASES,
   terminals: TERMINAL_CASES,
   tradeup: TRADE_UP_CASES,
   watchlist: WATCHLIST_CASES,
@@ -38,7 +49,9 @@ for (const [group, cases] of Object.entries(GROUPS)) {
 }
 process.exit(0);
 
-async function record({ ui, act: steps, server, portal, api }: GoldenCase): Promise<string> {
+async function record(golden: GoldenCase): Promise<string> {
+  const { ui, before, act: steps, server, portal, api } = golden;
+  before?.();
   if (server) return renderToStaticMarkup(ui);
   const connected = api?.();
   const { container } = render(ui);

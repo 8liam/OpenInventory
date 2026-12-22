@@ -1,6 +1,6 @@
 //! What ties the watchlist page's parts together: when it fetches its list again.
 
-use crate::pages::{open_page, sample, server};
+use crate::sample_pages::{open_page, sample, server};
 use crate::support::fixtures::{STEAM_ID_A, account_state, app_snapshot, storage_snapshot};
 use crate::support::{Reply, button, click, exists, find, maybe, shows_text, type_text, until};
 use leptos::prelude::*;
