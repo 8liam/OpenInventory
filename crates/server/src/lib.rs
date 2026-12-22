@@ -18,6 +18,7 @@ pub mod items;
 mod json;
 pub mod prices;
 mod sync;
+pub mod tradeup;
 
 #[cfg(test)]
 mod test_support;
