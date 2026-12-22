@@ -4,7 +4,7 @@ use gpui::{Pixels, px};
 pub const BACKDROP_OPACITY: f32 = 0.6;
 /// Unless a dialog says otherwise.
 pub const MAX_WIDTH_SHARE: f32 = 0.9;
-/// Between a tall dialog and the window's edge.
+/// Between a tall or wide dialog and the window's edge. A browser leaves as much at the sides.
 pub const MARGIN: Pixels = px(16.0);
 
 pub const DANGER_WIDTH: Pixels = px(448.0);

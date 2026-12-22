@@ -19,6 +19,14 @@ struct InspectDialog {
     now: i64,
 }
 
+fn options(item: &ListedItem) -> DialogOptions {
+    DialogOptions {
+        backdrop_closes: true,
+        max_width_share: WIDTH_SHARE,
+        ..DialogOptions::new(item.name.clone(), WIDTH)
+    }
+}
+
 /// Shows `item`, with its prices in `currency`.
 pub fn open_inspect(
     item: Arc<ListedItem>,
@@ -26,11 +34,7 @@ pub fn open_inspect(
     window: &mut Window,
     cx: &mut App,
 ) {
-    let options = DialogOptions {
-        backdrop_closes: true,
-        max_width_share: WIDTH_SHARE,
-        ..DialogOptions::new(item.name.clone(), WIDTH)
-    };
+    let options = options(&item);
     let now = host(cx).now_ms();
     open_dialog(options, window, cx, |_, _| InspectDialog {
         item,
@@ -42,7 +46,7 @@ pub fn open_inspect(
 impl Render for InspectDialog {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let viewport = window.viewport_size();
-        let width = WIDTH.min(viewport.width * WIDTH_SHARE) - BORDER * 2.0 - PADDING * 2.0;
+        let width = options(&self.item).width_in(viewport.width) - BORDER * 2.0 - PADDING * 2.0;
         let title = paragraph(self.item.name.clone(), None)
             .min_w(px(0.0))
             .line_height(relative(1.375))
