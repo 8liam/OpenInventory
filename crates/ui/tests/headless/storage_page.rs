@@ -257,7 +257,7 @@ fn units_belong_to_one_account(cx: &mut TestAppContext) {
         ..Start::default()
     };
     let mut screen = open(&start, cx);
-    screen.shows(&["Choose an account"]);
+    screen.shows(&["Storage units", "Choose an account"]);
     screen.hides(&["Play skins", "Reload units"]);
     screen.app(|app, cx| app.select_account(crate::harness::TRADE, cx));
     screen.shows(&["Trade stock", " · 3 items · Value "]);
