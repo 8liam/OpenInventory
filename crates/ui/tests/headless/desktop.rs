@@ -1,9 +1,9 @@
 //! Starting and ending the app: what is said when it cannot start, the old Electron app and its
 //! settings, a second start, and the keys of the menu.
 
-use crate::harness::{MAIN, Probe};
+use crate::harness::Probe;
 use gpui::{AnyWindowHandle, TestAppContext};
-use oi_core::accounts::config::SELECTED_ACCOUNT_STORAGE_KEY;
+use oi_core::accounts::config::{ALL_ACCOUNTS, SELECTED_ACCOUNT_STORAGE_KEY};
 use oi_server::config::{ServerSettings, env};
 use oi_server::fixture::{CLOCK_MS, upstreams, write_data_dir};
 use oi_ui::app::{Launch, Outside, WorldError, is_quitting, react, set_up, start};
@@ -19,7 +19,8 @@ const NOT_STARTED: &str = "OpenInventory could not start its local server.";
 const STOPPED: &str =
     "The local server stopped and could not be restarted. OpenInventory will close.";
 const STILL_OPEN: &str = "The previous version of OpenInventory is still open.";
-const VIEWING_MAIN: &str = "Account: Parity Main";
+/// What the old app was set to. Without its settings the first account is in view.
+const EVERYONE: &str = "2 accounts · All connected";
 const PATIENCE: Duration = Duration::from_secs(60);
 
 /// An Electron app's folder with the accounts of the fixture in it.
@@ -53,7 +54,7 @@ impl Folder {
         let key = format!("_{origin}\0\u{1}{SELECTED_ACCOUNT_STORAGE_KEY}");
         for (key, value) in [
             ("VERSION".to_owned(), "1".to_owned()),
-            (key, format!("\u{1}{MAIN}")),
+            (key, format!("\u{1}{ALL_ACCOUNTS}")),
         ] {
             database.put(key.as_bytes(), value.as_bytes()).unwrap();
         }
@@ -243,7 +244,7 @@ fn the_first_window_has_the_settings_of_the_electron_app(cx: &mut TestAppContext
     let folder = Folder::new();
     folder.choose_account();
     run(Ok(folder.launch()), cx);
-    wait_for(VIEWING_MAIN, cx);
+    wait_for(EVERYONE, cx);
     assert_eq!(cx.windows().len(), 1);
 
     // Nobody can have the folder until the app has ended.
@@ -269,7 +270,7 @@ fn the_app_waits_for_the_old_one_and_opens_when_it_is_gone(cx: &mut TestAppConte
     // Its settings are not touched while it can still change them.
     assert!(!folder.data().join("app-settings.json").exists());
     old.quit();
-    wait_for(VIEWING_MAIN, cx);
+    wait_for(EVERYONE, cx);
     assert_eq!(cx.windows().len(), 1, "the message is gone");
     assert!(!quitting(cx));
 }

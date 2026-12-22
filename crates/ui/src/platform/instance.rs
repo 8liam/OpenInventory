@@ -121,22 +121,20 @@ mod tests {
         assert!(matches!(third, Claim::Ours(_)));
     }
 
+    /// Otherwise any web page or program that tries the port could bring the window forward.
     #[test]
     fn whatever_else_finds_the_port_is_not_a_start() {
-        let folder = tempfile::tempdir().unwrap();
-        let (sender, starts) = mpsc::channel();
-        let _first = claim(folder.path(), move || sender.send(()).unwrap()).unwrap();
-        let port: u16 = fs::read_to_string(folder.path().join("app.port"))
-            .unwrap()
-            .parse()
-            .unwrap();
-        let mut page = TcpStream::connect((Ipv4Addr::LOCALHOST, port)).unwrap();
-        page.write_all(b"GET / HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n")
-            .unwrap();
-        drop(page);
-        // One at a time: once this one is heard, the page has been dealt with.
-        greet(folder.path()).unwrap();
-        starts.recv_timeout(SOON).unwrap();
-        assert!(starts.try_recv().is_err());
+        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let address = listener.local_addr().unwrap();
+        let is_start = |said: &[u8]| {
+            let mut caller = TcpStream::connect(address).unwrap();
+            caller.write_all(said).unwrap();
+            drop(caller);
+            is_greeting(listener.accept().unwrap().0)
+        };
+        assert!(is_start(GREETING));
+        assert!(!is_start(b"GET / HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n"));
+        assert!(!is_start(b"open"));
+        assert!(!is_start(b""));
     }
 }
