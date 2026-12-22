@@ -10,6 +10,7 @@ use leptos::prelude::*;
 use oi_core::cn;
 use oi_core::copy::dashboard::{BREAKDOWN_TITLE, OTHER_LABEL, TOTAL_VALUE};
 use oi_core::items::dashboard_types::Dashboard;
+use std::sync::Arc;
 
 /// The level of the panel's heading, for where it sits in the page.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -22,7 +23,7 @@ pub enum HeadingLevel {
 /// One panel, one question at a time: where the value sits by type, rarity, wear or location.
 #[component]
 pub fn BreakdownPanel(
-    #[prop(into)] dashboard: Signal<Dashboard>,
+    #[prop(into)] dashboard: Signal<Arc<Dashboard>>,
     #[prop(into)] currency: Signal<String>,
     #[prop(optional, into)] class: Signal<String>,
     #[prop(optional)] heading_level: HeadingLevel,

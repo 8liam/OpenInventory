@@ -12,6 +12,7 @@ use oi_core::copy::dashboard::{
 };
 use oi_core::items::dashboard_types::{Dashboard, DashboardTotals};
 use oi_core::utils::format::{format_integer, format_money};
+use std::sync::Arc;
 
 fn stat(label: &'static str, value: String, detail: Option<String>) -> impl IntoView {
     view! {
@@ -44,7 +45,7 @@ fn stats(totals: &DashboardTotals, currency: &str) -> impl IntoView + use<> {
 /// line.
 #[component]
 pub fn PortfolioHero(
-    #[prop(into)] dashboard: Signal<Dashboard>,
+    #[prop(into)] dashboard: Signal<Arc<Dashboard>>,
     #[prop(into)] currency: Signal<String>,
 ) -> impl IntoView {
     let totals = Memo::new(move |_| dashboard.read().totals);

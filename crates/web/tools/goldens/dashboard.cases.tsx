@@ -2,13 +2,16 @@ import type { ReactElement } from "react";
 import type { UserEvent } from "@testing-library/user-event";
 import { BreakdownPanel } from "~/components/breakdown-panel/breakdown-panel.component";
 import { BreakdownPanelSkeleton } from "~/components/breakdown-panel/breakdown-panel.skeleton";
+import { DashboardSkeleton } from "~/components/dashboard-skeleton/dashboard-skeleton.component";
 import { HistoryPanel } from "~/components/history-panel/history-panel.component";
+import { Insights } from "~/components/insights/insights.component";
 import { InsightsSkeleton } from "~/components/insights/insights.skeleton";
 import { PortfolioHero } from "~/components/portfolio-hero/portfolio-hero.component";
 import { PortfolioHeroSkeleton } from "~/components/portfolio-hero/portfolio-hero.skeleton";
 import type { Dashboard } from "~/lib/items/dashboard.types";
 import type { GoldenCase, GoldenCases } from "./cases.types";
 import { readData } from "./data";
+import { routed } from "./items.cases";
 
 export const DASHBOARDS = readData<Record<"full" | "partial" | "empty", Dashboard>>("dashboard");
 const { full, partial, empty } = DASHBOARDS;
@@ -52,5 +55,8 @@ export const DASHBOARD_CASES: GoldenCases = {
   "hero with units loading": { ui: <PortfolioHero dashboard={partial} currency="USD" /> },
   "hero of nothing": { ui: <PortfolioHero dashboard={empty} currency="JPY" /> },
   "hero skeleton": { ui: <PortfolioHeroSkeleton /> },
+  insights: await routed(<Insights insights={full.insights} currency="EUR" />),
+  "insights of nothing": await routed(<Insights insights={empty.insights} currency="USD" />),
   "insights skeleton": { ui: <InsightsSkeleton /> },
+  "dashboard skeleton": { ui: <DashboardSkeleton /> },
 };

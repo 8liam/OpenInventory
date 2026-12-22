@@ -2,6 +2,8 @@ import { CaseRarityInsights } from "~/components/case-rarity-insights/case-rarit
 import { CaseSummary } from "~/components/case-summary/case-summary.component";
 import { CasesSkeleton } from "~/components/cases-skeleton/cases-skeleton.component";
 import { KindPills } from "~/components/kind-pills/kind-pills.component";
+import { OpeningList } from "~/components/opening-list/opening-list.component";
+import { PulledList } from "~/components/pulled-list/pulled-list.component";
 import type { CasesResponse } from "~/lib/cases/cases.types";
 import type { GoldenCases } from "./cases.types";
 import { readData } from "./data";
@@ -13,7 +15,8 @@ type Response =
   | "unknown"
   | "capsuleEmpty"
   | "firstSync"
-  | "neverSynced";
+  | "neverSynced"
+  | "noGold";
 
 export const OPENINGS = readData<Record<Response, CasesResponse>>("cases");
 const { stats } = OPENINGS.case;
@@ -38,6 +41,11 @@ export const OPENING_STATS_CASES: GoldenCases = {
     ui: <CaseRarityInsights stats={OPENINGS.unknown.stats} />,
     server: true,
   },
+  "rarest openings": { ui: <OpeningList openings={stats.rarest} emptyText="None yet." /> },
+  "recent openings": { ui: <OpeningList openings={stats.recent} emptyText="None yet." /> },
+  "no openings": { ui: <OpeningList openings={[]} emptyText="None yet." /> },
+  "pulled items": { ui: <PulledList items={stats.topItems} /> },
+  "no pulled items": { ui: <PulledList items={[]} /> },
   "cases skeleton": { ui: <CasesSkeleton /> },
   "cases body skeleton": { ui: <CasesSkeleton onlyBody /> },
 };

@@ -1,16 +1,20 @@
 //! The behaviour tests beside the React components, ported where the recorded DOM does not
 //! already say it.
 
-use super::samples::{dashboard, history, slice};
+use super::samples::{dashboard, shared};
+use crate::support::fixtures::{history, slice};
 use crate::support::{
-    all, button, click, download, exists, find, hover, mount, named, settle, shows_text, until,
+    all, button, click, download, exists, find, hover, mount, mount_at, named, settle, shows_text,
+    until,
 };
 use leptos::prelude::*;
 use oi_core::items::dashboard_types::HistoryPoint;
 use oi_web::components::breakdown_panel::BreakdownPanel;
 use oi_web::components::history_panel::HistoryPanel;
+use oi_web::components::insights::Insights;
 use oi_web::components::portfolio_hero::PortfolioHero;
 use oi_web::dom::{local_year_start, now_ms, today_iso};
+use std::sync::Arc;
 use wasm_bindgen::JsCast;
 use wasm_bindgen_test::wasm_bindgen_test;
 use web_sys::js_sys::Date;
@@ -29,7 +33,7 @@ fn disabled(control: &HtmlElement) -> bool {
 #[wasm_bindgen_test]
 async fn another_tab_swaps_the_rows_and_drops_the_highlight() {
     let host = mount(|| {
-        view! { <BreakdownPanel dashboard=dashboard("full") currency="USD" /> }
+        view! { <BreakdownPanel dashboard=shared("full") currency="USD" /> }
     })
     .await;
     let rarity = named(&host, "[role=tab]", "Rarity");
@@ -51,7 +55,7 @@ async fn another_tab_swaps_the_rows_and_drops_the_highlight() {
 #[wasm_bindgen_test]
 async fn a_row_and_its_slice_highlight_each_other() {
     let host = mount(|| {
-        view! { <BreakdownPanel dashboard=dashboard("full") currency="USD" /> }
+        view! { <BreakdownPanel dashboard=shared("full") currency="USD" /> }
     })
     .await;
     let circles = host.query_selector_all("circle").unwrap();
@@ -64,10 +68,10 @@ async fn a_row_and_its_slice_highlight_each_other() {
 
 #[wasm_bindgen_test]
 async fn new_numbers_keep_the_chosen_tab() {
-    let data = RwSignal::new(dashboard("full"));
+    let data = RwSignal::new(shared("full"));
     let host = mount(move || view! { <BreakdownPanel dashboard=data currency="USD" /> }).await;
     click(&button(&host, "Location")).await;
-    data.update(|data| data.by_location[0].slice.label = "Moved".to_owned());
+    data.update(|data| Arc::make_mut(data).by_location[0].slice.label = "Moved".to_owned());
     settle().await;
     assert!(shows_text(&find(&host, "ul"), "Moved"));
 }
@@ -78,6 +82,7 @@ async fn a_tail_of_tiny_slices_folds_into_other() {
     data.by_category = (0..11)
         .map(|index| slice(&format!("Type {index}"), 10.0 - f64::from(index) * 0.1, 1))
         .collect();
+    let data = Arc::new(data);
     let host = mount(move || view! { <BreakdownPanel dashboard=data currency="USD" /> }).await;
     let rows = all(&host, "li");
     assert_eq!(rows.len(), 9);
@@ -117,7 +122,7 @@ async fn series_and_range_pills_choose_what_is_drawn() {
 
 #[wasm_bindgen_test]
 async fn a_range_with_too_few_points_is_disabled() {
-    let sparse: Vec<HistoryPoint> = history(2, now_ms())
+    let sparse: Vec<HistoryPoint> = history(2)
         .into_iter()
         .zip([400 * DAY_MS, 0])
         .map(|(point, age)| HistoryPoint {
@@ -125,7 +130,7 @@ async fn a_range_with_too_few_points_is_disabled() {
             ..point
         })
         .collect();
-    let dense = history(5, now_ms());
+    let dense = history(5);
     let daily = mount(move || view! { <HistoryPanel history=dense currency="USD" /> }).await;
     // Points are a day apart, so 1D holds two and 1W holds five: both selectable.
     for range in ["1D", "1W", "All time"] {
@@ -182,24 +187,24 @@ async fn the_history_downloads_as_csv_and_json() {
 
 #[wasm_bindgen_test]
 async fn the_charms_line_shows_only_when_charms_have_value() {
-    let data = RwSignal::new(dashboard("partial"));
+    let data = RwSignal::new(shared("partial"));
     let host = mount(move || view! { <PortfolioHero dashboard=data currency="USD" /> }).await;
     assert!(!shows_text(&host, "Charms"));
     assert!(shows_text(&host, "1/3 units"));
-    data.update(|data| data.totals.charms_value = 12.0);
+    data.update(|data| Arc::make_mut(data).totals.charms_value = 12.0);
     settle().await;
     assert!(shows_text(&host, "Charms$12.00not in total"));
 }
 
 #[wasm_bindgen_test]
 async fn a_chart_needs_two_snapshots_and_the_live_value() {
-    let data = RwSignal::new(dashboard("empty"));
+    let data = RwSignal::new(shared("empty"));
     let host = mount(move || view! { <PortfolioHero dashboard=data currency="USD" /> }).await;
     let short = "History builds up as OpenInventory records an hourly snapshot";
-    data.update(|data| data.history = history(2, now_ms()));
+    data.update(|data| Arc::make_mut(data).history = history(2));
     settle().await;
     assert!(shows_text(&host, short));
-    data.update(|data| data.history = history(3, now_ms()));
+    data.update(|data| Arc::make_mut(data).history = history(3));
     settle().await;
     assert!(!shows_text(&host, short));
     button(&host, "CSV");
@@ -207,12 +212,27 @@ async fn a_chart_needs_two_snapshots_and_the_live_value() {
 
 #[wasm_bindgen_test]
 async fn new_numbers_keep_the_history_filters() {
-    let data = RwSignal::new(dashboard("full"));
+    let data = RwSignal::new(shared("full"));
     let host = mount(move || view! { <PortfolioHero dashboard=data currency="USD" /> }).await;
     let inventory = button(&host, "Inventory");
     click(&inventory).await;
-    data.update(|data| data.history[0].inventory_value += 1.0);
+    data.update(|data| Arc::make_mut(data).history[0].inventory_value += 1.0);
     settle().await;
     assert_eq!(button(&host, "Inventory"), inventory);
     assert!(pressed(&inventory));
+}
+
+#[wasm_bindgen_test]
+async fn an_insight_opens_its_item() {
+    let insights = dashboard("full").insights;
+    let host = mount_at("/", move || {
+        view! { <Insights insights=insights currency="USD" /> }
+    })
+    .await;
+    let links = all(&host, "a");
+    let address = |link: &HtmlElement| link.get_attribute("href").unwrap();
+    assert_eq!(address(&links[0]), "/items?q=a1%3A1");
+    click(&links[0]).await;
+    assert_eq!(window().location().pathname().unwrap(), "/items");
+    assert_eq!(window().location().search().unwrap(), "?q=a1%3A1");
 }

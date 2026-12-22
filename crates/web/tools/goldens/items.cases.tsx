@@ -46,7 +46,7 @@ const noop = () => {};
 const extra = <span>extra</span>;
 
 /** Draws `ui` on the dashboard's address, inside a router that is ready. */
-async function routed(ui: ReactNode): Promise<GoldenCase> {
+export async function routed(ui: ReactNode): Promise<GoldenCase> {
   const root = createRootRoute({ component: () => ui });
   const paths = ["/", "/items", "/terminals"];
   const children = paths.map((path) =>

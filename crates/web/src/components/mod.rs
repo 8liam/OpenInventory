@@ -13,6 +13,7 @@ pub mod change_line;
 pub mod chip;
 pub mod chip_row;
 pub mod danger_dialog;
+pub mod dashboard_skeleton;
 pub mod data_table;
 pub mod donut_chart;
 pub mod empty_state;

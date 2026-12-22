@@ -1,13 +1,15 @@
 //! Every case of `tools/goldens/dashboard.cases.tsx`, drawn by the Rust components.
 
-use super::samples::dashboard;
-use crate::support::{Golden, Mounted, button, click, find, mount, sleep};
+use super::samples::{dashboard, shared};
+use crate::items::samples::OutOfSight;
+use crate::support::{Golden, Mounted, button, click, find, mount, mount_at, sleep};
 use leptos::prelude::*;
 use leptos::tachys::view::Mountable;
-use oi_core::items::dashboard_types::{Dashboard, HistoryPoint};
+use oi_core::items::dashboard_types::HistoryPoint;
 use oi_web::components::breakdown_panel::{BreakdownPanel, BreakdownPanelSkeleton, HeadingLevel};
+use oi_web::components::dashboard_skeleton::DashboardSkeleton;
 use oi_web::components::history_panel::HistoryPanel;
-use oi_web::components::insights::InsightsSkeleton;
+use oi_web::components::insights::{Insights, InsightsSkeleton};
 use oi_web::components::portfolio_hero::{PortfolioHero, PortfolioHeroSkeleton};
 use std::time::Duration;
 use wasm_bindgen_test::wasm_bindgen_test;
@@ -20,7 +22,7 @@ const LAID_OUT: Duration = Duration::from_millis(100);
 /// with the case.
 macro_rules! same_dom {
     ($name:literal, [$($press:literal),*], $($view:tt)*) => {{
-        let host = mount(|| view! { <div style="width: 1280px">$($view)*</div> }).await;
+        let host = mount(move || view! { <div style="width: 1280px">$($view)*</div> }).await;
         compare(&host, $name, &[$($press),*]).await;
     }};
 }
@@ -33,12 +35,8 @@ async fn compare<M: Mountable>(host: &Mounted<M>, name: &str, presses: &[&str]) 
     Golden::new(GOLDEN).assert(name, &find(host, "div"));
 }
 
-fn full() -> Dashboard {
-    dashboard("full")
-}
-
 fn all() -> Vec<HistoryPoint> {
-    full().history
+    dashboard("full").history
 }
 
 fn last() -> Vec<HistoryPoint> {
@@ -47,19 +45,19 @@ fn last() -> Vec<HistoryPoint> {
 
 #[wasm_bindgen_test]
 async fn breakdowns() {
-    same_dom!("breakdown", [], <BreakdownPanel dashboard=full() currency="USD" />);
-    same_dom!("breakdown by rarity", ["Rarity"], <BreakdownPanel dashboard=full() currency="USD" />);
-    same_dom!("breakdown by wear", ["Wear"], <BreakdownPanel dashboard=full() currency="USD" />);
+    same_dom!("breakdown", [], <BreakdownPanel dashboard=shared("full") currency="USD" />);
+    same_dom!("breakdown by rarity", ["Rarity"], <BreakdownPanel dashboard=shared("full") currency="USD" />);
+    same_dom!("breakdown by wear", ["Wear"], <BreakdownPanel dashboard=shared("full") currency="USD" />);
     same_dom!(
         "breakdown by location",
         ["Location"],
-        <BreakdownPanel dashboard=full() currency="USD" />
+        <BreakdownPanel dashboard=shared("full") currency="USD" />
     );
     same_dom!(
         "breakdown as an h4",
         [],
         <BreakdownPanel
-            dashboard=full()
+            dashboard=shared("full")
             currency="USD"
             class="mt-4"
             heading_level=HeadingLevel::Four
@@ -68,7 +66,7 @@ async fn breakdowns() {
     same_dom!(
         "breakdown of nothing",
         [],
-        <BreakdownPanel dashboard=dashboard("empty") currency="USD" />
+        <BreakdownPanel dashboard=shared("empty") currency="USD" />
     );
     same_dom!("breakdown skeleton", [], <BreakdownPanelSkeleton class="self-start" />);
 }
@@ -96,13 +94,33 @@ async fn histories() {
 
 #[wasm_bindgen_test]
 async fn heroes() {
-    same_dom!("hero", [], <PortfolioHero dashboard=full() currency="USD" />);
+    same_dom!("hero", [], <PortfolioHero dashboard=shared("full") currency="USD" />);
     same_dom!(
         "hero with units loading",
         [],
-        <PortfolioHero dashboard=dashboard("partial") currency="USD" />
+        <PortfolioHero dashboard=shared("partial") currency="USD" />
     );
-    same_dom!("hero of nothing", [], <PortfolioHero dashboard=dashboard("empty") currency="JPY" />);
+    same_dom!("hero of nothing", [], <PortfolioHero dashboard=shared("empty") currency="JPY" />);
     same_dom!("hero skeleton", [], <PortfolioHeroSkeleton />);
     same_dom!("insights skeleton", [], <InsightsSkeleton />);
+    same_dom!("dashboard skeleton", [], <DashboardSkeleton />);
+}
+
+#[wasm_bindgen_test]
+async fn insights() {
+    let _far_below = OutOfSight::new();
+    for (name, data, currency) in [
+        ("insights", "full", "EUR"),
+        ("insights of nothing", "empty", "USD"),
+    ] {
+        let insights = dashboard(data).insights;
+        let content = move || {
+            view! {
+                <div>
+                    <Insights insights=insights currency=currency />
+                </div>
+            }
+        };
+        compare(&mount_at("/", content).await, name, &[]).await;
+    }
 }

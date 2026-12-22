@@ -26,7 +26,6 @@ pub fn today_iso() -> String {
     clippy::cast_possible_truncation,
     reason = "a date's milliseconds fit i64"
 )]
-#[expect(clippy::cast_possible_wrap, reason = "years are small")]
 pub fn local_year_start(timestamp_ms: i64) -> i64 {
     let year = Date::new(&JsValue::from_f64(timestamp_ms as f64)).get_full_year();
     Date::new_with_year_month_day(year, 0, 1).get_time() as i64

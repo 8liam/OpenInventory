@@ -93,7 +93,7 @@
       "rarest": [
         {
           "itemName": "★ Karambit | Doppler",
-          "imageUrl": "https://community.akamai.steamstatic.com/economy/image/abc/128fx128f",
+          "imageUrl": "/thumb.png",
           "color": "8847ff",
           "isStatTrak": false,
           "isGold": true,
@@ -119,7 +119,7 @@
         },
         {
           "name": "AK-47 | Redline",
-          "imageUrl": "https://community.akamai.steamstatic.com/economy/image/abc/128fx128f",
+          "imageUrl": "/thumb.png",
           "color": "d32ce6",
           "count": 2
         }
@@ -127,7 +127,7 @@
       "topCases": [
         {
           "name": "Prisma Case",
-          "imageUrl": "https://community.akamai.steamstatic.com/economy/image/abc/128fx128f",
+          "imageUrl": "/thumb.png",
           "color": null,
           "count": 900
         },
@@ -226,12 +226,7 @@
         }
       ],
       "topCases": [],
-      "perMonth": [
-        {
-          "month": "2026-01",
-          "count": 2
-        }
-      ],
+      "perMonth": [],
       "recent": [
         {
           "itemName": "AWP | Asiimov",
@@ -246,11 +241,11 @@
       "kind": "tradeUp"
     },
     "sync": {
-      "state": "idle",
-      "pages": 0,
-      "events": 0,
-      "complete": true,
-      "message": null,
+      "state": "error",
+      "pages": 3,
+      "events": 40,
+      "complete": false,
+      "message": "Steam did not answer.",
       "lastSyncAt": 1767614400000
     }
   },
@@ -321,7 +316,7 @@
       "rarest": [
         {
           "itemName": "★ Karambit | Doppler",
-          "imageUrl": "https://community.akamai.steamstatic.com/economy/image/abc/128fx128f",
+          "imageUrl": "/thumb.png",
           "color": "8847ff",
           "isStatTrak": false,
           "isGold": true,
@@ -347,7 +342,7 @@
         },
         {
           "name": "AK-47 | Redline",
-          "imageUrl": "https://community.akamai.steamstatic.com/economy/image/abc/128fx128f",
+          "imageUrl": "/thumb.png",
           "color": "d32ce6",
           "count": 2
         }
@@ -355,7 +350,7 @@
       "topCases": [
         {
           "name": "Prisma Case",
-          "imageUrl": "https://community.akamai.steamstatic.com/economy/image/abc/128fx128f",
+          "imageUrl": "/thumb.png",
           "color": null,
           "count": 900
         },
@@ -468,7 +463,7 @@
       "rarest": [
         {
           "itemName": "★ Karambit | Doppler",
-          "imageUrl": "https://community.akamai.steamstatic.com/economy/image/abc/128fx128f",
+          "imageUrl": "/thumb.png",
           "color": "8847ff",
           "isStatTrak": false,
           "isGold": true,
@@ -494,7 +489,7 @@
         },
         {
           "name": "AK-47 | Redline",
-          "imageUrl": "https://community.akamai.steamstatic.com/economy/image/abc/128fx128f",
+          "imageUrl": "/thumb.png",
           "color": "d32ce6",
           "count": 2
         }
@@ -502,7 +497,7 @@
       "topCases": [
         {
           "name": "Prisma Case",
-          "imageUrl": "https://community.akamai.steamstatic.com/economy/image/abc/128fx128f",
+          "imageUrl": "/thumb.png",
           "color": null,
           "count": 900
         },
@@ -654,6 +649,162 @@
       "state": "idle",
       "pages": 0,
       "events": 0,
+      "complete": false,
+      "message": null,
+      "lastSyncAt": null
+    }
+  },
+  "noGold": {
+    "stats": {
+      "kind": "case",
+      "kindCounts": {
+        "case": 1412,
+        "souvenir": 3,
+        "capsule": 20,
+        "tradeUp": 2,
+        "drop": 0
+      },
+      "total": 1412,
+      "gold": 0,
+      "statTrak": 130,
+      "firstOpenedAt": 1689854400000,
+      "lastOpenedAt": 1767614400000,
+      "casesSinceGold": null,
+      "casesToFirstGold": null,
+      "rarity": [
+        {
+          "label": "Mil-Spec",
+          "color": "4b69ff",
+          "count": 1100
+        },
+        {
+          "label": "Restricted",
+          "color": "8847ff",
+          "count": 240
+        },
+        {
+          "label": "Classified",
+          "color": "d32ce6",
+          "count": 30
+        },
+        {
+          "label": "Covert",
+          "color": "eb4b4b",
+          "count": 22
+        }
+      ],
+      "caseRarities": [
+        {
+          "key": "covert",
+          "label": "Covert",
+          "color": "eb4b4b",
+          "count": 22,
+          "sinceLast": 55,
+          "hasDrop": true,
+          "uncertain": false
+        },
+        {
+          "key": "classified",
+          "label": "Classified",
+          "color": "d32ce6",
+          "count": 30,
+          "sinceLast": 12,
+          "hasDrop": true,
+          "uncertain": false
+        },
+        {
+          "key": "restricted",
+          "label": "Restricted",
+          "color": "8847ff",
+          "count": 240,
+          "sinceLast": 3,
+          "hasDrop": true,
+          "uncertain": false
+        },
+        {
+          "key": "milSpec",
+          "label": "Mil-Spec",
+          "color": "4b69ff",
+          "count": 1100,
+          "sinceLast": 0,
+          "hasDrop": true,
+          "uncertain": false
+        }
+      ],
+      "rarest": [
+        {
+          "itemName": "★ Karambit | Doppler",
+          "imageUrl": "/thumb.png",
+          "color": "8847ff",
+          "isStatTrak": false,
+          "isGold": true,
+          "caseName": "Gamma Case",
+          "openedAt": 1765022400000
+        },
+        {
+          "itemName": "AK-47 | Redline",
+          "imageUrl": null,
+          "color": "eb4b4b",
+          "isStatTrak": false,
+          "isGold": false,
+          "caseName": "Prisma Case",
+          "openedAt": 1767355200000
+        }
+      ],
+      "topItems": [
+        {
+          "name": "P250 | Sand Dune",
+          "imageUrl": null,
+          "color": null,
+          "count": 1234
+        },
+        {
+          "name": "AK-47 | Redline",
+          "imageUrl": "/thumb.png",
+          "color": "d32ce6",
+          "count": 2
+        }
+      ],
+      "topCases": [
+        {
+          "name": "Prisma Case",
+          "imageUrl": "/thumb.png",
+          "color": null,
+          "count": 900
+        },
+        {
+          "name": "Gamma Case",
+          "imageUrl": null,
+          "color": "4b69ff",
+          "count": 512
+        }
+      ],
+      "perMonth": [],
+      "recent": [
+        {
+          "itemName": "MP9 | Slide",
+          "imageUrl": null,
+          "color": null,
+          "isStatTrak": false,
+          "isGold": false,
+          "caseName": null,
+          "openedAt": 1767614400000
+        },
+        {
+          "itemName": "StatTrak™ AK-47 | Redline",
+          "imageUrl": null,
+          "color": "eb4b4b",
+          "isStatTrak": true,
+          "isGold": false,
+          "caseName": "Prisma Case",
+          "openedAt": 1767528000000
+        }
+      ]
+    },
+    "sync": {
+      "state": "running",
+      "pages": 4,
+      "events": 77,
       "complete": false,
       "message": null,
       "lastSyncAt": null
