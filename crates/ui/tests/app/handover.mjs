@@ -9,7 +9,7 @@ import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, writeFileS
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
-import { check, exitOf, killAll, picture, quit, says, start, until, USER_DATA, windowTitle } from "./app.mjs";
+import { check, exitOf, killAll, picture, quit, says, start, until, USER_DATA, windowPlace, windowTitle } from "./app.mjs";
 import { close, evaluate, originOf } from "./browser.mjs";
 
 const DEBUG_PORT = 9333;
@@ -100,6 +100,13 @@ async function handOver() {
   if (process.platform !== "darwin") {
     const title = windowTitle(app);
     check(title === "OpenInventory", `its window is called OpenInventory: ${title}`);
+  }
+  // The other two systems have no title bar here: one is without a window manager, the other's app
+  // draws under it.
+  if (process.platform === "win32") {
+    const { window, free } = windowPlace(app);
+    const isInside = [0, 1].every((edge) => window[edge] >= free[edge] && window[edge + 2] <= free[edge + 2]);
+    check(isInside, `its window ${window} is on the free part of the screen ${free}`);
   }
   await picture("2-new-app");
   return { app, before };

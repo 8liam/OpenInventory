@@ -78,7 +78,8 @@ The log goes to stderr, like the Electron app's. It never holds a token.
 ## Start and end
 
 `app/launch.rs` has the order: own lock, old app's lock, window, old settings, server, pages. The window is
-1360 by 900 and dark until the server answers. An updater can start in `on_serving` in `src/app.rs`, which is
+1360 by 900, or as large as the first display has room for beside its taskbar. It is dark until the server
+answers. An updater can start in `on_serving` in `src/app.rs`, which is
 called once, when the pages are up.
 
 The app quits when its last window is closed, on a Mac too, as the Electron app does. So there is never an app in
