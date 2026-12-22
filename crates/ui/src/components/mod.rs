@@ -96,4 +96,6 @@ pub mod tradeup_skeleton;
 pub mod tradeup_summary;
 pub mod transfer_bar;
 pub mod value_chart;
+pub mod watchlist_search;
+pub mod watchlist_table;
 pub mod window_root;

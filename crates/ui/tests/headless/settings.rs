@@ -158,3 +158,24 @@ fn a_reset_asks_first(cx: &mut TestAppContext) {
     let mut screen = screen.restart(cx);
     assert!(!changed(&mut screen));
 }
+
+/// Older versions of the app stored fewer settings.
+#[gpui::test]
+fn stored_settings_without_some_fields_keep_the_rest(cx: &mut TestAppContext) {
+    let start = Start {
+        settings: r#"{"currency":"EUR","marketplace":"csfloat"}"#,
+        ..Start::default()
+    };
+    let mut screen = Screen::open(&start, cx);
+    let kept = Settings {
+        currency: Currency::Eur,
+        marketplace: Marketplace::Csfloat,
+        ..Settings::default()
+    };
+    assert_eq!(settings(&mut screen), kept);
+    // The next change stores them whole.
+    screen.app(|app, cx| app.change_settings(|settings| settings.palette = PaletteId::Nord, cx));
+    let mut screen = screen.restart(cx);
+    let palette = PaletteId::Nord;
+    assert_eq!(settings(&mut screen), Settings { palette, ..kept });
+}

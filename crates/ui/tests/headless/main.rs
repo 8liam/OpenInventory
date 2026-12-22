@@ -31,3 +31,5 @@ mod table;
 mod terminal_offers;
 mod terminals;
 mod trade_up;
+mod watchlist;
+mod watchlist_search;

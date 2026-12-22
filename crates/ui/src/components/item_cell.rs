@@ -17,8 +17,6 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 pub const PICTURE_SIDE: f32 = 48.0;
-const NARROW_PICTURE_SIDE: f32 = 32.0;
-const NARROW_GAP: f32 = 8.0;
 const ATTACHMENT_SIDE: f32 = 18.0;
 const PATTERN: &str = "Pattern";
 /// Between the parts of a compact row's detail line.
@@ -104,15 +102,7 @@ pub fn compact_item_cell(
             })
             .children(extras)
     });
-    let side = if is_narrow {
-        NARROW_PICTURE_SIDE
-    } else {
-        PICTURE_SIDE
-    };
-    let mut label = label(item, side, NameFit::Double);
-    if is_narrow {
-        label.gap = NARROW_GAP;
-    }
+    let mut label = label(item, PICTURE_SIDE, NameFit::Double).compact_on_narrow(window);
     let lines = detail.into_iter().chain(account);
     label.below.extend(lines.map(IntoElement::into_any_element));
     label.below.extend(terminal_lines(item, context, cx));

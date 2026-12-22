@@ -118,6 +118,15 @@ impl TestHost {
         block_on(self.server.request(request))
     }
 
+    /// Lets the last post to `path`, which the script holds, through to the server.
+    pub fn let_through(&self, path: &str) {
+        let request = Request {
+            path: path.to_owned(),
+            body: self.posted_to(path).pop(),
+        };
+        self.script.let_go(path, self.carry_out(request));
+    }
+
     /// What was posted to `path` so far, whatever its query: each request's whole path and its body.
     pub fn requests_to(&self, path: &str) -> Vec<(String, String)> {
         let posted = self.posted.borrow();

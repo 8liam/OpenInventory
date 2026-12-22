@@ -5,6 +5,7 @@ mod cases;
 mod settings;
 mod terminals;
 mod trade_up;
+mod watchlist;
 
 use crate::harness::{Answers, MAIN, Screen, TRADE};
 use gpui::{point, px};
@@ -25,6 +26,8 @@ pub struct State {
     full: bool,
     /// What the page gets when it asks for its data.
     pub answers: Answers,
+    /// The display currency and the marketplace.
+    prices: (&'static str, &'static str),
     /// What to do before the page opens: choose the answers to some requests.
     pub arrange: fn(&Screen),
     /// What to do once the page is there: click, hover, press a key.
@@ -94,6 +97,7 @@ const BASE: State = State {
     themes: BOTH,
     full: false,
     answers: Answers::FromServer,
+    prices: ("USD", "buff163"),
     arrange: |_| {},
     prepare: |_| {},
 };
@@ -101,8 +105,11 @@ const BASE: State = State {
 /// Every state, page by page.
 pub fn states() -> impl Iterator<Item = &'static State> {
     let pages = DASHBOARD.iter().chain(&cases::STATES);
-    let pages = pages.chain(&terminals::STATES).chain(&trade_up::STATES);
-    pages.chain(&settings::STATES)
+    pages
+        .chain(&terminals::STATES)
+        .chain(&trade_up::STATES)
+        .chain(&watchlist::STATES)
+        .chain(&settings::STATES)
 }
 
 static DASHBOARD: [State; 11] = [
@@ -217,9 +224,10 @@ impl Shot<'_> {
 
     /// What the app has stored: the reference's settings in this theme.
     pub fn settings(&self) -> String {
+        let (currency, marketplace) = self.state.prices;
         serde_json::json!({
-            "currency": "USD",
-            "marketplace": "buff163",
+            "currency": currency,
+            "marketplace": marketplace,
             "defaultSort": "price",
             "floatThreshold": "3",
             "colorScheme": self.theme.scheme,
