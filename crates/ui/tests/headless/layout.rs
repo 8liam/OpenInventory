@@ -64,3 +64,19 @@ fn the_page_scrolls_under_its_header(cx: &mut TestAppContext) {
     assert_eq!(screen.at("$244,190.08").top(), total - px(120.0));
     assert_eq!(screen.at("Refresh").top(), title);
 }
+
+/// On a Mac the title bar is transparent, so the page has to leave room for the window's buttons.
+#[cfg(target_os = "macos")]
+#[gpui::test]
+fn the_windows_buttons_cover_nothing(cx: &mut TestAppContext) {
+    // Three buttons from 16px on, with their bottom edge at about 30px.
+    const BUTTONS: gpui::Point<gpui::Pixels> = point(px(76.0), px(32.0));
+    let mut screen = Screen::open(&Start::default(), cx);
+    assert!(screen.at("OpenInventory").top() > BUTTONS.y);
+    screen.resize(NARROW);
+    // The logo's drawing is before its name.
+    let (name, account) = (screen.at("OpenInventory"), screen.at("Parity Main"));
+    assert!(name.left() - px(32.0) > BUTTONS.x, "{name:?}");
+    assert!(account.left() > name.right(), "{account:?}");
+    assert!(account.right() < px(NARROW.0), "{account:?}");
+}
