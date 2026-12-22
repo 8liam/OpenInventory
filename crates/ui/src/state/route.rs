@@ -79,18 +79,4 @@ impl Route {
             Self::Settings => nav::SETTINGS,
         }
     }
-
-    /// The page's heading, which can be longer than its name in the navigation.
-    pub const fn title(self) -> &'static str {
-        match self {
-            Self::Dashboard => dashboard::TITLE,
-            Self::Items => items::TITLE,
-            Self::Storage => storage::TITLE,
-            Self::Cases => cases::TITLE,
-            Self::Terminals => terminal::PAGE_TITLE,
-            Self::TradeUp => tradeup::TITLE,
-            Self::Watchlist => watchlist::PAGE_TITLE,
-            Self::Settings => settings::TITLE,
-        }
-    }
 }
