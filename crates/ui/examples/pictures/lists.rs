@@ -48,6 +48,9 @@ const MEDIUM: Place = Place {
     right_margin: 24,
     bottom_margin: 24,
 };
+/// The menu for the account makes the controls of all accounts take one line more.
+const WIDE_ALL: Place = Place { top: 174, ..WIDE };
+const NARROW_ALL: Place = Place { top: 381, ..NARROW };
 /// The navigation is below the list.
 const NARROW: Place = Place {
     width: 390,
@@ -78,7 +81,7 @@ pub const LISTS: [ListState; 8] = [
     ListState {
         name: "items-all",
         account: ALL_ACCOUNTS,
-        places: EVERY_PLACE,
+        places: &[WIDE_ALL, MEDIUM, NARROW_ALL],
         ..BASE
     },
     ListState {
@@ -128,6 +131,7 @@ pub const LISTS: [ListState; 8] = [
         name: "items-grid-all",
         view: ItemViewMode::Grid,
         account: ALL_ACCOUNTS,
+        places: &[WIDE_ALL],
         ..BASE
     },
     ListState {
