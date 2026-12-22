@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use oi_core::storage::config::CS2_RUNNING_MESSAGE;
 use oi_core::storage::config::storage_limits::{GC_IDLE_RELEASE, RECONNECT_BASE, RECONNECT_MAX};
-use oi_core::storage::gc_config::item_def;
+use oi_core::storage::gc_config::{casket_notification, item_def};
 use oi_core::storage::types::AuthState;
 use tokio::sync::{mpsc, oneshot};
 use tokio::time::{Instant, sleep_until};
@@ -232,6 +232,14 @@ impl Connection {
                 | GcEvent::ItemRemoved(item)
                 | GcEvent::ItemChanged { new: item, .. },
             ) => self.on_item(context, item),
+            SteamEvent::Gc(GcEvent::Connected) => self.live.settle_offers(),
+            SteamEvent::Gc(GcEvent::Customization { kind, item_ids })
+                if *kind == casket_notification::CONTENTS =>
+            {
+                if let Some(terminal) = item_ids.first() {
+                    self.live.settle_offer(*terminal);
+                }
+            }
             _ => {}
         }
         if let Some(running) = &self.running {

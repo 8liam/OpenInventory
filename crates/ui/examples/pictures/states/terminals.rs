@@ -5,6 +5,9 @@ use oi_ui::state::Route;
 
 const NO_OFFERS: &str = r#"{"offers":[],"isFinalOffer":false,"currency":"USD"}"#;
 
+/// The button of the Sealed Genesis Terminal.
+const ACTIVATE: &str = "Activate… 41000000007";
+
 const TERMINALS: State = State {
     route: Route::Terminals,
     ..BASE
@@ -25,7 +28,14 @@ pub static STATES: [State; 7] = [
     State {
         name: "terminals-activate",
         widths: ENDS,
-        prepare: |screen| screen.click("Activate… 41000000007"),
+        prepare: |screen| {
+            // Below the window's edge on a phone.
+            if screen.at(ACTIVATE).bottom() > screen.window_area().bottom() {
+                screen.scroll_to(ACTIVATE);
+            }
+            screen.click(ACTIVATE);
+            screen.shows(&["I understand this can't be undone"]);
+        },
         ..TERMINALS
     },
     State {

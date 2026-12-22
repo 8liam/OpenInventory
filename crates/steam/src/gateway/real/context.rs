@@ -1,6 +1,6 @@
 //! What an account's actor, its tasks and the gateway handle share.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -39,6 +39,9 @@ pub(super) struct Live {
     display_name: Mutex<Option<String>>,
     /// Steam Community cookies; refreshed on demand.
     cookies: Mutex<Option<WebCookies>>,
+    /// Terminals that were asked for an offer, until the GC has said what is in them. Whether it
+    /// acted on the message is not known before that.
+    unanswered_offers: Mutex<HashSet<ItemId>>,
 }
 
 impl Live {
@@ -49,6 +52,7 @@ impl Live {
             playing: AtomicBool::new(false),
             display_name: Mutex::new(display_name),
             cookies: Mutex::default(),
+            unanswered_offers: Mutex::default(),
         }
     }
 
@@ -94,6 +98,22 @@ impl Live {
 
     pub(super) fn keep_cookies(&self, cookies: WebCookies) {
         *lock(&self.cookies) = Some(cookies);
+    }
+
+    /// Notes that `terminal` is about to be asked for an offer. False when it has been already and
+    /// the GC has not answered.
+    pub(super) fn begin_offer(&self, terminal: ItemId) -> bool {
+        lock(&self.unanswered_offers).insert(terminal)
+    }
+
+    /// The GC has said what is in `terminal`.
+    pub(super) fn settle_offer(&self, terminal: ItemId) {
+        lock(&self.unanswered_offers).remove(&terminal);
+    }
+
+    /// The GC has sent the whole inventory, so what we know of every Terminal is up to date.
+    pub(super) fn settle_offers(&self) {
+        lock(&self.unanswered_offers).clear();
     }
 }
 

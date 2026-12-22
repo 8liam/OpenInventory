@@ -1,6 +1,6 @@
 use gpui::{
-    AnyWindowHandle, Bounds, KeyUpEvent, Keystroke, Modifiers, Pixels, Point, Size, TestAppContext,
-    VisualTestContext, px, size,
+    AnyWindowHandle, Bounds, KeyUpEvent, Keystroke, Modifiers, Pixels, Point, ScrollDelta,
+    ScrollEvent, Size, TestAppContext, VisualTestContext, point, px, size,
 };
 use std::time::Duration;
 
@@ -60,12 +60,39 @@ impl Probe {
         assert!(present.is_empty(), "still on screen: {present:?}");
     }
 
+    /// Scrolls the page like a browser that brings something into view: to the middle, or as close
+    /// as the page allows.
+    #[track_caller]
+    pub fn scroll_to(&mut self, text: &str) {
+        let place = self.at(text).center();
+        let middle = self.window_area().center();
+        self.cx.simulate_event(ScrollEvent {
+            position: middle,
+            delta: ScrollDelta::Pixels(point(px(0.0), middle.y - place.y)),
+            ..ScrollEvent::default()
+        });
+        self.settle();
+    }
+
+    pub fn window_area(&mut self) -> Bounds<Pixels> {
+        let size = self.cx.update(|window, _| window.viewport_size());
+        Bounds {
+            origin: Point::default(),
+            size,
+        }
+    }
+
+    #[track_caller]
     pub fn click(&mut self, text: &str) {
         let place = self.at(text).center();
         self.click_at(place);
     }
 
+    /// Fails outside the window, where a press would hit nothing and go unnoticed. Scroll first.
+    #[track_caller]
     pub fn click_at(&mut self, place: Point<Pixels>) {
+        let window = self.window_area();
+        assert!(window.contains(&place), "{place:?} is outside the window");
         self.cx.simulate_click(place, Modifiers::none());
         self.settle();
     }

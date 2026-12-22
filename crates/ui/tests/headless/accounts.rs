@@ -115,6 +115,24 @@ fn a_page_for_one_account_asks_which_one(cx: &mut TestAppContext) {
     screen.shows(&["Storage is not part of this preview yet. The Dashboard is."]);
 }
 
+/// The navigation uses shorter names for some of them.
+#[gpui::test]
+fn the_question_which_account_keeps_the_title_of_the_page(cx: &mut TestAppContext) {
+    let start = Start {
+        account: ALL_ACCOUNTS,
+        ..Start::default()
+    };
+    let mut screen = Screen::open(&start, cx);
+    for (route, title) in [
+        (Route::Storage, "Storage units"),
+        (Route::Cases, "Case openings"),
+        (Route::TradeUp, "Trade-up calculator"),
+    ] {
+        screen.open_page(route);
+        screen.shows(&["Choose an account", title]);
+    }
+}
+
 /// The page of one account keeps nothing for the next one.
 #[gpui::test]
 fn another_account_gets_a_page_of_its_own(cx: &mut TestAppContext) {

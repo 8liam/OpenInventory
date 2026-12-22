@@ -142,6 +142,17 @@ pub struct ActivateTerminalRequest {
     pub id: String,
 }
 
+/// Gives up an offer for the one after it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NextOfferRequest {
+    #[serde(flatten)]
+    pub terminal: ActivateTerminalRequest,
+    /// The offer that was on the screen. The server gives up no other. The TypeScript app does not
+    /// send it, so the server also does without.
+    pub offer_id: String,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RenameUnitRequest {

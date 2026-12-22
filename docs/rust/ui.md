@@ -435,6 +435,7 @@ fn the_breakdown_changes_with_its_tab(cx: &mut TestAppContext) {
 - `screen.at("Refresh")` is where a text was drawn. Of several with the same words it is the last one
   drawn. Only text made with `components::text` or `spaced` is found, which is why every word goes
   through them. `named` gives a name to something without words.
+- `screen.click` fails when the text lies outside the window. `screen.scroll_to` brings it into view.
 - `screen.press("tab")` only presses the key. `screen.strike("enter")` also lets it go, which is what presses
   a focused button. `screen.type_text("ak")` types.
 - `screen.host` holds what left the app (`posted`, `saved`) and decides what comes back: `answers` can be

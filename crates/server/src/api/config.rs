@@ -38,6 +38,7 @@ pub(super) mod message {
     pub const INVALID_TRANSFER: &str = "Invalid transfer request";
     pub const INVALID_PLAN: &str = "Invalid plan";
     pub const INVALID_ACTIVATION: &str = "Invalid activation request";
+    pub const INVALID_OFFER: &str = "Invalid offer request";
     pub const INVALID_RENAME: &str = "Invalid rename request";
     pub const INVALID_NOTE: &str = "Invalid note request";
     pub const UNKNOWN_LABEL: &str = "Unknown account label";
