@@ -2,6 +2,9 @@
 //!
 //! This replaces the npm packages steam-session, steam-user and globaloffensive with the parts
 //! OpenInventory uses. Start with [`QrLogin`] to get a [`RefreshToken`], then [`SteamClient`].
+//!
+//! Ported from steam-session, steam-user and globaloffensive by Alex Corn (DoctorMcKay), MIT.
+//! See `CREDITS.md`.
 
 pub mod auth;
 pub mod client;
