@@ -30,6 +30,12 @@ name = "headless"
 path = "tests/headless/main.rs"
 required-features = ["fixture"]
 
+# The app as pictures, beside the React app's: see docs/rust/ui.md.
+[[example]]
+name = "pictures"
+path = "examples/pictures/main.rs"
+required-features = ["fixture"]
+
 [dependencies]
 futures = "0.3"
 gpui = { version = "=0.3.0", default-features = false }

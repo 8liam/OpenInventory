@@ -16,7 +16,7 @@ on:
         "licenses/**",
         "CREDITS.md",
         "Dockerfile.rust*",
-        "scripts/gpui/**",
+        "scripts/parity/**",
         ".github/workflows/rust.yml",
       ]
   push:
@@ -119,8 +119,106 @@ jobs:
           grep --quiet 'data-palette="default"' page.html
           grep --quiet 'app-region:drag' page.html
 
-  # The GPUI app as a desktop window: its tests without a screen, then an app to try.
-  ui-desktop:
+  # The desktop app: its tests without a screen.
+  ui-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - &ui-libraries
+        name: Install what GPUI links to
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends \
+            libfontconfig-dev libwayland-dev libxkbcommon-x11-dev libx11-xcb-dev
+      - run: cargo clippy -p oi-ui --all-targets --features fixture --locked -- -D warnings
+      # Without the made-up accounts, as people get it.
+      - run: cargo clippy -p oi-ui --locked -- -D warnings
+      - run: cargo test -p oi-ui --features fixture --no-fail-fast --locked
+
+  # Every state of the app beside the React app's. Mesa draws them on the processor.
+  ui-pictures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      REFERENCES: .cache/pictures/react
+      # What the reference depends on besides the code: which states are wanted.
+      STATES: .cache/pictures/states.txt
+    defaults:
+      run:
+        # Named, so that a failure in front of a pipe counts.
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - *ui-libraries
+      - name: Install Mesa and the reference's fonts
+        run: |
+          sudo apt-get install --yes --no-install-recommends \
+            libvulkan1 mesa-vulkan-drivers fonts-dejavu-core fonts-liberation
+          pip install --quiet --break-system-packages fonttools
+          python3 crates/ui/tools/stand-in-fonts.py .cache/pictures/fonts
+      - run: cargo build -p oi-ui --features fixture --example pictures --locked
+      - run: target/debug/examples/pictures --names | tee "$STATES"
+      - uses: actions/cache/restore@v4
+        id: references
+        with:
+          path: ${{ env.REFERENCES }}
+          key: react-pictures-${{ hashFiles(env.STATES, 'src/**', 'server/**', 'data/**', 'fixtures/parity/**', 'scripts/parity/**', 'pnpm-lock.yaml') }}
+      - uses: pnpm/action-setup@v6
+        if: steps.references.outputs.cache-hit != 'true'
+        with:
+          version: 12.14.0
+      - uses: actions/setup-node@v7
+        if: steps.references.outputs.cache-hit != 'true'
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Take React's pictures
+        if: steps.references.outputs.cache-hit != 'true'
+        run: |
+          pnpm install --frozen-lockfile
+          (cd site && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps --no-shell chromium)
+          pnpm exec vp build
+          node scripts/parity/shots.ts --out "$REFERENCES" --workers 2 --only "$(cat "$STATES")"
+      # Now and not at the end, so that a failure below does not lose them.
+      - uses: actions/cache/save@v4
+        if: steps.references.outputs.cache-hit != 'true'
+        with:
+          path: ${{ env.REFERENCES }}
+          key: ${{ steps.references.outputs.cache-primary-key }}
+      - name: Take the app's
+        id: pictures
+        run: |
+          target/debug/examples/pictures --out pictures --references "$REFERENCES" --fonts .cache/pictures/fonts
+          cat pictures/report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Once more with the app's own fonts
+        if: ${{ !cancelled() && steps.references.conclusion == 'success' }}
+        run: target/debug/examples/pictures --out pictures/own-fonts --only dashboard,dashboard-full
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: ui-pictures
+          path: pictures
+
+  ui-windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      # The fixture and the drawings are the same bytes everywhere.
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test -p oi-ui --features fixture --no-fail-fast --locked
+      - run: cargo build --release -p oi-ui --locked
+
+  # The same on a Mac, then an app to try and a picture of its real window. Runners are scarce, so no
+  # other job waits for this one.
+  ui-macos:
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
@@ -169,104 +267,6 @@ jobs:
         with:
           name: ui-macos-window
           path: window
-
-  # The tools that take the pictures. Apart from ui-web, which needs the packages of site/ as well.
-  ui-tools:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-        with:
-          version: 12.14.0
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm exec tsc -b
-      - run: pnpm exec vp lint scripts/gpui
-      - run: pnpm exec vp fmt --check scripts/gpui
-
-  # The same app in Chrome: how big it is, how fast it starts, and what it looks like beside React.
-  ui-web:
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    defaults:
-      run:
-        # Named, so that a failure in front of a pipe counts.
-        shell: bash
-    env:
-      TRUNK_VERSION: 0.22.3
-      TRUNK_SHA256: 755255661b7742c87dcf7f966d71c5b0b36cc45ab937305f3a5d297c46f5e797
-      SERVER: target/debug/openinventory
-    steps:
-      - uses: actions/checkout@v7
-      - run: rustup toolchain install
-      - uses: Swatinem/rust-cache@v2
-      - uses: pnpm/action-setup@v6
-        with:
-          version: 12.14.0
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: pnpm
-      - run: cargo clippy -p oi-ui --target wasm32-unknown-unknown --locked -- -D warnings
-      - name: Install Trunk
-        run: |
-          curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/trunk.tar.gz" \
-            "https://github.com/trunk-rs/trunk/releases/download/v$TRUNK_VERSION/trunk-x86_64-unknown-linux-gnu.tar.gz"
-          echo "$TRUNK_SHA256  $RUNNER_TEMP/trunk.tar.gz" | sha256sum --check
-          tar --extract --gzip --file "$RUNNER_TEMP/trunk.tar.gz" --directory "$HOME/.cargo/bin"
-      - name: Build the bundle
-        working-directory: crates/ui
-        run: trunk build --release --locked
-      - run: node scripts/gpui/compress.ts crates/ui/dist
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ui-web-bundle
-          path: crates/ui/dist
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm install --frozen-lockfile
-        working-directory: site
-      - run: pnpm exec vp build
-      - name: How big it is
-        run: |
-          packed() { for file in "${@:2}"; do "$1" --best --stdout "$file"; done | wc --bytes; }
-          row() { echo "| $1 | $(cat "${@:2}" | wc --bytes) | $(packed gzip "${@:2}") | $(packed brotli "${@:2}") |"; }
-          {
-            echo "| Files | Bytes | Gzipped | Brotli |"
-            echo "| --- | ---: | ---: | ---: |"
-            row "GPUI: WebAssembly" crates/ui/dist/assets/*.wasm
-            row "GPUI: JavaScript" crates/ui/dist/assets/*.js
-            row "GPUI: fonts" crates/ui/dist/fonts/*
-            row "React: JavaScript, all routes" dist/assets/*.js
-            row "React: CSS" dist/assets/*.css
-          } | tee --append "$GITHUB_STEP_SUMMARY"
-      - run: pnpm exec playwright install --with-deps --no-shell chromium
-        working-directory: site
-      # The last thing the steps below need. Each of them then runs even if another failed.
-      - id: ready
-        run: cargo build -p oi-server --features fixture --locked
-      - name: Pictures beside React's
-        run: |
-          pip install --quiet --break-system-packages fonttools
-          cp --recursive crates/ui/dist parity-dist
-          python3 scripts/gpui/parity-fonts.py parity-dist
-          node scripts/gpui/shots.ts --out pictures --server "$SERVER" --web-dir parity-dist
-      - name: Pictures with the app's own fonts
-        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
-        run: node scripts/gpui/shots.ts --alone --only dashboard,dashboard-full --out pictures/own-fonts --server "$SERVER" --web-dir crates/ui/dist
-      - name: On a phone
-        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
-        run: node scripts/gpui/phone.ts --out pictures/phone --server "$SERVER" --web-dir crates/ui/dist
-      - name: How fast it starts
-        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
-        run: node scripts/gpui/measure.ts --server "$SERVER" --web-dir crates/ui/dist | tee --append "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
-        with:
-          name: ui-web-pictures
-          path: pictures
 
   # The image people run: it has to start, serve the app and stop when asked.
   docker:
