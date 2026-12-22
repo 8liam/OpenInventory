@@ -204,11 +204,19 @@ impl StorageGateway for Tapped {
         })
     }
 
-    fn request_next_offer(&self, terminal_id: &str) -> GatewayFuture<'_, Vec<Arc<GcItem>>> {
+    fn request_next_offer(
+        &self,
+        terminal_id: &str,
+        seen: Option<&str>,
+    ) -> GatewayFuture<'_, Vec<Arc<GcItem>>> {
         let terminal_id = terminal_id.to_owned();
+        let seen = seen.map(str::to_owned);
         Box::pin(async move {
-            self.asked("next-offer", &terminal_id).await?;
-            self.inner.request_next_offer(&terminal_id).await
+            let given_up = seen.as_deref().unwrap_or("whatever is there");
+            let detail = format!("{terminal_id} giving up {given_up}");
+            self.asked("next-offer", &detail).await?;
+            let seen = seen.as_deref();
+            self.inner.request_next_offer(&terminal_id, seen).await
         })
     }
 

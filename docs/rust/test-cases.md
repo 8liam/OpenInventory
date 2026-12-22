@@ -114,16 +114,16 @@ Coordinator never answers takes the gateway's fifteen seconds.
 | T3 | Slow Steam, impatient user: one activation | E2E `a_slow_steam_and_an_impatient_user_activate_once` | e2e |
 | T4 | Steam does not confirm: message, still sealed, can try again | E2E `an_activation_steam_does_not_confirm_…` | e2e |
 | T5 | Activated elsewhere: server refuses, Steam is not asked | E2E `a_terminal_activated_elsewhere_is_not_activated_again` | e2e |
-| T6 | Next offer reaches Steam once each, up to the final one | E2E `each_next_offer_reaches_steam_once_…` | e2e |
+| T6 | Next offer reaches Steam once each, up to the final one, naming the offer the user saw (`offerId`) | E2E `each_next_offer_reaches_steam_once_…` | e2e |
 | T7 | Offer changed elsewhere: shown, not given up | E2E `an_offer_that_changed_elsewhere_…` | e2e |
-| T8 | Steam refuses the next offer: offer on the table stays | E2E `a_next_offer_steam_refuses_…` | e2e |
+| T8 | Steam refuses the next offer, or an earlier request is unanswered (409): offer on the table stays | E2E `a_next_offer_steam_refuses_…`; HTTP `terminals.rs`; GW `late_answers.rs` | e2e |
 | T9 | Coordinator times out on one offer: that Terminal says so, the other works | E2E `a_coordinator_that_does_not_answer_…` | e2e |
 | T10 | Lost answer never repeats the request by itself | E2E `an_activation_whose_answer_is_lost_is_not_sent_again`, `trying_again_after_a_lost_answer_does_not_give_up_another_offer` | e2e |
 | T11 | Other prices for an offer; late answer changes nothing | UI `other_prices_…` | partial |
 | T12 | What is sent to the Game Coordinator for activate and next offer | E2E-GW `an_activation_reaches_the_coordinator_once`, `the_next_offer_reaches_the_coordinator_once`; GW `terminals.rs` | e2e |
 | T13 | A real Terminal is activated on real Steam | | person |
 | T14 | Steam connection lost while the Coordinator has an activation: said, not sent again | E2E-GW `an_activation_cut_short_by_a_lost_connection_is_not_sent_again` | e2e |
-| T15 | Next offer the Coordinator never answers: said after the wait, asked again only by the user | E2E-GW `a_next_offer_that_times_out_is_asked_for_again_only_by_the_user` | e2e |
+| T15 | Next offer the Coordinator never answers: said after the wait, and a second press is refused and sends nothing | E2E-GW `a_next_offer_that_times_out_is_not_asked_for_a_second_time` | e2e |
 
 ## Settings
 

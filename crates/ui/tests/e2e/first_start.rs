@@ -45,13 +45,7 @@ fn a_first_start_signs_in_with_the_code_and_shows_what_the_account_is_worth(
     app.world.qr.approve(MAIN);
     let state = app.until(|state| state.last_login.is_some());
     assert_eq!(state.accounts.len(), 1);
-    app.shows(&[
-        "Dashboard",
-        "Parity Main",
-        MAIN_TOTAL,
-        "4/4 units",
-        "106",
-    ]);
+    app.shows(&["Dashboard", "Parity Main", MAIN_TOTAL, "4/4 units", "106"]);
     app.hides(&[WELCOME, START, APPROVE]);
     // One start was enough, and the prices came from the web.
     assert_eq!(app.host.posted_to(LOGIN).len(), 1);

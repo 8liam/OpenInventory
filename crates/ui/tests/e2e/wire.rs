@@ -30,6 +30,7 @@ const NEXT: &str = "Next offer…";
 const NEXT_TICK: &str = "I understand I can't go back";
 const NEXT_CONFIRM: &str = "Show next offer";
 const NO_OFFER: &str = "Steam didn't send the offer";
+const PENDING: &str = "Steam hasn't answered the last request for an offer yet, so nothing was sent. Try again in a minute.";
 const HISTORY: &str = "https://steamcommunity.com/profiles/";
 /// A page of the inventory history with nothing on it and none after it.
 const LAST_PAGE: &str = r#"{"success":true,"html":"","descriptions":{}}"#;
@@ -171,13 +172,16 @@ fn the_next_offer_reaches_the_coordinator_once(cx: &mut TestAppContext) {
         app.world.wire().spent(),
         [format!("next offer {ACTIVE} at 2")]
     );
-    assert_eq!(app.host.posted_to(NEXT_OFFER).len(), 1);
+    let posted = app.host.posted_to(NEXT_OFFER);
+    let seen = format!(r#""offerId":"{OFFERED}""#);
+    assert_eq!(posted.len(), 1);
+    assert!(posted[0].contains(&seen), "{posted:?}");
 }
 
-/// The Coordinator says nothing, so the gateway gives up after its fifteen seconds. Only the
-/// user's second press asks again.
+/// The Coordinator says nothing, so the gateway gives up after its fifteen seconds. Steam may
+/// still act on that request, so a second press sends nothing: it would skip an offer nobody saw.
 #[gpui::test]
-fn a_next_offer_that_times_out_is_asked_for_again_only_by_the_user(cx: &mut TestAppContext) {
+fn a_next_offer_that_times_out_is_not_asked_for_a_second_time(cx: &mut TestAppContext) {
     let mut app = start(offering().to_vec(), cx);
     app.click("Terminals");
     app.shows(&[NEXT]);
@@ -186,17 +190,18 @@ fn a_next_offer_that_times_out_is_asked_for_again_only_by_the_user(cx: &mut Test
     app.click(NEXT_TICK);
     app.click(NEXT_CONFIRM);
     app.shows(&[NEXT_CONFIRM, NO_OFFER]);
-    assert_eq!(
-        app.world.wire().spent(),
-        [format!("next offer {ACTIVE} at 2")]
-    );
+    let asked = format!("next offer {ACTIVE} at 2");
+    assert_eq!(app.world.wire().spent(), [asked.as_str()]);
 
     app.world.wire().gc().rules(|rules| rules.offers = true);
     app.click(NEXT_CONFIRM);
-    app.hides(&[NEXT_CONFIRM, NO_OFFER]);
-    let asked = format!("next offer {ACTIVE} at 2");
-    assert_eq!(app.world.wire().spent(), [asked.clone(), asked]);
-    assert_eq!(app.host.posted_to(NEXT_OFFER).len(), 2);
+    app.shows(&[NEXT_CONFIRM, PENDING]);
+    assert_eq!(app.world.wire().spent(), [asked.as_str()]);
+    // Both requests named the offer on the table.
+    let posted = app.host.posted_to(NEXT_OFFER);
+    let seen = format!(r#""offerId":"{OFFERED}""#);
+    assert_eq!(posted.len(), 2);
+    assert!(posted.iter().all(|body| body.contains(&seen)), "{posted:?}");
 }
 
 /// The cookies come from the token Steam gives the real client, and the pages from the web.

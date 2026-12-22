@@ -25,6 +25,7 @@ const NEXT_CONFIRM: &str = "Show next offer";
 const FIRST: &str = "Ice Coaled (Minimal Wear)";
 const SECOND: &str = "Mirror Mosaic (Field-Tested)";
 const LAST: &str = "The Oligarch (Factory New)";
+const PENDING: &str = "Steam hasn't answered the last request for an offer yet, so nothing was sent. Try again in a minute.";
 const FIRST_BEFORE: &str = "AWP | Ice Coaled (Minimal Wear)";
 
 fn open(cx: &mut TestAppContext) -> Running {
@@ -40,6 +41,23 @@ fn activations(app: &Running) -> Vec<String> {
 
 fn next_offers(app: &Running) -> Vec<String> {
     app.world.steam.asked("next-offer")
+}
+
+/// The offer each request for the next one said it gives up, as the page posted it.
+fn given_up(app: &Running) -> Vec<String> {
+    let posted = app.host.posted_to(NEXT_OFFER).into_iter();
+    let ids = posted.map(|body| {
+        let body: serde_json::Value = serde_json::from_str(&body).unwrap();
+        assert_eq!(body["accountId"], MAIN);
+        assert_eq!(body["id"], OFFERING);
+        body["offerId"].as_str().unwrap().to_owned()
+    });
+    ids.collect()
+}
+
+/// What Steam hears when the offer `seen` of the Terminal with offers is given up.
+fn next_after(seen: &str) -> String {
+    format!("next-offer {MAIN} {OFFERING} giving up {seen}")
 }
 
 fn ask_to_activate(app: &mut Running) {
@@ -156,15 +174,23 @@ fn each_next_offer_reaches_steam_once_up_to_the_final_one(cx: &mut TestAppContex
     app.click(NEXT_CONFIRM);
     app.hides(&[NEXT_TITLE]);
     app.shows(&[SECOND, FIRST_BEFORE, NEXT]);
-    assert_eq!(next_offers(&app), [format!("next-offer {MAIN} {OFFERING}")]);
+    // The request names the offer the user saw, and Steam hears the same one.
+    let first = given_up(&app);
+    assert_eq!(first.len(), 1);
+    assert_eq!(next_offers(&app), [next_after(&first[0])]);
 
     ask_for_the_next(&mut app);
     app.click(NEXT_CONFIRM);
     app.shows(&[LAST, FIRST_BEFORE]);
     // Both active Terminals are at their final offer now, so there is no way on.
     app.hides(&[NEXT, NEXT_TITLE]);
-    assert_eq!(next_offers(&app).len(), 2);
-    assert_eq!(app.host.posted_to(NEXT_OFFER).len(), 2);
+    let both = given_up(&app);
+    assert_eq!(both.len(), 2);
+    assert_ne!(both[0], both[1]);
+    assert_eq!(
+        next_offers(&app),
+        [next_after(&both[0]), next_after(&both[1])]
+    );
 }
 
 /// The offer on the table changed elsewhere. Going on would give up one the user never saw.
@@ -173,7 +199,13 @@ fn an_offer_that_changed_elsewhere_is_shown_and_not_given_up(cx: &mut TestAppCon
     let mut app = open(cx);
     app.world.steam.forget();
     ask_for_the_next(&mut app);
-    block_on(app.world.steam.elsewhere(MAIN).request_next_offer(OFFERING)).unwrap();
+    block_on(
+        app.world
+            .steam
+            .elsewhere(MAIN)
+            .request_next_offer(OFFERING, None),
+    )
+    .unwrap();
     app.click(NEXT_CONFIRM);
     app.shows(&[SECOND, NEXT]);
     assert_eq!(next_offers(&app), [""; 0]);
@@ -184,14 +216,24 @@ fn an_offer_that_changed_elsewhere_is_shown_and_not_given_up(cx: &mut TestAppCon
 fn a_next_offer_steam_refuses_keeps_the_one_on_the_table(cx: &mut TestAppContext) {
     let mut app = open(cx);
     app.world.steam.forget();
+    // The real gateway answers with a conflict when Steam leaves a request unanswered.
     app.world
         .steam
-        .refuse("next-offer", 504, "Steam didn't send the offer");
+        .refuse("next-offer", 409, "Steam didn't send the offer");
     ask_for_the_next(&mut app);
     app.click(NEXT_CONFIRM);
     app.shows(&[NEXT_TITLE, "Steam didn't send the offer", FIRST]);
     app.hides(&[SECOND]);
     assert_eq!(next_offers(&app).len(), 1);
+    // And with another one while that request may still go through.
+    app.world.steam.refuse("next-offer", 409, PENDING);
+    app.click(NEXT_CONFIRM);
+    app.shows(&[NEXT_TITLE, PENDING, FIRST]);
+    app.hides(&[SECOND]);
+    // Both times the page named the offer that is still on the table.
+    let seen = given_up(&app);
+    assert_eq!(seen.len(), 2);
+    assert_eq!(seen[0], seen[1]);
 }
 
 /// The server activated it and the answer got lost. The inventory says so a moment later.
@@ -226,6 +268,7 @@ fn trying_again_after_a_lost_answer_does_not_give_up_another_offer(cx: &mut Test
     app.click(NEXT_CONFIRM);
     app.hides(&[NEXT_TITLE, LAST]);
     app.shows(&[SECOND, FIRST_BEFORE, NEXT]);
-    assert_eq!(next_offers(&app), [format!("next-offer {MAIN} {OFFERING}")]);
-    assert_eq!(app.host.posted_to(NEXT_OFFER).len(), 1);
+    let seen = given_up(&app);
+    assert_eq!(next_offers(&app), [next_after(&seen[0])]);
+    assert_eq!(seen.len(), 1);
 }
