@@ -57,9 +57,6 @@ impl ScrollArea {
                 handle.set_offset(after);
                 before - after
             }
-            // Before a list that was sent to a row is drawn, its place is a guess that may lie past
-            // its end. Setting it once more would clamp it, and lose the row.
-            Self::List(_) if way.y == px(0.0) => Point::default(),
             Self::List(_) => {
                 let (before, _) = self.position();
                 self.scroll_to(before + way.y);
