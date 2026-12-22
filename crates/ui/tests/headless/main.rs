@@ -8,6 +8,7 @@
 )]
 
 mod accounts;
+mod accounts_panel;
 mod cases;
 mod choices;
 mod controls;
@@ -22,6 +23,9 @@ mod item_list;
 mod item_transfer;
 mod layout;
 mod live_host;
+mod reconnecting;
+mod settings;
+mod sign_in;
 mod states;
 mod table;
 mod terminal_offers;

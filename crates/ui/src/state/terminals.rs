@@ -1,3 +1,4 @@
+use super::post::post_json;
 use crate::platform::{LocalFuture, Request, RequestError, decode, host};
 use gpui::App;
 use oi_core::items::types::TerminalOfferResponse;
@@ -13,22 +14,12 @@ pub enum Offer {
     Next,
 }
 
-fn ask(
-    path: String,
-    terminal: &ActivateTerminalRequest,
-    cx: &App,
-) -> LocalFuture<Result<String, RequestError>> {
-    let body = serde_json::to_string(terminal).ok();
-    host(cx).request(Request { path, body })
-}
-
 /// Unseals the Terminal, for good. That it is active shows up in the inventory.
 pub fn activate_terminal(
     terminal: &ActivateTerminalRequest,
     cx: &App,
 ) -> LocalFuture<Result<(), RequestError>> {
-    let answer = ask(storage_api::ACTIVATE_TERMINAL.to_owned(), terminal, cx);
-    Box::pin(async move { answer.await.map(|_| ()) })
+    post_json(storage_api::ACTIVATE_TERMINAL.to_owned(), terminal, cx)
 }
 
 /// `prices` is the settings' price query.
@@ -42,6 +33,9 @@ pub fn ask_for_offer(
         Offer::Current => storage_api::TERMINAL_OFFER,
         Offer::Next => storage_api::TERMINAL_NEXT_OFFER,
     };
-    let answer = ask(format!("{path}?{prices}"), terminal, cx);
+    let answer = host(cx).request(Request {
+        path: format!("{path}?{prices}"),
+        body: serde_json::to_string(terminal).ok(),
+    });
     Box::pin(async move { decode(&answer.await?) })
 }

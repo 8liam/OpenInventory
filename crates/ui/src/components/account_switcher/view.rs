@@ -1,6 +1,7 @@
 use super::config::{ADD_SIDE, ICON_SIZE, LIST_WIDTH};
 use super::options::{Choice, Entry, entries};
 use crate::assets::icons;
+use crate::components::add_account_dialog::open_sign_in;
 use crate::components::button::pressable;
 use crate::components::icon::icon;
 use crate::components::select::{Select, SelectOption};
@@ -41,10 +42,9 @@ impl AccountSwitcher {
     fn select(&self, entries: Vec<Entry>, current: &Entry) -> Select<Choice> {
         let options: Vec<SelectOption<Choice>> = entries.into_iter().map(Into::into).collect();
         let app = self.app.clone();
-        let choose = move |choice: &Choice, _: &mut Window, cx: &mut App| {
-            if let Choice::Show(id) = choice {
-                app.update(cx, |app, cx| app.select_account(id, cx));
-            }
+        let choose = move |choice: &Choice, window: &mut Window, cx: &mut App| match choice {
+            Choice::Show(id) => app.update(cx, |app, cx| app.select_account(id, cx)),
+            Choice::Add => open_sign_in(&app, None, window, cx),
         };
         let status = [Some(&current.label), current.hint.as_ref()];
         let status: Vec<&str> = status.into_iter().flatten().map(String::as_str).collect();
@@ -62,9 +62,10 @@ impl AccountSwitcher {
 }
 
 /// With one account there is nothing to choose, so the button adds another.
-fn add_button(cx: &App) -> Stateful<Div> {
+fn add_button(app: &Entity<AppState>, cx: &App) -> Stateful<Div> {
     let colors = colors(cx);
     const GROUP: &str = "add-account";
+    let app = app.clone();
     pressable(GROUP, ADD, cx)
         .group(GROUP)
         .flex()
@@ -78,6 +79,7 @@ fn add_button(cx: &App) -> Stateful<Div> {
             icon(icons::PLUS, ICON_SIZE, colors.muted_foreground)
                 .group_hover(GROUP, |style| style.text_color(colors.foreground)),
         )
+        .on_click(move |_, window, cx| open_sign_in(&app, None, window, cx))
 }
 
 impl Render for AccountSwitcher {
@@ -89,7 +91,7 @@ impl Render for AccountSwitcher {
         let button = if entries.len() > 1 {
             self.select(entries, &current).into_any_element()
         } else {
-            add_button(cx).into_any_element()
+            add_button(&self.app, cx).into_any_element()
         };
         let muted = colors(cx).muted_foreground;
         let name = div()

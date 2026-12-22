@@ -42,7 +42,7 @@ fn sent(path: &str, body: &str) -> (String, String) {
 }
 
 fn next_offers(screen: &Screen) -> usize {
-    screen.host.posted_to(NEXT_OFFER).len()
+    screen.host.requests_to(NEXT_OFFER).len()
 }
 
 fn request(path: &str) -> Request {
@@ -69,11 +69,11 @@ fn it_asks_for_the_offer_of_each_active_terminal_once(cx: &mut TestAppContext) {
     screen.open_page(oi_ui::state::Route::Terminals);
     screen.shows(&[FIRST]);
     let expected = [sent(OFFER, GENESIS), sent(OFFER, DEAD_HAND)];
-    assert_eq!(screen.host.posted_to(OFFER), expected);
+    assert_eq!(screen.host.requests_to(OFFER), expected);
     // Being told the same again is no reason to ask again.
     catch_up(&mut screen);
     screen.wait(Duration::from_mins(5));
-    assert_eq!(screen.host.posted_to(OFFER), expected);
+    assert_eq!(screen.host.requests_to(OFFER), expected);
     assert_eq!(next_offers(&screen), 0);
 }
 
@@ -100,9 +100,9 @@ fn it_asks_for_one_offer_of_that_terminal_and_remembers_the_one_before(cx: &mut 
     screen.hides(&[TITLE, FIRST]);
     screen.shows(&[SECOND, EARLIER, FIRST_BEFORE, NEXT]);
     // It looks at what is on the table first, and then goes on once.
-    assert_eq!(screen.host.posted_to(OFFER), [sent(OFFER, GENESIS)]);
+    assert_eq!(screen.host.requests_to(OFFER), [sent(OFFER, GENESIS)]);
     let next = [sent(NEXT_OFFER, GENESIS)];
-    assert_eq!(screen.host.posted_to(NEXT_OFFER), next);
+    assert_eq!(screen.host.requests_to(NEXT_OFFER), next);
 }
 
 #[gpui::test]

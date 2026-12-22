@@ -49,7 +49,7 @@ fn confirm_genesis(screen: &mut Screen) {
 }
 
 fn activations(screen: &Screen) -> Vec<String> {
-    let posted = screen.host.posted_to(ACTIVATE).into_iter();
+    let posted = screen.host.requests_to(ACTIVATE).into_iter();
     posted.map(|(_, body)| body).collect()
 }
 
@@ -132,7 +132,7 @@ fn it_activates_the_terminal_it_asked_about(cx: &mut TestAppContext) {
     let mut screen = open(cx);
     confirm_genesis(&mut screen);
     screen.hides(&[TITLE]);
-    let sent = screen.host.posted_to(ACTIVATE);
+    let sent = screen.host.requests_to(ACTIVATE);
     assert_eq!(sent, [(ACTIVATE.to_owned(), GENESIS.to_owned())]);
     catch_up(&mut screen);
     screen.shows(&["Expires in 7d 0h (Nov 25, 9:30 AM)"]);
@@ -340,7 +340,7 @@ fn all_accounts_have_to_choose_one(cx: &mut TestAppContext) {
     screen.open_page(Route::Terminals);
     screen.shows(&["Choose an account"]);
     screen.hides(&[BUTTON, "Next offer…"]);
-    assert!(screen.host.posted_to("/api/terminals/offer").is_empty());
+    assert!(screen.host.requests_to("/api/terminals/offer").is_empty());
 }
 
 #[gpui::test]

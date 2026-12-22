@@ -46,6 +46,8 @@ pub struct DialogLayer {
     /// The focus of the window itself, for when nothing in it has the focus. GPUI sends keys only to
     /// what is around the focus, so without it Tab would do nothing then.
     base: FocusHandle,
+    /// Where the focus goes instead, once, when what had it is gone.
+    fallback: Option<FocusHandle>,
     _watch: Subscription,
 }
 
@@ -71,10 +73,18 @@ impl DialogLayer {
         Self {
             open: Vec::new(),
             base,
+            fallback: None,
             // What had the focus is no longer drawn.
             _watch: cx.on_focus_lost(window, |this, window, cx| {
-                let top = this.open.last().map_or(&this.base, |top| &top.focus);
-                window.focus(top, cx);
+                let next = match this.open.last() {
+                    Some(top) => top.focus.clone(),
+                    None => {
+                        let fallback = this.fallback.take();
+                        let fallback = fallback.filter(|fallback| fallback.is_rendered(window));
+                        fallback.unwrap_or_else(|| this.base.clone())
+                    }
+                };
+                window.focus(&next, cx);
             }),
         }
     }
@@ -89,8 +99,12 @@ impl DialogLayer {
         };
         match closed.before.filter(|before| before.is_rendered(window)) {
             Some(before) => window.focus(&before, cx),
-            // It is gone, and so is what the user was at. Tab starts again at the top.
-            None => window.focus(&self.base, cx),
+            // It is gone, and so is what the user was at. Without a better place Tab starts again at
+            // the top. The place may be drawn only now; if it is not, the focus is lost once more.
+            None => {
+                let next = self.fallback.take().unwrap_or_else(|| self.base.clone());
+                window.focus(&next, cx);
+            }
         }
         cx.notify();
     }
@@ -221,6 +235,7 @@ pub fn open_dialog<V: Render>(
     window.focus(&focus, cx);
     let view = cx.new(|cx| build(window, cx)).into();
     layer.update(cx, |layer, cx| {
+        layer.fallback = None;
         layer.open.push(OpenDialog {
             options,
             view,
@@ -236,6 +251,15 @@ pub fn open_dialog<V: Render>(
 pub fn close_dialog(window: &mut Window, cx: &mut App) {
     if let Some(layer) = layer(cx) {
         layer.update(cx, |layer, cx| layer.close(window, cx));
+    }
+}
+
+/// Says where the focus goes when what opened the dialog goes away because of it, such as the button
+/// that removed its own row. Without it the keyboard starts again at the top of the window. It holds
+/// for one time, and until the next dialog opens.
+pub fn fall_back_to(place: FocusHandle, cx: &mut App) {
+    if let Some(layer) = layer(cx) {
+        layer.update(cx, |layer, _| layer.fallback = Some(place));
     }
 }
 

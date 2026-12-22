@@ -1,4 +1,4 @@
-use super::config::{ICON_SIZE, NOT_PORTED};
+use super::config::ICON_SIZE;
 use crate::assets::icons;
 use crate::components::icon::icon;
 use crate::components::select::{Leading, SelectOption};
@@ -87,16 +87,9 @@ impl Entry {
 impl From<Entry> for SelectOption<Choice> {
     fn from(entry: Entry) -> Self {
         let leading = Some(entry.leading());
-        let is_ported = entry.choice != Choice::Add;
-        let hint = if is_ported {
-            entry.hint
-        } else {
-            Some(NOT_PORTED.to_owned())
-        };
         Self {
-            hint: hint.map(Into::into),
+            hint: entry.hint.map(Into::into),
             leading,
-            disabled: !is_ported,
             ..Self::new(entry.choice, entry.label)
         }
     }

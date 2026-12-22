@@ -1,19 +1,20 @@
-use super::config::{HEADER_LEFT, LOGO_TOP, SIGN_IN_NOT_PORTED};
+use super::config::{HEADER_LEFT, LOGO_TOP};
 use super::nav::{sidebar_nav, tabs};
 use super::page::{Page, PageKey};
 use super::skeleton::shell_skeleton;
 use crate::components::account_status::account_status;
 use crate::components::account_switcher::AccountSwitcher;
 use crate::components::choose_account::choose_account;
-use crate::components::connection_problem::{connection_problem, lone_card, lone_title};
+use crate::components::connection_problem::{connection_problem, lone_card};
 use crate::components::dialog::DialogLayer;
+use crate::components::login_card::{LoginCard, Purpose};
+use crate::components::login_outcome::login_outcome;
 use crate::components::logo::logo;
 use crate::components::page_header::page_title;
 use crate::components::panel::card;
 use crate::components::partial_notice::partial_notice;
 use crate::components::stale_banner::stale_banner;
 use crate::components::sync_error::sync_errors;
-use crate::components::text::paragraph;
 use crate::components::window_root::window_root;
 use crate::state::{AppState, Scope};
 use crate::theme::colors;
@@ -31,6 +32,8 @@ pub struct Shell {
     app: Entity<AppState>,
     switcher: Entity<AccountSwitcher>,
     page: Option<(PageKey, Page)>,
+    /// The sign-in that stands in for everything until there is an account.
+    first_sign_in: Option<Entity<LoginCard>>,
     dialogs: Entity<DialogLayer>,
     _watches: [Subscription; 3],
 }
@@ -43,6 +46,7 @@ impl Shell {
         let watches = [
             cx.observe_in(&app, window, |this, _, window, cx| {
                 this.sync_page(window, cx);
+                this.sync_first_sign_in(cx);
                 cx.notify();
             }),
             cx.observe_window_visibility(window, |this, visibility, _, cx| {
@@ -59,6 +63,7 @@ impl Shell {
             app,
             switcher,
             page: None,
+            first_sign_in: None,
             dialogs: cx.new(|cx| DialogLayer::new(window, cx)),
             _watches: watches,
         }
@@ -95,6 +100,17 @@ impl Shell {
         });
     }
 
+    fn sync_first_sign_in(&mut self, cx: &mut Context<Self>) {
+        let app = self.app.read(cx);
+        if !app.received() || !app.accounts().is_empty() {
+            self.first_sign_in = None;
+        } else if self.first_sign_in.is_none() {
+            let app = self.app.clone();
+            let card = cx.new(|cx| LoginCard::new(app, Purpose::FirstAccount, cx));
+            self.first_sign_in = Some(card);
+        }
+    }
+
     /// The page, or what has to happen before it can be shown.
     fn page(&self, cx: &App) -> Div {
         let app = self.app.read(cx);
@@ -108,7 +124,7 @@ impl Shell {
         if let Some((key, open)) = &self.page {
             let is_gated = key.scope.is_some();
             return page
-                .children(is_gated.then(|| partial_notice(app, cx)).flatten())
+                .children(is_gated.then(|| partial_notice(&self.app, cx)).flatten())
                 .child(open.element());
         }
         let page = page.child(page_title(route.label(), None, cx));
@@ -136,6 +152,7 @@ impl Shell {
             .gap(px(gap))
             .p(viewport.page_padding())
             .overflow_hidden()
+            .children(login_outcome(&self.app, cx))
             .children(stale_banner(&self.app, cx))
             .children(sync_errors(&self.app, cx))
             .child(self.page(cx));
@@ -168,10 +185,8 @@ impl Shell {
                 shell_skeleton(window, cx)
             };
         }
-        if app.accounts().is_empty() {
-            let words = paragraph(SIGN_IN_NOT_PORTED, None);
-            let words = words.mt(px(6.0)).text_color(colors(cx).muted_foreground);
-            return lone_card(card(cx).child(lone_title(sign_in::TITLE)).child(words), cx);
+        if let Some(login) = &self.first_sign_in {
+            return lone_card(card(cx).child(login.clone()), Some(sign_in::FOOTNOTE), cx);
         }
         self.frame(window, cx)
     }

@@ -133,7 +133,7 @@ fn it_follows_a_running_sync_until_it_ends(cx: &mut TestAppContext) {
     screen.hides(&[SYNCED, BUTTON]);
     // Pressing the button changes nothing, it only shows that something runs.
     screen.click("Syncing");
-    assert!(screen.host.posted_to(SYNC).is_empty());
+    assert!(screen.host.requests_to(SYNC).is_empty());
     answer(&screen, "case", running(4));
     screen.wait(POLL);
     screen.shows(&["Syncing… 4 pages read · 12 new events"]);
@@ -172,7 +172,7 @@ fn a_sync_is_asked_for_once_and_then_followed(cx: &mut TestAppContext) {
     screen.shows(&["Syncing", SYNCED]);
     screen.click("Syncing");
     screen.strike("enter");
-    let sent = screen.host.posted_to(SYNC);
+    let sent = screen.host.requests_to(SYNC);
     let body = r#"{"accountId":"76561198000000001"}"#;
     assert_eq!(sent, [(SYNC.to_owned(), body.to_owned())]);
     answer(&screen, "case", running(1));

@@ -2,6 +2,7 @@
 //! is how a picture finds its reference.
 
 mod cases;
+mod settings;
 mod terminals;
 
 use crate::harness::{Answers, MAIN, Screen, TRADE};
@@ -99,7 +100,7 @@ const BASE: State = State {
 /// Every state, page by page.
 pub fn states() -> impl Iterator<Item = &'static State> {
     let pages = DASHBOARD.iter().chain(&cases::STATES);
-    pages.chain(&terminals::STATES)
+    pages.chain(&terminals::STATES).chain(&settings::STATES)
 }
 
 static DASHBOARD: [State; 11] = [
