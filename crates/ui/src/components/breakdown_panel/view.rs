@@ -16,7 +16,7 @@ use oi_core::items::dashboard_types::{Dashboard, Slice};
 use std::cell::Cell;
 use std::rc::Rc;
 
-/// Between the ring, or without one the tabs, and the list.
+/// Above the list. Without a ring it meets the gap below the tabs, and the larger of the two counts.
 const LIST_GAP: Pixels = px(20.0);
 /// Below the tabs.
 const HEADER_GAP: Pixels = px(16.0);
@@ -170,15 +170,9 @@ impl Render for BreakdownPanel {
         });
         let rows: Vec<_> = rows.collect();
         let ring = self.ring(&slices, cx);
-        // In CSS the two margins around a missing ring overlap; GPUI adds them up.
-        let list_gap = if ring.is_some() {
-            LIST_GAP
-        } else {
-            LIST_GAP - HEADER_GAP
-        };
         frame(self.tabs(cx), cx)
             .children(ring.map(|ring| div().flex().justify_center().child(ring)))
-            .child(bar_list(cx).mt(list_gap).children(rows))
+            .child(bar_list(cx).mt(LIST_GAP).children(rows))
     }
 }
 

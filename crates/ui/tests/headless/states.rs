@@ -1,4 +1,4 @@
-use crate::harness::{Answers, Screen, Start};
+use crate::harness::{Answers, NARROW, Screen, Start};
 use gpui::{TestAppContext, px};
 use oi_core::accounts::config::ALL_ACCOUNTS;
 use oi_core::storage::types::AuthState;
@@ -66,9 +66,21 @@ fn an_account_with_nothing_in_it_has_no_charms_and_no_minus_sign(cx: &mut TestAp
     let mut screen = Screen::open(&start, cx);
     screen.shows(&["Freshly added", "$0.00", "0/0 units"]);
     screen.hides(&["-$0.00", "Charms", "CSV"]);
-    // Without a ring the breakdown is only its tabs and an empty list, as in the React app.
-    let height = screen.at("Insights").top() - screen.at("Breakdown").top();
-    assert!(height < px(100.0), "{height:?}");
+}
+
+#[gpui::test]
+fn a_breakdown_of_nothing_is_its_tabs_over_an_empty_list(cx: &mut TestAppContext) {
+    let start = Start {
+        scenario: "empty",
+        account: "76561198000000003",
+        window: NARROW,
+        ..Start::default()
+    };
+    let mut screen = Screen::open(&start, cx);
+    let gap = screen.at("Insights").top() - screen.at("Location").center().y;
+    // Half a tab and its frame, the gap, the list's line, the card's end, the gap between the
+    // cards, and the next card's start. As in the React app.
+    assert_eq!(gap, px(15.0 + 20.0 + 1.0 + 17.0 + 16.0 + 15.0));
 }
 
 #[gpui::test]
