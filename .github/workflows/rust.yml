@@ -85,7 +85,7 @@ jobs:
           XDG_CONFIG_HOME: ${{ runner.temp }}/config
         run: |
           sudo apt-get install --yes --no-install-recommends \
-            libvulkan1 mesa-vulkan-drivers xvfb dbus-x11 imagemagick
+            libvulkan1 mesa-vulkan-drivers xvfb dbus-x11 imagemagick xdotool
           cargo build -p oi-ui --features fixture --locked
           gh release download "v$ELECTRON_VERSION" --pattern "*-linux-x86_64.AppImage" --dir electron-app
           cd electron-app

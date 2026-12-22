@@ -81,6 +81,15 @@ export function says(app, text, times = 1) {
   return until(`the log says "${text}"`, 60, isSaid, () => !running.has(app.child));
 }
 
+/** What the system calls the app's window. A Mac tells only programs that may read the screen. */
+export function windowTitle({ child }) {
+  const [command, ...args] = IS_WINDOWS
+    ? ["powershell", "-NoProfile", "-Command", `(Get-Process -Id ${child.pid}).MainWindowTitle`]
+    : ["xdotool", "search", "--pid", String(child.pid), "--name", ".", "getwindowname"];
+  const { stdout, stderr, error } = spawnSync(command, args, { encoding: "utf8" });
+  return stdout?.trim() || `${stderr}${error ?? ""}`;
+}
+
 const POWERSHELL_PICTURE = `Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 $area = [System.Windows.Forms.SystemInformation]::VirtualScreen
 $picture = New-Object System.Drawing.Bitmap $area.Width, $area.Height

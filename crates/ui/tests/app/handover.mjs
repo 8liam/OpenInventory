@@ -9,7 +9,7 @@ import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, writeFileS
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
-import { check, exitOf, killAll, picture, quit, says, start, until, USER_DATA } from "./app.mjs";
+import { check, exitOf, killAll, picture, quit, says, start, until, USER_DATA, windowTitle } from "./app.mjs";
 import { close, evaluate, originOf } from "./browser.mjs";
 
 const DEBUG_PORT = 9333;
@@ -97,6 +97,10 @@ async function handOver() {
     check(values[key] === value, `${key} came over`);
   }
   check((await watchlist(originIn(app))) === WATCHED, "the new app has the same database");
+  if (process.platform !== "darwin") {
+    const title = windowTitle(app);
+    check(title === "OpenInventory", `its window is called OpenInventory: ${title}`);
+  }
   await picture("2-new-app");
   return { app, before };
 }
