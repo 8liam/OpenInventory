@@ -91,7 +91,7 @@ Coordinator never answers takes the gateway's fifteen seconds.
 | D9 | Units still loading are counted and block a refresh | E2E `units_that_still_load_are_counted_and_keep_a_refresh_from_steam` | e2e |
 | D10 | Item link opens Items searched for it | UI `an_item_opens_the_items_page_searched_for_it` | partial |
 | D11 | Value history survives a restart | E2E restart flow (rows and chart) | e2e |
-| D12 | Hourly value snapshot is taken and old ones dropped | UNIT `server/src/dashboard/histories.rs` | partial |
+| D12 | Hourly value snapshot is taken and old ones dropped | E2E `a_value_an_hour_old_is_followed_by_a_new_one`, `a_value_less_than_an_hour_old_is_not_written_again`. Dropping old ones: UNIT `server/src/dashboard/histories.rs` | e2e |
 
 ## Cases
 
@@ -215,4 +215,4 @@ Coordinator never answers takes the gateway's fifteen seconds.
 
 ## Counts
 
-Kept in step with the tables by hand: 120 cases. 58 e2e, 49 partial, 2 missing, 11 person.
+Kept in step with the tables by hand: 120 cases. 59 e2e, 48 partial, 2 missing, 11 person.

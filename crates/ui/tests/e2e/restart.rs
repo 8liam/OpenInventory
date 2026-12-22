@@ -4,6 +4,7 @@ use super::{MAIN, MAIN_TOTAL, NO_HISTORY, Running, World};
 use gpui::{TestAppContext, point, px};
 use oi_core::accounts::config::{ALL_ACCOUNTS, SELECTED_ACCOUNT_STORAGE_KEY};
 use oi_core::settings::config::SETTINGS_STORAGE_KEY;
+use oi_server::fixture::CLOCK_MS;
 
 const CSFLOAT: &str = "Prices updated just now from CSFloat";
 const KEPT: [&str; 5] = [
@@ -104,4 +105,43 @@ fn two_restarts_in_a_row_change_nothing_on_the_disk(cx: &mut TestAppContext) {
     assert_eq!(rows(&app.world), before);
     // Starting up asks Steam for nothing that costs anything.
     assert_eq!(app.world.steam.log(), [""; 0]);
+}
+
+const MINUTE_MS: i64 = 60_000;
+const OWN: &str =
+    "FROM value_snapshots WHERE steam_id = '76561198000000001' AND currency = 'USD:buff163'";
+
+/// The app on a history whose newest value was written `minutes` ago. Gives the values of the
+/// last hour or so before and after a look at the dashboard.
+fn values_around_a_look(minutes: i64, cx: &mut TestAppContext) -> (Vec<String>, Vec<String>) {
+    let world = World::viewing("single-account", MAIN);
+    let newest: i64 = world.column(&format!("SELECT max(taken_at) {OWN}"))[0]
+        .parse()
+        .unwrap();
+    let shift = CLOCK_MS - minutes * MINUTE_MS - newest;
+    world.change_database(&format!(
+        "UPDATE value_snapshots SET taken_at = taken_at + {shift}"
+    ));
+    let since = CLOCK_MS - 62 * MINUTE_MS;
+    let recent = format!("SELECT {CLOCK_MS} - taken_at {OWN} AND taken_at > {since} ORDER BY 1");
+    let before = world.column(&recent);
+    let mut app = Running::start(world, cx);
+    app.shows(&[MAIN_TOTAL]);
+    (before, app.world.column(&recent))
+}
+
+/// One value an hour: a look at the dashboard writes the next one once the last is an hour old.
+#[gpui::test]
+fn a_value_an_hour_old_is_followed_by_a_new_one(cx: &mut TestAppContext) {
+    let (before, after) = values_around_a_look(61, cx);
+    let old = (61 * MINUTE_MS).to_string();
+    assert_eq!(before, [old.as_str()]);
+    assert_eq!(after, ["0", old.as_str()]);
+}
+
+#[gpui::test]
+fn a_value_less_than_an_hour_old_is_not_written_again(cx: &mut TestAppContext) {
+    let (before, after) = values_around_a_look(59, cx);
+    assert_eq!(before, [(59 * MINUTE_MS).to_string()]);
+    assert_eq!(after, before);
 }
