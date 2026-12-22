@@ -9,6 +9,7 @@ pub mod cases;
 pub mod clock;
 pub mod compression;
 pub mod config;
+pub mod dashboard;
 pub mod db;
 mod flights;
 pub mod host_guard;
