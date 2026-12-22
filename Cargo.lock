@@ -939,6 +939,11 @@ dependencies = [
 [[package]]
 name = "oi-core"
 version = "0.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
 
 [[package]]
 name = "oi-server"
