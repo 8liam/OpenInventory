@@ -27,3 +27,5 @@ mod settings;
 mod sign_in;
 mod states;
 mod table;
+mod watchlist;
+mod watchlist_search;

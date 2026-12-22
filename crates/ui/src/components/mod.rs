@@ -73,4 +73,6 @@ pub mod text_field;
 pub mod tooltip;
 pub mod transfer_bar;
 pub mod value_chart;
+pub mod watchlist_search;
+pub mod watchlist_table;
 pub mod window_root;

@@ -10,6 +10,7 @@ use oi_ui::platform::{
     Download, EventFeed, Host, LocalFuture, PictureError, PictureSource, Request, RequestError,
     StreamEvent,
 };
+use serde::Serialize;
 use serde::de::DeserializeOwned;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -25,7 +26,7 @@ pub enum Answers {
     FromServer,
     Never,
     Failure,
-    /// Only once [`TestHost::fail_held`] is called.
+    /// Only once [`TestHost::fail_held`] or [`TestHost::answer_held`] is called.
     Held,
 }
 
@@ -44,7 +45,9 @@ pub struct TestHost {
     stream: RefCell<Option<UnboundedSender<StreamEvent>>>,
     streams_opened: Cell<usize>,
     pub answers: Cell<Answers>,
-    held: RefCell<Vec<Sender<Answer>>>,
+    held: RefCell<Vec<(Request, Sender<Answer>)>>,
+    /// The paths of what was only asked for, in order.
+    asked: RefCell<Vec<String>>,
     pub posted: RefCell<Vec<Request>>,
     pub saved: RefCell<Vec<Download>>,
 }
@@ -57,6 +60,7 @@ impl TestHost {
             streams_opened: Cell::default(),
             answers: Cell::new(Answers::FromServer),
             held: RefCell::default(),
+            asked: RefCell::default(),
             posted: RefCell::default(),
             saved: RefCell::default(),
         }
@@ -64,9 +68,23 @@ impl TestHost {
 
     /// Fails what was held. Nobody may be waiting for it any more.
     pub fn fail_held(&self) {
-        for held in self.held.take() {
+        for (_, held) in self.held.take() {
             let _ = held.send(failure());
         }
+    }
+
+    /// Passes what was held on to the server.
+    pub fn answer_held(&self) {
+        for (request, held) in self.held.take() {
+            let _ = held.send(block_on(self.server.request(request)));
+        }
+    }
+
+    /// The paths of the requests for data that started with `path`, in order.
+    pub fn asked_for(&self, path: &str) -> Vec<String> {
+        let asked = self.asked.borrow();
+        let wanted = asked.iter().filter(|asked| asked.starts_with(path));
+        wanted.cloned().collect()
     }
 
     /// The bodies of what was posted to `path`, in order.
@@ -100,6 +118,15 @@ impl TestHost {
             body: None,
         };
         serde_json::from_str(&block_on(self.server.request(request)).unwrap()).unwrap()
+    }
+
+    /// Tells the server something behind the app's back.
+    pub fn post(&self, path: &str, body: &impl Serialize) {
+        let request = Request {
+            path: path.to_owned(),
+            body: serde_json::to_string(body).ok(),
+        };
+        block_on(self.server.request(request)).unwrap();
     }
 
     pub fn state(&self) -> AppSnapshot {
@@ -151,13 +178,15 @@ impl Host for TestHost {
     fn request(&self, request: Request) -> LocalFuture<Result<String, RequestError>> {
         if request.body.is_some() {
             self.posted.borrow_mut().push(request.clone());
+        } else {
+            self.asked.borrow_mut().push(request.path.clone());
         }
         match self.answers.get() {
             Answers::Never => Box::pin(std::future::pending()),
             Answers::Failure => Box::pin(std::future::ready(failure())),
             Answers::Held => {
                 let (sender, answer) = channel();
-                self.held.borrow_mut().push(sender);
+                self.held.borrow_mut().push((request, sender));
                 Box::pin(async move { answer.await.unwrap_or_else(|_| failure()) })
             }
             Answers::FromServer => {

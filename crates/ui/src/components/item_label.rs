@@ -2,10 +2,12 @@ use super::item_thumb::{ItemThumb, ThumbSize};
 use super::spaced_text::spaced_truncated;
 use super::text::{named, text};
 use crate::theme::colors;
+use crate::viewport::Viewport;
 use gpui::{
-    AnyElement, App, Div, FontWeight, HighlightStyle, Hsla, Pixels, SharedString, StyledText, div,
-    prelude::*, px,
+    AnyElement, App, Div, FontWeight, HighlightStyle, Hsla, Pixels, SharedString, StyledText,
+    Window, div, prelude::*, px,
 };
+use oi_core::watchlist::types::WatchlistCatalogItem;
 
 const NAME_SEPARATOR: &str = " | ";
 const WEAPON_SIZE: Pixels = px(11.0);
@@ -13,6 +15,9 @@ const WEAPON_SIZE: Pixels = px(11.0);
 const WEAPON_TRACKING: f32 = 0.025;
 const NAME_LINE: Pixels = px(16.0);
 const CLAMPED_LINES: usize = 2;
+/// In a compact table on a narrow window.
+const NARROW_SIDE: f32 = 32.0;
+const NARROW_GAP: f32 = 8.0;
 
 /// How the skin's name fits.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -31,6 +36,16 @@ pub struct Item {
     pub name: SharedString,
     pub image_url: Option<SharedString>,
     pub rarity: Option<SharedString>,
+}
+
+impl From<&WatchlistCatalogItem> for Item {
+    fn from(item: &WatchlistCatalogItem) -> Self {
+        Self {
+            name: item.market_hash_name.clone().into(),
+            image_url: item.image_url.clone().map(Into::into),
+            rarity: item.rarity_color.clone().map(Into::into),
+        }
+    }
 }
 
 /// "AK-47 | Redline" becomes "AK-47" and "Redline"; a name without a skin has no weapon.
@@ -70,6 +85,18 @@ impl ItemLabel {
             gap: Self::GAP,
             custom_name: None,
             below: Vec::new(),
+        }
+    }
+
+    /// A smaller picture where the window is narrow.
+    pub fn compact_on_narrow(self, window: &Window) -> Self {
+        if Viewport::of(window).is_small_up() {
+            return self;
+        }
+        Self {
+            side: NARROW_SIDE,
+            gap: NARROW_GAP,
+            ..self
         }
     }
 
