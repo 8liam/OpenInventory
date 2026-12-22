@@ -8,7 +8,73 @@ license-file.workspace = true
 repository.workspace = true
 publish.workspace = true
 
+[lib]
+name = "oi_web"
+
+# Trunk builds this one. Everything lives in the library so the browser tests can import it.
+[[bin]]
+name = "openinventory-web"
+path = "src/main.rs"
+test = false
+doc = false
+
 [lints]
 workspace = true
 
 [dependencies]
+oi-core.workspace = true
+js-sys = "0.3"
+leptos = { version = "0.8.23", default-features = false, features = ["csr"] }
+send_wrapper = "0.6"
+serde_json.workspace = true
+url = "2"
+wasm-bindgen = "=0.2.130"
+
+[dependencies.web-sys]
+version = "0.3"
+features = [
+  "AddEventListenerOptions",
+  "CssStyleDeclaration",
+  "DomRect",
+  "Element",
+  "FocusOptions",
+  "EventTarget",
+  "HtmlDialogElement",
+  "HtmlElement",
+  "HtmlInputElement",
+  "KeyboardEvent",
+  "Location",
+  "History",
+  "MediaQueryList",
+  "MouseEvent",
+  "Node",
+  "PopStateEvent",
+  "PointerEvent",
+  "ResizeObserver",
+  "ResizeObserverEntry",
+  "ScrollIntoViewOptions",
+  "ScrollLogicalPosition",
+  "Storage",
+  "SvgElement",
+  "Window",
+]
+
+[[test]]
+name = "browser"
+path = "tests/browser/main.rs"
+
+[dev-dependencies]
+wasm-bindgen-futures = "0.4"
+wasm-bindgen-test = "0.3"
+
+[dev-dependencies.web-sys]
+version = "0.3"
+features = [
+  "Event",
+  "EventInit",
+  "HtmlButtonElement",
+  "KeyboardEventInit",
+  "MouseEventInit",
+  "NodeList",
+  "PointerEventInit",
+]

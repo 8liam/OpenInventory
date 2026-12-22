@@ -12,6 +12,9 @@ the tree as the reference until the Rust app matches it, then it is deleted in o
    byte-compatible. A user swaps the binary and keeps their data.
 3. The rendered DOM stays the same: tags, order, classes, ARIA, text. `index.css` is reused.
 4. Comments that explain why travel with the code.
+5. When code replaces a specialist library, credit its authors: a line in the module's doc comment,
+   a row in `CREDITS.md` and the library's licence in `licenses/`. Installers and the Docker image
+   ship both.
 
 ## Crates
 

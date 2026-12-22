@@ -1,4 +1,6 @@
 //! The sign-in QR code as an SVG, byte for byte what the npm `qrcode` package draws.
+//!
+//! Follows npm `qrcode` by Ryan Day and contributors, MIT. See `CREDITS.md`.
 
 mod config;
 mod mask;

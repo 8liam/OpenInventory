@@ -1,0 +1,15 @@
+//! Component tests, run in a headless browser. One binary, so they link once:
+//! `cargo test -p oi-web --target wasm32-unknown-unknown --test browser`.
+#![cfg(target_arch = "wasm32")]
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
+mod data_table;
+mod figures;
+mod interactive;
+mod primitives;
+mod router;
+mod stores;
+mod support;
+mod virtual_list;
+
+wasm_bindgen_test::wasm_bindgen_test_configure!(run_in_browser);

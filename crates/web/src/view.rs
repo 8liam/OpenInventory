@@ -1,0 +1,85 @@
+//! Pieces of view passed around as values.
+
+use leptos::prelude::*;
+use std::fmt;
+use std::hash::Hash;
+use std::sync::Arc;
+
+/// View content held in a prop or a data structure, such as an option's leading dot. It can be
+/// rendered any number of times; two slots are equal when they came from the same closure, so
+/// data holding one still works in a `Memo`.
+#[derive(Clone)]
+pub struct Slot(Arc<dyn Fn() -> AnyView + Send + Sync>);
+
+impl Slot {
+    pub fn new<V: IntoView + 'static>(render: impl Fn() -> V + Send + Sync + 'static) -> Self {
+        Self(Arc::new(move || render().into_any()))
+    }
+
+    pub fn render(&self) -> AnyView {
+        (self.0)()
+    }
+}
+
+impl<F, V> From<F> for Slot
+where
+    F: Fn() -> V + Send + Sync + 'static,
+    V: IntoView + 'static,
+{
+    fn from(render: F) -> Self {
+        Self::new(render)
+    }
+}
+
+impl PartialEq for Slot {
+    fn eq(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.0, &other.0)
+    }
+}
+
+impl fmt::Debug for Slot {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("Slot")
+    }
+}
+
+/// Optional text as React's `{text && ...}` sees it: empty text counts as none.
+pub fn shown(text: MaybeProp<String>) -> Option<String> {
+    text.get().filter(|text| !text.is_empty())
+}
+
+/// A short list whose rows stay the same elements for as long as their key is there, as with
+/// React's `key`. Each row gets its item as a signal, so new data changes only what it touches.
+pub fn keyed<T, K, V>(
+    items: Signal<Vec<T>>,
+    key: impl Fn(usize, &T) -> K + Copy + Send + Sync + 'static,
+    row: impl Fn(Signal<T>) -> V + Clone + Send + 'static,
+) -> impl IntoView
+where
+    T: Clone + PartialEq + Send + Sync + 'static,
+    K: Clone + Eq + Hash + Send + Sync + 'static,
+    V: IntoView + 'static,
+{
+    let entries = move || {
+        let items = items.get().into_iter().enumerate();
+        items
+            .map(|(index, item)| (key(index, &item), item))
+            .collect::<Vec<_>>()
+    };
+    let children = move |(own, first): (K, T)| {
+        let item = Memo::new(move |previous: Option<&T>| {
+            let items = items.read();
+            let now = items
+                .iter()
+                .enumerate()
+                .find(|(index, item)| key(*index, item) == own);
+            // A row whose item is gone keeps the last one until it is removed.
+            now.map(|(_, item)| item)
+                .or(previous)
+                .unwrap_or(&first)
+                .clone()
+        });
+        row(item.into())
+    };
+    view! { <For each=entries key=|(key, _)| key.clone() children=children /> }
+}
