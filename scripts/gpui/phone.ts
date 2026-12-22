@@ -12,7 +12,7 @@ import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { startServer } from "../parity/server.ts";
-import { capture, firstPicture, launch, open } from "./page.ts";
+import { capture, firstPicture, launch, open, until } from "./page.ts";
 import type { DevTools } from "./playwright.types.ts";
 
 const { values } = parseArgs({
@@ -32,6 +32,8 @@ const HEADER = { x: 0, y: 0, width: 390, height: 48 } as const;
 const PAGE = { x: 0, y: 200, width: 390, height: 500 } as const;
 const SWITCHER = { x: 356, y: 28 } as const;
 const SECOND_TAB = { x: 73, y: 820 } as const;
+/** `SHORTEST_RUN_MS` in crates/ui/src/platform/web/graphics.rs, and some more. */
+const RELOAD_AFTER_MS = 11_000;
 const FINGER = { from: 600, to: 250, steps: 12, stepMs: 16 } as const;
 
 const results: Record<string, unknown> = {};
@@ -108,6 +110,10 @@ try {
     "[...document.body.querySelectorAll('*')].map((element) => element.tagName)",
   );
 
+  // The app does not start again for a page that loses its graphics right after it opened.
+  await until("the page to be old enough", () =>
+    page.evaluate((ms) => performance.now() > ms, RELOAD_AFTER_MS),
+  );
   const lost = await page.evaluate(`(() => {
     const canvas = document.querySelector("canvas");
     const context = canvas.getContext("webgl2");
@@ -118,9 +124,12 @@ try {
   results["the graphics context could be taken away"] = lost;
   if (lost) {
     // The reloaded page is a new one, without what this script left behind.
-    await page.waitForFunction("!('lossOfContext' in globalThis)");
+    await until("the reload", () => page.evaluate("!('lossOfContext' in globalThis)"));
     await firstPicture(page);
-    check("the page comes back after it loses its graphics", (await shot("restored")).equals(start));
+    check(
+      "the page comes back after it loses its graphics",
+      (await shot("restored")).equals(start),
+    );
   }
 } finally {
   results["console"] = [...new Set(opened.console)];

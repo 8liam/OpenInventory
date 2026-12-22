@@ -17,6 +17,7 @@ import {
   GPU_ARGS,
   IMAGE_PATH,
   PATIENCE_MS,
+  POLL_MS,
   STABLE,
 } from "./gpui.config.ts";
 import type { Browser, BrowserContext, Page, Playwright, Route } from "./playwright.types.ts";
@@ -60,6 +61,18 @@ function initPage({ now, storage }: { now: number; storage: Record<string, strin
   for (const [key, value] of Object.entries(storage)) scope.localStorage.setItem(key, value);
 }
 
+/**
+ * Runs in the page. Chrome's emulated pixel density does not reach `devicePixelContentBoxSize`,
+ * which stays in CSS pixels, so GPUI would lay the page out at half its width. Without it GPUI
+ * sizes the canvas the way it does in Safari.
+ */
+function hidePixelBox(): void {
+  const { ResizeObserverEntry } = globalThis as unknown as {
+    ResizeObserverEntry: { prototype: object };
+  };
+  Reflect.deleteProperty(ResizeObserverEntry.prototype, "devicePixelContentBoxSize");
+}
+
 /** The same made-up picture the React app gets from the picture's own host. */
 export function answerImage(route: Route): Promise<void> {
   const original = new URL(route.request().url()).searchParams.get("url") ?? "";
@@ -100,6 +113,7 @@ export async function open(browser: Browser, options: Options): Promise<Opened> 
       [STORAGE_KEYS.account]: options.account ?? ACCOUNTS.main,
     },
   });
+  if (options.scale) await page.addInitScript(hidePixelBox, undefined);
   await page.route((url) => url.pathname === IMAGE_PATH, answerImage);
   if (options.hang)
     await page.route(
@@ -107,13 +121,43 @@ export async function open(browser: Browser, options: Options): Promise<Opened> 
       () => undefined,
     );
   await page.goto(options.url);
-  if (!options.hang) await firstPicture(page);
+  await (options.hang ? anyPicture(page) : firstPicture(page));
   return { page, context, console: lines, quiet: () => running.size === 0 };
 }
 
-export async function firstPicture(page: Page): Promise<void> {
-  await page.waitForFunction(
-    `performance.getEntriesByName(${JSON.stringify(FIRST_PICTURE_MARK)}).length > 0`,
+/**
+ * Asks from here, not with `waitForFunction`: that one evaluates inside the page, which the
+ * server's Content-Security-Policy refuses, and the policy is part of what these runs test.
+ */
+export async function until(what: string, holds: () => Promise<boolean>): Promise<void> {
+  const deadline = performance.now() + PATIENCE_MS;
+  while (!(await holds())) {
+    if (performance.now() > deadline) throw new Error(`Waited ${PATIENCE_MS} ms for ${what}`);
+    await sleep(POLL_MS);
+  }
+}
+
+export const firstPicture = (page: Page): Promise<void> =>
+  until("the first picture", () =>
+    page.evaluate((mark) => performance.getEntriesByName(mark).length > 0, FIRST_PICTURE_MARK),
+  );
+
+/** Without data there is no first picture to wait for, so this looks for anything on the canvas. */
+async function anyPicture(page: Page): Promise<void> {
+  const showCanvas = (visibility: string) =>
+    page.evaluate(
+      `(() => {
+        const canvas = document.querySelector("canvas");
+        if (canvas) canvas.style.visibility = ${JSON.stringify(visibility)};
+        return canvas !== null;
+      })()`,
+    ) as Promise<boolean>;
+  await until("a canvas", () => showCanvas("hidden"));
+  const empty = await page.screenshot({ scale: "css" });
+  await showCanvas("visible");
+  await until(
+    "something on the canvas",
+    async () => !(await page.screenshot({ scale: "css" })).equals(empty),
   );
 }
 

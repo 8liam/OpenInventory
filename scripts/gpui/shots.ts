@@ -3,6 +3,7 @@
  *
  *   node scripts/gpui/shots.ts --out <dir> --server "<command>" --web-dir <dist> [--only <name,name>]
  *
+ * A name is a state (`dashboard`) or one picture of it (`dashboard.390.dark`).
  * `<state>.<width>.<theme>.png` is ours, `.side.png` has React on its left, and `report.md` says
  * how many pixels differ. `--alone` leaves React out.
  */
@@ -38,6 +39,7 @@ const webDir = resolve(values["web-dir"]);
 const command = values.server.split(" ");
 const referenceDir = join(outDir, "reference");
 
+const only = values.only?.split(",");
 const BOTH: readonly Theme[] = ["light", "dark"];
 const EVERY_PALETTE = "dashboard";
 const DEFAULT_SCENARIO = "main";
@@ -47,12 +49,14 @@ const shotsOf = (state: ShotState): Shot[] =>
   (state.widths ?? WIDTHS).flatMap((width) =>
     (state.themes ?? BOTH)
       .concat(state.name === EVERY_PALETTE ? ["nord-dark", "solarized-light"] : [])
-      .map((theme) => ({ state, width, theme })),
+      .map((theme) => ({ state, width, theme }))
+      .filter((shot) => !only || only.includes(state.name) || only.includes(shotName(shot))),
   );
 const heightOf = ({ state, width }: Shot) => (state.full ? FULL_HEIGHTS : HEIGHTS)[width];
 
-const only = values.only?.split(",");
-const states = STATES.filter(({ name }) => only?.includes(name) ?? name.includes("dashboard"));
+const states = STATES.filter(
+  (state) => (only !== undefined || state.name.includes("dashboard")) && shotsOf(state).length > 0,
+);
 if (states.length === 0) throw new Error("No state matches");
 
 const parityBrowser = await launchBrowser();

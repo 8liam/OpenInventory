@@ -19,6 +19,7 @@ export const DASHBOARD_PATH = "/api/dashboard";
 export const FIRST_PICTURE_MARK = "openinventory:first-picture";
 /** Software rendering of a tall window takes its time. */
 export const PATIENCE_MS = 60_000;
+export const POLL_MS = 50;
 /** A picture counts once this many captures in a row are the same. */
 export const STABLE = { gapMs: 400, repeats: 3, maxCaptures: 40 } as const;
 

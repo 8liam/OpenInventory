@@ -44,7 +44,6 @@ export type Page = {
   route(url: (url: URL) => boolean, handler: (route: Route) => unknown): Promise<void>;
   addInitScript<T>(script: (argument: T) => void, argument: T): Promise<void>;
   evaluate<T, A>(script: string | ((argument: A) => T | Promise<T>), argument?: A): Promise<T>;
-  waitForFunction<A>(script: string | ((argument: A) => unknown), argument?: A): Promise<unknown>;
   screenshot(options?: {
     readonly fullPage?: boolean;
     readonly clip?: Box;
