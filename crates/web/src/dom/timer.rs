@@ -48,6 +48,33 @@ impl Drop for Timer {
     }
 }
 
+/// Work waiting for the next frame, cancelled when this is dropped.
+#[must_use = "dropping the frame cancels it"]
+pub struct Frame {
+    id: Option<i32>,
+    _run: Closure<dyn FnMut()>,
+}
+
+/// Runs `run` just before the browser paints next.
+pub fn next_frame(run: impl FnOnce() + 'static) -> Frame {
+    let run = Closure::once(run);
+    let id = window()
+        .request_animation_frame(run.as_ref().unchecked_ref())
+        .ok();
+    Frame { id, _run: run }
+}
+
+impl Guard for Frame {}
+
+impl Drop for Frame {
+    fn drop(&mut self) {
+        if let Some(id) = self.id {
+            // Fails only for an id the browser never gave out.
+            let _ = window().cancel_animation_frame(id);
+        }
+    }
+}
+
 /// Runs `run` once the updates caused by the current change are in the DOM, and before the
 /// browser paints. Effects and view updates run in no fixed order, so an effect that reads or
 /// focuses freshly rendered elements goes through here.

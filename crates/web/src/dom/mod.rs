@@ -28,5 +28,5 @@ pub use observer::{ResizeWatch, observe_resize};
 pub use portal::BodyPortal;
 pub use radio_group::{RadioGroup, use_radio_group};
 pub use scroll_area::{ScrollArea, use_scroll_area};
-pub use timer::{Timer, after_render, interval, timeout};
+pub use timer::{Frame, Timer, after_render, interval, next_frame, timeout};
 pub use viewport::viewport_size;
