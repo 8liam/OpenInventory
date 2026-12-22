@@ -1,0 +1,76 @@
+use leptos::mount::{UnmountHandle, mount_to};
+use leptos::prelude::*;
+use leptos::tachys::view::Mountable;
+use std::ops::Deref;
+use std::time::Duration;
+use wasm_bindgen::JsCast;
+use web_sys::HtmlElement;
+
+/// A component on the page, in an element of its own. Dropping it unmounts it.
+pub struct Mounted<M: Mountable> {
+    host: HtmlElement,
+    handle: Option<UnmountHandle<M>>,
+}
+
+impl<M: Mountable> Mounted<M> {
+    pub fn unmount(&mut self) {
+        drop(self.handle.take());
+    }
+}
+
+impl<M: Mountable> Deref for Mounted<M> {
+    type Target = HtmlElement;
+    fn deref(&self) -> &HtmlElement {
+        &self.host
+    }
+}
+
+impl<M: Mountable> Drop for Mounted<M> {
+    fn drop(&mut self) {
+        self.unmount();
+        self.host.remove();
+    }
+}
+
+/// Mounts what `render` returns and waits until its effects have run.
+pub async fn mount<V: IntoView + 'static>(
+    render: impl FnOnce() -> V + 'static,
+) -> Mounted<<View<V> as leptos::tachys::view::Render>::State> {
+    let host: HtmlElement = document().create_element("div").unwrap().unchecked_into();
+    document().body().unwrap().append_child(&host).unwrap();
+    let handle = mount_to(host.clone(), move || render().into_view());
+    settle().await;
+    Mounted {
+        host,
+        handle: Some(handle),
+    }
+}
+
+/// Waits until signals, effects and what they schedule have reached the DOM.
+pub async fn settle() {
+    sleep(Duration::ZERO).await;
+    sleep(Duration::ZERO).await;
+}
+
+/// Waits for something the browser does in its own time, such as going back in history.
+pub async fn until(done: impl Fn() -> bool) {
+    for _ in 0..100 {
+        if done() {
+            return settle().await;
+        }
+        sleep(Duration::from_millis(20)).await;
+    }
+    panic!("waited two seconds in vain");
+}
+
+pub async fn sleep(duration: Duration) {
+    let promise = web_sys::js_sys::Promise::new(&mut |resolve, _| {
+        window()
+            .set_timeout_with_callback_and_timeout_and_arguments_0(
+                &resolve,
+                i32::try_from(duration.as_millis()).unwrap(),
+            )
+            .unwrap();
+    });
+    wasm_bindgen_futures::JsFuture::from(promise).await.unwrap();
+}

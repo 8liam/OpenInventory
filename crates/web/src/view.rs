@@ -1,6 +1,6 @@
 //! Pieces of view passed around as values.
 
-use leptos::prelude::{AnyView, IntoAny, IntoView};
+use leptos::prelude::{AnyView, Get, IntoAny, IntoView, MaybeProp};
 use std::fmt;
 use std::sync::Arc;
 
@@ -20,6 +20,16 @@ impl Slot {
     }
 }
 
+impl<F, V> From<F> for Slot
+where
+    F: Fn() -> V + Send + Sync + 'static,
+    V: IntoView + 'static,
+{
+    fn from(render: F) -> Self {
+        Self::new(render)
+    }
+}
+
 impl PartialEq for Slot {
     fn eq(&self, other: &Self) -> bool {
         Arc::ptr_eq(&self.0, &other.0)
@@ -30,4 +40,9 @@ impl fmt::Debug for Slot {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter.write_str("Slot")
     }
+}
+
+/// Optional text as React's `{text && ...}` sees it: empty text counts as none.
+pub fn shown(text: MaybeProp<String>) -> Option<String> {
+    text.get().filter(|text| !text.is_empty())
 }

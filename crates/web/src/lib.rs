@@ -3,7 +3,6 @@
 //! `docs/rust/web.md` explains the patterns every page and component follows.
 
 pub mod app;
-pub mod cn;
 pub mod components;
 pub mod dom;
 pub mod icons;

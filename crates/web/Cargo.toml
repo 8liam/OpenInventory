@@ -60,5 +60,20 @@ features = [
   "Window",
 ]
 
+[[test]]
+name = "browser"
+path = "tests/browser/main.rs"
+
 [dev-dependencies]
 wasm-bindgen-test = "0.3"
+
+[dev-dependencies.web-sys]
+version = "0.3"
+features = [
+  "Event",
+  "EventInit",
+  "HtmlButtonElement",
+  "KeyboardEventInit",
+  "NodeList",
+  "PointerEventInit",
+]
