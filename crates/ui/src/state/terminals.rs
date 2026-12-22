@@ -20,11 +20,6 @@ pub fn activate_terminal(
     terminal: &ActivateTerminalRequest,
     cx: &App,
 ) -> LocalFuture<Result<(), RequestError>> {
-    drop(post_json(
-        storage_api::ACTIVATE_TERMINAL.to_owned(),
-        terminal,
-        cx,
-    ));
     post_json(storage_api::ACTIVATE_TERMINAL.to_owned(), terminal, cx)
 }
 

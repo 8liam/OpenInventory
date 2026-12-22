@@ -52,5 +52,5 @@ pub fn single_account_label<'a>(
 ) -> Option<&'a str> {
     let scope = scope.filter(|scope| matches!(scope, Scope::One(_)))?;
     let account = accounts.iter().find(|account| scope.covers(account))?;
-    (!accounts.is_empty()).then(|| account_name(account))
+    (accounts.len() > 1).then(|| account_name(account))
 }

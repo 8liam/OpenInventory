@@ -187,7 +187,7 @@ impl AccountManager {
     /// database.
     pub async fn remove(&self, steam_id: &str) -> Result<(), UserFacingError> {
         let _guard = self.inner.membership.lock().await;
-        self.inner.gateway(steam_id)?;
+        self.inner.gateway(steam_id)?.logout().await?;
         let id = steam_id.to_owned();
         let ((), accounts) = self
             .inner

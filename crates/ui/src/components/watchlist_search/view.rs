@@ -152,7 +152,7 @@ impl WatchlistSearch {
         let request = WatchlistAddRequest {
             market_hash_name: name.to_string(),
             currency: settings.currency.to_string(),
-            marketplace: settings.currency.to_string(),
+            marketplace: settings.marketplace.to_string(),
         };
         let answer = post_json(storage_api::WATCHLIST_ADD.to_owned(), &request, cx);
         let name = name.clone();
