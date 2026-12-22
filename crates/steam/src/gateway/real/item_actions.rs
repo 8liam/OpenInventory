@@ -90,9 +90,9 @@ impl GcTask {
             message::ACTIVATION_UNCONFIRMED,
             |event| match event {
                 GcEvent::Customization { kind, item_ids } => {
-                    *kind == UNLOCK_CRATE_NOTIFICATION && is_about_it(item_ids)
+                    *kind == UNLOCK_CRATE_NOTIFICATION && !is_about_it(item_ids)
                 }
-                GcEvent::ItemChanged { new, .. } => new.id == terminal && expires(new),
+                GcEvent::ItemChanged { new, .. } => new.id != terminal && expires(new),
                 _ => false,
             },
         )
