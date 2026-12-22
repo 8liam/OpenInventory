@@ -18,7 +18,8 @@ pub const CSS: &str = "
     .top-0 { top: 0; }
     .overflow-auto {
         overflow: auto; scrollbar-width: none; width: 1280px; height: 800px;
-    }";
+    }
+    :has(> [data-card-index]) { box-sizing: border-box; height: 800px; }";
 
 /// A sample under an id of its own, so several can share a list.
 pub fn own_id(name: &str) -> Arc<ListedItem> {

@@ -97,7 +97,7 @@ async fn a_unit_is_renamed() {
     type_text("Skins").await;
     press("Enter").await;
     until(|| !api.calls_to(RENAME_UNIT).is_empty()).await;
-    let sent = json!({ "accountId": STEAM_ID_A, "unitId": "u1", "name": "Skins" });
+    let sent = json!({ "accountId": STEAM_ID_A, "id": "u1", "name": "Skins" });
     assert_eq!(api.calls_to(RENAME_UNIT)[0].body, Some(sent));
 }
 

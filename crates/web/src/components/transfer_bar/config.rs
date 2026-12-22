@@ -13,8 +13,6 @@ pub const BUSY: &str = "A transfer is running.";
 pub const UNIT_FULL: &str = "full";
 /// The destination before one is chosen.
 pub const NO_DESTINATION: &str = "";
-/// The region that reports on a running transfer, in the app's frame.
-pub const TRANSFER_STATUS_ID: &str = "transfer-status";
 
 pub fn selected_label(count: usize) -> String {
     format!("{count} selected")

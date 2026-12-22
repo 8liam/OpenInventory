@@ -18,12 +18,17 @@ pub fn Flashbang(
     #[prop(into)]
     variant: Signal<&'static ThemeVariant>,
     /// Tilt in degrees; the art is drawn upright.
-    #[prop(default = DEFAULT_ANGLE)]
-    angle: f64,
+    #[prop(into, default = DEFAULT_ANGLE.into())]
+    angle: Signal<f64>,
     #[prop(optional, into)] class: MaybeProp<String>,
 ) -> impl IntoView {
     let id = use_id();
-    let transform = format!("translate({OFFSET}) rotate({} {PIVOT})", number(angle));
+    let transform = move || {
+        format!(
+            "translate({OFFSET}) rotate({} {PIVOT})",
+            number(angle.get())
+        )
+    };
     let tube = format!("url(#{id}-tube)");
     let cap = format!("url(#{id}-cap)");
 

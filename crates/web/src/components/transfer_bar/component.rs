@@ -5,11 +5,11 @@ use super::config::{
     VIA_INVENTORY, confirm, selected_label,
 };
 use super::destination::{Origin, is_open, location_name};
-use super::status_focus::focus_transfer_status;
 use crate::client::post_json;
 use crate::components::button::{Button, ButtonVariant};
 use crate::components::item_note_editor::ItemNoteEditor;
 use crate::components::select::Select;
+use crate::components::transfer_status::focus_transfer_status;
 use crate::dom::{after_render, focus, restore_lost_focus};
 use crate::view::shown;
 use leptos::html;

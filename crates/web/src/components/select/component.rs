@@ -57,10 +57,11 @@ pub fn Select(
     };
     let on_focus_out = move |event: FocusEvent| {
         // Focus moved to something outside (a click elsewhere, or assistive tech jumping away).
+        // Removing a focused select fires this too, once its signals are gone: hence `try_`.
         let next = event
             .related_target()
             .and_then(|target| target.dyn_into::<Node>().ok());
-        if open.get_untracked() && next.is_some_and(|next| !holds(root, &next)) {
+        if open.try_get_untracked() == Some(true) && next.is_some_and(|next| !holds(root, &next)) {
             state.hide(false);
         }
     };
