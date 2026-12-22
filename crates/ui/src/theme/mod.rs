@@ -7,7 +7,8 @@ mod type_scale;
 pub use config::fonts;
 pub use type_scale::{TypeScale, figure_features, tabular_features};
 
-use color::{ColorContext, mix, parse_css_color};
+pub use color::mix;
+use color::{ColorContext, parse_css_color};
 use config::{
     BLACK, BORDER_STRONG_SHARE, HOVER_SHARE, LIGHT_BORDER_STRONG, NEUTRAL_THUMB, SELECTION_SHARE,
     THUMB_BASE_SHARE, THUMB_LINE_SHARE, WEAR_FILL_SHARES,
@@ -201,13 +202,24 @@ mod tests {
         for palette in PaletteId::ALL {
             for scheme in ResolvedScheme::ALL {
                 let theme = Theme::new(palette, scheme);
-                for name in ["--background", "--accent-edge", "--chart-8", "--wear-5"] {
+                let names = theme.variables.keys();
+                let tokens: Vec<_> = names.filter(|name| name.starts_with("--")).collect();
+                assert!(tokens.len() > 30, "{palette:?} {scheme:?} {tokens:?}");
+                for name in tokens {
                     let css = format!("var({name})");
                     assert!(theme.parse(&css).is_some(), "{palette:?} {scheme:?} {name}");
                 }
                 assert_ne!(theme.colors.background, theme.colors.foreground);
             }
         }
+    }
+
+    /// Nord mixes its text colour with `transparent`.
+    #[test]
+    fn a_dark_palette_has_faint_lines_and_not_black_ones() {
+        let nord = Theme::new(PaletteId::Nord, ResolvedScheme::Dark);
+        assert_eq!(bytes(nord.colors.border), [0xec, 0xef, 0xf4, 0x14]);
+        assert_eq!(bytes(nord.colors.muted), [0xec, 0xef, 0xf4, 0x0a]);
     }
 
     #[test]

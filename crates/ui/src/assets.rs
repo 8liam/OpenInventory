@@ -18,17 +18,23 @@ macro_rules! drawings {
 
 drawings! {
     ACCOUNTS = "icons/arrow-left-right.svg";
+    APPEARANCE = "icons/palette.svg";
     ARROW_DOWN = "icons/arrow-down.svg";
     ARROW_UP = "icons/arrow-up.svg";
     BOXES = "icons/boxes-light.svg";
     CHECK = "icons/check.svg";
     CHECK_BOLD = "icons/check-bold.svg";
+    CIRCLE_CHECK = "icons/circle-check.svg";
     CIRCLE_X = "icons/circle-x.svg";
     CLOUD_OFF = "icons/cloud-off.svg";
+    DATABASE = "icons/database.svg";
     DASHBOARD = "icons/layout-dashboard-light.svg";
     DOWN = "icons/chevron-down-bold.svg";
     DOWNLOAD = "icons/download.svg";
     EYE = "icons/eye-light.svg";
+    /// The rays of the flash behind the chosen theme's grenade.
+    FLASH_RAYS_LONG = "flash-rays-long.svg";
+    FLASH_RAYS_SHORT = "flash-rays-short.svg";
     FINGERPRINT = "icons/fingerprint-pattern.svg";
     GEM = "icons/gem.svg";
     IMAGE_OFF = "icons/image-off.svg";
@@ -36,9 +42,11 @@ drawings! {
     LAPTOP = "icons/laptop-light.svg";
     LIST = "icons/list.svg";
     LOGO = "logo.svg";
+    MONEY = "icons/banknote.svg";
     MINUS_BOLD = "icons/minus-bold.svg";
     NOTE = "icons/notebook-pen.svg";
     PACKAGE = "icons/package-light.svg";
+    PACKAGE_BOLD = "icons/package.svg";
     PACKAGE_OPEN = "icons/package-open-light.svg";
     PLAY = "icons/play.svg";
     PLUS = "icons/plus.svg";
@@ -57,6 +65,7 @@ drawings! {
     UNFOLD = "icons/chevrons-up-down.svg";
     UP = "icons/chevron-up-bold.svg";
     USER = "icons/user-round.svg";
+    USERS = "icons/users.svg";
     WARNING = "icons/triangle-alert.svg";
     X = "icons/x.svg";
 }

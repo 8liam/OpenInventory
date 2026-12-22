@@ -9,6 +9,9 @@ use gpui::{
 };
 
 pub(super) const DISABLED_OPACITY: f32 = 0.45;
+/// How much of the red the outline has, and the fill under the pointer.
+const OUTLINE_SHARE: f32 = 0.7;
+const OUTLINE_HOVER_SHARE: f32 = 0.1;
 const RING_WIDTH: Pixels = px(2.0);
 const CHECK_SIZE: f32 = 11.0;
 
@@ -134,6 +137,61 @@ pub fn destructive_button(
         .border_color(gpui::transparent_black())
         .bg(colors.destructive_solid)
         .text_color(gpui::white())
+}
+
+/// A red outline, for a list where a filled red button in each row would shout.
+fn destructive_outline(
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
+    cx: &App,
+) -> Stateful<Div> {
+    let red = colors(cx).destructive;
+    framed(id, label, false, red.opacity(OUTLINE_HOVER_SHARE), cx)
+        .border_color(red.opacity(OUTLINE_SHARE))
+        .text_color(red)
+}
+
+/// Leads to something that cannot be undone, and asks first. Of the regular size.
+pub fn destructive_outline_button(
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
+    cx: &App,
+) -> Stateful<Div> {
+    destructive_outline(id, label, cx).h(px(32.0)).px(px(12.0))
+}
+
+/// The same in the small size.
+pub fn small_destructive_outline_button(
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
+    cx: &App,
+) -> Stateful<Div> {
+    destructive_outline(id, label, cx)
+        .h(px(28.0))
+        .px(px(8.0))
+        .type_xs()
+}
+
+/// A button without a frame, for the way out beside the button that matters. The caller gives it
+/// its size.
+pub fn ghost_button(
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
+    cx: &App,
+) -> Stateful<Div> {
+    let colors = colors(cx);
+    pressable(id, label, cx)
+        .flex()
+        .flex_none()
+        .items_center()
+        .justify_center()
+        .rounded_md()
+        .border_1()
+        .border_color(gpui::transparent_black())
+        .text_color(colors.muted_foreground)
+        .font_weight(FontWeight::MEDIUM)
+        .whitespace_nowrap()
+        .hover(|style| style.bg(colors.muted).text_color(colors.foreground))
 }
 
 /// A toggle chip: filled with a tick when active, an outline otherwise. The tick keeps the state

@@ -1,5 +1,6 @@
 use super::placeholder::placeholder;
 use futures::channel::mpsc::{UnboundedSender, unbounded};
+use futures::channel::oneshot::{Sender, channel};
 use futures::executor::block_on;
 use gpui::{App, RenderImage};
 use oi_core::storage::config::storage_api;
@@ -24,6 +25,15 @@ pub enum Answers {
     FromServer,
     Never,
     Failure,
+    /// Only once [`TestHost::fail_held`] is called.
+    Held,
+}
+
+type Answer = Result<String, RequestError>;
+
+fn failure() -> Answer {
+    let body = r#"{"error":"The price list is unreadable"}"#;
+    Err(RequestError::refused(500, body))
 }
 
 /// The desktop's host with a fixed time in UTC. GPUI's test scheduler accepts work from its own
@@ -34,6 +44,7 @@ pub struct TestHost {
     stream: RefCell<Option<UnboundedSender<StreamEvent>>>,
     streams_opened: Cell<usize>,
     pub answers: Cell<Answers>,
+    held: RefCell<Vec<Sender<Answer>>>,
     pub posted: RefCell<Vec<Request>>,
     pub saved: RefCell<Vec<Download>>,
 }
@@ -45,9 +56,24 @@ impl TestHost {
             stream: RefCell::default(),
             streams_opened: Cell::default(),
             answers: Cell::new(Answers::FromServer),
+            held: RefCell::default(),
             posted: RefCell::default(),
             saved: RefCell::default(),
         }
+    }
+
+    /// Fails what was held. Nobody may be waiting for it any more.
+    pub fn fail_held(&self) {
+        for held in self.held.take() {
+            let _ = held.send(failure());
+        }
+    }
+
+    /// The bodies of what was posted to `path`, in order.
+    pub fn posted_to(&self, path: &str) -> Vec<String> {
+        let posted = self.posted.borrow();
+        let to_path = posted.iter().filter(|request| request.path == path);
+        to_path.filter_map(|request| request.body.clone()).collect()
     }
 
     fn send(&self, event: StreamEvent) {
@@ -84,13 +110,14 @@ impl TestHost {
         self.send_text(&serde_json::to_string(state).unwrap());
     }
 
-    /// The accounts connect in the background once the server runs.
+    /// The accounts connect in the background once the server runs. Those of some scenarios fail to,
+    /// or never get further than the first step.
     pub(super) fn settled_state(&self) -> AppSnapshot {
         let deadline = Instant::now() + PATIENCE;
         loop {
             let state = self.state();
             let mut accounts = state.accounts.iter();
-            if accounts.all(|account| account.snapshot.auth.status() == AuthStatus::Ready) {
+            if accounts.all(|account| account.snapshot.auth.status() != AuthStatus::Idle) {
                 return state;
             }
             assert!(Instant::now() < deadline, "an account never connected");
@@ -127,10 +154,12 @@ impl Host for TestHost {
         }
         match self.answers.get() {
             Answers::Never => Box::pin(std::future::pending()),
-            Answers::Failure => Box::pin(std::future::ready(Err(RequestError::refused(
-                500,
-                r#"{"error":"The price list is unreadable"}"#,
-            )))),
+            Answers::Failure => Box::pin(std::future::ready(failure())),
+            Answers::Held => {
+                let (sender, answer) = channel();
+                self.held.borrow_mut().push(sender);
+                Box::pin(async move { answer.await.unwrap_or_else(|_| failure()) })
+            }
             Answers::FromServer => {
                 let answer = block_on(self.server.request(request));
                 Box::pin(std::future::ready(answer))
