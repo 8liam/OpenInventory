@@ -15,6 +15,7 @@ mod restart;
 mod running;
 mod terminals;
 mod trouble;
+mod watchlist;
 mod wire;
 mod world;
 

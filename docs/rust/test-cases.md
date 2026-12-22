@@ -190,10 +190,10 @@ Coordinator never answers takes the gateway's fifteen seconds.
 
 | # | Case | Covered by | Status |
 | --- | --- | --- | --- |
-| W1 | Search after a pause, minimum length, results with prices | UNIT `server/watchlist/search.rs`; HTTP replay | partial |
-| W2 | Add, shown as added; remove; add again | HTTP replay | partial |
-| W3 | Change since added; other currency shows a dash | UNIT `server/watchlist` | partial |
-| W4 | Sorted table, owned count | | missing |
+| W1 | Search after a pause, minimum length, results with prices | UI `watchlist_search.rs` (pause, minimum, older answers dropped); E2E `what_is_added_and_removed_…` searches once | partial |
+| W2 | Add, shown as added; remove; add again | E2E `what_is_added_and_removed_is_in_the_database_and_there_after_a_restart`; UI `watchlist_search.rs`, `watchlist.rs` | e2e |
+| W3 | Change since added; other currency shows a dash | E2E `in_other_prices_the_list_is_asked_for_again_and_nothing_is_written`; UI `watchlist.rs` | e2e |
+| W4 | Sorted table, owned count | UI `it_starts_with_the_dearest`, `the_biggest_gain_is_first_…`: order only, no server part beyond the list | partial |
 
 ## Trade-up (PR #142, not merged)
 
@@ -215,4 +215,4 @@ Coordinator never answers takes the gateway's fifteen seconds.
 
 ## Counts
 
-Kept in step with the tables by hand: 120 cases. 56 e2e, 50 partial, 3 missing, 11 person.
+Kept in step with the tables by hand: 120 cases. 58 e2e, 49 partial, 2 missing, 11 person.
