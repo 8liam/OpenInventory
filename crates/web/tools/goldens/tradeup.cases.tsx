@@ -12,10 +12,12 @@ import type {
   TradeUpOddsResponse,
   TradeUpOutcome,
 } from "~/lib/items/item.types";
-import { REMOTE_STATUS } from "~/lib/storage/storage.config";
+import { REMOTE_STATUS, STORAGE_API } from "~/lib/storage/storage.config";
 import type { RemoteData } from "~/lib/storage/storage.types";
 import { makeItem } from "~test/fixtures";
+import { Route } from "~/routes/tradeup";
 import type { GoldenCase, GoldenCases } from "./cases.types";
+import { BROKEN, NEVER, page, type Replies, served } from "./page";
 
 const noop = () => {};
 const RARITIES = [
@@ -125,6 +127,25 @@ const FAILED: RemoteData<never> = {
   retrying: false,
 };
 
+function tradeUpPage(
+  candidates: string,
+  finder: string,
+  steps?: GoldenCase["act"],
+  odds = "odds",
+): GoldenCase {
+  const replies: Replies = {
+    [STORAGE_API.tradeUp]: candidates,
+    [STORAGE_API.tradeUpFinder]: finder,
+    [STORAGE_API.tradeUpOdds]: odds,
+  };
+  return served(page(Route, "/tradeup"), replies, steps);
+}
+
+const pick: GoldenCase["act"] = async (user, container) => {
+  const first = container.querySelector("li input[type=checkbox]");
+  if (first) await user.click(first);
+};
+
 export const TRADE_UP_CASES: GoldenCases = {
   "rarity picker": {
     ui: <RarityPicker label="Input rarity" options={RARITIES} value="b" onChange={noop} />,
@@ -188,4 +209,12 @@ export const TRADE_UP_CASES: GoldenCases = {
       if (toggle) await user.click(toggle);
     },
   },
+  // The page keeps responses, so a page that has to wait or fail comes before one that loads.
+  "page loading": tradeUpPage(NEVER, NEVER),
+  "page failed": tradeUpPage(BROKEN, BROKEN),
+  "page refused": tradeUpPage("refused", "noContracts"),
+  "page full": tradeUpPage("candidates", "contracts"),
+  "page with a pick": tradeUpPage("candidates", "contracts", pick),
+  "page with refused odds": tradeUpPage("candidates", "contracts", pick, "refused"),
+  "page with failed odds": tradeUpPage("candidates", "contracts", pick, BROKEN),
 };

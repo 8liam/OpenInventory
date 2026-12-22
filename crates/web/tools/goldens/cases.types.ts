@@ -1,5 +1,6 @@
 import type { UserEvent } from "@testing-library/user-event";
 import type { ReactElement } from "react";
+import type { FakeApi } from "~test/fake-api";
 
 export type GoldenCase = {
   readonly ui: ReactElement;
@@ -9,6 +10,8 @@ export type GoldenCase = {
   readonly server?: boolean;
   /** Records this element, which the case put outside its container, instead of the container. */
   readonly portal?: string;
+  /** Installs the server the case talks to. It has one account, which connects after mounting. */
+  readonly api?: () => FakeApi;
 };
 
 export type GoldenCases = Readonly<Record<string, GoldenCase>>;
