@@ -34,11 +34,14 @@ wasm-bindgen = "=0.2.130"
 version = "0.3"
 features = [
   "AddEventListenerOptions",
+  "Blob",
+  "BlobPropertyBag",
   "CssStyleDeclaration",
   "DomRect",
   "Element",
   "FocusOptions",
   "EventTarget",
+  "HtmlAnchorElement",
   "HtmlDialogElement",
   "HtmlElement",
   "HtmlInputElement",
@@ -56,6 +59,7 @@ features = [
   "ScrollLogicalPosition",
   "Storage",
   "SvgElement",
+  "Url",
   "Window",
 ]
 
