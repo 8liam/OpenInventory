@@ -6,6 +6,7 @@ use std::net::{Ipv4Addr, SocketAddr};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
+use tokio::net::TcpListener;
 use tokio::runtime::{Handle, Runtime};
 use tokio::sync::watch;
 use tokio::task::JoinHandle;
@@ -51,17 +52,19 @@ pub struct RunningServer {
 struct Launcher {
     settings: ServerSettings,
     upstreams: Upstreams,
-    /// Kept while a server that died is replaced, so the next one has the same address and nobody
-    /// else can take it.
-    listener: std::net::TcpListener,
     stop: watch::Receiver<bool>,
     #[cfg(feature = "fixture")]
     crash: Arc<tokio::sync::Notify>,
 }
 
 impl Launcher {
-    async fn launch(&self) -> Result<JoinHandle<()>, StartError> {
-        let listener = tokio::net::TcpListener::from_std(self.listener.try_clone()?)?;
+    /// Serves on `address` and returns the one it got, which differs when any port will do.
+    async fn launch(
+        &self,
+        address: SocketAddr,
+    ) -> Result<(SocketAddr, JoinHandle<()>), StartError> {
+        let listener = TcpListener::bind(address).await?;
+        let address = listener.local_addr()?;
         let opening = Server::open(self.settings.clone(), self.upstreams.clone());
         let server = timeout(STARTUP_TIMEOUT, opening)
             .await
@@ -78,7 +81,7 @@ impl Launcher {
                 }
             }
         };
-        Ok(tokio::spawn(serving))
+        Ok((address, tokio::spawn(serving)))
     }
 }
 
@@ -97,25 +100,24 @@ impl RunningServer {
         let settings_file = settings_file(&settings.data_dir);
         let http = Arc::clone(&upstreams.http);
         let runtime = Runtime::new()?;
-        // Any free port: a server the user runs beside this one keeps its own.
-        let listener = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0))?;
-        listener.set_nonblocking(true)?;
-        let address = listener.local_addr()?;
         let (stop, stopping) = watch::channel(false);
         #[cfg(feature = "fixture")]
         let crash = Arc::default();
         let launcher = Launcher {
             settings,
             upstreams,
-            listener,
             stop: stopping.clone(),
             #[cfg(feature = "fixture")]
             crash: Arc::clone(&crash),
         };
-        let first = runtime.block_on(launcher.launch())?;
+        // Any free port: a server the user runs beside this one keeps its own.
+        let any_port = SocketAddr::from((Ipv4Addr::LOCALHOST, 0));
+        let (address, first) = runtime.block_on(launcher.launch(any_port))?;
         tracing::info!("[server] listening on http://{address}");
         let serving = runtime.spawn(async move {
-            let ended = keep_alive(first, || launcher.launch(), SERVER_RESTART, stopping).await;
+            // The interface keeps using the address of the first one.
+            let relaunch = async || launcher.launch(address).await.map(|(_, serving)| serving);
+            let ended = keep_alive(first, relaunch, SERVER_RESTART, stopping).await;
             if ended == Ended::GaveUp {
                 on_give_up();
             }
