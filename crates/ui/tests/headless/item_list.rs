@@ -79,15 +79,16 @@ fn a_press_ticks_and_shift_ticks_up_to_there(cx: &mut TestAppContext) {
 #[gpui::test]
 fn the_box_in_the_header_ticks_all_and_then_none(cx: &mut TestAppContext) {
     let mut stage = open(numbered(3), cx);
-    let header = stage.at("Item").center().y;
-    let tick_all = point(px(16.0 + 1.0 + 16.0 + 8.0), header);
+    // The bar above the list moves it, so the place is asked for each time.
+    let tick_all = |stage: &mut Stage<Lists>| {
+        let header = stage.at("Item").center().y;
+        stage.click_at(point(px(16.0 + 1.0 + 16.0 + 8.0), header));
+    };
     stage.click(&skin(1));
     // Half-checked, it ticks the rest.
-    stage.click_at(tick_all);
+    tick_all(&mut stage);
     assert_eq!(stage.selected(), "0,1,2");
-    // The bar above the list has moved it down.
-    let header = stage.at("Item").center().y;
-    stage.click_at(point(tick_all.x, header));
+    tick_all(&mut stage);
     assert_eq!(stage.selected(), "");
 }
 
@@ -172,6 +173,8 @@ fn a_press_on_a_button_in_a_row_does_not_tick_it(cx: &mut TestAppContext) {
         price: Some(20.0),
         charms: vec![video],
         note: Some("from a friend".to_owned()),
+        // A charm with the item's own name would be the item itself.
+        market_hash_name: Some("AWP | Asiimov (Battle-Scarred)".to_owned()),
         ..test_item("a", "AWP | Asiimov")
     };
     let mut stage = open(vec![listed(item)], cx);
@@ -200,6 +203,14 @@ fn highlights_open_beside_their_row(cx: &mut TestAppContext) {
     let mut stage = open(items, cx);
     let button = "Highlights for AWP | Asiimov: 1 reason";
     let panel = ["Why it stands out", "#321", "0.001000000"];
+    stage.hides(&panel);
+    // From the last heading over the rows to the first row's button.
+    stage.click("Price");
+    stage.click("Price");
+    stage.press("tab tab");
+    stage.strike("enter");
+    stage.shows(&panel);
+    stage.press("escape");
     stage.hides(&panel);
     stage.click(button);
     stage.shows(&panel);

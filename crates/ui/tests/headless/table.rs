@@ -147,7 +147,10 @@ fn values_are_worked_out_only_for_another_order(cx: &mut TestAppContext) {
     stage.update(|page, _, cx| {
         let few = page.rows.iter().filter(|row| row.value % 100 == 7);
         let few = few.cloned().collect();
-        page.table.update(cx, |table, cx| table.set_rows(few, cx));
+        page.table.update(cx, |table, cx| {
+            table.set_rows(few, cx);
+            table.scroll_to_top(cx);
+        });
     });
     assert_eq!(asked.sort_values.take(), 0);
     stage.shows(&["7", "107", "50 rows"]);
