@@ -2,19 +2,18 @@ use super::Route;
 use super::accounts::{Scope, is_ready, single_account_label};
 use super::actions::{AccountAction, ActionState};
 use super::cache::Cache;
-use crate::platform::{LocalFuture, Request, RequestError, StreamEvent, host};
+use super::post::post;
+use crate::platform::{StreamEvent, host};
 use crate::theme::Theme;
 use futures::StreamExt;
-use gpui::{App, Context, EntityId, SharedString, Task, WindowAppearance};
+use gpui::{App, Context, EntityId, FocusHandle, SharedString, Task, WindowAppearance};
 use oi_core::accounts::config::SELECTED_ACCOUNT_STORAGE_KEY;
 use oi_core::items::view_mode::{DEFAULT_VIEW_MODE, ItemViewMode, VIEW_MODE_STORAGE_KEY};
 use oi_core::settings::config::SETTINGS_STORAGE_KEY;
 use oi_core::settings::parse::parse_stored_settings;
 use oi_core::settings::types::Settings;
 use oi_core::storage::config::{STREAM_RECONNECT_DELAYS, storage_api};
-use oi_core::storage::types::{
-    AccountScoped, AccountState, AppSnapshot, AuthStatus, SnapshotConnection,
-};
+use oi_core::storage::types::{AccountState, AppSnapshot, AuthStatus, SnapshotConnection};
 use oi_core::theme::resolve_color_scheme;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
@@ -49,6 +48,9 @@ pub struct AppState {
     route: Route,
     items_search: SharedString,
     visible: bool,
+    /// The banners about running moves. They take the focus when a move starts and what started it
+    /// goes away.
+    transfer_status: FocusHandle,
     pub(super) cache: Cache,
     pub(super) actions: HashMap<(AccountAction, String), ActionState>,
 }
@@ -76,6 +78,7 @@ impl AppState {
             route: Route::default(),
             items_search: SharedString::default(),
             visible: true,
+            transfer_status: cx.focus_handle(),
             cache: Cache::default(),
             actions: HashMap::new(),
         };
@@ -165,6 +168,10 @@ impl AppState {
     /// it took.
     pub fn items_search(&self) -> &SharedString {
         &self.items_search
+    }
+
+    pub fn transfer_status_focus(&self) -> &FocusHandle {
+        &self.transfer_status
     }
 
     pub fn is_visible(&self) -> bool {
@@ -361,14 +368,4 @@ impl AppState {
             cx.notify();
         }
     }
-}
-
-/// Asks the server to do something to one account. The result shows up in the live snapshot.
-pub fn post(path: String, account_id: &str, cx: &App) -> LocalFuture<Result<(), RequestError>> {
-    let body = AccountScoped {
-        account_id: account_id.to_owned(),
-    };
-    let body = serde_json::to_string(&body).ok();
-    let answer = host(cx).request(Request { path, body });
-    Box::pin(async move { answer.await.map(|_| ()) })
 }

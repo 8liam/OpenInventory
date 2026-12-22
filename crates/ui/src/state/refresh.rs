@@ -1,6 +1,6 @@
 use super::AppState;
 use super::accounts::{Scope, is_ready};
-use super::app_state::post;
+use super::post::post;
 use futures::future::join_all;
 use gpui::{Context, Entity, SharedString, Task};
 use oi_core::accounts::account_names::account_name;
