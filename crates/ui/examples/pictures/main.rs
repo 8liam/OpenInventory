@@ -11,7 +11,7 @@
 //! that part of the reference. To add a state, add it to `states.rs`.
 //!
 //! `--measure` takes no pictures. It says how long sorting, filtering and drawing long lists take;
-//! build it with `--release` for that.
+//! build it with `CARGO_PROFILE_DEV_OPT_LEVEL=3` for that.
 
 #![expect(
     clippy::unwrap_used,

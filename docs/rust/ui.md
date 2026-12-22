@@ -196,8 +196,10 @@ How it stays fast, and what to keep in mind when changing it:
 - A row is a function of the item and never an entity. Hovering one draws the list's frame again, which
   is some twenty rows.
 - A cell gets its width, so it can leave out what does not fit without measuring.
-- `cargo run --release -p oi-ui --features fixture --example pictures -- --measure` prints how long sorting,
-  filtering and a frame take with 5000 and 20000 items.
+- `CARGO_PROFILE_DEV_OPT_LEVEL=3 cargo run -p oi-ui --features fixture --example pictures -- --measure` prints
+  how long sorting, filtering and a frame take with 5000 and 20000 items. The made-up accounts do not build
+  with `--release`.
+- `gpui::list` lends its `ListState` to nobody while it asks for a row. Reading it there panics.
 
 `tests/headless/table.rs` counts the drawn cells. Give a list a parent whose height is limited, or every
 row counts as in view.
