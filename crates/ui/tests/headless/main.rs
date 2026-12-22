@@ -7,6 +7,24 @@
     reason = "a helper that fails should fail its test"
 )]
 
+// The fake Steam and Game Coordinator of the gateway's own tests, for the end-to-end tests that
+// run the real gateway. They name each other from the root, so they sit here.
+#[allow(
+    dead_code,
+    clippy::expect_used,
+    reason = "the gateway's tests use the rest"
+)]
+#[path = "../../../steam/tests/gateway/coordinator.rs"]
+mod coordinator;
+#[allow(clippy::expect_used, reason = "it fails the test that uses it")]
+#[path = "../../../steam/tests/protocol/fake_steam.rs"]
+mod fake_steam;
+#[path = "../../../steam/tests/protocol/goldens.rs"]
+mod goldens;
+#[allow(dead_code, reason = "the gateway's tests use the rest")]
+#[path = "../../../steam/tests/gateway/items.rs"]
+mod items;
+
 mod accounts;
 mod accounts_panel;
 mod cases;

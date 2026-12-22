@@ -5,10 +5,12 @@ mod sign_in;
 mod steam;
 mod tap;
 mod web;
+mod wire;
 
 pub use sign_in::{APPROVE, Qr};
 pub use tap::{PATIENCE, Tap};
 pub use web::Web;
+pub use wire::Wire;
 
 use oi_core::accounts::config::SELECTED_ACCOUNT_STORAGE_KEY;
 use oi_server::Upstreams;
@@ -49,6 +51,8 @@ pub struct World {
     pub qr: Arc<Qr>,
     pub web: Arc<Web>,
     sessions: HashMap<String, SavedSession>,
+    /// Set when Steam is the one that speaks the wire format, under the real gateway.
+    wire: Option<Arc<Wire>>,
     data: TempDir,
 }
 
@@ -68,8 +72,27 @@ impl World {
             steam: tap,
             web: Arc::new(Web::new(files)),
             sessions: sessions.collect(),
+            wire: None,
             data: tempfile::tempdir().unwrap(),
         }
+    }
+
+    /// A computer on which the recorded account is signed in and holds `items`. The real gateway
+    /// talks to a Steam and a Game Coordinator that answer in the wire format.
+    pub fn wired(items: Vec<crate::items::Item>) -> Self {
+        let mut world = Self::fresh();
+        wire::save_login(world.data_dir());
+        world.wire = Some(Arc::new(Wire::new(items)));
+        world
+    }
+
+    /// The Steam of [`wired`](Self::wired).
+    pub fn wire(&self) -> &Wire {
+        self.wire.as_deref().unwrap()
+    }
+
+    pub fn is_wired(&self) -> bool {
+        self.wire.is_some()
     }
 
     /// A computer on which the accounts of `scenario` are signed in, with their history.
@@ -152,6 +175,13 @@ impl World {
     /// What a server that starts now is connected to.
     pub fn upstreams(&self) -> Upstreams {
         let fixture = upstreams(&fixture(), ACCOUNTS, CLOCK_MS).unwrap();
+        if let Some(wire) = &self.wire {
+            return Upstreams {
+                http: self.web.clone(),
+                steam: Arc::new(wire::WireSteam(Arc::clone(wire))),
+                ..fixture
+            };
+        }
         Upstreams {
             http: self.web.clone(),
             steam: Arc::new(TappedSteam {

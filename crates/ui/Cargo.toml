@@ -75,4 +75,9 @@ gpui_platform = { version = "=0.3.0", default-features = false, features = ["tes
 oi-steam = { workspace = true, features = ["fixture"] }
 rusqlite = { version = "0.44", features = ["bundled"] }
 sha1 = "0.11"
+# What the fake Steam of `crates/steam/tests` is written with. The end-to-end tests share it.
+flate2 = "1"
+steam-vent-proto-common = "0.5.1"
+steam-vent-proto-csgo = "0.5.2"
+steam-vent-proto-steam = "0.5.2"
 tempfile = "3"

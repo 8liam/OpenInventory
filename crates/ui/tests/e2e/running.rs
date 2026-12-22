@@ -145,6 +145,14 @@ impl Running {
         );
     }
 
+    fn steam_log(&self) -> Vec<String> {
+        if self.world.is_wired() {
+            self.world.wire().log()
+        } else {
+            self.world.steam.log()
+        }
+    }
+
     /// What a failed test wants to know besides the text it missed.
     fn report(&mut self) -> String {
         take_named();
@@ -161,7 +169,7 @@ impl Running {
         format!(
             "on screen: {drawn:?}\naccounts: {accounts:?}\nlogin: {:?}\nrequests: {paths:?}\nSteam was asked: {:?}",
             state.as_ref().map(|state| &state.login),
-            self.world.steam.log()
+            self.steam_log()
         )
     }
 }

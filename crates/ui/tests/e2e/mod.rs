@@ -13,6 +13,7 @@ mod restart;
 mod running;
 mod terminals;
 mod trouble;
+mod wire;
 mod world;
 
 use running::Running;

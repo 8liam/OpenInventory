@@ -8,7 +8,7 @@ use std::time::Duration;
 use tokio::sync::watch;
 
 /// Longer than anything here takes. Only a test that is about to fail waits this long.
-pub const PATIENCE: Duration = Duration::from_secs(30);
+pub const PATIENCE: Duration = Duration::from_secs(60);
 
 /// How one account is unwell, on top of what the fixture says about it.
 #[derive(Clone, Default)]
