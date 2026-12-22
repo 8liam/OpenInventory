@@ -171,7 +171,7 @@ Coordinator never answers takes the gateway's fifteen seconds.
 | I4 | Note add, edit, remove; stored | E2E `a_note_is_kept_changed_and_removed_across_restarts` (database row and the request each time); HTTP replay `/api/items/note` | e2e |
 | I5 | Inspect card: float, stickers, charms, trade lock, inspect link | E2E `the_card_of_an_item_sends_that_item_to_the_game` (seed, index and link only); UNIT `items/inspect_link.rs` | partial |
 | I6 | "Inspect in game" opens CS2 | | person |
-| I7 | Export CSV and JSON | E2E `the_files_hold_the_rows_…` (both files against the server's own list); UNIT `core/items/export_csv` | e2e |
+| I7 | Export CSV and JSON | E2E `the_files_hold_the_rows_…` (both files against the server's own list, in its order whatever the screen sorts by, as in React); UNIT `core/items/export_csv` | e2e |
 | I8 | Pattern tiers and highlight reasons | UNIT `core/items/patterns`, `highlights` | partial |
 
 ## Storage (PR #140, not merged)
@@ -180,7 +180,7 @@ Coordinator never answers takes the gateway's fifteen seconds.
 | --- | --- | --- | --- |
 | U1 | Unit cards: count, value, meter, not loaded | HTTP replay | partial |
 | U2 | Move in and out: confirm, exact ids, once | E2E-GW `items_ticked_in_the_list_are_added_…`, `an_item_leaves_a_unit_for_the_inventory_…`; UI `item_transfer.rs` (gallery); GW `moves.rs` | e2e |
-| U3 | Stop midway; finished with failures; dismiss | E2E-GW `a_transfer_stopped_midway_…`, `a_connection_lost_during_a_move_…`, `a_move_steam_never_confirms_…`, `a_unit_that_fills_up_…`; GW `moves.rs`, `races.rs`; HTTP replay | e2e |
+| U3 | Stop midway; finished with failures; dismiss | E2E-GW `a_transfer_stopped_midway_…`, `a_connection_lost_during_a_move_…`, `a_move_steam_never_confirms_…`, `a_unit_that_fills_up_…`. After a relogin the units are read again only when the user reloads them, as in the TypeScript server; GW `moves.rs`, `races.rs`; HTTP replay | e2e |
 | U4 | Rename a unit | E2E-GW `a_new_name_for_a_unit_is_sent_once_and_is_there_after_a_restart`; GW `coordinator` rename; HTTP replay | e2e |
 | U5 | Organiser rules, plan preview, run plan | E2E-GW `the_plan_the_user_confirmed_is_the_one_steam_is_asked_for`, `an_item_that_left_after_the_dry_run_stops_the_plan_…` (rules are edited at the UI level only); UNIT `core/organiser`; GW `moves.rs` plans | e2e |
 | U6 | Two locations or two accounts cannot move together; full unit disabled | UI `item_transfer.rs` | partial |
