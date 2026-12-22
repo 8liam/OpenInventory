@@ -2,6 +2,7 @@
 //! labels and class strings.
 
 pub mod account_actions;
+pub mod account_gate;
 pub mod account_name;
 pub mod account_row;
 pub mod account_status;
@@ -9,7 +10,10 @@ pub mod account_status_dot;
 pub mod account_switcher;
 pub mod accounts_panel;
 pub mod add_account_dialog;
+pub mod app_shell;
+pub mod app_shell_skeleton;
 pub mod attachment_image;
+pub mod auth_gate;
 pub mod bar_list;
 pub mod button;
 pub mod change_line;
@@ -50,6 +54,7 @@ pub mod page_header;
 pub mod panel;
 pub mod pill;
 pub mod reveal;
+pub mod root_error;
 pub mod scheme_preview;
 pub mod segmented_control;
 pub mod select;
