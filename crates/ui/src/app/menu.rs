@@ -21,13 +21,24 @@ actions!(
     ]
 );
 
+/// Cmd on a Mac and Ctrl elsewhere. `KeyBinding::new` does not know GPUI's name for it, `secondary`.
+macro_rules! with_main_key {
+    ($key:literal) => {
+        if cfg!(target_os = "macos") {
+            concat!("cmd-", $key)
+        } else {
+            concat!("ctrl-", $key)
+        }
+    };
+}
+
 fn keys() -> Vec<KeyBinding> {
     vec![
         // On Windows, Electron leaves this to Alt+F4.
         #[cfg(not(windows))]
-        KeyBinding::new("secondary-q", Quit, None),
-        KeyBinding::new("secondary-w", CloseWindow, None),
-        KeyBinding::new("secondary-m", Minimize, None),
+        KeyBinding::new(with_main_key!("q"), Quit, None),
+        KeyBinding::new(with_main_key!("w"), CloseWindow, None),
+        KeyBinding::new(with_main_key!("m"), Minimize, None),
         #[cfg(target_os = "macos")]
         KeyBinding::new("ctrl-cmd-f", ToggleFullScreen, None),
         #[cfg(not(target_os = "macos"))]
