@@ -94,6 +94,12 @@ impl World {
         self.wire.as_deref().unwrap()
     }
 
+    /// What Steam was asked so far, for whoever has no hold of this world.
+    pub fn witness(&self) -> impl Fn() -> Vec<String> + 'static {
+        let (wire, tap) = (self.wire.clone(), Arc::clone(&self.steam));
+        move || wire.as_ref().map_or_else(|| tap.log(), |wire| wire.log())
+    }
+
     pub fn is_wired(&self) -> bool {
         self.wire.is_some()
     }

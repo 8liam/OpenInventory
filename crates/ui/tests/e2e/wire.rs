@@ -53,7 +53,7 @@ fn offering() -> [Item; 2] {
     [active, stored(OFFERED, ACTIVE)]
 }
 
-fn is_synced(state: &AppSnapshot) -> bool {
+pub fn is_synced(state: &AppSnapshot) -> bool {
     state.accounts.iter().all(|account| {
         let snapshot = &account.snapshot;
         let loaded = snapshot.units.iter().all(|unit| unit.loaded);
@@ -62,7 +62,7 @@ fn is_synced(state: &AppSnapshot) -> bool {
 }
 
 /// The app with the account connected and its units read.
-fn start(items: Vec<Item>, cx: &mut TestAppContext) -> Running {
+pub fn start(items: Vec<Item>, cx: &mut TestAppContext) -> Running {
     let mut app = Running::start(World::wired(items), cx);
     app.until(is_synced);
     app

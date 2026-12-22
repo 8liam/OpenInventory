@@ -3,7 +3,7 @@
 use super::host::LiveHost;
 use super::world::World;
 use crate::harness::{DESKTOP, Probe};
-use gpui::{TestAppContext, px, size};
+use gpui::{TestAppContext, point, px, size};
 use oi_core::storage::config::remote_data::REVISION_DEBOUNCE;
 use oi_core::storage::types::AppSnapshot;
 use oi_ui::app::prepare;
@@ -40,6 +40,7 @@ impl Running {
     pub fn start(world: World, cx: &mut TestAppContext) -> Self {
         let server = RunningServer::start(world.settings(), world.upstreams()).unwrap();
         let host = Rc::new(LiveHost::new(NativeHost::shared(&server)));
+        host.set_witness(world.witness());
         let shared: Rc<dyn Host> = host.clone();
         cx.update(|cx| {
             cx.set_reduce_motion(true);
@@ -96,6 +97,17 @@ impl Running {
     #[track_caller]
     pub fn click(&mut self, text: &str) {
         self.probe.click(text);
+        self.sync();
+    }
+
+    /// Opens the Items page from the sidebar. Its name is on the dashboard too, so the entry is
+    /// found by its neighbours: it is the one above Storage.
+    #[track_caller]
+    pub fn open_items(&mut self) {
+        let storage = self.probe.at("Storage").center();
+        let cases = self.probe.at("Cases").center();
+        let items = point(storage.x, storage.y - (cases.y - storage.y));
+        self.probe.click_at(items);
         self.sync();
     }
 
