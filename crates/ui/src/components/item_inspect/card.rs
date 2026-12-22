@@ -112,15 +112,9 @@ fn identity(item: &ListedItem, wear_name: Option<String>, cx: &App) -> Div {
     });
     let stat_trak = Chip::new("stat-trak", STAT_TRAK).tone(ChipTone::Warning);
     let souvenir = Chip::new("souvenir", SOUVENIR).tone(ChipTone::Accent);
-    let rarity = item.rarity_name.as_ref().map(|name| {
-        let theme = cx.global::<Theme>();
-        let color = theme.thumb_colors(item.rarity_color.as_deref()).rarity;
-        let chip = Chip::new("rarity", name.clone());
-        match color {
-            Some(color) => chip.dot(color),
-            None => chip,
-        }
-    });
+    // The React code has a dot in the rarity's colour here, which its layout gives no size.
+    let rarity = item.rarity_name.as_ref();
+    let rarity = rarity.map(|name| Chip::new("rarity", name.clone()));
     let badges = [
         item.is_stat_trak.then_some(stat_trak),
         item.is_souvenir.then_some(souvenir),

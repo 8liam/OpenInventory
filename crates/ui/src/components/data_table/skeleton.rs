@@ -1,5 +1,6 @@
 use super::config::{
-    COLUMN_GAP, EDGE_PADDING, GUTTER, HEADER_HEIGHT, HEADER_SIZE, MIN_HEIGHT, selection_width,
+    COLUMN_GAP, EDGE_PADDING, GUTTER, HEADER_HEIGHT, HEADER_LINE, HEADER_SIZE, MIN_HEIGHT,
+    selection_width,
 };
 use super::fit::{Fittable, Track, fit_layout, track_widths};
 use super::types::Align;
@@ -90,7 +91,7 @@ impl TableSkeleton {
             place(column, *width).children(words)
         });
         let header = line()
-            .h(HEADER_HEIGHT)
+            .h(HEADER_HEIGHT + HEADER_LINE)
             .border_color(colors.border_strong)
             .text_size(HEADER_SIZE)
             .text_color(colors.muted_foreground)
