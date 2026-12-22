@@ -24,6 +24,8 @@ const LISTS: [(Route, &str); 3] = [
     (Route::Watchlist, watchlist::PAGE_DESCRIPTION),
 ];
 const SETTINGS_DESCRIPTION: &str = "Stored on this computer.";
+/// One of the themes to choose from in the settings.
+const PALETTE: &str = "Nord";
 
 fn open(route: Route, window: (f32, f32), cx: &mut TestAppContext) -> Screen {
     let start = Start {
@@ -94,6 +96,27 @@ fn in_view(screen: &mut Screen, texts: &[&str]) {
     }
 }
 
+/// The last row whole above the footer, and the footer above the end of the page.
+fn shows_the_end(screen: &mut Screen, list: &List) -> bool {
+    let end = page_end(screen);
+    let (Some(last), Some(footer)) = (screen.find(&list.last), screen.find(&list.footer)) else {
+        return false;
+    };
+    last.top() >= px(0.0) && last.bottom() <= footer.top() && footer.bottom() <= end
+}
+
+#[track_caller]
+fn end_in_view(screen: &mut Screen, list: &List) {
+    let places = (screen.find(&list.last), screen.find(&list.footer));
+    let end = page_end(screen);
+    assert!(
+        shows_the_end(screen, list),
+        "{} and {} are at {places:?}, and the page ends at {end:?}",
+        list.last,
+        list.footer
+    );
+}
+
 fn wheel(screen: &mut Screen, position: Point<Pixels>, down: f32) {
     screen.cx.simulate_event(ScrollEvent {
         position,
@@ -116,25 +139,26 @@ fn wheel_reaches_the_end(route: Route, window: (f32, f32), cx: &mut TestAppConte
     let mut screen = open(route, window, cx);
     let list = List::of(&mut screen, window);
     wheel_to_the_end(&mut screen);
-    in_view(&mut screen, &[&list.last, &list.footer]);
+    end_in_view(&mut screen, &list);
 }
 
 /// Past the controls to the list, whose End is its last row.
-fn press_end_in_the_list(screen: &mut Screen, last: &str) {
+fn keys_reach_the_end(route: Route, view: ItemViewMode, cx: &mut TestAppContext) {
+    let mut screen = open(route, NARROW, cx);
+    let mut list = List::of(&mut screen, NARROW);
+    if view == ItemViewMode::Grid {
+        list.footer = list.footer.replace("rows", "items");
+    }
     for _ in 0..60 {
+        // End on the switch between the two views chooses the cards.
+        screen.app(|app, cx| app.set_item_view(view, cx));
         screen.press("tab");
         screen.press("end");
-        if screen.find(last).is_some() {
+        if shows_the_end(&mut screen, &list) {
             return;
         }
     }
-}
-
-fn keys_reach_the_end(route: Route, window: (f32, f32), cx: &mut TestAppContext) {
-    let mut screen = open(route, window, cx);
-    let list = List::of(&mut screen, window);
-    press_end_in_the_list(&mut screen, &list.last);
-    in_view(&mut screen, &[&list.last, &list.footer]);
+    end_in_view(&mut screen, &list);
 }
 
 #[gpui::test]
@@ -154,17 +178,17 @@ fn the_wheel_reaches_the_end_of_the_watchlist(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn the_keyboard_reaches_the_end_of_the_units_items(cx: &mut TestAppContext) {
-    keys_reach_the_end(Route::Storage, NARROW, cx);
+    keys_reach_the_end(Route::Storage, ItemViewMode::List, cx);
 }
 
 #[gpui::test]
 fn the_keyboard_reaches_the_end_of_the_items(cx: &mut TestAppContext) {
-    keys_reach_the_end(Route::Items, NARROW, cx);
+    keys_reach_the_end(Route::Items, ItemViewMode::List, cx);
 }
 
 #[gpui::test]
 fn the_keyboard_reaches_the_end_of_the_watchlist(cx: &mut TestAppContext) {
-    keys_reach_the_end(Route::Watchlist, NARROW, cx);
+    keys_reach_the_end(Route::Watchlist, ItemViewMode::List, cx);
 }
 
 #[gpui::test]
@@ -174,23 +198,32 @@ fn the_end_shows_beside_the_units_too(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn the_keyboard_reaches_the_last_card(cx: &mut TestAppContext) {
-    let mut screen = open(Route::Storage, NARROW, cx);
-    let list = List::of(&mut screen, NARROW);
-    screen.app(|app, cx| app.set_item_view(ItemViewMode::Grid, cx));
-    press_end_in_the_list(&mut screen, &list.last);
-    // The first unit's card says it too, but the footer is drawn later.
-    in_view(&mut screen, &[&list.last, "13 items"]);
+    // The first unit's card says how many there are too, but the footer is drawn later.
+    keys_reach_the_end(Route::Storage, ItemViewMode::Grid, cx);
+}
+
+#[gpui::test]
+fn the_keyboard_reaches_a_last_card_that_was_never_drawn(cx: &mut TestAppContext) {
+    keys_reach_the_end(Route::Items, ItemViewMode::Grid, cx);
 }
 
 #[gpui::test]
 fn a_list_scrolls_before_the_page_does(cx: &mut TestAppContext) {
     let mut screen = open(Route::Storage, NARROW, cx);
     let list = List::of(&mut screen, NARROW);
+    let place = point(px(250.0), page_end(&mut screen) - px(20.0));
+    // The list starts below the window, so at first there is only the page under the pointer.
+    let start = screen.at(storage::DESCRIPTION).top();
+    wheel(&mut screen, place, 180.0);
+    assert_eq!(
+        screen.at(storage::DESCRIPTION).top(),
+        start - px(180.0),
+        "the page stood still"
+    );
     let (top, row) = (
         screen.at(storage::DESCRIPTION).top(),
         screen.at(&list.first).top(),
     );
-    let place = point(px(250.0), page_end(&mut screen) - px(20.0));
     wheel(&mut screen, place, 30.0);
     assert_eq!(screen.at(storage::DESCRIPTION).top(), top, "the page moved");
     assert_eq!(screen.at(&list.first).top(), row - px(30.0));
@@ -281,7 +314,7 @@ fn pages_that_scroll_a_part_of_themselves_keep_their_header(cx: &mut TestAppCont
     let pages = [
         (Route::Dashboard, "Refresh", "Insights"),
         (Route::Cases, cases::DESCRIPTION, cases::RARITY_TITLE),
-        (Route::Settings, SETTINGS_DESCRIPTION, "Theme"),
+        (Route::Settings, SETTINGS_DESCRIPTION, PALETTE),
     ];
     for (route, header, inside) in pages {
         let mut screen = open(route, NARROW, cx);
@@ -313,6 +346,9 @@ fn crowded(window: (f32, f32), cx: &mut TestAppContext) -> (Screen, List) {
     };
     screen.show(&state);
     screen.shows(&["Parity Main: CS2 is running on another device."]);
+    // The banners leave the first row below the end of the page.
+    screen.scroll_to(&list.first);
+    in_view(&mut screen, &[&list.first]);
     screen.click(&list.first);
     screen.shows(&["1 selected", MOVING]);
     (screen, list)
@@ -322,7 +358,7 @@ fn crowded(window: (f32, f32), cx: &mut TestAppContext) -> (Screen, List) {
 fn a_low_window_with_every_banner_still_shows_the_whole_list(cx: &mut TestAppContext) {
     let (mut screen, list) = crowded(LOW, cx);
     wheel_to_the_end(&mut screen);
-    in_view(&mut screen, &[&list.last, &list.footer]);
+    end_in_view(&mut screen, &list);
     // And all the way back.
     let place = screen.window_area().center();
     for _ in 0..12 {
@@ -335,7 +371,7 @@ fn a_low_window_with_every_banner_still_shows_the_whole_list(cx: &mut TestAppCon
 fn the_keyboard_reaches_the_last_row_between_the_banners(cx: &mut TestAppContext) {
     let (mut screen, list) = crowded(LOW, cx);
     screen.press("end");
-    in_view(&mut screen, &[&list.last, &list.footer]);
+    end_in_view(&mut screen, &list);
 }
 
 #[gpui::test]
