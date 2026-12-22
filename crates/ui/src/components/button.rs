@@ -1,0 +1,151 @@
+//! Buttons and toggle chips. The caller adds the click handler and what is inside.
+
+use crate::assets::icons;
+use crate::components::icon::icon;
+use crate::theme::{Colors, TypeScale, colors};
+use gpui::{
+    App, BoxShadow, Div, ElementId, FontWeight, Hsla, InteractiveElement, Pixels, Role,
+    SharedString, Stateful, Toggled, point, prelude::*, px,
+};
+
+const DISABLED_OPACITY: f32 = 0.45;
+const RING_WIDTH: Pixels = px(2.0);
+const CHECK_SIZE: f32 = 11.0;
+
+/// The outline of the element the keyboard is on: 2px, 2px away from it.
+pub fn focus_ring<E: InteractiveElement>(element: E, colors: Colors) -> E {
+    let ring = |color: Hsla, spread| BoxShadow {
+        color,
+        offset: point(px(0.0), px(0.0)),
+        blur_radius: px(0.0),
+        spread_radius: spread,
+        inset: false,
+    };
+    element.focus_visible(|style| {
+        style.shadow(vec![
+            ring(colors.accent_ink, RING_WIDTH * 2.0),
+            ring(colors.background, RING_WIDTH),
+        ])
+    })
+}
+
+/// What every button has: a name for screen readers, and a place in the tab order while enabled.
+pub fn pressable(
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
+    cx: &App,
+) -> Stateful<Div> {
+    let element = gpui::div()
+        .id(id)
+        .role(Role::Button)
+        .aria_label(label)
+        .tab_index(0)
+        .cursor_pointer();
+    focus_ring(element, colors(cx))
+}
+
+/// A bordered button of the small size, `h-7`.
+pub fn small_button(
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
+    disabled: bool,
+    cx: &App,
+) -> Stateful<Div> {
+    let colors = colors(cx);
+    pressable(id, label, cx)
+        .flex()
+        .flex_none()
+        .items_center()
+        .justify_center()
+        .h(px(28.0))
+        .gap(px(6.0))
+        .px(px(8.0))
+        .rounded_md()
+        .border_1()
+        .border_color(colors.control)
+        .type_xs()
+        .font_weight(FontWeight::MEDIUM)
+        .whitespace_nowrap()
+        .map(|button| dim_or_hover(button, disabled, colors.muted))
+}
+
+/// The one filled button of a view.
+pub fn primary_button(
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
+    cx: &App,
+) -> Stateful<Div> {
+    let colors = colors(cx);
+    pressable(id, label, cx)
+        .flex()
+        .items_center()
+        .justify_center()
+        .h(px(32.0))
+        .gap(px(6.0))
+        .px(px(12.0))
+        .rounded_md()
+        .border_1()
+        .border_color(colors.primary_edge)
+        .bg(colors.primary)
+        .text_color(colors.primary_foreground)
+        .font_weight(FontWeight::SEMIBOLD)
+        .whitespace_nowrap()
+        .hover(|style| style.bg(colors.primary_hover))
+}
+
+/// A toggle chip: filled with a tick when active, an outline otherwise. The tick keeps the state
+/// readable without colour.
+pub fn pill(
+    id: impl Into<ElementId>,
+    label: &'static str,
+    active: bool,
+    disabled: bool,
+    cx: &App,
+) -> Stateful<Div> {
+    let colors = colors(cx);
+    pressable(id, label, cx)
+        .aria_toggled(if active {
+            Toggled::True
+        } else {
+            Toggled::False
+        })
+        .flex()
+        .flex_none()
+        .items_center()
+        .h(px(28.0))
+        .gap(px(6.0))
+        .px(px(10.0))
+        .rounded_md()
+        .border_1()
+        .type_xs()
+        .whitespace_nowrap()
+        .map(|pill| {
+            if active {
+                pill.border_color(colors.accent_edge)
+                    .bg(colors.accent)
+                    .text_color(colors.accent_foreground)
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .child(icon(
+                        icons::CHECK_BOLD,
+                        CHECK_SIZE,
+                        colors.accent_foreground,
+                    ))
+                    .when(disabled, |pill| pill.opacity(DISABLED_OPACITY))
+            } else {
+                let pill = pill.border_color(colors.control);
+                dim_or_hover(pill, disabled, colors.muted)
+            }
+        })
+        .child(super::text::text(label))
+}
+
+fn dim_or_hover(button: Stateful<Div>, disabled: bool, hover: Hsla) -> Stateful<Div> {
+    if disabled {
+        button
+            .opacity(DISABLED_OPACITY)
+            .tab_stop(false)
+            .cursor_default()
+    } else {
+        button.hover(|style| style.bg(hover))
+    }
+}

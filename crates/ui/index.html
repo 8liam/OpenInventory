@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <!-- GPUI draws the whole page, so the browser must not zoom or scroll it. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <meta
+      name="description"
+      content="OpenInventory: self-hosted CS2 inventory and storage unit tracker"
+    />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)" />
+    <title>OpenInventory</title>
+    <style>
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
+      canvas {
+        outline: none;
+        touch-action: none;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #0a0a0a;
+        }
+      }
+    </style>
+    <link data-trunk rel="copy-file" href="../../public/logo.svg" />
+    <link data-trunk rel="copy-dir" href="assets/fonts" />
+    <!-- The server caches /assets/ for good, so only files with a hash in their name go there. -->
+    <link
+      data-trunk
+      rel="rust"
+      data-bin="openinventory-app"
+      data-target-path="assets"
+      data-wasm-opt="z"
+    />
+  </head>
+  <body></body>
+</html>

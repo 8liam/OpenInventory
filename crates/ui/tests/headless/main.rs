@@ -1,0 +1,15 @@
+//! The whole app, drawn by GPUI without a screen, on the data the real server makes of the
+//! fixture. Text is found by what it says and by where it was drawn.
+
+#![expect(
+    clippy::unwrap_used,
+    clippy::panic,
+    reason = "a helper that fails should fail its test"
+)]
+
+mod accounts;
+mod dashboard;
+mod harness;
+mod layout;
+mod live_host;
+mod states;

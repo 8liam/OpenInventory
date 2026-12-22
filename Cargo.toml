@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/core", "crates/steam", "crates/server", "crates/web"]
+members = ["crates/core", "crates/steam", "crates/server", "crates/web", "crates/ui"]
 
 [workspace.package]
 version = "0.0.0"
@@ -43,4 +43,7 @@ codegen-units = 1
 strip = "symbols"
 
 [profile.release.package.oi-web]
+opt-level = "z"
+
+[profile.release.package.oi-ui]
 opt-level = "z"
