@@ -182,8 +182,15 @@ impl StorageGateway for RealGateway {
         self.run(Task::Offer(item_id(terminal_id)))
     }
 
-    fn request_next_offer(&self, terminal_id: &str) -> GatewayFuture<'_, Vec<Arc<GcItem>>> {
-        self.run(Task::NextOffer(item_id(terminal_id)))
+    fn request_next_offer(
+        &self,
+        terminal_id: &str,
+        seen: Option<&str>,
+    ) -> GatewayFuture<'_, Vec<Arc<GcItem>>> {
+        self.run(Task::NextOffer {
+            terminal: item_id(terminal_id),
+            seen: seen.map(item_id),
+        })
     }
 
     fn web_cookies(&self, refresh: bool) -> GatewayFuture<'_, WebCookies> {

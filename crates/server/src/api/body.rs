@@ -114,6 +114,18 @@ pub(super) fn terminal(body: &Value) -> Result<ActivateTerminalRequest, ApiFailu
     })
 }
 
+/// The offer a request for the next one gives up. The TypeScript app does not send it.
+pub(super) fn seen_offer(body: &Value) -> Result<Option<&str>, ApiFailure> {
+    let Some(offer) = body.get("offerId") else {
+        return Ok(None);
+    };
+    offer
+        .as_str()
+        .filter(|id| is_asset_id(id))
+        .map(Some)
+        .ok_or_else(|| ApiFailure::bad_request(message::INVALID_OFFER))
+}
+
 pub(super) fn rename(body: &Value) -> Result<RenameUnitRequest, ApiFailure> {
     let account_id = account_id(body)?.to_owned();
     let id = text(body, "id").filter(|id| is_item_id(id));

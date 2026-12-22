@@ -47,6 +47,8 @@ pub enum Move {
 pub struct Rules {
     /// Answers to the coming logons; accepted once there are none left.
     pub logons: VecDeque<i32>,
+    /// Off keeps a logon waiting until `accept_logon`.
+    pub answers_logons: bool,
     pub welcomes: bool,
     /// Answers to the coming moves; confirmed once there are none left.
     pub moves: VecDeque<Move>,
@@ -84,6 +86,7 @@ impl Coordinator {
             known: HashSet::new(),
             rules: Rules {
                 logons: VecDeque::new(),
+                answers_logons: true,
                 welcomes: true,
                 moves: VecDeque::new(),
                 counts: true,
@@ -150,6 +153,13 @@ impl Coordinator {
             .unwrap()
             .send(Line::HangUp)
             .unwrap();
+    }
+
+    /// Lets in the logon that `answers_logons` kept waiting.
+    pub fn accept_logon(&self) {
+        let accepted = Line::Steam(EMsg::k_EMsgClientLogOnResponse, logon_response(1).body);
+        let state = self.state();
+        state.connection.as_ref().unwrap().send(accepted).unwrap();
     }
 
     pub fn log_off(&self, eresult: i32) {
@@ -227,6 +237,9 @@ impl Coordinator {
     fn answer(&self, cm: &Cm, frame: &Frame) {
         if frame.is(EMsg::k_EMsgClientLogon) {
             self.note("logon");
+            if !self.state().rules.answers_logons {
+                return;
+            }
             let eresult = self.state().rules.logons.pop_front().unwrap_or(1);
             cm.send(&logon_response(eresult));
         } else if frame.is(EMsg::k_EMsgClientLogOff) {
@@ -424,7 +437,13 @@ impl Coordinator {
         }
     }
 
-    fn make_offer(&self, terminal: u64, points: u32) {
+    pub fn make_offer(&self, terminal: u64, points: u32) {
+        self.put_offer(terminal, points);
+        self.notice(terminal, LOADED);
+    }
+
+    /// The items of an offer without the notice that ends it.
+    pub fn put_offer(&self, terminal: u64, points: u32) {
         let offered = {
             let mut state = self.state();
             state.next_offer_id += 1;
@@ -438,7 +457,6 @@ impl Coordinator {
         };
         self.change(terminal, |item| item.points = Some(points));
         self.object(ESOMsg::k_ESOMsg_Create, &offered);
-        self.notice(terminal, LOADED);
     }
 }
 

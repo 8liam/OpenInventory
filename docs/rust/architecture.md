@@ -6,7 +6,8 @@ the tree as the reference until the Rust app matches it, then it is deleted in o
 ## Rules
 
 1. The TypeScript is the spec. Port what it does, including error strings, limits and ordering.
-   If you find a bug in it, port the behaviour and list the bug in the PR.
+   If you find a bug in it, port the behaviour and list the bug in the PR. The few that are
+   [fixed on purpose](#fixed-on-purpose) are listed below.
 2. Nothing on the user's disk or in their browser changes shape. The SQLite schema, the session
    files, the environment variables, the localStorage keys and the HTTP and SSE JSON stay
    byte-compatible. A user swaps the binary and keeps their data.
@@ -16,6 +17,27 @@ the tree as the reference until the Rust app matches it, then it is deleted in o
 4. Comments that explain why travel with the code.
 5. When code replaces a specialist library, credit its authors: a line in the module's doc comment,
    a row in `CREDITS.md` and the library's licence in `licenses/`. Installers ship both.
+
+## Fixed on purpose
+
+Where the Rust app does something else than the TypeScript, because the original could lose the user
+an item:
+
+- **The next offer names the offer it gives up.** The app sends the id of the offer on the screen as
+  `offerId` to `/api/terminals/next-offer`. The server compares it with the newest offer in its CS2
+  session right before it sends, and answers 409 when they differ. Without `offerId` it does what the
+  TypeScript does, so the recorded requests replay unchanged.
+- **A request for an offer that Steam left unanswered is not repeated.** The TypeScript sends it again,
+  which skips an offer nobody has seen if the first one went through late. The Rust server refuses with
+  409, with or without `offerId`, until Steam has reported the Terminal's contents or a new session has
+  loaded the inventory.
+- **An unlock notice about another item does not confirm an activation.** The TypeScript takes any
+  notice of that kind, also the late one of a Terminal activated before. The message
+  (`CMsgGCItemCustomizationNotification`) is a list of item ids and the kind, and neither the protobuf
+  nor `globaloffensive` says which items an unlock names. So the Rust server ignores a notice only when
+  it names something else that was in the inventory before the activation, and not this Terminal. A late
+  notice with ids the inventory does not know still confirms the wrong Terminal. A recorded notice of a
+  real activation would settle whether the check can be stricter.
 
 ## Crates
 

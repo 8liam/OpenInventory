@@ -95,7 +95,12 @@ pub trait StorageGateway: Send + Sync {
     fn terminal_offer(&self, terminal_id: &str) -> GatewayFuture<'_, Vec<Arc<GcItem>>>;
 
     /// Moves an active Terminal on to its next offer. Irreversible; returns the new offered items.
-    fn request_next_offer(&self, terminal_id: &str) -> GatewayFuture<'_, Vec<Arc<GcItem>>>;
+    /// `seen` is the offer to give up. When another one is on the table nothing happens.
+    fn request_next_offer(
+        &self,
+        terminal_id: &str,
+        seen: Option<&str>,
+    ) -> GatewayFuture<'_, Vec<Arc<GcItem>>>;
 
     /// Steam Community cookies, for fetching pages that have no GC equivalent. `refresh` skips
     /// the ones this connection already has.

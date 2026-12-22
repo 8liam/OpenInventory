@@ -29,6 +29,10 @@ pub(crate) mod message {
     pub const OFFER_UNCONFIRMED: &str = "Steam didn't send the offer";
     pub const NO_OFFER: &str = "This Terminal has no offer yet";
     pub const FINAL_OFFER: &str = "This is the final offer";
+    pub const OFFER_CHANGED: &str =
+        "This Terminal has a different offer now, so nothing was given up. Look at that one first.";
+    pub const OFFER_PENDING: &str = "Steam hasn't answered the last request for an offer yet, so \
+        nothing was sent. Try again in a minute.";
 
     pub const TRANSFER_RUNNING: &str = "A transfer is already running";
     pub const SAME_PLACE: &str = "Source and destination are the same";

@@ -195,7 +195,12 @@ async fn terminals_run_for_a_week_and_go_through_their_offers() {
     assert_eq!(terminal.attribute_u32(169), Some(3));
 
     assert_eq!(ids(&gateway.terminal_offer("70").await.unwrap()), [91]);
-    assert_eq!(ids(&gateway.request_next_offer("70").await.unwrap()), [92]);
+    let changed = gateway.request_next_offer("70", Some("92")).await;
+    let message =
+        "This Terminal has a different offer now, so nothing was given up. Look at that one first.";
+    assert_eq!(refused(changed), (409, message.into()));
+    let next = gateway.request_next_offer("70", Some("91")).await;
+    assert_eq!(ids(&next.unwrap()), [92]);
     assert_eq!(ids(&gateway.terminal_offer("70").await.unwrap()), [92]);
     let terminal = gateway.inventory()[2].clone();
     assert_eq!(terminal.attribute_u32(169), Some(4_294_967_291));
@@ -206,9 +211,9 @@ async fn terminals_run_for_a_week_and_go_through_their_offers() {
         .collect();
     assert_eq!(order, [Some(80), Some(183), Some(169)]);
 
-    let last = gateway.request_next_offer("70").await;
+    let last = gateway.request_next_offer("70", None).await;
     assert_eq!(refused(last), (409, "This is the final offer".into()));
-    let none = gateway.request_next_offer("71").await;
+    let none = gateway.request_next_offer("71", None).await;
     assert_eq!(
         refused(none),
         (409, "This Terminal has no offer yet".into())
