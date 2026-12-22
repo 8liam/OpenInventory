@@ -44,6 +44,7 @@ pub mod select;
 pub mod settings_row;
 pub mod settings_section;
 pub mod skeleton;
+pub mod terminal_activate;
 pub mod tooltip;
 pub mod tradeup_finder_controls;
 pub mod tradeup_summary;

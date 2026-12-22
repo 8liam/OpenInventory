@@ -12,6 +12,7 @@ mod primitives;
 mod router;
 mod stores;
 mod support;
+mod terminals;
 mod tradeup;
 mod virtual_list;
 
