@@ -89,6 +89,12 @@ impl Shell {
         if self.page.as_ref().map(|(open, _)| open) == key.as_ref() {
             return;
         }
+        if let (Some((open, _)), Some(next)) = (&self.page, &key)
+            && open.route == next.route
+            && next.scope.is_some()
+        {
+            return;
+        }
         self.page = key.map(|key| {
             let page = Page::open(key.route, self.app.clone(), window, cx);
             (key, page)

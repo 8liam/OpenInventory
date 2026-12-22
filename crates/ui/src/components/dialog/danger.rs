@@ -65,7 +65,7 @@ impl DangerDialog {
             return;
         }
         self.error = None;
-        lock_dialog(true, cx);
+        lock_dialog(false, cx);
         let work = (self.on_confirm)(window, cx);
         self.working = Some(cx.spawn_in(window, async move |this, cx| {
             let outcome = work.await;

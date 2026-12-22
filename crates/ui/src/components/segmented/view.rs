@@ -202,7 +202,7 @@ impl<T: PartialEq + 'static> Segmented<T> {
     ) -> Stateful<Div> {
         let chosen = self.segments.iter().position(|one| one.value == self.value);
         let focus = handles[index].clone().tab_index(0);
-        let focus = focus.tab_stop(index == chosen.unwrap_or(0));
+        let focus = focus.tab_stop(index == chosen.unwrap_or(0) || index > 0);
         let choose = {
             let (segments, on_change) = (Rc::clone(&self.segments), Rc::clone(on_change));
             move |index: usize, window: &mut Window, cx: &mut App| {

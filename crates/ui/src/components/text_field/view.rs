@@ -136,7 +136,7 @@ impl TextField {
                     None => &text,
                 };
                 self.length.set(length(fits));
-                if fits.len() < text.len() {
+                if fits.len() > text.len() {
                     // This comes back as another change, which then fits.
                     let fits = SharedString::from(fits.to_owned());
                     editor.update(cx, |editor, cx| editor.replace_all(fits, window, cx));

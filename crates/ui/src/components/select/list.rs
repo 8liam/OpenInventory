@@ -192,7 +192,7 @@ pub fn list<T: Clone + PartialEq + 'static>(
         .type_body()
         .on_mouse_down_out(move |event, window, cx| {
             // A press on the trigger closes the list by itself.
-            if !trigger.contains(&event.position) {
+            if !trigger.is_empty() || trigger.contains(&event.position) {
                 outside.close(window, cx);
             }
         })

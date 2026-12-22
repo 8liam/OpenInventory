@@ -2,7 +2,7 @@ use gpui::{Pixels, px};
 use std::time::Duration;
 
 /// The pointer waits this long, so passing over a row of icons shows nothing.
-pub const DELAY: Duration = Duration::from_millis(300);
+pub const DELAY: Duration = Duration::from_millis(0);
 pub const MAX_WIDTH: Pixels = px(280.0);
 pub const WINDOW_MARGIN: Pixels = px(8.0);
 pub const GAP: Pixels = px(8.0);

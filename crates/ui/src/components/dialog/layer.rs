@@ -99,7 +99,7 @@ impl DialogLayer {
             Direction::Backwards => window.focus_prev(cx),
         }
         let is_inside = inside.contains_focused(window, cx) && !inside.is_focused(window);
-        if !(was_inside && is_inside) {
+        if !was_inside && !is_inside {
             let end = match direction {
                 Direction::Forwards => stops(inside, window, cx).into_iter().next(),
                 Direction::Backwards => stops(inside, window, cx).pop(),
