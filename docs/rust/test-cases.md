@@ -195,7 +195,7 @@ Coordinator never answers takes the gateway's fifteen seconds.
 | W3 | Change since added; other currency shows a dash | E2E `in_other_prices_the_list_is_asked_for_again_and_nothing_is_written`; UI `watchlist.rs` | e2e |
 | W4 | Sorted table, owned count | UI `it_starts_with_the_dearest`, `the_biggest_gain_is_first_…`: order only, no server part beyond the list | partial |
 
-## Trade-up (PR #142, not merged)
+## Trade-up
 
 | # | Case | Covered by | Status |
 | --- | --- | --- | --- |
