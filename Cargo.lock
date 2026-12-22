@@ -4446,6 +4446,8 @@ dependencies = [
  "jiff 1.1.1",
  "oi-core",
  "oi-server",
+ "oi-steam",
+ "rusqlite",
  "serde",
  "serde_json",
  "sha1 0.11.0",

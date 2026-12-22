@@ -14,6 +14,8 @@ mod choices;
 mod controls;
 mod dashboard;
 mod dialogs;
+#[path = "../e2e/mod.rs"]
+mod e2e;
 mod fields;
 #[allow(dead_code, reason = "the pictures tool uses the rest")]
 #[path = "../support/mod.rs"]

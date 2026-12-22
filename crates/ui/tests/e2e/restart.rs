@@ -1,0 +1,97 @@
+//! What the user chose and what the app collected are on the disk, and a new start finds them.
+
+use super::{MAIN, MAIN_TOTAL, Running, World};
+use gpui::{TestAppContext, point, px};
+use oi_core::accounts::config::{ALL_ACCOUNTS, SELECTED_ACCOUNT_STORAGE_KEY};
+use oi_core::settings::config::SETTINGS_STORAGE_KEY;
+
+const CSFLOAT: &str = "Prices updated just now from CSFloat";
+const KEPT: [&str; 5] = [
+    "SELECT count(*) FROM value_snapshots",
+    "SELECT count(*) FROM history_events",
+    "SELECT count(*) FROM history_sync",
+    "SELECT count(*) FROM item_notes",
+    "SELECT count(*) FROM watchlist",
+];
+
+fn rows(world: &World) -> Vec<String> {
+    let counts = KEPT.iter().flat_map(|query| world.column(query));
+    counts.collect()
+}
+
+#[gpui::test]
+fn the_account_the_prices_the_label_and_the_history_survive_a_restart(cx: &mut TestAppContext) {
+    let mut app = Running::start(World::viewing("main", ALL_ACCOUNTS), cx);
+    let before = rows(&app.world);
+    assert_ne!(before[0], "0", "the fixture has a value history");
+    assert_ne!(before[1], "0", "the fixture has a case history");
+
+    // The button beside the name in the sidebar opens the list of accounts.
+    let name = app.at("2 accounts · All connected");
+    app.click_at(point(px(195.0), name.origin.y - px(14.0)));
+    app.click("Parity Main");
+    app.shows(&["Account: Parity Main", MAIN_TOTAL, "Nov 23, 2025"]);
+
+    app.click("Settings");
+    app.click("Pricing");
+    app.click("Display currency");
+    // The list is longer than its box and opens at the chosen one, so EUR is out of sight.
+    app.type_text("eur");
+    app.press("enter");
+    app.click("Default marketplace");
+    app.click("CSFloat");
+    app.click("Accounts");
+    app.click("Label for Parity Main");
+    app.click("Alt");
+    app.click("Dashboard");
+    app.shows(&[CSFLOAT, "Alt · Connected", "Nov 23, 2025"]);
+    app.hides(&[MAIN_TOTAL]);
+
+    let choices = app.world.choices();
+    assert_eq!(choices[SELECTED_ACCOUNT_STORAGE_KEY], MAIN);
+    let settings = &choices[SETTINGS_STORAGE_KEY];
+    assert!(
+        settings.contains(r#""currency":"EUR","marketplace":"csfloat""#),
+        "{settings}"
+    );
+    let labels = "SELECT label FROM accounts ORDER BY steam_id";
+    assert_eq!(app.world.column(labels), ["alt", "trade"]);
+
+    let mut app = app.restart(cx);
+    app.shows(&[
+        "Account: Parity Main",
+        CSFLOAT,
+        "Alt · Connected",
+        "Nov 23, 2025",
+    ]);
+    app.hides(&[MAIN_TOTAL, "2 accounts · All connected"]);
+    assert_eq!(app.world.column(labels), ["alt", "trade"]);
+    assert_eq!(rows(&app.world), before);
+    assert_eq!(app.world.choices(), choices);
+    // The dashboard was asked about this account in these prices, and about nothing else.
+    let asked = app.host.requests.borrow();
+    let dashboards = asked
+        .iter()
+        .filter(|request| request.path.starts_with("/api/dashboard"));
+    let dashboards: Vec<_> = dashboards.map(|request| request.path.as_str()).collect();
+    let expected = format!("/api/dashboard?account={MAIN}&currency=EUR&marketplace=csfloat");
+    assert_eq!(dashboards, [expected]);
+}
+
+#[gpui::test]
+fn two_restarts_in_a_row_change_nothing_on_the_disk(cx: &mut TestAppContext) {
+    let app = Running::start(World::viewing("main", MAIN), cx);
+    let world = app.quit();
+    let (logins, accounts) = (
+        world.saved_logins(),
+        world.column("SELECT steam_id FROM accounts"),
+    );
+    let before = rows(&world);
+    let mut app = Running::start(world, cx).restart(cx);
+    app.shows(&[MAIN_TOTAL]);
+    assert_eq!(app.world.saved_logins(), logins);
+    assert_eq!(app.world.column("SELECT steam_id FROM accounts"), accounts);
+    assert_eq!(rows(&app.world), before);
+    // Starting up asks Steam for nothing that costs anything.
+    assert_eq!(app.world.steam.log(), [""; 0]);
+}

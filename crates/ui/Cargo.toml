@@ -71,5 +71,8 @@ gpui_platform = { version = "=0.3.0", default-features = false, features = ["way
 [dev-dependencies]
 gpui = { version = "=0.3.0", default-features = false, features = ["test-support"] }
 gpui_platform = { version = "=0.3.0", default-features = false, features = ["test-support"] }
+# The end-to-end tests put their own Steam in front of the fixture's, and read the database.
+oi-steam = { workspace = true, features = ["fixture"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
 sha1 = "0.11"
 tempfile = "3"
