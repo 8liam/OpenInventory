@@ -2,6 +2,7 @@
 
 use crate::dom::{after_render, restore_lost_focus};
 use leptos::prelude::*;
+use std::collections::HashMap;
 use std::fmt;
 use std::hash::Hash;
 use std::sync::Arc;
@@ -51,7 +52,7 @@ pub fn shown(text: MaybeProp<String>) -> Option<String> {
     text.get().filter(|text| !text.is_empty())
 }
 
-/// A short list whose rows stay the same elements for as long as their key is there, as with
+/// A list whose rows stay the same elements for as long as their key is there, as with
 /// React's `key`. Each row gets its item as a signal, so new data changes only what it touches.
 /// A focused row that has to move keeps its focus, which React sees to as well.
 pub fn keyed<T, K, V>(
@@ -71,18 +72,20 @@ where
             .map(|(index, item)| (key(index, &item), item))
             .collect::<Vec<_>>()
     };
+    // Worked out once per change, so a row need not go through the list to find its item.
+    let places = Memo::new(move |_| {
+        let mut places = HashMap::new();
+        for (index, item) in items.read().iter().enumerate() {
+            places.entry(key(index, item)).or_insert(index);
+        }
+        places
+    });
     let children = move |(own, first): (K, T)| {
         let item = Memo::new(move |previous: Option<&T>| {
             let items = items.read();
-            let now = items
-                .iter()
-                .enumerate()
-                .find(|(index, item)| key(*index, item) == own);
+            let now = places.read().get(&own).and_then(|place| items.get(*place));
             // A row whose item is gone keeps the last one until it is removed.
-            now.map(|(_, item)| item)
-                .or(previous)
-                .unwrap_or(&first)
-                .clone()
+            now.or(previous).unwrap_or(&first).clone()
         });
         row(item.into())
     };
