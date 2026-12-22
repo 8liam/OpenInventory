@@ -31,7 +31,7 @@ When a library is added: a row in `CREDITS.md` and its licence in `licenses/`. T
 ## How to run it
 
 ```sh
-cargo run -p oi-ui                          # on your own data folder
+cargo run -p oi-ui                          # on the data of the installed app
 OPENINVENTORY_DATA_DIR=$(mktemp -d) \
   cargo run -p oi-ui --features fixture -- --fixture fixtures/parity --scenario main
 ```
@@ -42,11 +42,15 @@ On Linux it needs the development files of fontconfig, Wayland, xkbcommon-x11 an
 The app runs the server in its own process, on a free loopback port, and opens the same database and
 saved logins as the standalone server. Do not run both on one data folder.
 
+Which folder that is, and what happens around the pages, is in [desktop-shell.md](desktop-shell.md): the Electron app's
+data and settings, a second start, failures, the menu.
+
 ## Where things are
 
 | Folder | What is in it |
 | --- | --- |
-| `src/app.rs` | Starts the server, the fonts and the window |
+| `src/app.rs`, `src/app/` | Fonts, menu, window and server: how the app starts and ends |
+| `src/electron/` | What the Electron app left: its folder, its lock and its settings |
 | `src/keys.rs` | Which key is which action |
 | `src/platform/` | What comes from outside: requests, the live connection, stored choices, item pictures. Behind the `Host` trait, which the tests implement too |
 | `src/state/` | `AppState` (snapshot, settings, account in view), `Remote<T>` (data of a page), refresh |
@@ -55,6 +59,7 @@ saved logins as the standalone server. Do not run both on one data folder.
 | `src/pages/` | One entity per page |
 | `tests/support/` | The app in a window without a screen, on the fixture server |
 | `tests/headless/` | The tests that use it |
+| `tests/app/` | Moves from the released Electron app to this one, on CI |
 | `examples/pictures/` | The tool that takes pictures of every state |
 | `tools/` | Scripts that make the font files: `build-fonts.py` the app's, `stand-in-fonts.py` the ones for comparing |
 
@@ -128,6 +133,7 @@ let watches = [
 fetch: at once for a new path, a little later for a new revision, not at all while the window is
 hidden. It caches, tries again after a dropped connection, and reports old data to the stale banner.
 Call `sync` once in `new` too, because `observe` says nothing about the present.
+`app.revision()` also changes when the live connection comes back, because another server counts from the start.
 While another path of the same account loads, the old data stays. `Remote::new(..).without_previous()`
 shows the skeleton instead, for data the user can act on, like the contracts of the EV finder.
 
@@ -337,6 +343,7 @@ Written, in `src/components/`:
 | `chip`: `Chip`, `chip_row` | Small labels, one that can be pressed, one with a cross |
 | `tooltip`: `Tooltip` | The name of a picture, for the pointer and the keyboard |
 | `dialog`: `open_dialog`, `close_dialog`, `lock_dialog`, `confirm_danger`, `confirm_danger_for` | Dialogs. The last one belongs to a part of the page and closes when that part goes |
+| `notice`: `open_notice` | A message in a window of its own, for when there is no page |
 | `empty_state`: `empty_state`, `filtered_empty` | A section with nothing in it, and a list whose filters hide everything |
 | `choose_account` | The card that asks for an account. The shell shows it |
 | `text`: `text`, `truncated`, `paragraph`; `spaced_text`: `spaced`, `kicker` | Words. Titles and small capitals have letter spacing |

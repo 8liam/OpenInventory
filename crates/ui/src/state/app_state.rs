@@ -5,7 +5,7 @@ use super::cache::Cache;
 use super::post::post;
 use super::sign_in::SignInOutcome;
 use crate::platform::{StreamEvent, host};
-use crate::theme::Theme;
+use crate::theme::{Theme, is_dark};
 use futures::StreamExt;
 use gpui::{App, Context, EntityId, FocusHandle, SharedString, Task, WindowAppearance};
 use oi_core::accounts::config::SELECTED_ACCOUNT_STORAGE_KEY;
@@ -38,6 +38,8 @@ pub struct AppState {
     connection: SnapshotConnection,
     last_snapshot_at: Option<i64>,
     attempts: usize,
+    /// How often the live connection came back.
+    reconnections: u64,
     stream: Option<Task<()>>,
     reconnect: Option<Task<()>>,
     stale_loads: Vec<StaleLoad>,
@@ -68,6 +70,7 @@ impl AppState {
             connection: SnapshotConnection::Connecting,
             last_snapshot_at: None,
             attempts: 0,
+            reconnections: 0,
             stream: None,
             reconnect: None,
             stale_loads: Vec::new(),
@@ -203,10 +206,7 @@ impl AppState {
 
     /// Follows the system's light or dark, when the settings say so.
     pub fn set_appearance(&mut self, appearance: WindowAppearance, cx: &mut Context<Self>) {
-        self.prefers_dark = matches!(
-            appearance,
-            WindowAppearance::Dark | WindowAppearance::VibrantDark
-        );
+        self.prefers_dark = is_dark(appearance);
         self.apply_theme(cx);
     }
 
@@ -245,17 +245,22 @@ impl AppState {
     /// Changes whenever the data of an account in view does.
     pub fn revision(&self) -> u64 {
         let accounts = self.scoped_accounts();
-        accounts
-            .iter()
-            .map(|account| account.snapshot.revision)
-            .sum()
+        let accounts = accounts.iter().map(|account| account.snapshot.revision);
+        self.earlier_connections() + accounts.sum::<u64>()
+    }
+
+    /// Another server counts its revisions from the start and may arrive at the one the pages have
+    /// data of. With this added a revision belongs to one connection.
+    fn earlier_connections(&self) -> u64 {
+        self.reconnections << u32::BITS
     }
 
     /// Changes whenever anything the server pushed does, whichever account is in view.
     pub fn global_revision(&self) -> u64 {
         let accounts = self.accounts().iter();
         let accounts: u64 = accounts.map(|account| account.snapshot.revision).sum();
-        accounts + self.snapshot.as_ref().map_or(0, |app| app.revision)
+        let app = self.snapshot.as_ref().map_or(0, |app| app.revision);
+        self.earlier_connections() + accounts + app
     }
 
     /// `path` with the `account=` the API requires; `None` without an account to ask about.
@@ -320,6 +325,9 @@ impl AppState {
         self.last_snapshot_at = Some(host(cx).now_ms());
         self.attempts = 0;
         self.reconnect = None;
+        if self.is_reconnecting() {
+            self.reconnections += 1;
+        }
         self.connection = SnapshotConnection::Open;
         if snapshot.accounts.is_empty() {
             self.cache.clear();

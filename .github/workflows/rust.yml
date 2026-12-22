@@ -27,6 +27,8 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
+  # The last Electron release, which people move over from.
+  ELECTRON_VERSION: 0.11.0
 
 jobs:
   check:
@@ -76,6 +78,30 @@ jobs:
       # Without the made-up accounts, as people get it.
       - run: cargo clippy -p oi-ui --locked -- -D warnings
       - run: cargo test -p oi-ui --features fixture --no-fail-fast --locked
+      - name: Move over from the Electron app
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          XDG_CONFIG_HOME: ${{ runner.temp }}/config
+        run: |
+          sudo apt-get install --yes --no-install-recommends \
+            libvulkan1 mesa-vulkan-drivers xvfb dbus-x11 imagemagick xdotool
+          cargo build -p oi-ui --features fixture --locked
+          gh release download "v$ELECTRON_VERSION" --pattern "*-linux-x86_64.AppImage" --dir electron-app
+          cd electron-app
+          chmod +x ./*.AppImage
+          ./*.AppImage --appimage-extract > /dev/null
+          cd ..
+          mkdir -p "$XDG_CONFIG_HOME"
+          dbus-run-session -- xvfb-run --auto-servernum --server-args "-screen 0 1600x1000x24" \
+            node crates/ui/tests/app/handover.mjs "$PWD/electron-app/squashfs-root/AppRun" \
+            target/debug/openinventory-app
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: ui-linux-window
+          path: window
+          if-no-files-found: ignore
 
   # Every state of the app beside the React app's. Mesa draws them on the processor.
   ui-pictures:
@@ -153,7 +179,25 @@ jobs:
       - run: rustup toolchain install
       - uses: Swatinem/rust-cache@v2
       - run: cargo test -p oi-ui --features fixture --no-fail-fast --locked
+        timeout-minutes: 25
       - run: cargo build --release -p oi-ui --locked
+        if: ${{ !cancelled() }}
+      - name: Move over from the Electron app
+        if: ${{ !cancelled() }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "v$ELECTRON_VERSION" --pattern "*-win-x64.exe" --dir electron-app
+          ./electron-app/*.exe //S
+          node crates/ui/tests/app/handover.mjs \
+            "$LOCALAPPDATA\\Programs\\openinventory\\OpenInventory.exe" target/release/openinventory-app.exe
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: ui-windows-window
+          path: window
+          if-no-files-found: ignore
 
   # The same on a Mac, then an app to try and a picture of its real window. Runners are scarce, so no
   # other job waits for this one.
@@ -201,6 +245,16 @@ jobs:
           kill -0 $!
           osascript -e 'tell application "System Events" to get name of every window of (processes whose name is "openinventory-app")' || true
           kill $!
+      - name: Move over from the Electron app
+        if: ${{ !cancelled() && steps.app.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "v$ELECTRON_VERSION" --pattern "*-mac-arm64.zip" --dir electron-app
+          ditto -x -k electron-app/*.zip electron-app
+          node crates/ui/tests/app/handover.mjs \
+            electron-app/OpenInventory.app/Contents/MacOS/OpenInventory \
+            "$RUNNER_TEMP/OpenInventory preview.app/Contents/MacOS/openinventory-app"
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         with:

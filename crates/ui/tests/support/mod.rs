@@ -51,7 +51,7 @@ impl Fixture {
         let settings =
             ServerSettings::read(|name| (name == env::DATA_DIR).then(|| own.to_owned())).unwrap();
         let upstreams = upstreams(&directory, scenario, CLOCK_MS).unwrap();
-        let server = RunningServer::start(settings, upstreams).unwrap();
+        let server = RunningServer::start(settings, upstreams, || {}).unwrap();
         Self {
             server,
             _data_dir: data_dir,

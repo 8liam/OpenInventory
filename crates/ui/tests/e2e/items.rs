@@ -9,7 +9,7 @@ use serde_json::Value;
 
 const SEARCH: &str = "Search items";
 const LEET: &str = "Leet Museo (Factory New)";
-const LEET_ID: &str = "41000000217";
+pub(super) const LEET_ID: &str = "41000000217";
 const DRAGON_LORE: &str = "Souvenir AWP | Dragon Lore (Factory New)";
 /// The item with a reel of its own.
 const WITH_REEL: &str = "41000000546";
@@ -155,7 +155,7 @@ fn notes_sent(app: &Running) -> Vec<String> {
 }
 
 /// The one item with its box ticked, which is when its note can be written.
-fn tick_the_rifle(app: &mut Running) {
+pub(super) fn tick_the_rifle(app: &mut Running) {
     app.open_items();
     search(app, "Leet Museo");
     app.click(LEET);
