@@ -1,6 +1,7 @@
 /** Takes one shot: opens the page in a clean browser context, reaches the state, captures it. */
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import { ACCOUNTS, CLOCK_MS, LOCALE, TIME_ZONE } from "../parity.config.ts";
 import { answerExternal } from "./browser.ts";
 import { domText } from "./dom.ts";
@@ -8,12 +9,13 @@ import type { ImageTool } from "./image.ts";
 import type { Browser, Page } from "./playwright.types.ts";
 import { dumpDom } from "./page/dump.js";
 import { initPage } from "./page/init.js";
-import { settle, trackRequests } from "./settle.ts";
+import { EVENT_STREAM, settle, trackRequests } from "./settle.ts";
 import {
   ACTION_TIMEOUT_MS,
   BASE_SETTINGS,
   FULL_HEIGHTS,
   HEIGHTS,
+  STABLE,
   STORAGE_KEYS,
   THEMES,
 } from "./shots.config.ts";
@@ -48,6 +50,24 @@ async function override(page: Page, { path, answer }: ApiOverride): Promise<void
   );
 }
 
+async function capture(page: Page) {
+  const dom = await page.evaluate(dumpDom, null);
+  const png = await page.screenshot({ animations: "disabled", caret: "hide", scale: "css" });
+  return { dom, text: domText(dom.nodes), png };
+}
+
+/** Repeats the capture until nothing moves, which also catches changes the page makes late. */
+async function captureStable(page: Page): Promise<Awaited<ReturnType<typeof capture>>> {
+  let previous = await capture(page);
+  for (let count = 1; count < STABLE.maxCaptures; count++) {
+    await sleep(STABLE.gapMs);
+    const next = await capture(page);
+    if (next.text === previous.text && next.png.equals(previous.png)) return next;
+    previous = next;
+  }
+  throw new Error(`The page still changes after ${STABLE.maxCaptures} captures`);
+}
+
 export async function takeShot(
   browser: Browser,
   images: ImageTool,
@@ -73,6 +93,8 @@ export async function takeShot(
     await page.clock.setFixedTime(CLOCK_MS);
     await page.addInitScript(initPage, {
       stream: state.stream ?? "live",
+      expectsStream:
+        state.stream !== "down" && !state.api?.some(({ path }) => path.test(EVENT_STREAM)),
       storage: storageFor(shot),
     });
     const { host } = new URL(baseUrl);
@@ -85,12 +107,11 @@ export async function takeShot(
       if (state.shows) await page.getByRole(state.shows).first().waitFor();
       await settle(page);
     }
-    const dom = await page.evaluate(dumpDom, null);
-    const png = await page.screenshot({ animations: "disabled", caret: "hide", scale: "css" });
+    const { dom, text, png } = await captureStable(page);
     if (errors.length > 0) throw new Error(`The page threw: ${errors.join("; ")}`);
     await mkdir(outDir, { recursive: true });
     await writeFile(join(outDir, `${shotName(shot)}.webp`), await images.toWebp(png));
-    await writeFile(join(outDir, `${shotName(shot)}.json`), domText(dom.nodes));
+    await writeFile(join(outDir, `${shotName(shot)}.json`), text);
     return dom;
   } finally {
     await context.close();

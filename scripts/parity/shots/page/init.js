@@ -24,7 +24,18 @@ export function initPage(options) {
   let quietTicks = 0;
   const touch = () => (quietTicks = 0);
 
-  const RealEventSource = window.EventSource;
+  // Until the first frame the app shows a loading shell that holds still, so wait for the frame.
+  let streaming = !options.expectsStream;
+  const RealEventSource = class extends window.EventSource {
+    constructor(url) {
+      super(url);
+      this.addEventListener("message", () => {
+        streaming = true;
+        touch();
+      });
+    }
+  };
+  window.EventSource = RealEventSource;
   let opened = false;
   if (options.stream !== "live") {
     window.EventSource = class extends EventTarget {
@@ -68,19 +79,15 @@ export function initPage(options) {
     async settled({ quietMs, timeoutMs }) {
       await document.fonts.ready;
       for (let ticks = 0; ; ticks++) {
-        const images = [...document.images].every(
-          (image) => image.complete || image.loading === "lazy",
-        );
+        const images = [...document.images].every((image) => image.complete);
         const quiet = quietTicks * TICK_MS >= quietMs;
-        if (quiet && images) break;
+        if (quiet && images && streaming) break;
         if (ticks * TICK_MS > timeoutMs)
-          throw new Error(`The page did not settle (images loaded: ${images})`);
+          throw new Error(`The page did not settle (images: ${images}, stream: ${streaming})`);
         await new Promise((resolve) => setTimeout(resolve, TICK_MS));
         quietTicks += 1;
       }
-      // Lazy images far down the page never load, and decoding one would wait for it.
-      const loaded = [...document.images].filter((image) => image.complete);
-      await Promise.all(loaded.map((image) => image.decode().catch(() => undefined)));
+      await Promise.all([...document.images].map((image) => image.decode().catch(() => undefined)));
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     },
   };

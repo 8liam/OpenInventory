@@ -2,7 +2,7 @@ import type { Page } from "./playwright.types.ts";
 import { SETTLE } from "./shots.config.ts";
 import type { ApiOverride } from "./shots.types.ts";
 
-const EVENT_STREAM = "/api/events";
+export const EVENT_STREAM = "/api/events";
 /** Requests each page is waiting for: scripts and images as well as the API. */
 const running = new WeakMap<Page, Set<unknown>>();
 

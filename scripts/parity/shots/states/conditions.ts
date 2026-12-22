@@ -36,6 +36,7 @@ const SCENARIOS: readonly ShotState[] = [
     fresh: true,
     async prepare(page) {
       await page.getByRole("button", { name: "Add account" }).first().click();
+      await page.getByRole("button", { name: "Show QR code" }).click();
       await page.getByRole("button", { name: "Dismiss" }).waitFor();
     },
   },

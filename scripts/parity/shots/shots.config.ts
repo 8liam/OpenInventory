@@ -14,6 +14,10 @@ export const BROWSER_ARGS = [
   "--disable-lcd-text",
   "--disable-partial-raster",
   "--disable-skia-runtime-opts",
+  // Drawn on the GPU, a glyph is garbled now and then and gradients round differently.
+  "--disable-gpu-rasterization",
+  // How far ahead lazy images load depends on timing, so all of them load at once.
+  "--blink-settings=lazyLoadEnabled=false",
 ] as const;
 
 export const WIDTHS = [1440, 1024, 390] as const;
@@ -50,9 +54,13 @@ export const BASE_SETTINGS = {
   floatThreshold: "3",
 } as const;
 
-export const SETTLE = { quietMs: 150, timeoutMs: 15_000 } as const;
+/** Longer than the app's own delays: 250 ms before a search, 300 ms before a tooltip. */
+export const SETTLE = { quietMs: 400, timeoutMs: 15_000 } as const;
 export const ACTION_TIMEOUT_MS = 10_000;
 /** Pages open at once. Low on purpose: this runs on someone's own machine. */
-export const DEFAULT_WORKERS = 3;
+export const DEFAULT_WORKERS = 1;
 
 export const MANIFEST_FILE = "manifest.json";
+
+/** A shot counts once two captures in a row are the same, `gapMs` apart. */
+export const STABLE = { gapMs: 250, maxCaptures: 12 } as const;

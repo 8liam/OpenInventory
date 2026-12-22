@@ -104,6 +104,11 @@ for (const { name, missing, dom, pixels } of failed)
   );
 const reportFile = join(reportDir, "index.html");
 await writeFile(reportFile, reportHtml(results, { reference, candidate }));
+const uneven = results.filter((result) => !result.failed && result.pixels > 0);
+if (uneven.length > 0)
+  console.log(
+    `${uneven.length} passed with a few other pixels, at most ${(Math.max(...uneven.map(({ pixels }) => pixels)) * 100).toFixed(4)}%`,
+  );
 const extra = Object.keys(actual).filter((name) => !expected[name]).length;
 console.log(
   `${results.length} shots compared${images ? "" : " (DOM only)"}, ${failed.length} differ, ${extra} have no reference\n${reportFile}`,
