@@ -1,7 +1,7 @@
 //! The Trade-up page. The numbers are those of the fixture's prices, as the React page shows them.
 
 use crate::harness::{MAIN, NARROW, Rule, Screen, Start, TRADE};
-use gpui::{TestAppContext, px};
+use gpui::{TestAppContext, point, px};
 use oi_core::storage::config::storage_api::{TRADE_UP, TRADE_UP_FINDER, TRADE_UP_ODDS};
 use oi_ui::platform::{Request, RequestError};
 use oi_ui::state::Route;
@@ -249,15 +249,17 @@ fn another_rarity_starts_over_and_so_does_the_same_one(cx: &mut TestAppContext) 
     search(&mut screen, "elite build");
     screen.click(PLAIN_FLOAT);
     screen.shows(&["Inputs · 1/10"]);
-    // The name beside the circles is drawn last once it is the chosen one's.
-    let restricted = screen.at("Restricted").center();
-    screen.click_at(restricted);
+    screen.click("Restricted");
     screen.shows(&["Inputs · 0/10"]);
     screen.hides(&["No items match"]);
     // The account has no more than two.
     screen.click("Pick cheapest");
     screen.shows(&["Inputs · 2/10"]);
-    screen.click_at(restricted);
+    // Its circle is between those of its neighbours. Its name is no help: that now stands beside the
+    // circles too, and being longer than the one before it has moved them all.
+    let (before, after) = (screen.at("Mil-Spec"), screen.at("Classified"));
+    let middle = (before.center().x + after.center().x) / 2.0;
+    screen.click_at(point(middle, before.center().y));
     screen.shows(&["Inputs · 0/10"]);
 }
 
