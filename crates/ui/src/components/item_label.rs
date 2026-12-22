@@ -5,7 +5,7 @@ use crate::theme::colors;
 use crate::viewport::Viewport;
 use gpui::{
     AnyElement, App, Div, FontWeight, HighlightStyle, Hsla, Pixels, SharedString, StyledText,
-    Window, div, prelude::*, px,
+    Window, div, prelude::*, px, relative,
 };
 
 const NAME_SEPARATOR: &str = " | ";
@@ -15,8 +15,8 @@ const WEAPON_TRACKING: f32 = 0.025;
 /// Between two words of a weapon's name that may wrap.
 const WEAPON_SPACE: Pixels = px(3.5);
 const NAME_LINE: Pixels = px(16.0);
-/// A name that wraps is in the text of its table, 14px high.
-const WRAPPED_NAME_LINE: Pixels = px(17.5);
+/// A name that wraps is in the text of what it stands in, small or not.
+const WRAPPED_NAME_LINE: f32 = 1.25;
 const CLAMPED_LINES: usize = 2;
 
 /// How the skin's name fits.
@@ -109,8 +109,8 @@ impl ItemLabel {
             NameFit::Wrap => skin.whitespace_normal(),
         };
         let name_line = match self.fit {
-            NameFit::Single | NameFit::Double => NAME_LINE,
-            NameFit::Wrap => WRAPPED_NAME_LINE,
+            NameFit::Single | NameFit::Double => NAME_LINE.into(),
+            NameFit::Wrap => relative(WRAPPED_NAME_LINE),
         };
         div()
             .flex()
