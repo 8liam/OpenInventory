@@ -159,5 +159,5 @@ fn the_keyboard_works_before_anything_was_clicked(cx: &mut TestAppContext) {
     // The first stop is the Dashboard, the second the Items.
     screen.press("tab tab");
     screen.strike("enter");
-    screen.shows(&["Items is not part of this preview yet. The Dashboard is."]);
+    screen.shows(&["Everything you own across inventory and storage units."]);
 }

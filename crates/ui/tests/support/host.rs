@@ -1,5 +1,6 @@
 use super::placeholder::placeholder;
 use futures::channel::mpsc::{UnboundedSender, unbounded};
+use futures::channel::oneshot::{Sender, channel};
 use futures::executor::block_on;
 use gpui::{App, RenderImage};
 use oi_core::storage::config::storage_api;
@@ -24,6 +25,15 @@ pub enum Answers {
     FromServer,
     Never,
     Failure,
+    /// Only once [`TestHost::fail_held`] or [`TestHost::pass_held`] is called.
+    Held,
+}
+
+type Answer = Result<String, RequestError>;
+
+fn failure() -> Answer {
+    let body = r#"{"error":"The price list is unreadable"}"#;
+    Err(RequestError::refused(500, body))
 }
 
 /// The desktop's host with a fixed time in UTC. GPUI's test scheduler accepts work from its own
@@ -34,8 +44,12 @@ pub struct TestHost {
     stream: RefCell<Option<UnboundedSender<StreamEvent>>>,
     streams_opened: Cell<usize>,
     pub answers: Cell<Answers>,
+    held: RefCell<Vec<Sender<Answer>>>,
+    /// What the server would say in place of its own answer, by the start of the path.
+    replaced: RefCell<Vec<(&'static str, String)>>,
     pub posted: RefCell<Vec<Request>>,
     pub saved: RefCell<Vec<Download>>,
+    pub opened: RefCell<Vec<String>>,
 }
 
 impl TestHost {
@@ -45,9 +59,47 @@ impl TestHost {
             stream: RefCell::default(),
             streams_opened: Cell::default(),
             answers: Cell::new(Answers::FromServer),
+            held: RefCell::default(),
+            replaced: RefCell::default(),
             posted: RefCell::default(),
             saved: RefCell::default(),
+            opened: RefCell::default(),
         }
+    }
+
+    /// Fails what was held. Nobody may be waiting for it any more.
+    pub fn fail_held(&self) {
+        for held in self.held.take() {
+            let _ = held.send(failure());
+        }
+    }
+
+    /// Answers what was held as the server does when it did what it was asked.
+    pub fn pass_held(&self) {
+        for held in self.held.take() {
+            let _ = held.send(Ok("{}".to_owned()));
+        }
+    }
+
+    /// Answers `body` to every request for data under `path` from now on.
+    pub fn replace(&self, path: &'static str, body: String) {
+        let mut replaced = self.replaced.borrow_mut();
+        replaced.retain(|(known, _)| *known != path);
+        replaced.push((path, body));
+    }
+
+    fn replacement(&self, request: &Request) -> Option<String> {
+        let replaced = self.replaced.borrow();
+        let mut replaced = replaced.iter().filter(|_| request.body.is_none());
+        let found = replaced.find(|(path, _)| request.path.starts_with(path));
+        found.map(|(_, body)| body.clone())
+    }
+
+    /// The bodies of what was posted to `path`, in order.
+    pub fn posted_to(&self, path: &str) -> Vec<String> {
+        let posted = self.posted.borrow();
+        let to_path = posted.iter().filter(|request| request.path == path);
+        to_path.filter_map(|request| request.body.clone()).collect()
     }
 
     fn send(&self, event: StreamEvent) {
@@ -84,13 +136,14 @@ impl TestHost {
         self.send_text(&serde_json::to_string(state).unwrap());
     }
 
-    /// The accounts connect in the background once the server runs.
+    /// The accounts connect in the background once the server runs. Those of some scenarios fail to,
+    /// or never get further than the first step.
     pub(super) fn settled_state(&self) -> AppSnapshot {
         let deadline = Instant::now() + PATIENCE;
         loop {
             let state = self.state();
             let mut accounts = state.accounts.iter();
-            if accounts.all(|account| account.snapshot.auth.status() == AuthStatus::Ready) {
+            if accounts.all(|account| account.snapshot.auth.status() != AuthStatus::Idle) {
                 return state;
             }
             assert!(Instant::now() < deadline, "an account never connected");
@@ -121,17 +174,26 @@ impl Host for TestHost {
         self.server.write_stored(key, value);
     }
 
+    fn remove_stored(&self, key: &str) {
+        self.server.remove_stored(key);
+    }
+
     fn request(&self, request: Request) -> LocalFuture<Result<String, RequestError>> {
         if request.body.is_some() {
             self.posted.borrow_mut().push(request.clone());
         }
         match self.answers.get() {
             Answers::Never => Box::pin(std::future::pending()),
-            Answers::Failure => Box::pin(std::future::ready(Err(RequestError::refused(
-                500,
-                r#"{"error":"The price list is unreadable"}"#,
-            )))),
+            Answers::Failure => Box::pin(std::future::ready(failure())),
+            Answers::Held => {
+                let (sender, answer) = channel();
+                self.held.borrow_mut().push(sender);
+                Box::pin(async move { answer.await.unwrap_or_else(|_| failure()) })
+            }
             Answers::FromServer => {
+                if let Some(body) = self.replacement(&request) {
+                    return Box::pin(std::future::ready(Ok(body)));
+                }
                 let answer = block_on(self.server.request(request));
                 Box::pin(std::future::ready(answer))
             }
@@ -155,5 +217,9 @@ impl Host for TestHost {
 
     fn save(&self, download: Download, _: &mut App) {
         self.saved.borrow_mut().push(download);
+    }
+
+    fn open_link(&self, link: &str, _: &mut App) {
+        self.opened.borrow_mut().push(link.to_owned());
     }
 }
