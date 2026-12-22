@@ -1,6 +1,6 @@
 //! The Storage page and its organiser.
 
-use super::{ADDED, BASE, ENDS, State};
+use super::{ADDED, BASE, ENDS, State, scroll_to_end, tick_rows};
 use crate::harness::{Answers, MAIN, Screen};
 use oi_core::accounts::config::ALL_ACCOUNTS;
 use oi_core::items::view_mode::ItemViewMode;
@@ -98,10 +98,10 @@ pub const STATES: [State; 16] = [
     State {
         name: "storage-selection",
         prepare: |screen| {
-            screen.click("Redline (Minimal Wear)");
-            screen.click("Asiimov (Well-Worn)");
+            tick_rows(screen, "Redline (Minimal Wear)", 2);
             screen.click("Choose destination");
             screen.click("Cases & capsules (9/1000)");
+            scroll_to_end(screen, "Storage units");
         },
         ..CHANGED
     },
@@ -126,6 +126,7 @@ pub const STATES: [State; 16] = [
         name: "organiser-confirm",
         prepare: |screen| {
             organise(screen, 2);
+            scroll_to_end(screen, "New rule");
             screen.click("Run plan…");
         },
         ..CHANGED

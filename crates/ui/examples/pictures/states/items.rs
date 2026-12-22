@@ -1,8 +1,8 @@
 //! The Items page, and what is around any page while an account moves items or connects.
 
-use super::{ADDED, BASE, ENDS, ONLY_LIGHT, State, WIDE, Width};
+use super::{ADDED, BASE, ENDS, ONLY_LIGHT, State, WIDE, Width, tick_rows};
 use crate::harness::{Answers, MAIN, Screen};
-use gpui::{Modifiers, Pixels, SharedString, point};
+use gpui::SharedString;
 use oi_core::accounts::config::ALL_ACCOUNTS;
 use oi_core::items::view_mode::ItemViewMode;
 use oi_core::settings::config::{Currency, Marketplace};
@@ -19,9 +19,8 @@ const CHANGED: State = State {
     ..ITEMS
 };
 const ONLY_WIDE: &[Width] = &[WIDE];
-/// The most valuable thing of the main account, and the next, of which there are two.
+/// The most valuable thing of the main account.
 const FIRST: &str = "Titan (Holo) | Katowice 2014";
-const THIRD: &str = "EMS Katowice 2014 Legends";
 
 fn search(screen: &mut Screen, query: &str) {
     let query = SharedString::from(query.to_owned());
@@ -30,17 +29,6 @@ fn search(screen: &mut Screen, query: &str) {
 
 fn grid(screen: &mut Screen) {
     screen.app(|app, cx| app.set_item_view(ItemViewMode::Grid, cx));
-}
-
-/// Ticks the first rows, of which there are `count`.
-fn tick_rows(screen: &mut Screen, count: u8) {
-    // Measured first: the bar that opens leaves a narrow window room for few rows.
-    let (first, third) = (screen.at(FIRST).center(), screen.at(THIRD).center());
-    let height: Pixels = (third.y - first.y) / 2.0;
-    screen.click(FIRST);
-    let last = point(first.x, first.y + height * f32::from(count - 1));
-    screen.cx.simulate_click(last, Modifiers::shift());
-    screen.settle();
 }
 
 /// No skin gets a pattern tier in the React app: its lists are keyed by "Karambit | Fade", while real
@@ -259,13 +247,13 @@ pub const STATES: [State; 41] = [
     },
     State {
         name: "items-selection",
-        prepare: |screen| tick_rows(screen, 3),
+        prepare: |screen| tick_rows(screen, FIRST, 3),
         ..CHANGED
     },
     State {
         name: "items-selection-destination",
         prepare: |screen| {
-            tick_rows(screen, 2);
+            tick_rows(screen, FIRST, 2);
             screen.click("Choose destination");
         },
         ..CHANGED

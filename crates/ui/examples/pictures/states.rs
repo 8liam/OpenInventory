@@ -9,7 +9,7 @@ mod terminals;
 mod watchlist;
 
 use crate::harness::{Answers, MAIN, Screen, TRADE};
-use gpui::{point, px};
+use gpui::{ScrollDelta, ScrollEvent, point, px};
 use oi_core::accounts::config::ALL_ACCOUNTS;
 use oi_ui::state::Route;
 
@@ -104,6 +104,29 @@ const BASE: State = State {
     arrange: |_| {},
     prepare: |_| {},
 };
+
+/// Ticks `first` and the rows after it, until there are `count`. The bar that opens pushes the rows
+/// down, and in a narrow window out of sight, so all but the first are reached with the keys.
+fn tick_rows(screen: &mut Screen, first: &str, count: usize) {
+    screen.click(first);
+    for _ in 1..count {
+        screen.press("down");
+        screen.press("space");
+    }
+    // Whoever uses the pointer sees no ring of the keyboard.
+    screen.hover(point(px(1.0), px(1.0)));
+}
+
+/// Turns the wheel over `text` until what is under it ends.
+fn scroll_to_end(screen: &mut Screen, text: &str) {
+    let position = screen.at(text).center();
+    screen.cx.simulate_event(ScrollEvent {
+        position,
+        delta: ScrollDelta::Pixels(point(px(0.0), px(-10_000.0))),
+        ..ScrollEvent::default()
+    });
+    screen.settle();
+}
 
 /// Every state, page by page.
 pub fn states() -> impl Iterator<Item = &'static State> {
