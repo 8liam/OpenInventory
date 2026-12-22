@@ -63,7 +63,7 @@ pub struct DialogLayer {
     _watch: Subscription,
 }
 
-/// Where `open_dialog` finds the layer of the app's one window.
+/// Where `open_dialog` finds the layer of the window with the app in it.
 struct Layer(WeakEntity<DialogLayer>);
 
 impl Global for Layer {}
@@ -78,6 +78,12 @@ impl DialogLayer {
     /// Makes this the layer that `open_dialog` uses.
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         cx.set_global(Layer(cx.weak_entity()));
+        Self::for_message(window, cx)
+    }
+
+    /// The layer of a window with a message in it. `open_dialog` keeps using the app's, because what
+    /// the app asks belongs in its own window.
+    pub fn for_message(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let base = cx.focus_handle();
         if window.focused(cx).is_none() {
             window.focus(&base, cx);

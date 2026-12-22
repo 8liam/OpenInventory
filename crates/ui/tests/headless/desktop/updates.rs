@@ -16,6 +16,8 @@ use std::rc::Rc;
 use tokio::runtime::Handle;
 
 const READY: &str = "Update ready";
+/// Many looks at the old app, but fewer than the 128 its socket takes when nobody answers.
+const A_WHILE: Duration = Duration::from_secs(10);
 const SIX_HOURS: Duration = Duration::from_secs(6 * 60 * 60);
 
 /// What an installer finds of the app that starts it.
@@ -102,7 +104,7 @@ fn nothing_is_looked_for_while_the_old_app_runs(cx: &mut TestAppContext) {
     let (launch, source) = launch_with_updates(&folder, 1);
     run(Ok(launch), cx);
     wait_for(STILL_OPEN, cx);
-    cx.executor().advance_clock(SIX_HOURS);
+    cx.executor().advance_clock(A_WHILE);
     cx.run_until_parked();
     assert!(source.borrow().is_none());
     old.quit();
