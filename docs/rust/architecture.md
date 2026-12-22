@@ -56,7 +56,8 @@ both. `oi-ui` depends on `oi-core` and `oi-server`.
 The Rust app is a desktop app only: macOS, Windows and Linux. There is no browser version. `oi-ui`
 draws with GPUI and runs `oi-server` in the same process. The views talk to it over loopback,
 through the same HTTP and SSE API the TypeScript app has, so the recorded answers test both.
-[ui.md](ui.md) has the patterns.
+[ui.md](ui.md) has the patterns, and [desktop-shell.md](desktop-shell.md) how the app starts and what it takes over from
+the Electron one.
 
 An earlier plan had Leptos in the browser. That code is gone from the tree. The last version, with
 every page, is at commit `6239ed2` (branch `rust/13-web-items`) in `crates/web`. Its state logic is

@@ -1,6 +1,7 @@
 # Packages, updates and releases
 
 How the Rust app is packed, how it replaces the installed Electron versions, and how it updates itself.
+Which data it opens then, and how it starts and ends, is in [desktop-shell.md](desktop-shell.md).
 `electron-builder.yml`, `electron/updater.ts` and `release.yml` are what this follows.
 
 ## Packages
@@ -80,10 +81,14 @@ dragging it to Applications replaces the old one.
 ## Updates of this app
 
 `crates/ui/src/updates/` checks at the start and every six hours, in a packaged app only: a build with
-`OPENINVENTORY_VERSION` set, and on Linux one that runs as an AppImage.
+`OPENINVENTORY_VERSION` set, and on Linux one that runs as an AppImage. A build with the made-up accounts
+(the `fixture` feature) never checks. The first check is made once the app is open, so not while it waits for
+the Electron version to quit.
 
 - Windows and Linux download the package, check it, and ask "Restart now" or "Later". After "Later" it is
   installed when the app ends. macOS asks whether to open the download page.
+- An update is installed after the server has stopped and the locks on the data are free. After "Restart
+  now" the new version starts when the old process has ended.
 - A check that fails is logged, and the next one is six hours later.
 - Only one question is open at a time.
 
@@ -112,8 +117,10 @@ certificates for Windows and macOS are something else. They stop the warnings on
 
 `release-rust.yml` builds everything, tries it and publishes nothing. Start it by hand under Actions once
 it is on the default branch, with a version above the newest release. The packages are the artifact
-`release`. `takeover-windows` and `takeover-linux` install the last Electron release, let it find and
-install the new version, and start that. Their pictures are artifacts too.
+`release`. `takeover-windows` and `takeover-linux` install the last Electron release, use it with a made-up
+account, a watched item and settings, let it find and install the new version, once as it quits and once
+with "Restart now", and look for all of that in the new one. `macos` does the same without the installing.
+The data is in `crates/ui/tests/app/data.mjs`. Their pictures are artifacts too.
 
 ## Swap the release workflow
 

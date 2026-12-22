@@ -74,8 +74,13 @@ Coordinator never answers takes the gateway's fifteen seconds.
 | C8 | Window title bar, traffic lights, drag region, real fonts on each system | `ui-macos` screenshot only | person |
 | C9 | Screen reader reads names, roles, live regions | | person |
 | C10 | External links open in the browser, not in the app (Electron `navigation`) | E2E `the_card_of_an_item_sends_that_item_to_the_game`, `a_reel_goes_to_the_browser_…`: the two links the app has go to the system with the address the server gave; UNIT `platform/links.rs` for what may be opened | e2e |
-| C11 | Auto update (Electron `updater`) | not ported | missing |
+| C11 | Auto update (Electron `updater`): a check at the start and every six hours, the questions, install at a quit or with "Restart now", and nothing before the app is open | UI `updates.rs`, `desktop/updates.rs`; UNIT `updates/`; `packaging/tests/takeover.*` for the update from Electron, by hand with `release-rust.yml` | e2e |
 | C12 | In a low window the wheel and the keyboard reach the end of every list | UI `page_scroll.rs`; PIC at 390 | partial |
+| C13 | Moving over from the Electron app: same database, settings copied once, its files untouched, and back again | `tests/app/handover.mjs` with the released v0.11.0 on all three systems; UNIT `electron/storage.rs`, `platform/stored.rs` | e2e |
+| C14 | Old and new app never run together, in either order; a second start ends and brings the first window forward | `tests/app/handover.mjs`; UI `desktop.rs`; UNIT `electron/lock_*.rs`, `platform/instance.rs` | e2e |
+| C15 | A start that fails, and a server that dies for good, are said in a window, which then quits | UI `desktop.rs`; `tests/app/handover.mjs` for the start | partial |
+| C16 | A server that dies is started again and the window carries on (Electron `server-supervisor`) | E2E `a_server_that_dies_is_replaced_and_the_window_shows_what_changed`; UNIT `platform/supervisor.rs` | e2e |
+| C17 | Menu entries and their keys | UI `the_menus_keys_work_in_every_window`, `the_menu_bar_has_the_entries_of_the_electron_app` | partial |
 
 ## Dashboard
 
