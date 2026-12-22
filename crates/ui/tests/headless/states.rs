@@ -87,7 +87,7 @@ fn a_dropped_connection_keeps_the_data_and_is_opened_again(cx: &mut TestAppConte
 }
 
 #[gpui::test]
-fn a_server_that_is_down_or_too_new_is_named(cx: &mut TestAppContext) {
+fn a_server_that_is_down_or_makes_no_sense_is_not_waited_for(cx: &mut TestAppContext) {
     let mut screen = Screen::waiting(&Start::default(), cx);
     screen.host.drop_stream();
     screen.settle();
@@ -97,7 +97,7 @@ fn a_server_that_is_down_or_too_new_is_named(cx: &mut TestAppContext) {
     assert_eq!(screen.host.streams_opened(), 2);
     screen.host.send_text(r#"{"accounts":"none"}"#);
     screen.settle();
-    screen.shows(&["This page doesn't match the server"]);
+    screen.shows(&["Can't reach the OpenInventory server"]);
 }
 
 #[gpui::test]

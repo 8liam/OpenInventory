@@ -1,4 +1,4 @@
-//! The settings the browser keeps in `localStorage`, in a file of the data directory.
+//! What the React app keeps in `localStorage`, under the same keys, in a file of the data directory.
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;

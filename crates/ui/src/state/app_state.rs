@@ -212,19 +212,23 @@ impl AppState {
     fn on_event(&mut self, event: StreamEvent, cx: &mut Context<Self>) {
         match event {
             StreamEvent::Message(message) => self.receive(&message, cx),
-            StreamEvent::Dropped { closed } => self.lose_stream(closed, cx),
+            StreamEvent::Dropped => self.lose_stream(cx),
         }
         cx.notify();
     }
 
     fn receive(&mut self, message: &str, cx: &mut Context<Self>) {
-        let Ok(snapshot) = serde_json::from_str::<AppSnapshot>(message) else {
-            // A server from another version speaks a shape this app can't read; say so instead
-            // of waiting for ever.
-            if !self.received() {
-                self.connection = SnapshotConnection::Incompatible;
+        let snapshot = match serde_json::from_str::<AppSnapshot>(message) {
+            Ok(snapshot) => snapshot,
+            Err(error) => {
+                // Both ends are in this program, so this is a bug in it. Say that there is no
+                // connection instead of waiting for ever.
+                tracing::error!(%error, "the server's state is unreadable");
+                if !self.received() {
+                    self.connection = SnapshotConnection::Disconnected;
+                }
+                return;
             }
-            return;
         };
         self.last_snapshot_at = Some(host(cx).now_ms());
         self.attempts = 0;
@@ -237,19 +241,15 @@ impl AppState {
         self.connect_idle_accounts(cx);
     }
 
-    fn lose_stream(&mut self, closed: bool, cx: &mut Context<Self>) {
+    fn lose_stream(&mut self, cx: &mut Context<Self>) {
         // Before any data, the first-load screen reports the failure and offers Retry.
         if !self.received() {
             self.connection = SnapshotConnection::Disconnected;
             return;
         }
-        // After that the last snapshot stays on screen under a "reconnecting" banner. The browser
-        // retries a dropped stream itself but gives up for good on a bad response (e.g. a proxy
-        // 502), so a closed stream is opened again here.
+        // After that the last snapshot stays on screen under a "reconnecting" banner.
         self.connection = SnapshotConnection::Reconnecting;
-        if closed {
-            self.schedule_reconnect(cx);
-        }
+        self.schedule_reconnect(cx);
     }
 
     fn schedule_reconnect(&mut self, cx: &mut Context<Self>) {

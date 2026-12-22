@@ -1,34 +1,27 @@
-//! The desktop: the server runs in this process, and the interface talks to it over loopback.
+//! The app's own [`Host`]: the server in this process, the system's clock and its files.
 
-mod client;
-mod event_text;
-mod server;
-mod stored;
-
-pub use server::{RunningServer, StartError};
-
+use super::client::Client;
+use super::picture_file;
+use super::server::RunningServer;
+use super::stored::StoredSettings;
 use super::{
     Download, EventFeed, Host, LocalFuture, PictureError, PictureSource, Request, RequestError,
     StreamEvent,
 };
-use client::Client;
 use futures::channel::mpsc;
 use gpui::{App, RenderImage};
-use image::imageops::{FilterType, overlay};
-use image::{DynamicImage, RgbaImage};
 use jiff::Timestamp;
 use jiff::tz::TimeZone;
-use std::net::SocketAddr;
-use std::path::PathBuf;
+use oi_server::http::Fetch;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
-use stored::StoredSettings;
 use tokio::runtime::Handle;
 use tokio::task::JoinHandle;
 
 pub struct NativeHost {
     client: Client,
+    http: Arc<dyn Fetch>,
     runtime: Handle,
     stored: StoredSettings,
 }
@@ -43,12 +36,12 @@ impl Drop for AbortOnDrop {
 }
 
 impl NativeHost {
-    /// `settings_file` keeps what the browser keeps in `localStorage`.
-    pub fn shared(server: SocketAddr, runtime: Handle, settings_file: PathBuf) -> Rc<dyn Host> {
+    pub fn shared(server: &RunningServer) -> Rc<dyn Host> {
         Rc::new(Self {
-            client: Client::new(server),
-            runtime,
-            stored: StoredSettings::open(settings_file),
+            client: Client::new(server.address),
+            http: Arc::clone(&server.http),
+            runtime: server.handle(),
+            stored: StoredSettings::open(server.settings_file.clone()),
         })
     }
 
@@ -89,11 +82,6 @@ impl Host for NativeHost {
             .map_or(timestamp_ms, |start| start.timestamp().as_millisecond())
     }
 
-    /// GPUI does not report the system's choice yet.
-    fn prefers_reduced_motion(&self) -> bool {
-        false
-    }
-
     fn read_stored(&self, key: &str) -> Option<String> {
         self.stored.read(key)
     }
@@ -122,7 +110,7 @@ impl Host for NativeHost {
             if let Err(error) = read.await {
                 tracing::debug!(%error, "the event stream ended");
             }
-            let _ = sender.unbounded_send(StreamEvent::Dropped { closed: true });
+            let _ = sender.unbounded_send(StreamEvent::Dropped);
         });
         EventFeed::new(events, AbortOnDrop(reading))
     }
@@ -131,16 +119,11 @@ impl Host for NativeHost {
         &self,
         source: PictureSource,
     ) -> LocalFuture<Result<Arc<RenderImage>, PictureError>> {
-        let client = self.client;
+        let http = Arc::clone(&self.http);
         self.run(
             async move {
-                let request = Request {
-                    path: source.path(),
-                    body: None,
-                };
-                let bytes = client.bytes(request).await.map_err(PictureError::new)?;
-                let decoded = image::load_from_memory(&bytes).map_err(PictureError::new)?;
-                source.render(scaled(&source, &decoded).into_raw())
+                let picture = picture_file::load(http.as_ref(), &source.url).await?;
+                Ok(source.render(&picture))
             },
             PictureError::new,
         )
@@ -160,20 +143,4 @@ impl Host for NativeHost {
         })
         .detach();
     }
-
-    /// The server is part of this app, so it always matches.
-    fn reload(&self) {}
-}
-
-fn scaled(source: &PictureSource, picture: &DynamicImage) -> RgbaImage {
-    let place = source.fit(picture.width(), picture.height());
-    let small = picture.resize_exact(place.width, place.height, FilterType::Triangle);
-    let mut square = RgbaImage::new(source.side, source.side);
-    overlay(
-        &mut square,
-        &small.to_rgba8(),
-        place.x.into(),
-        place.y.into(),
-    );
-    square
 }

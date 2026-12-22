@@ -105,13 +105,6 @@ impl HistoryFormat {
             Self::Json => "json",
         }
     }
-
-    pub const fn mime_type(self) -> &'static str {
-        match self {
-            Self::Csv => "text/csv;charset=utf-8",
-            Self::Json => "application/json;charset=utf-8",
-        }
-    }
 }
 
 pub const DEFAULT_RANGE: HistoryRange = HistoryRange::All;

@@ -1,33 +1,86 @@
-//! What both homes do once they have a platform: load the fonts, choose the host, open the window.
+//! Starts the server and the window, and ends both together.
 
+use crate::assets::Assets;
 use crate::components::app_shell::{Shell, bind_keys};
-use crate::platform::{Host, host, set_host};
+use crate::platform::{Host, NativeHost, RunningServer, StartError, set_host};
 use gpui::{
     App, AppContext, Bounds, TitlebarOptions, WindowBounds, WindowOptions, point, px, size,
 };
 use oi_core::copy::brand;
+use oi_server::Upstreams;
+use oi_server::config::ServerSettings;
 use std::borrow::Cow;
 use std::rc::Rc;
 
+#[cfg(feature = "fixture")]
+mod fixture;
+
 const WINDOW_SIZE: (f32, f32) = (1440.0, 900.0);
-/// Wide enough for the sidebar, whose corner holds a Mac window's buttons.
-const SMALLEST_WINDOW: (f32, f32) = (800.0, 560.0);
+/// The narrowest layout there is a design for.
+const SMALLEST_WINDOW: (f32, f32) = (390.0, 560.0);
 const MAC_BUTTONS: (f32, f32) = (16.0, 16.0);
 const APP_ID: &str = "openinventory";
 
 pub type Fonts = Vec<Cow<'static, [u8]>>;
 
+macro_rules! font {
+    ($file:literal) => {
+        Cow::Borrowed(include_bytes!(concat!("../assets/fonts/", $file)).as_slice())
+    };
+}
+
+/// On a Mac the interface uses the system's own font, which is why Inter is not among them.
+pub fn fonts() -> Fonts {
+    vec![
+        #[cfg(not(target_os = "macos"))]
+        font!("Inter-Regular.ttf"),
+        #[cfg(not(target_os = "macos"))]
+        font!("Inter-Medium.ttf"),
+        #[cfg(not(target_os = "macos"))]
+        font!("Inter-SemiBold.ttf"),
+        font!("JetBrainsMono-Regular.ttf"),
+        font!("JetBrainsMono-Medium.ttf"),
+        font!("Newsreader-Regular.ttf"),
+    ]
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum RunError {
+    #[error("usage: openinventory-app")]
+    Usage,
+    #[error(transparent)]
+    Start(#[from] StartError),
+    #[cfg(feature = "fixture")]
+    #[error(transparent)]
+    Fixture(#[from] fixture::FixtureRunError),
+}
+
+/// The accounts in the user's data folder, or made-up ones for the tools that ask for them.
+fn outside_world(settings: &ServerSettings) -> Result<Upstreams, RunError> {
+    let arguments: Vec<String> = std::env::args().skip(1).collect();
+    #[cfg(feature = "fixture")]
+    if let Some(upstreams) = fixture::upstreams_for(&arguments, settings)? {
+        return Ok(upstreams);
+    }
+    #[cfg(not(feature = "fixture"))]
+    let _ = settings;
+    if arguments.is_empty() {
+        Ok(Upstreams::real().map_err(StartError::from)?)
+    } else {
+        Err(RunError::Usage)
+    }
+}
+
 /// Sets up everything the views rely on.
-pub fn prepare(host_of_app: Rc<dyn Host>, fonts: Fonts, cx: &mut App) {
+pub fn prepare(host: Rc<dyn Host>, fonts: Fonts, cx: &mut App) {
     if let Err(error) = cx.text_system().add_fonts(fonts) {
         tracing::error!(%error, "the fonts could not be loaded");
     }
-    set_host(host_of_app, cx);
-    cx.set_reduce_motion(host(cx).prefers_reduced_motion());
+    set_host(host, cx);
     bind_keys(cx);
 }
 
-pub fn open_window(cx: &mut App) {
+fn open_window(cx: &mut App) {
     let bounds = Bounds::centered(None, size(px(WINDOW_SIZE.0), px(WINDOW_SIZE.1)), cx);
     let options = WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(bounds)),
@@ -46,4 +99,27 @@ pub fn open_window(cx: &mut App) {
         Err(error) => tracing::error!(%error, "the window did not open"),
     })
     .detach();
+}
+
+/// Starts the server, then the window, and ends both when the window closes.
+pub fn run() -> Result<(), RunError> {
+    tracing_subscriber::fmt().init();
+    let settings = ServerSettings::from_env().map_err(StartError::from)?;
+    let upstreams = outside_world(&settings)?;
+    let server = RunningServer::start(settings, upstreams)?;
+    let host = NativeHost::shared(&server);
+    gpui_platform::application().with_assets(Assets).run(|cx| {
+        prepare(host, fonts(), cx);
+        let mut server = Some(server);
+        cx.on_app_quit(move |_| {
+            if let Some(server) = server.take() {
+                server.stop();
+            }
+            std::future::ready(())
+        })
+        .detach();
+        cx.on_window_closed(|cx, _| cx.quit()).detach();
+        open_window(cx);
+    });
+    Ok(())
 }

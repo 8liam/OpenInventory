@@ -1,17 +1,13 @@
 //! `openinventory-app`: see the library.
 
-#[cfg(target_family = "wasm")]
-fn main() {
-    oi_ui::run();
-}
+use std::process::ExitCode;
 
-#[cfg(not(target_family = "wasm"))]
-fn main() -> std::process::ExitCode {
-    match oi_ui::run() {
-        Ok(()) => std::process::ExitCode::SUCCESS,
+fn main() -> ExitCode {
+    match oi_ui::app::run() {
+        Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             eprintln!("[openinventory] {error}");
-            std::process::ExitCode::FAILURE
+            ExitCode::FAILURE
         }
     }
 }

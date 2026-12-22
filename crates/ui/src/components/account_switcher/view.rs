@@ -1,5 +1,5 @@
 use super::config::{
-    CHECK_SIZE, GAP, ICON_SIZE, LIST_WIDTH, MAX_LIST_HEIGHT, NOT_PORTED, SMALL_SIDE, TOUCH_SIDE,
+    CHECK_SIZE, GAP, HEADER_SIDE, ICON_SIZE, LIST_WIDTH, MAX_LIST_HEIGHT, NOT_PORTED, SIDEBAR_SIDE,
     WINDOW_MARGIN, keys,
 };
 use super::options::{Choice, Entry, entries};
@@ -205,9 +205,9 @@ impl AccountSwitcher {
         let viewport = Viewport::of(window);
         let several = self.app.read(cx).accounts().len() > 1;
         let side = if several && viewport.is_small_up() {
-            SMALL_SIDE
+            SIDEBAR_SIDE
         } else {
-            TOUCH_SIDE
+            HEADER_SIDE
         };
         let (label, drawing) = if several {
             (SWITCHER_LABEL, icons::ACCOUNTS)

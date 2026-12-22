@@ -98,9 +98,6 @@ impl BreakdownPanel {
             .on_mouse_move(cx.listener(|this, event: &MouseMoveEvent, _, cx| {
                 this.point_at(event.position, cx);
             }))
-            .on_click(cx.listener(|this, event: &gpui::ClickEvent, _, cx| {
-                this.point_at(event.position(), cx);
-            }))
             .on_hover(cx.listener(|this, inside: &bool, _, cx| {
                 if !inside {
                     this.set_highlight(None, cx);
@@ -173,7 +170,7 @@ impl Render for BreakdownPanel {
         });
         let rows: Vec<_> = rows.collect();
         let ring = self.ring(&slices, cx);
-        // In a browser the two margins around a missing ring overlap; GPUI adds them up.
+        // In CSS the two margins around a missing ring overlap; GPUI adds them up.
         let list_gap = if ring.is_some() {
             LIST_GAP
         } else {

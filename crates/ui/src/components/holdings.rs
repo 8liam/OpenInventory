@@ -132,7 +132,7 @@ fn list(rows: Vec<Row>, app: &Entity<AppState>, cx: &App) -> Div {
     div().children(rows)
 }
 
-/// How wide the columns would like to be. The browser's table layout hands out the spare width in
+/// How wide the columns would like to be. A browser's table layout hands out the spare width in
 /// proportion to that, and so do these.
 #[derive(Clone, Copy)]
 struct Columns([f32; 4]);

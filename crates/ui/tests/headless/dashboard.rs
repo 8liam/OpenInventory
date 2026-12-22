@@ -49,7 +49,7 @@ fn the_chart_follows_the_range_and_the_series(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
-fn the_chart_tells_the_value_under_the_pointer_and_under_a_tap(cx: &mut TestAppContext) {
+fn the_chart_tells_the_value_under_the_pointer(cx: &mut TestAppContext) {
     const POINT: [&str; 2] = ["$325,858.66", "May 7, 9:30 AM"];
     let mut screen = Screen::open(&Start::default(), cx);
     screen.hides(&POINT);
@@ -60,8 +60,6 @@ fn the_chart_tells_the_value_under_the_pointer_and_under_a_tap(cx: &mut TestAppC
     screen.shows(&POINT);
     screen.hover(screen_corner());
     screen.hides(&POINT);
-    screen.click_at(chart);
-    screen.shows(&POINT);
 }
 
 const fn screen_corner() -> gpui::Point<gpui::Pixels> {

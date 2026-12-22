@@ -1,13 +1,17 @@
-//! What the desktop and the browser do differently, behind one trait. Everything else in this
-//! crate is the same on both.
+//! What the interface needs from outside itself: the server, the clock, stored choices and files.
+//! It sits behind one trait, so the tests can hold the clock still and answer for the server.
 
-#[cfg(not(target_family = "wasm"))]
-pub mod native;
+mod client;
+mod event_text;
+mod native;
 mod picture;
-#[cfg(target_family = "wasm")]
-pub mod web;
+mod picture_file;
+mod server;
+mod stored;
 
+pub use native::NativeHost;
 pub use picture::{Picture, PictureError, PictureSource};
+pub use server::{RunningServer, StartError};
 
 use futures::channel::mpsc::UnboundedReceiver;
 use futures::stream::Stream;
@@ -71,10 +75,8 @@ pub struct Request {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum StreamEvent {
     Message(String),
-    Dropped {
-        /// Nothing will open it again by itself.
-        closed: bool,
-    },
+    /// The connection is gone, and nothing opens it again by itself.
+    Dropped,
 }
 
 /// An open event stream. Dropping it closes the connection.
@@ -103,7 +105,6 @@ impl Stream for EventFeed {
 /// A file the user asked to keep.
 pub struct Download {
     pub name: String,
-    pub mime_type: &'static str,
     pub content: String,
 }
 
@@ -113,8 +114,6 @@ pub trait Host {
     fn utc_offset_minutes(&self, timestamp_ms: i64) -> i32;
     /// When the year the moment falls in began, in the user's zone.
     fn year_start(&self, timestamp_ms: i64) -> i64;
-    /// Whether the user asked the system for less movement.
-    fn prefers_reduced_motion(&self) -> bool;
     fn read_stored(&self, key: &str) -> Option<String>;
     fn write_stored(&self, key: &str, value: &str);
     /// The body of a successful answer.
@@ -123,10 +122,6 @@ pub trait Host {
     fn picture(&self, source: PictureSource)
     -> LocalFuture<Result<Arc<RenderImage>, PictureError>>;
     fn save(&self, download: Download, cx: &mut App);
-    /// The first frame with the user's data in it is on screen.
-    fn note_first_picture(&self) {}
-    /// Starts the app afresh, to get the version that matches the server.
-    fn reload(&self);
 }
 
 struct CurrentHost(Rc<dyn Host>);

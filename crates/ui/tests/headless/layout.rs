@@ -1,4 +1,4 @@
-use crate::harness::{PHONE, Screen, Start};
+use crate::harness::{NARROW, Screen, Start};
 use gpui::{ScrollDelta, ScrollEvent, TestAppContext, point, px};
 
 #[gpui::test]
@@ -8,10 +8,10 @@ fn a_wide_window_has_a_sidebar_and_a_narrow_one_has_tabs(cx: &mut TestAppContext
     let (cases, watchlist) = (screen.at("Cases"), screen.at("Watchlist"));
     assert_eq!(cases.left(), watchlist.left());
     assert!(cases.top() < watchlist.top());
-    screen.resize(PHONE);
+    screen.resize(NARROW);
     let (cases, watchlist) = (screen.at("Cases"), screen.at("Watchlist"));
     assert!(watchlist.left() > cases.left());
-    assert!(cases.top() > px(PHONE.1 - 60.0), "{cases:?}");
+    assert!(cases.top() > px(NARROW.1 - 60.0), "{cases:?}");
 }
 
 #[gpui::test]
@@ -27,9 +27,9 @@ fn the_breakdown_moves_under_the_holdings_when_there_is_no_room(cx: &mut TestApp
 }
 
 #[gpui::test]
-fn nothing_important_leaves_a_phones_window(cx: &mut TestAppContext) {
+fn nothing_important_leaves_a_narrow_window(cx: &mut TestAppContext) {
     let start = Start {
-        window: PHONE,
+        window: NARROW,
         ..Start::default()
     };
     let mut screen = Screen::open(&start, cx);

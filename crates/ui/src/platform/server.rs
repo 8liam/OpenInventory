@@ -1,7 +1,9 @@
 use oi_server::config::{ServerSettings, SettingsError};
+use oi_server::http::Fetch;
 use oi_server::{Server, Upstreams, UpstreamsError};
 use std::net::{Ipv4Addr, SocketAddr};
 use std::path::PathBuf;
+use std::sync::Arc;
 use tokio::net::TcpListener;
 use tokio::runtime::{Handle, Runtime};
 use tokio::sync::oneshot;
@@ -23,8 +25,10 @@ pub enum StartError {
 
 /// The server on its own threads, reachable from this machine only.
 pub struct RunningServer {
-    pub address: SocketAddr,
-    pub settings_file: PathBuf,
+    pub(super) address: SocketAddr,
+    pub(super) settings_file: PathBuf,
+    /// The internet as the server has it, for the pictures the interface loads itself.
+    pub(super) http: Arc<dyn Fetch>,
     runtime: Runtime,
     stop: oneshot::Sender<()>,
     serving: JoinHandle<()>,
@@ -37,6 +41,7 @@ impl RunningServer {
         settings.web_dir = None;
         settings.compress = false;
         let settings_file = settings.data_dir.join(SETTINGS_FILE);
+        let http = Arc::clone(&upstreams.http);
         let runtime = Runtime::new()?;
         let (server, listener) = runtime.block_on(async {
             let server = Server::open(settings, upstreams).await?;
@@ -53,13 +58,14 @@ impl RunningServer {
         Ok(Self {
             address,
             settings_file,
+            http,
             runtime,
             stop,
             serving,
         })
     }
 
-    pub fn handle(&self) -> Handle {
+    pub(super) fn handle(&self) -> Handle {
         self.runtime.handle().clone()
     }
 

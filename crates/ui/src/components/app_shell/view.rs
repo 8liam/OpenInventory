@@ -1,9 +1,9 @@
-use super::config::{LOGO_TOP, SIGN_IN_NOT_PORTED, not_ported};
+use super::config::{HEADER_LEFT, LOGO_TOP, SIGN_IN_NOT_PORTED, not_ported};
 use super::nav::{sidebar_nav, tabs};
 use super::skeleton::shell_skeleton;
 use crate::components::account_status::account_status;
 use crate::components::account_switcher::AccountSwitcher;
-use crate::components::connection_problem::{Problem, connection_problem, lone_card, lone_title};
+use crate::components::connection_problem::{connection_problem, lone_card, lone_title};
 use crate::components::logo::logo;
 use crate::components::page_header::page_title;
 use crate::components::panel::card;
@@ -20,6 +20,7 @@ use gpui::{
     WindowVisibility, actions, div, prelude::*, px,
 };
 use oi_core::copy::sign_in;
+use oi_core::storage::types::SnapshotConnection;
 
 actions!(openinventory, [FocusNext, FocusPrevious]);
 
@@ -156,9 +157,10 @@ impl Shell {
     fn stage(&self, window: &mut Window, cx: &App) -> Div {
         let app = self.app.read(cx);
         if !app.received() {
-            return match Problem::of(app.connection()) {
-                Some(problem) => connection_problem(problem, &self.app, cx),
-                None => shell_skeleton(window, cx),
+            return if app.connection() == SnapshotConnection::Disconnected {
+                connection_problem(&self.app, cx)
+            } else {
+                shell_skeleton(window, cx)
             };
         }
         if app.accounts().is_empty() {
@@ -205,7 +207,8 @@ pub fn header(account: impl IntoElement, window: &Window, cx: &App) -> Div {
         .gap(px(12.0))
         .border_b_1()
         .border_color(colors(cx).border)
-        .px(px(16.0))
+        .pl(HEADER_LEFT)
+        .pr(px(16.0))
         .py(px(10.0))
         .child(logo(!Viewport::of(window).is_tiniest(), cx))
         .child(account)

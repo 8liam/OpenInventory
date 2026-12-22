@@ -1,8 +1,8 @@
 """Cuts the app's fonts out of the upstream variable fonts.
 
-GPUI starts with no fonts in the browser, so the app ships its own. Each file here is one weight,
-reduced to the characters the app can show. Characters outside these ranges (Chinese names, emoji)
-are drawn by the browser or by the system's own fonts.
+A computer rarely has these fonts, so the app ships them. Each file here is one weight, reduced to
+the characters the app can show. Characters outside these ranges (Chinese names, emoji) come from
+the system's own fonts.
 
     pip install fonttools
     python3 build-fonts.py <folder with inter.ttf, jbmono.ttf and newsreader.ttf> ../assets/fonts

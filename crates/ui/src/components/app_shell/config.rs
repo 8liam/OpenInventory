@@ -11,13 +11,19 @@ pub const LOGO_TOP: Pixels = if cfg!(target_os = "macos") {
 } else {
     px(16.0)
 };
+/// In a narrow window they sit at the start of the header.
+pub const HEADER_LEFT: Pixels = if cfg!(target_os = "macos") {
+    px(84.0)
+} else {
+    px(16.0)
+};
 pub const NAVIGATION: &str = "Primary";
 
 pub fn not_ported(page: &str) -> String {
     format!("{page} is not part of this preview yet. The Dashboard is.")
 }
 
-pub const SIGN_IN_NOT_PORTED: &str = "Signing in is not part of this preview yet. Add an account in the web app that is served from the same data folder, then start this one again.";
+pub const SIGN_IN_NOT_PORTED: &str = "Signing in is not part of this preview yet. Add an account in the current app, which uses the same data folder, then start this one again.";
 
 pub const fn icon_of(route: Route) -> &'static str {
     match route {

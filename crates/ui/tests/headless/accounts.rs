@@ -1,4 +1,4 @@
-use crate::harness::{PHONE, Screen, Start, TRADE};
+use crate::harness::{NARROW, Screen, Start, TRADE};
 use gpui::{Bounds, Pixels, TestAppContext, point, px};
 use oi_core::accounts::config::ALL_ACCOUNTS;
 
@@ -71,10 +71,10 @@ fn the_switcher_works_from_the_keyboard(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
-fn a_tap_on_a_phone_opens_the_switcher_inside_the_window(cx: &mut TestAppContext) {
+fn the_switcher_stays_inside_a_narrow_window(cx: &mut TestAppContext) {
     let start = Start {
         account: TRADE,
-        window: PHONE,
+        window: NARROW,
         ..Start::default()
     };
     let mut screen = Screen::open(&start, cx);

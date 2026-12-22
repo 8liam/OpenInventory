@@ -1,7 +1,7 @@
 //! HTTP/1.1 to the server in this process. One connection per request: it is on this machine.
 
 use super::event_text::EventText;
-use crate::platform::{Request, RequestError};
+use super::{Request, RequestError};
 use http_body_util::{BodyExt, Full};
 use hyper::body::{Bytes, Incoming};
 use hyper::client::conn::http1;
@@ -56,12 +56,8 @@ impl Client {
         ))
     }
 
-    pub async fn bytes(self, request: Request) -> Result<Bytes, RequestError> {
-        collect(self.send(request).await?).await
-    }
-
     pub async fn text(self, request: Request) -> Result<String, RequestError> {
-        let bytes = self.bytes(request).await?;
+        let bytes = collect(self.send(request).await?).await?;
         String::from_utf8(bytes.into()).map_err(|cause| RequestError::Unreadable(cause.to_string()))
     }
 

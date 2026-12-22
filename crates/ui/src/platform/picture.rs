@@ -3,10 +3,9 @@
 use super::host;
 use futures::channel::oneshot;
 use gpui::{App, Asset, RenderImage, SharedString};
-use image::{Frame, RgbaImage};
-use oi_core::storage::config::storage_api;
+use image::imageops::{FilterType, overlay};
+use image::{DynamicImage, Frame, RgbaImage};
 use std::sync::Arc;
-use url::form_urlencoded;
 
 /// `--thumb-art-tone` of the dark theme: a little less contrast, a little brighter.
 const DARK_CONTRAST: f32 = 0.82;
@@ -33,15 +32,6 @@ pub struct PictureSource {
 }
 
 impl PictureSource {
-    /// Where this app's own server passes the picture on. The browser may only read the pixels
-    /// of pictures from its own origin.
-    pub fn path(&self) -> String {
-        let query: String = form_urlencoded::Serializer::new(String::new())
-            .append_pair("url", &self.url)
-            .finish();
-        format!("{}?{query}", storage_api::IMAGE)
-    }
-
     /// The largest size with the picture's proportions that fits the square, and its offset.
     #[expect(
         clippy::cast_precision_loss,
@@ -49,7 +39,7 @@ impl PictureSource {
         clippy::cast_sign_loss,
         reason = "sizes of thumbnails"
     )]
-    pub fn fit(&self, width: u32, height: u32) -> Placement {
+    fn fit(&self, width: u32, height: u32) -> Placement {
         let side = self.side as f32;
         let scale = side / width.max(height).max(1) as f32;
         let scaled = |length: u32| ((length as f32 * scale).round() as u32).clamp(1, self.side);
@@ -62,9 +52,18 @@ impl PictureSource {
         }
     }
 
-    /// GPUI's picture of these pixels, which are the square of [`Self::side`] in RGBA order.
-    pub fn render(&self, mut pixels: Vec<u8>) -> Result<Arc<RenderImage>, PictureError> {
-        for pixel in pixels.as_chunks_mut::<4>().0 {
+    /// `picture` in the middle of its square, in the theme's tone, as GPUI wants it.
+    pub fn render(&self, picture: &DynamicImage) -> Arc<RenderImage> {
+        let place = self.fit(picture.width(), picture.height());
+        let small = picture.resize_exact(place.width, place.height, FilterType::Triangle);
+        let mut square = RgbaImage::new(self.side, self.side);
+        overlay(
+            &mut square,
+            &small.to_rgba8(),
+            place.x.into(),
+            place.y.into(),
+        );
+        for pixel in square.as_chunks_mut::<4>().0 {
             if self.is_dark {
                 for channel in &mut pixel[..3] {
                     *channel = dark_tone(*channel);
@@ -73,19 +72,17 @@ impl PictureSource {
             // GPUI wants blue first.
             pixel.swap(0, 2);
         }
-        let buffer = RgbaImage::from_raw(self.side, self.side, pixels)
-            .ok_or_else(|| PictureError::new("the picture has the wrong size"))?;
-        Ok(Arc::new(RenderImage::new(vec![Frame::new(buffer)])))
+        Arc::new(RenderImage::new(vec![Frame::new(square)]))
     }
 }
 
 /// Where a picture goes in its square, in device pixels.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Placement {
-    pub x: u32,
-    pub y: u32,
-    pub width: u32,
-    pub height: u32,
+struct Placement {
+    x: u32,
+    y: u32,
+    width: u32,
+    height: u32,
 }
 
 #[expect(
@@ -131,18 +128,10 @@ mod tests {
 
     fn source(side: u32, is_dark: bool) -> PictureSource {
         PictureSource {
-            url: "https://cdn.steamstatic.com/a b.png?x=1&y=2".into(),
+            url: "https://cdn.steamstatic.com/a.png".into(),
             side,
             is_dark,
         }
-    }
-
-    #[test]
-    fn the_address_is_one_escaped_parameter() {
-        assert_eq!(
-            source(34, false).path(),
-            "/api/image?url=https%3A%2F%2Fcdn.steamstatic.com%2Fa+b.png%3Fx%3D1%26y%3D2"
-        );
     }
 
     #[test]
@@ -155,13 +144,23 @@ mod tests {
 
     #[test]
     fn pixels_become_blue_first_and_dark_mode_softens_them() {
+        let orange = RgbaImage::from_pixel(1, 1, image::Rgba([255, 100, 0, 128]));
         let bytes = |is_dark| {
-            let picture = source(1, is_dark).render(vec![255, 100, 0, 128]).unwrap();
+            let picture = source(1, is_dark).render(&orange.clone().into());
             picture.as_bytes(0).unwrap().to_vec()
         };
         assert_eq!(bytes(false), [0, 100, 255, 128]);
-        // contrast(0.82) then brightness(1.13), as the browser's filter does it.
+        // contrast(0.82) then brightness(1.13), as the CSS filter does it.
         assert_eq!(bytes(true), [26, 119, 255, 128]);
-        assert!(source(2, false).render(vec![0; 4]).is_err());
+    }
+
+    #[test]
+    fn a_wide_picture_leaves_clear_bands_above_and_below() {
+        let red = RgbaImage::from_pixel(8, 4, image::Rgba([255, 0, 0, 255]));
+        let picture = source(4, false).render(&red.into());
+        let rows: Vec<_> = picture.as_bytes(0).unwrap().chunks(16).collect();
+        assert_eq!((rows[0], rows[3]), ([0; 16].as_slice(), [0; 16].as_slice()));
+        assert_eq!(rows[1], [0, 0, 255, 255].repeat(4));
+        assert_eq!(rows[1], rows[2]);
     }
 }

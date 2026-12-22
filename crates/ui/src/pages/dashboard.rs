@@ -49,7 +49,6 @@ pub struct DashboardPage {
     remote: Entity<Remote<Dashboard>>,
     refresh: Entity<RefreshAccounts>,
     panels: Option<Panels>,
-    has_drawn_data: bool,
     /// Keeps "updated 5 minutes ago" true.
     _clock: Task<()>,
     _watches: [Subscription; 3],
@@ -84,7 +83,6 @@ impl DashboardPage {
             remote,
             refresh,
             panels: None,
-            has_drawn_data: false,
             _clock: clock,
             _watches: watches,
         };
@@ -272,10 +270,6 @@ impl<B: IntoElement> Sections<B> {
 
 impl Render for DashboardPage {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        if self.panels.is_some() && !self.has_drawn_data {
-            self.has_drawn_data = true;
-            window.on_next_frame(|_, cx| host(cx).note_first_picture());
-        }
         let gap = if Viewport::of(window).is_medium_up() {
             20.0
         } else {

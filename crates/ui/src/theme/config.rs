@@ -1,7 +1,7 @@
 use gpui::Rgba;
 
-/// The families the bundled files are named after. macOS has its own interface font; the browser
-/// and the other desktops get ours.
+/// The families the bundled files are named after. macOS has its own interface font; the other
+/// desktops get ours.
 pub mod fonts {
     #[cfg(target_os = "macos")]
     pub const SANS: &str = ".SystemUIFont";

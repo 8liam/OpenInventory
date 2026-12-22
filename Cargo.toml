@@ -44,9 +44,3 @@ strip = "symbols"
 
 [profile.release.package.oi-web]
 opt-level = "z"
-
-# The GPUI app in the browser, where every byte is downloaded.
-[profile.web]
-inherits = "release"
-opt-level = "z"
-lto = "fat"

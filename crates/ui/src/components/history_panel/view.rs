@@ -133,7 +133,6 @@ impl HistoryPanel {
             Ok(content) => host.save(
                 Download {
                     name: format!("{FILENAME}-{today}.{}", format.extension()),
-                    mime_type: format.mime_type(),
                     content,
                 },
                 cx,
@@ -205,10 +204,6 @@ impl HistoryPanel {
         value_chart(plot, point, dot, width, self.currency, cx)
             .on_mouse_move(cx.listener(|this, event: &MouseMoveEvent, window, cx| {
                 this.point_at(event.position.x, window, cx);
-            }))
-            // A finger does not hover, so a tap puts the crosshair there.
-            .on_click(cx.listener(|this, event: &gpui::ClickEvent, window, cx| {
-                this.point_at(event.position().x, window, cx);
             }))
             .on_hover(cx.listener(|this, inside: &bool, _, cx| {
                 if !inside {

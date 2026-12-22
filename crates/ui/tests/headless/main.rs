@@ -9,6 +9,8 @@
 
 mod accounts;
 mod dashboard;
+#[allow(dead_code, reason = "the pictures tool uses the rest")]
+#[path = "../support/mod.rs"]
 mod harness;
 mod layout;
 mod live_host;

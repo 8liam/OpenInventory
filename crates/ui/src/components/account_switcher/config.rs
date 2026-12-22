@@ -8,9 +8,9 @@ pub const MAX_LIST_HEIGHT: Pixels = px(280.0);
 /// Between the button and the list.
 pub const GAP: Pixels = px(6.0);
 pub const WINDOW_MARGIN: Pixels = px(8.0);
-/// The button is larger where fingers press it.
-pub const SMALL_SIDE: Pixels = px(32.0);
-pub const TOUCH_SIDE: Pixels = px(36.0);
+/// The button, in the sidebar and in the header of a narrow window.
+pub const SIDEBAR_SIDE: Pixels = px(32.0);
+pub const HEADER_SIDE: Pixels = px(36.0);
 pub const NOT_PORTED: &str = "Adding an account is not part of this preview yet";
 
 pub mod keys {
