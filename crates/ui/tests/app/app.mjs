@@ -22,10 +22,10 @@ export function check(holds, what) {
   console.log(`ok: ${what}`);
 }
 
-export async function until(what, seconds, probe) {
+export async function until(what, seconds, probe, gaveUp) {
   const deadline = Date.now() + seconds * 1000;
   let last;
-  while (Date.now() < deadline) {
+  while (Date.now() < deadline && !gaveUp?.()) {
     try {
       const found = await probe();
       if (found) return found;
@@ -34,7 +34,7 @@ export async function until(what, seconds, probe) {
     }
     await sleep(250);
   }
-  throw new Error(`Timed out after ${seconds}s: ${what}`, { cause: last });
+  throw new Error(`Never came: ${what}`, { cause: last });
 }
 
 const running = new Set();
@@ -77,7 +77,8 @@ export function quit({ child }) {
 }
 
 export function says(app, text, times = 1) {
-  return until(`the log says "${text}"`, 60, () => app.log.split(text).length > times);
+  const isSaid = () => app.log.split(text).length > times;
+  return until(`the log says "${text}"`, 60, isSaid, () => !running.has(app.child));
 }
 
 const POWERSHELL_PICTURE = `Add-Type -AssemblyName System.Windows.Forms, System.Drawing
