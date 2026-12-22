@@ -6,6 +6,7 @@ mod items;
 mod settings;
 mod storage;
 mod terminals;
+mod trade_up;
 mod watchlist;
 
 use crate::harness::{Answers, MAIN, Screen, TRADE};
@@ -134,6 +135,7 @@ pub fn states() -> impl Iterator<Item = &'static State> {
     let pages = pages.chain(&items::STATES).chain(&storage::STATES);
     pages
         .chain(&terminals::STATES)
+        .chain(&trade_up::STATES)
         .chain(&watchlist::STATES)
         .chain(&settings::STATES)
 }

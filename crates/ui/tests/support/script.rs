@@ -49,6 +49,13 @@ impl Script {
             .count()
     }
 
+    /// How many of those nobody waits for any more.
+    pub fn abandoned(&self, path: &str) -> usize {
+        let held = self.held.borrow();
+        let held = held.iter().filter(|held| is_to(&held.request, path));
+        held.filter(|held| held.answer.is_canceled()).count()
+    }
+
     /// Answers the request to `path` that has waited longest.
     pub fn let_go(&self, path: &str, answer: Answer) {
         let mut held = self.held.borrow_mut();

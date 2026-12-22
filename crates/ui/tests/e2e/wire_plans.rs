@@ -164,7 +164,7 @@ fn a_new_name_for_a_unit_is_sent_once_and_is_there_after_a_restart(cx: &mut Test
     app.click("Storage");
     app.click("Rename storage unit: Spare");
     app.shows(&["Storage unit name"]);
-    app.press("cmd-a ctrl-a");
+    app.press("secondary-a");
     app.type_text("  Boxes ");
     app.click("Save name");
     app.until(|state| named(state, "Boxes"));
