@@ -9,5 +9,6 @@ pub mod icons;
 pub mod router;
 pub mod routes;
 pub mod signals;
+pub mod stores;
 pub mod view;
 pub mod virtual_list;

@@ -145,6 +145,11 @@ async fn a_selection_has_a_checkbox_per_row_and_one_for_all() {
     assert!(first.checked());
     click(&body[2]).await;
     assert_eq!(toggled.get_untracked(), ["1", "3"]);
+    // The label around a box is its hit area: one click there, one toggle.
+    for _ in 0..2 {
+        click(&find(&body[2], "label")).await;
+    }
+    assert_eq!(toggled.get_untracked(), ["1", "3", "3", "3"]);
     assert!(select_all.checked() && !select_all.indeterminate());
     click(&select_all).await;
     assert!(selected.read_untracked().is_empty());

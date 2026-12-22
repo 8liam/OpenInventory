@@ -13,6 +13,7 @@ mod observer;
 mod portal;
 mod radio_group;
 mod scroll_area;
+mod storage;
 mod timer;
 mod viewport;
 
@@ -28,5 +29,6 @@ pub use observer::{ResizeWatch, observe_resize};
 pub use portal::BodyPortal;
 pub use radio_group::{RadioGroup, use_radio_group};
 pub use scroll_area::{ScrollArea, use_scroll_area};
+pub use storage::{read_stored, remove_stored, write_stored};
 pub use timer::{Frame, Timer, after_render, interval, next_frame, timeout};
 pub use viewport::viewport_size;

@@ -9,4 +9,9 @@ pub trait Guard: Sized + 'static {
         let held = SendWrapper::new(self);
         on_cleanup(move || drop(held));
     }
+
+    /// Never stops, for the few things that live as long as the page.
+    fn forever(self) {
+        std::mem::forget(self);
+    }
 }

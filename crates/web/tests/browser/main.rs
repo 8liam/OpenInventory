@@ -8,6 +8,7 @@ mod figures;
 mod interactive;
 mod primitives;
 mod router;
+mod stores;
 mod support;
 mod virtual_list;
 
