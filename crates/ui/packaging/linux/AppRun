@@ -1,0 +1,7 @@
+#!/bin/sh
+# An Electron version that installs this file as it quits starts it once, only so that it can finish its
+# installation, and waits for it. There is nothing to finish.
+[ "${APPIMAGE_EXIT_AFTER_INSTALL:-}" = "true" ] && exit 0
+
+# Started from a menu entry of the Electron version it gets that app's arguments, such as --no-sandbox.
+exec "$(dirname "$(readlink -f "$0")")/usr/bin/openinventory-app"
