@@ -344,9 +344,9 @@ pub const STATES: [State; 35] = [
         name: "account-switcher",
         widths: ENDS,
         prepare: |screen| {
-            // The button beside the account: at the foot of the sidebar, or in the header.
-            let narrow = screen.find("Main · Connected").is_none();
-            screen.click_at(if narrow {
+            // The button beside the account: in the header, or at the foot of the sidebar.
+            let is_in_header = screen.at("Main · Connected").top() < px(100.0);
+            screen.click_at(if is_in_header {
                 point(px(356.0), px(28.0))
             } else {
                 point(px(195.0), px(842.0))
