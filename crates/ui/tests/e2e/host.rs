@@ -17,8 +17,9 @@ use oi_ui::platform::{
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
+use std::time::Duration;
 use tokio::runtime::{Builder, Runtime};
-use tokio::time::timeout;
+use tokio::time::{sleep, timeout};
 
 type Answer = Result<String, RequestError>;
 
@@ -111,6 +112,20 @@ impl LiveHost {
         };
         let answer = self.wait("the server's state", self.native.request(request));
         serde_json::from_str(&answer.unwrap()).unwrap()
+    }
+
+    /// Waits until there is a server again.
+    pub fn until_answered(&self) {
+        let answered = async {
+            let state = || Request {
+                path: storage_api::STATE.to_owned(),
+                body: None,
+            };
+            while self.native.request(state()).await.is_err() {
+                sleep(Duration::from_millis(50)).await;
+            }
+        };
+        self.wait("another server", answered);
     }
 
     /// What the server answers to `path` now, asked for beside the interface.

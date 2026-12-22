@@ -1,15 +1,18 @@
+use super::supervisor::{Ended, SERVER_RESTART, keep_alive, stopped};
 use oi_server::config::{ServerSettings, SettingsError};
 use oi_server::http::Fetch;
 use oi_server::{Server, Upstreams, UpstreamsError};
 use std::net::{Ipv4Addr, SocketAddr};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use tokio::net::TcpListener;
+use std::time::Duration;
 use tokio::runtime::{Handle, Runtime};
-use tokio::sync::oneshot;
+use tokio::sync::watch;
 use tokio::task::JoinHandle;
+use tokio::time::timeout;
 
 const SETTINGS_FILE: &str = "app-settings.json";
+const STARTUP_TIMEOUT: Duration = Duration::from_secs(20);
 
 #[derive(Debug, thiserror::Error)]
 pub enum StartError {
@@ -21,6 +24,13 @@ pub enum StartError {
     Server(#[from] oi_server::StartError),
     #[error("cannot start the server's threads or its port: {0}")]
     Io(#[from] std::io::Error),
+    #[error("Timed out waiting for the server to start")]
+    TimedOut,
+}
+
+/// The file with the interface's stored choices.
+pub fn settings_file(data_dir: &Path) -> PathBuf {
+    data_dir.join(SETTINGS_FILE)
 }
 
 /// The server on its own threads, reachable from this machine only.
@@ -30,31 +40,86 @@ pub struct RunningServer {
     /// The internet as the server has it, for the pictures the interface loads itself.
     pub(super) http: Arc<dyn Fetch>,
     runtime: Runtime,
-    stop: oneshot::Sender<()>,
+    /// Turned true to stop the server.
+    stop: watch::Sender<bool>,
     serving: JoinHandle<()>,
+    #[cfg(feature = "fixture")]
+    crash: Arc<tokio::sync::Notify>,
+}
+
+/// Everything needed to start the server, as often as it takes.
+struct Launcher {
+    settings: ServerSettings,
+    upstreams: Upstreams,
+    /// Kept while a server that died is replaced, so the next one has the same address and nobody
+    /// else can take it.
+    listener: std::net::TcpListener,
+    stop: watch::Receiver<bool>,
+    #[cfg(feature = "fixture")]
+    crash: Arc<tokio::sync::Notify>,
+}
+
+impl Launcher {
+    async fn launch(&self) -> Result<JoinHandle<()>, StartError> {
+        let listener = tokio::net::TcpListener::from_std(self.listener.try_clone()?)?;
+        let opening = Server::open(self.settings.clone(), self.upstreams.clone());
+        let server = timeout(STARTUP_TIMEOUT, opening)
+            .await
+            .map_err(|_| StartError::TimedOut)??;
+        let mut stop = self.stop.clone();
+        let serving = server.serve(listener, async move { stopped(&mut stop).await });
+        #[cfg(feature = "fixture")]
+        let serving = {
+            let crash = Arc::clone(&self.crash);
+            async move {
+                tokio::select! {
+                    () = serving => {}
+                    () = crash.notified() => {}
+                }
+            }
+        };
+        Ok(tokio::spawn(serving))
+    }
 }
 
 impl RunningServer {
-    pub fn start(mut settings: ServerSettings, upstreams: Upstreams) -> Result<Self, StartError> {
+    /// Returns once the server answers. When it dies later it is started again, and `on_give_up`
+    /// is called when that does not help.
+    pub fn start(
+        mut settings: ServerSettings,
+        upstreams: Upstreams,
+        on_give_up: impl FnOnce() + Send + 'static,
+    ) -> Result<Self, StartError> {
         // Nothing but this window uses it, whatever the environment says for the web server.
         settings.password = None;
         settings.web_dir = None;
         settings.compress = false;
-        let settings_file = settings.data_dir.join(SETTINGS_FILE);
+        let settings_file = settings_file(&settings.data_dir);
         let http = Arc::clone(&upstreams.http);
         let runtime = Runtime::new()?;
-        let (server, listener) = runtime.block_on(async {
-            let server = Server::open(settings, upstreams).await?;
-            // Any free port: a server the user runs beside this one keeps its own.
-            let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await?;
-            Ok::<_, StartError>((server, listener))
-        })?;
+        // Any free port: a server the user runs beside this one keeps its own.
+        let listener = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0))?;
+        listener.set_nonblocking(true)?;
         let address = listener.local_addr()?;
-        let (stop, stopped) = oneshot::channel();
-        let serving = runtime.spawn(server.serve(listener, async {
-            // An error means the sender is gone, which is a reason to stop too.
-            let _ = stopped.await;
-        }));
+        let (stop, stopping) = watch::channel(false);
+        #[cfg(feature = "fixture")]
+        let crash = Arc::default();
+        let launcher = Launcher {
+            settings,
+            upstreams,
+            listener,
+            stop: stopping.clone(),
+            #[cfg(feature = "fixture")]
+            crash: Arc::clone(&crash),
+        };
+        let first = runtime.block_on(launcher.launch())?;
+        tracing::info!("[server] listening on http://{address}");
+        let serving = runtime.spawn(async move {
+            let ended = keep_alive(first, || launcher.launch(), SERVER_RESTART, stopping).await;
+            if ended == Ended::GaveUp {
+                on_give_up();
+            }
+        });
         Ok(Self {
             address,
             settings_file,
@@ -62,6 +127,8 @@ impl RunningServer {
             runtime,
             stop,
             serving,
+            #[cfg(feature = "fixture")]
+            crash,
         })
     }
 
@@ -69,10 +136,15 @@ impl RunningServer {
         self.runtime.handle().clone()
     }
 
+    /// Ends the server that runs now, as a bug in it would.
+    #[cfg(feature = "fixture")]
+    pub fn crash(&self) {
+        self.crash.notify_one();
+    }
+
     /// Finishes what is under way and closes the database.
     pub fn stop(self) {
-        // Fails only if it has stopped already.
-        let _ = self.stop.send(());
+        self.stop.send_replace(true);
         if let Err(error) = self.runtime.block_on(self.serving) {
             tracing::error!(%error, "the server did not stop cleanly");
         }

@@ -3,16 +3,21 @@
 
 mod client;
 mod event_text;
+mod instance;
 mod links;
 mod native;
 mod picture;
 mod picture_file;
 mod server;
 mod stored;
+mod supervisor;
 
+pub(crate) use instance::{Claim, Instance, claim};
 pub use native::NativeHost;
 pub use picture::{Picture, PictureError, PictureSource};
+pub(crate) use server::settings_file;
 pub use server::{RunningServer, StartError};
+pub(crate) use stored::StoredSettings;
 
 use futures::channel::mpsc::UnboundedReceiver;
 use futures::stream::Stream;

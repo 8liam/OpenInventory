@@ -14,8 +14,11 @@ use config::{
     EMPTY_SLOT_SHARE, HOVER_SHARE, LIGHT_BORDER_STRONG, NEUTRAL_THUMB, SELECTION_SHARE,
     THUMB_BASE_SHARE, THUMB_LINE_SHARE, WEAR_FILL_SHARES,
 };
-use gpui::{App, Global, Hsla, Rgba};
-use oi_core::theme::{PaletteId, ResolvedScheme, data_color, theme_properties};
+use gpui::{App, Global, Hsla, Rgba, WindowAppearance};
+use oi_core::settings::types::Settings;
+use oi_core::theme::{
+    PaletteId, ResolvedScheme, data_color, resolve_color_scheme, theme_properties,
+};
 use std::collections::HashMap;
 use std::rc::Rc;
 
@@ -132,6 +135,14 @@ impl Theme {
         }
     }
 
+    /// What somebody sees who has never changed the settings.
+    pub fn of_the_system(cx: &App) -> Self {
+        let settings = Settings::default();
+        let prefers_dark = is_dark(cx.window_appearance());
+        let scheme = resolve_color_scheme(settings.color_scheme, prefers_dark);
+        Self::new(settings.palette, scheme)
+    }
+
     /// Makes this the theme of every window, and of the editors in the text fields.
     pub fn apply(self, cx: &mut App) {
         let editors = &mut gpui_base::Theme::global_mut(cx).tokens.colors;
@@ -205,6 +216,13 @@ impl Theme {
             rarity: rarity.map(Hsla::from),
         }
     }
+}
+
+pub fn is_dark(appearance: WindowAppearance) -> bool {
+    matches!(
+        appearance,
+        WindowAppearance::Dark | WindowAppearance::VibrantDark
+    )
 }
 
 pub fn colors(cx: &App) -> Colors {

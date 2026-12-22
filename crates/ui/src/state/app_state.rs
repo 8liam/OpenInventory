@@ -5,7 +5,7 @@ use super::cache::Cache;
 use super::post::post;
 use super::sign_in::SignInOutcome;
 use crate::platform::{StreamEvent, host};
-use crate::theme::Theme;
+use crate::theme::{Theme, is_dark};
 use futures::StreamExt;
 use gpui::{App, Context, EntityId, FocusHandle, SharedString, Task, WindowAppearance};
 use oi_core::accounts::config::SELECTED_ACCOUNT_STORAGE_KEY;
@@ -203,10 +203,7 @@ impl AppState {
 
     /// Follows the system's light or dark, when the settings say so.
     pub fn set_appearance(&mut self, appearance: WindowAppearance, cx: &mut Context<Self>) {
-        self.prefers_dark = matches!(
-            appearance,
-            WindowAppearance::Dark | WindowAppearance::VibrantDark
-        );
+        self.prefers_dark = is_dark(appearance);
         self.apply_theme(cx);
     }
 

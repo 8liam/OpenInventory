@@ -38,7 +38,7 @@ impl DerefMut for Running {
 impl Running {
     /// Starts the app on the world's data folder and waits for its first picture of the accounts.
     pub fn start(world: World, cx: &mut TestAppContext) -> Self {
-        let server = RunningServer::start(world.settings(), world.upstreams()).unwrap();
+        let server = RunningServer::start(world.settings(), world.upstreams(), || {}).unwrap();
         let host = Rc::new(LiveHost::new(NativeHost::shared(&server)));
         host.set_witness(world.witness());
         let shared: Rc<dyn Host> = host.clone();
@@ -70,6 +70,13 @@ impl Running {
     /// Quits and starts again on the same data folder.
     pub fn restart(self, cx: &mut TestAppContext) -> Self {
         Self::start(self.quit(), cx)
+    }
+
+    /// Ends the server as a bug in it would, and tells the interface that the connection is gone.
+    pub fn crash_server(&mut self) {
+        self.server.crash();
+        while self.host.pass_on().is_some() {}
+        self.settle();
     }
 
     /// Draws what the server has to say by now, and lets the pages fetch what changed with it.

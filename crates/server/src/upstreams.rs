@@ -59,6 +59,8 @@ pub enum UpstreamsError {
     Steam(#[from] ConnectError),
 }
 
+/// Clones share everything, so a server that is started again goes on with the same.
+#[derive(Clone)]
 pub struct Upstreams {
     pub clock: Arc<dyn Clock>,
     pub http: Arc<dyn Fetch>,

@@ -4,11 +4,27 @@
 use super::{ALL_TOTAL, MAIN, MAIN_TOTAL, Running, TRADE, World};
 use gpui::TestAppContext;
 use oi_core::accounts::config::ALL_ACCOUNTS;
-use oi_core::storage::config::{CS2_RUNNING_MESSAGE, GC_TIMEOUT_MESSAGE, price_data};
+use oi_core::storage::config::{
+    CS2_RUNNING_MESSAGE, GC_TIMEOUT_MESSAGE, STREAM_RECONNECT_DELAYS, price_data,
+};
 use std::time::Duration;
 
 const LOST: &str = "Steam closed the connection";
 const REFRESH: &str = "Refresh prices and units";
+
+/// The next server has the address of the one that died.
+#[gpui::test]
+fn a_server_that_dies_is_replaced_and_the_window_carries_on(cx: &mut TestAppContext) {
+    let mut app = Running::start(World::viewing("main", MAIN), cx);
+    app.crash_server();
+    app.shows(&[MAIN_TOTAL, "Retry now"]);
+    app.host.until_answered();
+    app.wait(STREAM_RECONNECT_DELAYS[0]);
+    app.sync();
+    app.hides(&["Retry now"]);
+    app.shows(&[MAIN_TOTAL]);
+    assert_eq!(app.host.streams_opened(), 2);
+}
 
 #[gpui::test]
 fn a_lost_connection_takes_the_numbers_away_until_steam_is_back(cx: &mut TestAppContext) {
