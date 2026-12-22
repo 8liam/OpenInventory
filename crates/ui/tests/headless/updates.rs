@@ -9,7 +9,7 @@ use oi_ui::updates::github::UpdateError;
 use oi_ui::updates::install::{InstallError, Moment, Next};
 use oi_ui::updates::manifest::{ManifestError, Package};
 use oi_ui::updates::store::Stored;
-use oi_ui::updates::{Found, Outside, start_with};
+use oi_ui::updates::{Found, Outside, start};
 use semver::Version;
 use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
@@ -90,7 +90,9 @@ fn stage(
         ..Fake::default()
     });
     let outside = Rc::clone(&fake);
-    stage.cx.update(|_, cx| start_with(outside, cx));
+    stage
+        .cx
+        .update(|window, cx| start(outside, window.window_handle(), cx));
     stage.settle();
     (stage, fake)
 }

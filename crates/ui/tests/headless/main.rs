@@ -31,6 +31,7 @@ mod cases;
 mod choices;
 mod controls;
 mod dashboard;
+mod desktop;
 mod dialogs;
 #[path = "../e2e/mod.rs"]
 mod e2e;

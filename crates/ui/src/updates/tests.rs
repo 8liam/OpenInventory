@@ -322,6 +322,12 @@ async fn nobody_else_can_change_a_download() {
     check.refuses().await;
 }
 
+/// The tests of `rust.yml` are built with a version, as a package is.
+#[test]
+fn an_app_with_made_up_accounts_is_no_package() {
+    assert_eq!(super::github::PACKAGED_AS, None);
+}
+
 /// The real network and the newest release: `cargo test -p oi-ui --lib -- --ignored`.
 #[tokio::test]
 #[ignore = "downloads the newest release from GitHub"]

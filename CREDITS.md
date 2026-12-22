@@ -18,6 +18,7 @@ The app itself is made with these:
 | --- | --- | --- | --- |
 | [GPUI](https://github.com/zed-industries/gpui) | Zed Industries | Windows, layout and drawing | [Apache 2.0](licenses/gpui.txt) |
 | [gpui-base](https://github.com/longbridge/gpui-kit) | Longbridge | Editing in the text fields: selection, undo, input methods | [Apache 2.0](licenses/gpui-base.txt) |
+| [rusty-leveldb](https://github.com/dermesser/leveldb-rs) | Lewin Bormann | Reads the settings of the Electron version | [MIT](licenses/rusty-leveldb.txt) |
 | [Inter](https://github.com/rsms/inter) | The Inter Project Authors | The interface font, cut down to the characters in use | [OFL 1.1](licenses/inter.txt) |
 | [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | The JetBrains Mono Project Authors | Numbers, cut down in the same way | [OFL 1.1](licenses/jetbrains-mono.txt) |
 | [Newsreader](https://github.com/productiontype/Newsreader) | The Newsreader Project Authors | The total value, cut down in the same way | [OFL 1.1](licenses/newsreader.txt) |

@@ -17,8 +17,12 @@ use tokio::runtime::Handle;
 use url::Url;
 
 /// The version this build was packaged as, from the release's tag. A build without it is somebody's
-/// own and is left alone.
-const PACKAGED_AS: Option<&str> = option_env!("OPENINVENTORY_VERSION");
+/// own and is left alone, and so is one with the made-up accounts, which must not ask GitHub.
+pub(super) const PACKAGED_AS: Option<&str> = if cfg!(feature = "fixture") {
+    None
+} else {
+    option_env!("OPENINVENTORY_VERSION")
+};
 
 #[derive(Debug, thiserror::Error)]
 pub enum UpdateError {

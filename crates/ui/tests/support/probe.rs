@@ -2,6 +2,7 @@ use gpui::{
     AnyWindowHandle, Bounds, KeyUpEvent, Keystroke, Modifiers, Pixels, Point, ScrollDelta,
     ScrollEvent, Size, TestAppContext, VisualTestContext, point, px, size,
 };
+use oi_ui::components::text::take_named;
 use std::time::Duration;
 
 /// Eyes and hands in a window: finds text, clicks and presses keys.
@@ -35,6 +36,15 @@ impl Probe {
         // GPUI wants a name that lives for ever, and a test's few are cheap.
         let selector = Box::leak(format!("text:{text}").into_boxed_str());
         self.cx.debug_bounds(selector)
+    }
+
+    /// Every text in the window, for a failed test to say.
+    pub fn drawn(&mut self) -> Vec<String> {
+        take_named();
+        self.settle();
+        let mut drawn = take_named();
+        drawn.dedup();
+        drawn
     }
 
     pub fn at(&mut self, text: &str) -> Bounds<Pixels> {

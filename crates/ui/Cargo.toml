@@ -55,15 +55,22 @@ image = { version = "0.25", default-features = false, features = ["jpeg", "png",
 jiff = { version = "1", features = ["tzdb-bundle-always"] }
 oi-core.workspace = true
 oi-server.workspace = true
+# Reads the settings of the Electron version, which Chromium keeps in a LevelDB.
+rusty-leveldb = "4"
 semver = "1"
 serde.workspace = true
 serde_json.workspace = true
 sha2 = "0.10"
+tempfile = "3"
 thiserror.workspace = true
 tokio.workspace = true
 tracing.workspace = true
 tracing-subscriber = { version = "0.3", default-features = false, features = ["ansi", "fmt"] }
 url = "2"
+
+# The name of the computer, which Chromium's lock has in it.
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1.1", features = ["system"] }
 
 # The shaders are compiled when the app starts, so a build needs no Metal toolchain.
 [target.'cfg(target_os = "macos")'.dependencies]
@@ -88,4 +95,5 @@ flate2 = "1"
 steam-vent-proto-common = "0.5.1"
 steam-vent-proto-csgo = "0.5.2"
 steam-vent-proto-steam = "0.5.2"
-tempfile = "3"
+# Moves the clock over the pauses between two starts of the server.
+tokio = { workspace = true, features = ["test-util"] }

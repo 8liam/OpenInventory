@@ -12,14 +12,15 @@ pub mod store;
 #[cfg(test)]
 mod tests;
 
+use crate::app::quit;
 use crate::components::update_question::{Question, ask};
-use crate::platform::{LocalFuture, RunningServer, open_link};
+use crate::platform::{LocalFuture, open_link};
 use config::{
     AVAILABLE_DETAIL, AVAILABLE_TITLE, CHECK_INTERVAL, DISMISS, DOWNLOAD, LATER, READY_DETAIL,
     READY_TITLE, RELEASES_PAGE, RESTART,
 };
-use github::{GitHub, UpdateError};
-use gpui::{App, AppContext, Context, Entity};
+use github::UpdateError;
+use gpui::{AnyWindowHandle, App, AppContext, Context, Entity};
 use install::{InstallError, Moment, Next};
 use oi_core::copy::brand;
 use semver::Version;
@@ -45,24 +46,22 @@ pub trait Outside {
 
 struct Updates {
     outside: Rc<dyn Outside>,
+    /// The one with the app in it, where the questions are asked. A message has another.
+    window: AnyWindowHandle,
     /// What a quit installs.
     ready: Option<Stored>,
     /// There is one question at a time, however long nobody answers it.
     is_asking: bool,
 }
 
-/// Starts the checks when this is a packaged app.
-pub fn start(server: &RunningServer, cx: &mut App) {
-    if let Some(github) = GitHub::for_this_package(server.handle()) {
-        start_with(Rc::new(github), cx);
-    }
-}
-
-pub fn start_with(outside: Rc<dyn Outside>, cx: &mut App) {
+/// Starts the checks. What has to end before an update is installed at a quit, such as the server, has
+/// to be told of the quit before this: they are told in order.
+pub fn start(outside: Rc<dyn Outside>, window: AnyWindowHandle, cx: &mut App) {
     let updates = cx.new(|cx| {
         Updates::check_for_ever(cx);
         Updates {
             outside,
+            window,
             ready: None,
             is_asking: false,
         }
@@ -122,11 +121,14 @@ impl Updates {
         accepted: impl FnOnce(&mut Self, &mut Context<Self>) + 'static,
         cx: &mut Context<Self>,
     ) {
-        let window = cx.active_window().or_else(|| cx.windows().pop());
-        let Some(window) = window.filter(|_| !self.is_asking) else {
+        if self.is_asking {
             return;
-        };
-        let Ok(answer) = window.update(cx, |_, window, cx| ask(question, window, cx)) else {
+        }
+        // Fails when the window was closed, and with it the app.
+        let Ok(answer) = self
+            .window
+            .update(cx, |_, window, cx| ask(question, window, cx))
+        else {
             return;
         };
         self.is_asking = true;
@@ -152,7 +154,7 @@ impl Updates {
             Ok(next) => {
                 self.ready = None;
                 match next {
-                    Next::Quit => cx.quit(),
+                    Next::Quit => quit(cx),
                     Next::Start(app) => {
                         cx.set_restart_path(app);
                         cx.restart();

@@ -1,7 +1,10 @@
 use crate::harness::{Answers, NARROW, Screen, Start};
 use gpui::{TestAppContext, px};
 use oi_core::accounts::config::ALL_ACCOUNTS;
+use oi_core::storage::config::remote_data::REVISION_DEBOUNCE;
+use oi_core::storage::config::storage_api::{DASHBOARD, WATCHLIST};
 use oi_core::storage::types::AuthState;
+use oi_ui::state::Route;
 use std::time::Duration;
 
 const TOTAL: &str = "$244,190.08";
@@ -93,9 +96,26 @@ fn a_dropped_connection_keeps_the_data_and_is_opened_again(cx: &mut TestAppConte
     assert_eq!(screen.host.streams_opened(), 1);
     screen.wait(Duration::from_secs(60));
     assert_eq!(screen.host.streams_opened(), 2);
+    let asked = screen.host.asked_for(DASHBOARD).len();
     let state = screen.host.state();
     screen.show(&state);
     screen.hides(&["Retry now"]);
+    // It may be another server with other data, though it has counted as far as the last one.
+    screen.wait(REVISION_DEBOUNCE);
+    assert_eq!(screen.host.asked_for(DASHBOARD).len(), asked + 1);
+}
+
+#[gpui::test]
+fn the_watchlist_is_asked_for_again_after_a_reconnect(cx: &mut TestAppContext) {
+    let mut screen = Screen::open(&Start::default(), cx);
+    screen.open_page(Route::Watchlist);
+    screen.host.drop_stream();
+    screen.wait(Duration::from_secs(60));
+    let asked = screen.host.asked_for(WATCHLIST).len();
+    let state = screen.host.state();
+    screen.show(&state);
+    screen.wait(REVISION_DEBOUNCE);
+    assert_eq!(screen.host.asked_for(WATCHLIST).len(), asked + 1);
 }
 
 #[gpui::test]

@@ -58,6 +58,7 @@ pub mod logo;
 pub mod long_list;
 pub mod monthly_bars;
 pub mod note_editor;
+pub mod notice;
 pub mod odds_luck_chart;
 pub mod offer_panel;
 pub mod opening_list;
