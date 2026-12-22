@@ -18,7 +18,8 @@ pub fn truncated(content: impl Into<SharedString>) -> Div {
 }
 
 /// GPUI counts the space after the last word of a line, which a browser lets hang over the edge. A
-/// paragraph gets that much more room, or words that fit would go to the next line.
+/// paragraph gets that much more room, or words that fit would go to the next line. The text ends
+/// in a space too, so that its last line has the same room for words as the others.
 const HANGING_SPACE: Pixels = px(4.0);
 
 /// Text that breaks between words and is no wider than `width`.
@@ -26,6 +27,6 @@ pub fn paragraph(content: impl Into<SharedString>, width: Option<Pixels>) -> Div
     let content = content.into();
     named(&content)
         .whitespace_normal()
-        .child(div().mr(-HANGING_SPACE).child(content.clone()))
+        .child(div().mr(-HANGING_SPACE).child(format!("{content} ")))
         .when_some(width, |text, width| text.max_w(width))
 }
