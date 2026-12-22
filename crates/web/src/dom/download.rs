@@ -4,8 +4,9 @@ use std::time::Duration;
 use wasm_bindgen::{JsCast, JsValue};
 use web_sys::{Blob, BlobPropertyBag, HtmlAnchorElement, Url};
 
-/// How long the browser gets to start reading the file before its memory is released.
-const REVOKE_DELAY: Duration = Duration::from_secs(1);
+/// How long the browser gets to start reading the file before its memory is released. Safari
+/// reads it late.
+const REVOKE_DELAY: Duration = Duration::from_secs(10);
 
 /// Saves `content` as a file, as if a link to it had been clicked.
 pub fn download_text(name: &str, mime_type: &str, content: &str) {
