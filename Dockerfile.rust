@@ -1,0 +1,58 @@
+# syntax=docker/dockerfile:1
+
+FROM rust:1-slim-trixie AS toolchain
+WORKDIR /src
+# rust-toolchain.toml picks the version and targets, here as everywhere else.
+COPY rust-toolchain.toml ./
+RUN rustup toolchain install --profile minimal
+
+FROM toolchain AS trunk
+RUN apt-get update && apt-get install --yes --no-install-recommends ca-certificates curl
+ARG TARGETARCH
+# The version rust.yml uses.
+ENV TRUNK_VERSION=0.22.3
+RUN set -eu; \
+    case "$TARGETARCH" in \
+      amd64) arch=x86_64 sha256=755255661b7742c87dcf7f966d71c5b0b36cc45ab937305f3a5d297c46f5e797 ;; \
+      arm64) arch=aarch64 sha256=daa2bc863f4efd682f0b7497f7e2f798072e36d76a127993b5a8c37eba6fb67f ;; \
+      *) echo "Trunk has no build for $TARGETARCH" >&2; exit 1 ;; \
+    esac; \
+    curl --fail --silent --show-error --location --retry 3 --output /tmp/trunk.tar.gz \
+      "https://github.com/trunk-rs/trunk/releases/download/v$TRUNK_VERSION/trunk-$arch-unknown-linux-gnu.tar.gz"; \
+    echo "$sha256  /tmp/trunk.tar.gz" | sha256sum --check; \
+    tar --extract --gzip --file /tmp/trunk.tar.gz --directory /usr/local/bin
+
+# Build the web app. Trunk fetches wasm-bindgen, wasm-opt and Tailwind itself.
+FROM trunk AS web
+COPY . .
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/src/target,id=openinventory-web \
+    cd crates/web && trunk build --release --locked
+
+FROM toolchain AS server
+# SQLite and the TLS primitives are C, which the slim image can compile already.
+COPY . .
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/src/target,id=openinventory-server \
+    cargo build --release --locked -p oi-server --bin openinventory \
+    && install -D target/release/openinventory /out/openinventory \
+    && mkdir /out/data
+
+# No shell and no package manager: only the C library the binary links to.
+FROM gcr.io/distroless/cc-debian13 AS runtime
+ENV OPENINVENTORY_HOST=0.0.0.0 \
+    OPENINVENTORY_PORT=3000 \
+    OPENINVENTORY_DATA_DIR=/data \
+    OPENINVENTORY_WEB_DIR=/app/dist
+WORKDIR /app
+# 1000 is the user of the Node image, so a volume it wrote stays writable.
+COPY --from=server --chown=1000:1000 /out/data /data
+COPY LICENSE NOTICE CREDITS.md ./
+COPY licenses ./licenses
+COPY --from=server /out/openinventory ./openinventory
+COPY --from=web /src/crates/web/dist ./dist
+USER 1000:1000
+VOLUME /data
+EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s CMD ["/app/openinventory", "healthcheck"]
+CMD ["/app/openinventory"]

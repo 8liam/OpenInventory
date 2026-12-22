@@ -7,13 +7,20 @@ use flate2::Compression;
 use flate2::write::GzEncoder;
 
 use crate::blocking;
+use crate::config::WASM_CONTENT_TYPE;
 
 /// Bodies at or below this size cost more to compress than they save.
 const MIN_BYTES: usize = 1024;
 const ENCODING: &str = "gzip";
 const ANY_ENCODING: &str = "*";
-/// Only text-like payloads shrink; images and fonts are already compressed.
-const COMPRESSIBLE_TYPES: [&str; 3] = ["text/", "application/json", "image/svg+xml"];
+/// Text-like payloads shrink, and so does the web app's WebAssembly; images and fonts are already
+/// compressed.
+const COMPRESSIBLE_TYPES: [&str; 4] = [
+    "text/",
+    "application/json",
+    "image/svg+xml",
+    WASM_CONTENT_TYPE,
+];
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct EncodedBody {

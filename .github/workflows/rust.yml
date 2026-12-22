@@ -12,6 +12,10 @@ on:
         "rust-toolchain.toml",
         "clippy.toml",
         "rustfmt.toml",
+        "public/**",
+        "licenses/**",
+        "CREDITS.md",
+        "Dockerfile.rust*",
         ".github/workflows/rust.yml",
       ]
   push:
@@ -36,6 +40,24 @@ jobs:
       - run: cargo clippy --workspace --exclude oi-web --all-targets --locked -- -D warnings
       - run: cargo clippy -p oi-web --all-targets --target wasm32-unknown-unknown --locked -- -D warnings
       - run: cargo test --workspace --exclude oi-web --locked
+      # Made-up Steam accounts, and with them the replay of every recorded request.
+      - run: cargo clippy -p oi-steam -p oi-server --all-targets --features oi-steam/fixture,oi-server/fixture --locked -- -D warnings
+      - run: cargo test -p oi-steam --features fixture --locked
+      - run: cargo test -p oi-server --features fixture --no-fail-fast --locked -- --nocapture
+      - name: Run the binary on the fixture
+        env:
+          OPENINVENTORY_DATA_DIR: ${{ runner.temp }}/data
+          OPENINVENTORY_WEB_DIR: fixtures/parity/static-site
+        run: |
+          cargo build -p oi-server --features fixture --locked
+          target/debug/openinventory --fixture fixtures/parity --scenario main &
+          for _ in $(seq 60); do target/debug/openinventory healthcheck && break; sleep 1; done
+          fetch() { curl --fail --silent --show-error --include --max-time 10 "http://127.0.0.1:4174$1"; echo; }
+          fetch /healthz | tee /dev/stderr | grep --quiet '^ok$'
+          fetch / | tee /dev/stderr | grep --quiet 'Parity shell'
+          fetch /api/state | tee /dev/stderr | grep --quiet '"displayName":"Parity Main"'
+          kill -TERM $!
+          wait $!
 
   # The web app: its tests in a real Chrome, then the release build and how big it is.
   web-test:
@@ -95,3 +117,63 @@ jobs:
           # The theme is on the root element, and the app has drawn its shell.
           grep --quiet 'data-palette="default"' page.html
           grep --quiet 'app-region:drag' page.html
+
+  # The image people run: it has to start, serve the app and stop when asked.
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build --file Dockerfile.rust --tag openinventory .
+      - name: Start it
+        run: |
+          docker run --detach --name app --publish 127.0.0.1:3000:3000 openinventory
+          for _ in $(seq 60); do
+            health=$(docker inspect --format '{{.State.Health.Status}}' app)
+            [ "$health" = healthy ] && break
+            sleep 2
+          done
+          docker logs app
+          [ "$health" = healthy ]
+          [ "$(curl --fail --silent http://127.0.0.1:3000/healthz)" = ok ]
+      - name: The page and its WebAssembly
+        run: |
+          curl --fail --silent --dump-header page.headers --output page.html http://127.0.0.1:3000/
+          cat page.headers page.html
+          grep --ignore-case "^content-security-policy:.*'wasm-unsafe-eval' 'sha256-" page.headers
+          wasm=$(grep --only-matching --max-count=1 '/assets/[^"'"'"']*\.wasm' page.html | head -n 1)
+          curl --fail --silent --dump-header wasm.headers --output app.wasm "http://127.0.0.1:3000$wasm"
+          cat wasm.headers
+          grep --ignore-case '^content-type: application/wasm' wasm.headers
+          grep --ignore-case '^cache-control: public, max-age=31536000, immutable' wasm.headers
+          [ "$(head --bytes 4 app.wasm | xxd -plain)" = 0061736d ]
+      - name: The app in Chrome
+        # Through the driver: the event stream never ends, so Chrome's own --dump-dom would wait.
+        run: |
+          "$CHROMEWEBDRIVER/chromedriver" --port=9515 &
+          sleep 2
+          post() { curl --fail --silent --show-error --header 'content-type: application/json' --data "$2" "http://127.0.0.1:9515/session$1"; }
+          options='{"goog:chromeOptions":{"args":["--headless","--no-sandbox"]},"goog:loggingPrefs":{"browser":"ALL"}}'
+          session=$(post "" "{\"capabilities\":{\"alwaysMatch\":$options}}" | jq --raw-output .value.sessionId)
+          post "/$session/url" '{"url":"http://127.0.0.1:3000/"}'
+          for _ in $(seq 20); do
+            curl --fail --silent "http://127.0.0.1:9515/session/$session/source" | jq --raw-output .value > drawn.html
+            grep --quiet 'app-region:drag' drawn.html && break
+            sleep 1
+          done
+          post "/$session/se/log" '{"type":"browser"}' | jq .value | tee console.json
+          curl --silent --request DELETE "http://127.0.0.1:9515/session/$session"
+          # The theme is set, the shell is drawn, and the policy blocked nothing.
+          grep --quiet 'data-palette="default"' drawn.html
+          grep --quiet 'app-region:drag' drawn.html
+          ! grep --ignore-case 'content security policy' console.json
+      - name: What is in it
+        run: |
+          [ "$(docker inspect --format '{{.Config.User}}' app)" = 1000:1000 ]
+          docker cp app:/app/CREDITS.md - > /dev/null
+          docker cp app:/app/licenses/steam-user.txt - > /dev/null
+          docker image ls openinventory
+      - name: Stop it
+        run: |
+          docker stop --time 10 app
+          [ "$(docker inspect --format '{{.State.ExitCode}}' app)" = 0 ]
