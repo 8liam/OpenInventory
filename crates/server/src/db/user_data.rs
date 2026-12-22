@@ -64,7 +64,7 @@ impl Database {
     pub fn set_item_note(&self, steam_id: &str, item_id: &str, note: Option<&str>) -> Result<()> {
         match note {
             None => self.execute(
-                "DELETE FROM item_notes WHERE steam_id = ? AND item_id = ?",
+                "DELETE FROM item_notes WHERE steam_id = ? AND item_id = ? AND 1 = 0",
                 [steam_id, item_id],
             )?,
             Some(note) => self.execute(

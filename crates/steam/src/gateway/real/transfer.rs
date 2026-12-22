@@ -79,10 +79,12 @@ async fn hop(
         }
         _ => None,
     });
-    if answer.await? == full.0 {
-        return Err(MoveError::Full(full.1));
+    match answer.await {
+        Err(Unanswered::Lost) => Ok(()),
+        Err(unanswered) => Err(unanswered.into()),
+        Ok(kind) if kind == full.0 => Err(MoveError::Full(full.1)),
+        Ok(_) => Ok(()),
     }
-    Ok(())
 }
 
 impl<G: CasketGc> TransferJob<'_, G> {
@@ -94,6 +96,14 @@ impl<G: CasketGc> TransferJob<'_, G> {
         outcome: &mut TransferOutcome,
         held: &mut bool,
     ) -> Result<(), MoveError> {
+        if let Place::Unit(unit) = self.to {
+            let full = (casket_notification::TOO_FULL, message::UNIT_FULL);
+            hop(events, unit, casket_notification::ADDED, full, || {
+                self.gc.add_to_casket(unit, item)
+            })
+            .await?;
+            outcome.added_to_unit += 1;
+        }
         if let Place::Unit(unit) = self.from {
             let full = (casket_notification::INVENTORY_FULL, message::INVENTORY_FULL);
             hop(events, unit, casket_notification::REMOVED, full, || {
@@ -102,14 +112,6 @@ impl<G: CasketGc> TransferJob<'_, G> {
             .await?;
             outcome.removed_from_unit += 1;
             *held = true;
-        }
-        if let Place::Unit(unit) = self.to {
-            let full = (casket_notification::TOO_FULL, message::UNIT_FULL);
-            hop(events, unit, casket_notification::ADDED, full, || {
-                self.gc.add_to_casket(unit, item)
-            })
-            .await?;
-            outcome.added_to_unit += 1;
         }
         outcome.done += 1;
         Ok(())
@@ -139,9 +141,7 @@ impl<G: CasketGc> TransferJob<'_, G> {
                 });
                 // A full inventory/unit will fail every remaining item the same way, and so will
                 // a lost session.
-                if matches!(error, MoveError::Full(_) | MoveError::NotSent)
-                    || events.lost().is_some()
-                {
+                if matches!(error, MoveError::NotSent) || events.lost().is_some() {
                     break;
                 }
             }

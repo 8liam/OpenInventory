@@ -142,7 +142,7 @@ fn inspect_link(link: SharedString, cx: &App) -> Div {
         .role(Role::Link)
         .child(arrow)
         .child(text(INSPECT_IN_GAME))
-        .on_click(move |_, _, cx| open_link(&link, cx));
+        .on_click(move |_, _, cx| open_link(&format!("{link}00"), cx));
     div().flex().child(button)
 }
 
