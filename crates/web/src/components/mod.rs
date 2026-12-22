@@ -53,3 +53,5 @@ pub mod tradeup_summary;
 pub mod updated_header;
 pub mod value_chart;
 pub mod view_toggle;
+pub mod watchlist_search;
+pub mod watchlist_table;
