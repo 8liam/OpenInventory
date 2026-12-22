@@ -40,6 +40,8 @@ required-features = ["fixture"]
 futures = "0.3"
 gpui = { version = "=0.3.0", default-features = false }
 gpui_platform = { version = "=0.3.0", default-features = false }
+# The editing behind the text fields. It pins the same GPUI.
+gpui-base = { version = "=1.1.0", default-features = false, features = ["gpui-pre"] }
 # The client's side of the server in this process, so there is no TLS.
 http-body-util = "0.1"
 hyper = { version = "1", features = ["client", "http1"] }

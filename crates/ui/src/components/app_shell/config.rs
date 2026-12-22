@@ -19,10 +19,6 @@ pub const HEADER_LEFT: Pixels = if cfg!(target_os = "macos") {
 };
 pub const NAVIGATION: &str = "Primary";
 
-pub fn not_ported(page: &str) -> String {
-    format!("{page} is not part of this preview yet. The Dashboard is.")
-}
-
 pub const SIGN_IN_NOT_PORTED: &str = "Signing in is not part of this preview yet. Add an account in the current app, which uses the same data folder, then start this one again.";
 
 pub const fn icon_of(route: Route) -> &'static str {

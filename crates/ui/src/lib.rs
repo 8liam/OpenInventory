@@ -4,6 +4,7 @@
 pub mod app;
 pub mod assets;
 pub mod components;
+pub mod keys;
 pub mod pages;
 pub mod platform;
 pub mod state;

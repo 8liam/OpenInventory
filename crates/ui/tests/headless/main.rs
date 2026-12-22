@@ -8,7 +8,11 @@
 )]
 
 mod accounts;
+mod choices;
+mod controls;
 mod dashboard;
+mod dialogs;
+mod fields;
 #[allow(dead_code, reason = "the pictures tool uses the rest")]
 #[path = "../support/mod.rs"]
 mod harness;

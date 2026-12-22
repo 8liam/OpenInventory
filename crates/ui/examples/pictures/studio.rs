@@ -1,4 +1,6 @@
-use crate::harness::{Screen, Start};
+use crate::harness::gallery::{Gallery, WINDOW};
+use crate::harness::{Probe, Screen, Stage, Start};
+use crate::parts::PartShot;
 use crate::states::Shot;
 use gpui::{HeadlessAppContext, PlatformTextSystem, TestAppContext, TextRenderingMode};
 use image::RgbaImage;
@@ -21,7 +23,7 @@ impl Studio {
         Ok(Self { text })
     }
 
-    pub fn shoot(&self, shot: &Shot<'_>) -> Result<RgbaImage, Box<dyn Error>> {
+    fn context(&self) -> TestAppContext {
         let headless = HeadlessAppContext::with_platform(
             Arc::clone(&self.text),
             Arc::new(Assets),
@@ -35,7 +37,11 @@ impl Studio {
         cx.foreground_executor = headless.foreground_executor.clone();
         // The references have no coloured edges either.
         cx.update(|cx| cx.set_text_rendering_mode(TextRenderingMode::Grayscale));
+        cx
+    }
 
+    pub fn shoot(&self, shot: &Shot<'_>) -> Result<RgbaImage, Box<dyn Error>> {
+        let mut cx = self.context();
         let start = Start {
             scenario: shot.state.scenario,
             account: shot.state.account,
@@ -49,6 +55,19 @@ impl Studio {
         screen.open_page(shot.state.route);
         screen.show(&state);
         (shot.state.prepare)(&mut screen);
-        Ok(screen.cx.update(|window, _| window.render_to_image())?)
+        picture(&mut screen)
     }
+
+    pub fn shoot_part(&self, shot: &PartShot) -> Result<RgbaImage, Box<dyn Error>> {
+        let mut cx = self.context();
+        let mut stage = Stage::new(WINDOW, shot.scheme, &mut cx, Gallery::new);
+        stage.cx.simulate_scale_factor_change(1.0);
+        stage.settle();
+        (shot.prepare)(&mut stage);
+        picture(&mut stage)
+    }
+}
+
+fn picture(probe: &mut Probe) -> Result<RgbaImage, Box<dyn Error>> {
+    Ok(probe.cx.update(|window, _| window.render_to_image())?)
 }

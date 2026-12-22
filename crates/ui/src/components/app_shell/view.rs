@@ -1,9 +1,12 @@
-use super::config::{HEADER_LEFT, LOGO_TOP, SIGN_IN_NOT_PORTED, not_ported};
+use super::config::{HEADER_LEFT, LOGO_TOP, SIGN_IN_NOT_PORTED};
 use super::nav::{sidebar_nav, tabs};
+use super::page::{Page, PageKey};
 use super::skeleton::shell_skeleton;
 use crate::components::account_status::account_status;
 use crate::components::account_switcher::AccountSwitcher;
+use crate::components::choose_account::choose_account;
 use crate::components::connection_problem::{connection_problem, lone_card, lone_title};
+use crate::components::dialog::DialogLayer;
 use crate::components::logo::logo;
 use crate::components::page_header::page_title;
 use crate::components::panel::card;
@@ -11,35 +14,24 @@ use crate::components::partial_notice::partial_notice;
 use crate::components::stale_banner::stale_banner;
 use crate::components::sync_error::sync_errors;
 use crate::components::text::paragraph;
-use crate::pages::dashboard::DashboardPage;
-use crate::state::{AppState, Route, Scope};
-use crate::theme::{TypeScale, colors, fonts};
+use crate::components::window_root::window_root;
+use crate::state::{AppState, Scope};
+use crate::theme::colors;
 use crate::viewport::{SIDEBAR_WIDTH, Viewport};
 use gpui::{
-    App, Context, Div, Entity, IntoElement, KeyBinding, Render, Role, Subscription, Window,
-    WindowVisibility, actions, div, prelude::*, px,
+    App, Context, Div, Entity, IntoElement, Render, Role, Subscription, Window, WindowVisibility,
+    div, prelude::*, px,
 };
 use oi_core::copy::sign_in;
 use oi_core::storage::types::SnapshotConnection;
-
-actions!(openinventory, [FocusNext, FocusPrevious]);
-
-/// The keys the shell acts on. GPUI leaves moving the focus to the app.
-pub fn bind_keys(cx: &mut App) {
-    cx.bind_keys([
-        KeyBinding::new("tab", FocusNext, None),
-        KeyBinding::new("shift-tab", FocusPrevious, None),
-    ]);
-}
 
 /// What every page sits in: navigation, the account switcher, banners, and the gates that decide
 /// whether the page can be shown.
 pub struct Shell {
     app: Entity<AppState>,
     switcher: Entity<AccountSwitcher>,
-    /// The Dashboard and the accounts it was opened for. A page is made anew for other accounts,
-    /// so no choice carries over from one to the next.
-    dashboard: Option<(Scope, Entity<DashboardPage>)>,
+    page: Option<(PageKey, Page)>,
+    dialogs: Entity<DialogLayer>,
     _watches: [Subscription; 3],
 }
 
@@ -49,8 +41,8 @@ impl Shell {
         let app = cx.new(|cx| AppState::new(appearance, cx));
         let switcher = cx.new(|cx| AccountSwitcher::new(app.clone(), cx));
         let watches = [
-            cx.observe(&app, |this, _, cx| {
-                this.sync_page(cx);
+            cx.observe_in(&app, window, |this, _, window, cx| {
+                this.sync_page(window, cx);
                 cx.notify();
             }),
             cx.observe_window_visibility(window, |this, visibility, _, cx| {
@@ -66,7 +58,8 @@ impl Shell {
         Self {
             app,
             switcher,
-            dashboard: None,
+            page: None,
+            dialogs: cx.new(|cx| DialogLayer::new(window, cx)),
             _watches: watches,
         }
     }
@@ -75,17 +68,31 @@ impl Shell {
         &self.app
     }
 
-    fn sync_page(&mut self, cx: &mut Context<Self>) {
+    /// What the page on screen is opened for; `None` while something has to happen first.
+    fn page_key(&self, cx: &App) -> Option<PageKey> {
         let app = self.app.read(cx);
-        let is_open = app.route() == Route::Dashboard && app.has_ready_account();
-        let scope = app.scope().filter(|_| is_open);
-        let current = self.dashboard.as_ref().map(|(scope, _)| scope);
-        if current != scope.as_ref() {
-            self.dashboard = scope.map(|scope| {
-                let page = cx.new(|cx| DashboardPage::new(self.app.clone(), cx));
-                (scope, page)
-            });
+        let route = app.route();
+        if route.is_ungated() {
+            let scope = None;
+            return Some(PageKey { route, scope });
         }
+        let scope = app.scope().filter(|scope| {
+            let fits = route.shows_all_accounts() || *scope != Scope::All;
+            fits && app.has_ready_account()
+        })?;
+        let scope = Some(scope);
+        Some(PageKey { route, scope })
+    }
+
+    fn sync_page(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let key = self.page_key(cx);
+        if self.page.as_ref().map(|(open, _)| open) == key.as_ref() {
+            return;
+        }
+        self.page = key.map(|key| {
+            let page = Page::open(key.route, self.app.clone(), window, cx);
+            (key, page)
+        });
     }
 
     /// The page, or what has to happen before it can be shown.
@@ -98,23 +105,21 @@ impl Shell {
             .min_h(px(0.0))
             .flex_col()
             .gap(px(16.0));
-        if route != Route::Dashboard {
-            let words = paragraph(not_ported(route.label()), None);
+        if let Some((key, open)) = &self.page {
+            let is_gated = key.scope.is_some();
             return page
-                .child(page_title(route.label(), None, cx))
-                .child(card(cx).p(px(16.0)).child(words));
+                .children(is_gated.then(|| partial_notice(app, cx)).flatten())
+                .child(open.element());
         }
-        if let Some((_, dashboard)) = &self.dashboard {
-            return page
-                .children(partial_notice(app, cx))
-                .child(dashboard.clone());
+        let page = page.child(page_title(route.label(), None, cx));
+        if app.scope() == Some(Scope::All) && !route.shows_all_accounts() {
+            return page.child(choose_account(route, &self.app, cx));
         }
         let accounts = app.scoped_accounts();
         let statuses = accounts
             .into_iter()
             .map(|account| account_status(account, &self.app, cx));
-        page.child(page_title(route.label(), None, cx))
-            .child(div().flex().flex_col().gap(px(12.0)).children(statuses))
+        page.child(div().flex().flex_col().gap(px(12.0)).children(statuses))
     }
 
     fn frame(&self, window: &Window, cx: &App) -> Div {
@@ -216,16 +221,6 @@ pub fn header(account: impl IntoElement, window: &Window, cx: &App) -> Div {
 
 impl Render for Shell {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let colors = colors(cx);
-        div()
-            .id("openinventory")
-            .size_full()
-            .on_action(|_: &FocusNext, window, cx| window.focus_next(cx))
-            .on_action(|_: &FocusPrevious, window, cx| window.focus_prev(cx))
-            .bg(colors.background)
-            .text_color(colors.foreground)
-            .font_family(fonts::SANS)
-            .type_body()
-            .child(self.stage(window, cx))
+        window_root(self.stage(window, cx), &self.dialogs, cx)
     }
 }

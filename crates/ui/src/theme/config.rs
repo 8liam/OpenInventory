@@ -30,6 +30,10 @@ pub(super) const LIGHT_BORDER_STRONG: &str = "--input";
 /// Hovered solid buttons keep this much of their colour and turn the rest black.
 pub(super) const HOVER_SHARE: f32 = 0.88;
 
+/// Selected text lies on this much of the accent. The editor keeps the colour of the letters, so a
+/// solid fill would hide them.
+pub(super) const SELECTION_SHARE: f32 = 0.35;
+
 /// Thumbnail tints, for light and dark.
 pub(super) const THUMB_BASE_SHARE: [f32; 2] = [0.12, 0.18];
 pub(super) const THUMB_LINE_SHARE: [f32; 2] = [0.65, 1.0];

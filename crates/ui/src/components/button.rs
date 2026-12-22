@@ -8,12 +8,17 @@ use gpui::{
     SharedString, Stateful, Toggled, point, prelude::*, px,
 };
 
-const DISABLED_OPACITY: f32 = 0.45;
+pub(super) const DISABLED_OPACITY: f32 = 0.45;
 const RING_WIDTH: Pixels = px(2.0);
 const CHECK_SIZE: f32 = 11.0;
 
 /// The outline of the element the keyboard is on: 2px, 2px away from it.
 pub fn focus_ring<E: InteractiveElement>(element: E, colors: Colors) -> E {
+    element.focus_visible(|style| style.shadow(ring_shadow(colors)))
+}
+
+/// That outline by itself, for an element that decides on its own when to show it.
+pub(super) fn ring_shadow(colors: Colors) -> Vec<BoxShadow> {
     let ring = |color: Hsla, spread| BoxShadow {
         color,
         offset: point(px(0.0), px(0.0)),
@@ -21,12 +26,10 @@ pub fn focus_ring<E: InteractiveElement>(element: E, colors: Colors) -> E {
         spread_radius: spread,
         inset: false,
     };
-    element.focus_visible(|style| {
-        style.shadow(vec![
-            ring(colors.accent_ink, RING_WIDTH * 2.0),
-            ring(colors.background, RING_WIDTH),
-        ])
-    })
+    vec![
+        ring(colors.accent_ink, RING_WIDTH * 2.0),
+        ring(colors.background, RING_WIDTH),
+    ]
 }
 
 /// What every button has: a name for screen readers, and a place in the tab order while enabled.
@@ -44,11 +47,12 @@ pub fn pressable(
     focus_ring(element, colors(cx))
 }
 
-/// A bordered button of the small size, `h-7`.
-pub fn small_button(
+/// A button with a frame, which the sizes start from. `hover` is its fill under the pointer.
+fn framed(
     id: impl Into<ElementId>,
     label: impl Into<SharedString>,
     disabled: bool,
+    hover: Hsla,
     cx: &App,
 ) -> Stateful<Div> {
     let colors = colors(cx);
@@ -57,16 +61,38 @@ pub fn small_button(
         .flex_none()
         .items_center()
         .justify_center()
-        .h(px(28.0))
         .gap(px(6.0))
-        .px(px(8.0))
         .rounded_md()
         .border_1()
         .border_color(colors.control)
-        .type_xs()
         .font_weight(FontWeight::MEDIUM)
         .whitespace_nowrap()
-        .map(|button| dim_or_hover(button, disabled, colors.muted))
+        .map(|button| dim_or_hover(button, disabled, hover))
+}
+
+/// A bordered button of the regular size, `h-8`.
+pub fn button(
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
+    disabled: bool,
+    cx: &App,
+) -> Stateful<Div> {
+    framed(id, label, disabled, colors(cx).muted, cx)
+        .h(px(32.0))
+        .px(px(12.0))
+}
+
+/// A bordered button of the small size, `h-7`.
+pub fn small_button(
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
+    disabled: bool,
+    cx: &App,
+) -> Stateful<Div> {
+    framed(id, label, disabled, colors(cx).muted, cx)
+        .h(px(28.0))
+        .px(px(8.0))
+        .type_xs()
 }
 
 /// The one filled button of a view.
@@ -91,6 +117,22 @@ pub fn primary_button(
         .font_weight(FontWeight::SEMIBOLD)
         .whitespace_nowrap()
         .hover(|style| style.bg(colors.primary_hover))
+}
+
+/// The filled button that does what cannot be undone. While `disabled` it cannot be reached.
+pub fn destructive_button(
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
+    disabled: bool,
+    cx: &App,
+) -> Stateful<Div> {
+    let colors = colors(cx);
+    framed(id, label, disabled, colors.destructive_solid_hover, cx)
+        .h(px(32.0))
+        .px(px(12.0))
+        .border_color(gpui::transparent_black())
+        .bg(colors.destructive_solid)
+        .text_color(gpui::white())
 }
 
 /// A toggle chip: filled with a tick when active, an outline otherwise. The tick keeps the state

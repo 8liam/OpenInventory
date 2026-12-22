@@ -9,8 +9,8 @@ pub use type_scale::{TypeScale, figure_features, tabular_features};
 
 use color::{ColorContext, mix, parse_css_color};
 use config::{
-    BLACK, BORDER_STRONG_SHARE, HOVER_SHARE, LIGHT_BORDER_STRONG, NEUTRAL_THUMB, THUMB_BASE_SHARE,
-    THUMB_LINE_SHARE,
+    BLACK, BORDER_STRONG_SHARE, HOVER_SHARE, LIGHT_BORDER_STRONG, NEUTRAL_THUMB, SELECTION_SHARE,
+    THUMB_BASE_SHARE, THUMB_LINE_SHARE,
 };
 use gpui::{App, Global, Hsla, Rgba};
 use oi_core::theme::{PaletteId, ResolvedScheme, data_color, theme_properties};
@@ -29,6 +29,8 @@ pub struct Colors {
     /// Frames: a step above the decorative hairline.
     pub border_strong: Hsla,
     pub control: Hsla,
+    /// The frame of a text field.
+    pub input: Hsla,
     pub accent: Hsla,
     pub accent_foreground: Hsla,
     pub accent_edge: Hsla,
@@ -40,6 +42,9 @@ pub struct Colors {
     pub primary_edge: Hsla,
     pub success: Hsla,
     pub destructive: Hsla,
+    /// The fill of a button that destroys something. Its words are white.
+    pub destructive_solid: Hsla,
+    pub destructive_solid_hover: Hsla,
     pub warning: Hsla,
     pub skeleton: Hsla,
 }
@@ -81,6 +86,7 @@ impl Theme {
         let color = |name: &str| Hsla::from(token(name).unwrap_or(BLACK));
         let foreground = color("--foreground");
         let primary = token("--primary").unwrap_or(BLACK);
+        let destructive_solid = token("--destructive-solid").unwrap_or(BLACK);
         let colors = Colors {
             background: color("--background"),
             foreground,
@@ -94,6 +100,7 @@ impl Theme {
                 color(LIGHT_BORDER_STRONG)
             },
             control: color("--control-border"),
+            input: color("--input"),
             accent: color("--accent"),
             accent_foreground: color("--accent-foreground"),
             accent_edge: color("--accent-edge"),
@@ -104,6 +111,8 @@ impl Theme {
             primary_edge: color("--primary-edge"),
             success: color("--success"),
             destructive: color("--destructive"),
+            destructive_solid: destructive_solid.into(),
+            destructive_solid_hover: mix(destructive_solid, BLACK, HOVER_SHARE).into(),
             warning: color("--warning"),
             skeleton: color("--skeleton"),
         };
@@ -112,6 +121,16 @@ impl Theme {
             colors,
             variables: Rc::new(variables),
         }
+    }
+
+    /// Makes this the theme of every window, and of the editors in the text fields.
+    pub fn apply(self, cx: &mut App) {
+        let editors = &mut gpui_base::Theme::global_mut(cx).tokens.colors;
+        editors.foreground = self.colors.foreground;
+        editors.muted_foreground = self.colors.muted_foreground;
+        editors.selection = self.colors.accent_ink.opacity(SELECTION_SHARE);
+        cx.set_global(self);
+        cx.refresh_windows();
     }
 
     pub fn is_dark(&self) -> bool {

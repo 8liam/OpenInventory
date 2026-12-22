@@ -1,19 +1,32 @@
 # The GPUI app
 
 `crates/ui` (`oi-ui`) is the desktop app. So far it has the frame (sidebar, header and tabs of a
-narrow window, account switcher, banners) and the Dashboard. The other pages say that they are not
-ported.
+narrow window, account switcher, banners, dialogs) and the Dashboard. The other pages have a place in
+the shell and say that they are not ported.
 
-## Why plain GPUI
+## Why plain GPUI, and one library
 
-The choice was between `gpui` alone, `gpui-base` and `gpui-kit`. This crate uses `gpui` and
-`gpui_platform` 0.3.0 and nothing on top:
+The app is made with `gpui` and `gpui_platform` 0.3.0. The design is our own: colours, radii, type sizes
+and every control come from the React app. The buttons of a kit would have to be restyled in every part,
+and its theme kept in step with ours.
 
-- The design is our own: colours, radii, type sizes and the switcher all come from the React app.
-  A kit's button would have to be restyled in every part, and its theme kept in step with ours.
-- The Dashboard needs no text field. That is the hard part a kit would bring, so look at
-  `gpui-base` again before writing one. Version 0.13.0 has fields, dialogs, selects and a virtual list
-  without a look of their own, but it pins `gpui` to 0.3.16, so taking it means moving off 0.3.0 first.
+The editing in the text fields is the exception. It comes from
+[`gpui-base`](https://github.com/longbridge/gpui-kit) 1.1.0 by Longbridge (Apache 2.0):
+
+- A field needs selection, undo, input methods, movement by words, the shortcuts of each system, hidden
+  text and scrolling inside the box. `gpui-base` has them with tests. Our own would have started from
+  GPUI's `examples/input.rs`, which has about half.
+- It draws no frame, so the look stays ours.
+- Since 1.0.0 it pins the same `gpui` 0.3.0 as this crate. Version 0.13.0 pinned a fork, which is why it was
+  not taken for the Dashboard. The pin also means that `gpui` can only move when `gpui-base` does.
+
+It adds 26 packages to `Cargo.lock`. Most belong to its Markdown view and code editor, which the app does
+not use.
+
+Its selects, dialogs and tooltips are not used. Its dialogs want its own root view around the window,
+and the lists here had to look and act like the React ones anyway.
+
+When a library is added: a row in `CREDITS.md` and its licence in `licenses/`. The installers have both.
 
 ## How to run it
 
@@ -33,7 +46,8 @@ saved logins as the standalone server. Do not run both on one data folder.
 
 | Folder | What is in it |
 | --- | --- |
-| `src/app.rs` | Starts the server, the fonts, the key bindings and the window |
+| `src/app.rs` | Starts the server, the fonts and the window |
+| `src/keys.rs` | Which key is which action |
 | `src/platform/` | What comes from outside: requests, the live connection, stored choices, item pictures. Behind the `Host` trait, which the tests implement too |
 | `src/state/` | `AppState` (snapshot, settings, account in view), `Remote<T>` (data of a page), refresh |
 | `src/theme/` | Palette tokens as GPUI colours, and the type scale |
@@ -52,15 +66,18 @@ The steps, in the order that keeps the app running:
    [the shared parts](#shared-parts): some exist here, others are still to be written.
 2. Look for the logic in `crates/core` before writing any. Types, sorting, filters, number formats and
    every word on the page (`oi_core::copy`) are ported already.
-3. Add `src/pages/<page>.rs` with one entity, `pub struct ItemsPage`, and a skeleton of the page.
-4. Let the shell open it. `Shell` in `components/app_shell/view.rs` has one field for one page,
-   `dashboard: Option<(Scope, Entity<DashboardPage>)>`. The second page has to turn that into an enum
-   with a variant per page. `sync_page` makes the page, and `page` draws it in place of the
-   `not_ported` card.
-5. Add its states to the pictures, compare, and write the headless tests.
+3. Fill in `src/pages/<page>.rs`. It has the page's entity already, with a `new(app, window, cx)` that the
+   shell calls and a `render` that says the page is not ported. Start with the skeleton of the page.
+4. Add its states to the pictures, compare, and write the headless tests.
 
-`Route`, the sidebar, the tabs and their icons know all eight pages already. A route has no parameters,
-so a link that opens Items with a search, as the React app has, needs a place for that in `AppState`.
+`Page` in `components/app_shell/page.rs` has a variant for each route. The shell makes a new page when the
+route or the account in view changes, and only then, so a page starts with fresh choices and never has
+to reset them. Settings and the Watchlist are the exceptions: they show without an account and stay when
+it changes. Storage, Cases, Terminals and the Trade-up finder work on one account; while all accounts are in
+view the shell asks which one, and the page is not made.
+
+A route has no parameters. A link that opens Items with a search calls `app.open_items(search, cx)`, and
+the Items page reads `app.items_search()` in `new`. Any other way to Items has an empty search.
 
 A new icon is an SVG in `assets/icons/` and a line in `drawings!` in `src/assets.rs`.
 
@@ -79,16 +96,19 @@ components/account_switcher/
 Keep files under about 300 lines. Clippy refuses `unwrap`, `expect` and `panic!` outside tests.
 
 Make an entity only for something that has to be remembered, like a hovered slice or an open tab:
-`HistoryPanel`, `BreakdownPanel`, `AccountSwitcher`. Everything else is a function that takes `cx: &App`
-and returns an element. The words come from `oi_core::copy`, the colours from `colors(cx)`, the sizes
+`HistoryPanel`, `BreakdownPanel`, `TextField`. Something small that no page cares about, like whether a
+list is open, can stay in the element: `Select`, `Segmented` and `Tooltip` keep it with
+`window.use_keyed_state`, so a page makes a new one in every `render`. Everything else is a function that
+takes `cx: &App` and returns an element. The words come from `oi_core::copy`, the colours from `colors(cx)`, the sizes
 from `TypeScale`.
 
 ## State and fetching
 
 `AppState` has what every page shares: the live snapshot, the settings, the account in view, the route.
-There is one, and a page watches it with `cx.observe`. It can read the settings but has no way to
-change them yet; the Settings page needs a method like `select_account`, which stores through
-`Host::write_stored`.
+There is one, and a page watches it with `cx.observe`. `app.settings()` reads the settings.
+`app.change_settings(|settings| settings.currency = currency, cx)` changes them, stores them under the
+React app's key, and applies the theme. `reset_settings` brings the first ones back.
+`app.item_view()` and `set_item_view` are the choice between list and grid, which Items and Storage share.
 
 A page gets its data through `Remote<T>`, where `T` is the answer's type from `oi_core`:
 
@@ -143,61 +163,89 @@ do not fit. Build it once, as a component, on these:
 Sort and filter when the data or the choice changes and keep the result in the entity. `render` runs
 for every hover.
 
-## Lists that open, menus and dialogs
+## Lists that open and dialogs
 
-`components/account_switcher/view.rs` is the example to copy for everything that opens at a button. What
-it does, and why:
+`Select` is the list for every choice out of several. For something else that opens at a trigger, copy
+`components/select/list.rs`. What it does, and why:
 
 - `deferred(...)` draws the list after the page, so nothing covers it and no scroll area cuts it off.
-- `anchored()` with `snap_to_window_with_margin` keeps it inside the window.
+- `anchored()` with `attach` puts it beside the trigger and on the other side when there is no room, and
+  `snap_to_window_with_margin` keeps it inside the window. The trigger's place comes from a `canvas` in it.
 - `.occlude()` keeps the pointer from what is behind it.
-- `.on_mouse_down_out(...)` closes it. The press on the button itself is outside too, so a button that
-  toggles would close and open again. Test a second press on the button.
-- `track_focus(&handle)` and `window.focus(&handle, cx)` on opening send the keys to the list.
-  `on_key_down` handles arrows, Home, End, Enter, Space and Escape.
+- `.on_mouse_down_out(...)` closes it. The press on the trigger is outside too, so it is left out there, or
+  the list would close and open again.
+- The focus goes into the list and back to the trigger.
 
-The first page that needs a second one of these (the sort menu, or a setting) should take a `Select`
-out of the switcher, with the entries, the current one and what happens on a choice as its parameters.
+A dialog is a view of its own, opened from any click:
 
-Nobody has written a dialog. The React app has four: add account, confirm something dangerous, inspect
-an item, play a highlight. GPUI has none ready, so it has to be a component of its own with all of
-this:
+```rust
+let options = DialogOptions { backdrop_closes: true, ..DialogOptions::new("Item", px(640.0)) };
+open_dialog(options, window, cx, |window, cx| ItemDialog::new(item, window, cx));
+```
 
-- A `deferred` layer over the whole window with a higher `with_priority` than the lists, a backdrop that
-  occludes, and the card on it with `Role::Dialog`. Let the shell draw it: its box is the window,
-  and a page's is not.
-- Focus goes in when it opens and back to where it was when it closes: keep `window.focused(cx)`.
-- Tab has to stay inside. GPUI has no focus trap, and the shell's Tab goes through the whole window.
-  Give the dialog a key context and its own handlers for `FocusNext` and `FocusPrevious`.
-- Escape closes it, unless something is on its way that cannot be undone.
+`DialogLayer` draws it over the whole window and does the rest: the width and the frame, the backdrop, Tab
+that goes round inside, Escape, and the focus that comes back. The focus starts on the dialog itself;
+a view that wants it in a field calls `field.focus(window, cx)` in its `new`. `close_dialog(window, cx)`
+closes the topmost one. `lock_dialog(true, cx)` keeps it open while something is under way that cannot be
+stopped. A dialog can open another above it.
 
-## Text fields and focus
+`confirm_danger(words, window, cx, on_confirm)` is the one that asks before something that cannot be undone.
+`on_confirm` returns a `Task<Result<(), SharedString>>`: it closes on `Ok`, and stays with the message on
+`Err`.
 
-There is no text field. Items, Storage, the Watchlist, the Trade-up finder and the sign-in all need one,
-so write it before those pages, on its own and with its own tests.
+A dialog is drawn after the page but is not `deferred`. That way the lists and tooltips in it, which
+are, come out above it.
 
-`examples/input.rs` in the `gpui` 0.3.0 sources is a working single line. It implements
-`EntityInputHandler`, which is how the system's input methods, dead keys and the emoji picker reach a
-field, and an element that paints the text, the selection and the caret. It leaves out what a real
-field needs: scrolling when the text is wider than the box, undo, moving by words, a caret that blinks,
-a placeholder in our style, and hidden characters for passwords and codes. It binds `cmd` keys only;
-Windows and Linux need `ctrl`. Offsets come in as UTF-16, and Rust strings are UTF-8.
+GPUI has no property for `aria-modal`. A screen reader can still walk out of the dialog into the page.
 
-Do not build one from `on_key_down`. That breaks for everyone who writes with an input method.
+## Text fields
 
-What to know about focus:
+`TextField` is an entity, because it keeps the text, the selection and the undo history:
 
+```rust
+let options = FieldOptions {
+    placeholder: "Search items".into(),
+    kind: FieldKind::Search,
+    max_length: Some(100),
+    ..FieldOptions::new("Search")
+};
+let search = cx.new(|cx| TextField::new(options, app.items_search().clone(), window, cx));
+let watch = cx.subscribe(&search, |this, _, event, cx| match event {
+    TextFieldEvent::Changed(text) => this.filter(text, cx),
+    TextFieldEvent::Submitted => {} // Enter
+});
+```
+
+- `FieldKind`: `Text`, `Search` (a button that empties it, and Escape), `Number` (`field.number(cx)` reads
+  it) and `Hidden`. `FieldLook`: `Toolbar`, `Inline(height)` for names and notes, `Bare` without a frame.
+- `set_text` is for code and emits nothing. `set_disabled` and `set_error` do what they say; an error stands
+  below the field.
+- Text from an input method arrives as `Changed` once it is finished, not while it is composed.
+- Escape in a field that has nothing to empty goes on to the dialog around it.
+- Selected letters keep their colour on a pale fill, where the browser turns them on a solid one.
+  `gpui-base` has no colour for them.
+
+Do not build a field from `on_key_down`. That breaks for everyone who writes with an input method.
+
+## Keys and focus
+
+- `src/keys.rs` turns keys into actions, and the element nearest to the focus that has an `on_action` for
+  one gets it. So Escape (`Dismiss`) closes an open list, and the next one the dialog around it. An
+  element that does not want it after all calls `cx.propagate()`.
 - `tab_index(0)` makes something reachable with Tab. `pressable` does it for buttons, together with the
-  role, the name and the focus ring. Use `pressable`, `small_button`, `primary_button` or `pill` for
-  anything that can be pressed.
-- GPUI does not move the focus by itself. `bind_keys` in `components/app_shell/view.rs` binds Tab and
-  Shift+Tab, and the shell acts on them. Other keys go there too, with a key context when they are
-  for one component only.
+  role, the name and the focus ring. Use one of the buttons in `components/button.rs` for anything that can
+  be pressed.
+- GPUI does not move the focus by itself. `window_root` acts on Tab and Shift+Tab, and keeps them inside an
+  open dialog.
+- GPUI sends keys only to the elements around the focus. `window_root` therefore has a focus of its own,
+  which it takes when the window opens, on a click beside everything and when the focused element is gone.
+  Tab starts at the top from there.
 - `focus_ring` shows only for the keyboard, like `:focus-visible`. Any other clickable `div` has to call
   it itself.
 - Enter and Space press a focused element that has `on_click`, when the key is let go and only if the
   focus is still there.
-- A disabled button gets `tab_stop(false)` and no click handler.
+- A disabled button gets `tab_stop(false)` and no click handler. An element with a focus handle of its own
+  (`track_focus`) takes both settings from the handle: `handle.tab_index(0).tab_stop(true)`.
 
 ## Shared parts
 
@@ -205,7 +253,16 @@ Written, in `src/components/`:
 
 | Part | For |
 | --- | --- |
-| `button`: `pressable`, `small_button`, `primary_button`, `pill`, `focus_ring` | Everything that can be pressed, and toggle chips |
+| `button`: `button`, `small_button`, `primary_button`, `destructive_button`, `pill`, `pressable`, `focus_ring` | Everything that can be pressed, and toggle chips |
+| `text_field`: `TextField` | A line of text, a search, a number, a hidden code |
+| `select`: `Select`, `SelectOption` | A choice out of a list, with a search field from eight options on. `.icon(...)` makes the trigger a small button |
+| `segmented`: `Segmented`, `Segment` | A few choices side by side, as words or icons. `SegmentedLook::Tabs` for tabs |
+| `checkbox`: `checkbox`, `Checked` | The box alone, also half ticked. The words beside it are the caller's |
+| `chip`: `Chip`, `chip_row` | Small labels, one that can be pressed, one with a cross |
+| `tooltip`: `Tooltip` | The name of a picture, for the pointer and the keyboard |
+| `dialog`: `open_dialog`, `close_dialog`, `lock_dialog`, `confirm_danger` | Dialogs |
+| `empty_state`: `empty_state`, `filtered_empty` | A section with nothing in it, and a list whose filters hide everything |
+| `choose_account` | The card that asks for an account. The shell shows it |
 | `text`: `text`, `truncated`, `paragraph`; `spaced_text`: `spaced`, `kicker` | Words. Titles and small capitals have letter spacing |
 | `page_header`: `page_title`, `page_header` | The top of a page, with its buttons |
 | `panel`: `card`, `panel`, `panel_title` | Cards |
@@ -220,24 +277,19 @@ Not written by anybody, with the React component to follow and who needs it:
 
 | Part | In `src/components/` | Pages |
 | --- | --- | --- |
-| Text field, one line and for numbers | `item-search`, `watchlist-search`, `unit-name` | Items, Storage, Trade-up, Watchlist, sign-in |
 | Virtual table with sorting and selection | `data-table` | Items, Storage, Watchlist |
 | Virtual grid of item cards | `item-grid`, `item-grid-card` | Items, Storage |
-| Select and sort menu | `select` | Items, Storage, Trade-up, Settings |
-| Checkbox, with the half-checked state | in `data-table`, `danger-dialog` | Items, Storage, Trade-up |
-| Dialog, and the one that confirms | `danger-dialog`, `item-inspect-dialog`, `add-account-dialog` | Items, Storage, Terminals, Settings, sign-in |
-| Tooltip | `tooltip` | Items, Storage |
-| Segmented control. `BreakdownPanel` has tabs of its own that look like it | `segmented-control`, `view-toggle` | Items, Storage, Settings |
-| Chip, and a wrapping row of them. The filters of Cases can use `pill` | `chip`, `chip-row`, `kind-pills` | Items, Storage, Cases |
-| Empty state | `empty-state`, `filtered-empty` | Items, Trade-up, Watchlist |
 | Bar that rises for a selection | `transfer-bar` | Items, Storage |
 | Float bar, stickers and charms on an item | `float-bar`, `item-cell` | Items, Storage |
 | Columns per month | `monthly-bars` | Cases |
 | Part of a row that opens | `highlight-disclosure` | Items, Storage |
 
-A tooltip needs little: elements with an id have `.tooltip(...)` and `.tooltip_show_delay(...)`. It
-opens for the pointer only, while the React one also opens on keyboard focus. The React app has no
-toasts, so none are missing: what went wrong stands next to the button that caused it.
+The filters of Cases (`kind-pills` in React) can use `pill`. The React app has no toasts, so none are
+missing: what went wrong stands next to the button that caused it.
+
+Two parts differ from React on purpose. The view toggle (List and Grid) is a radio group like the other
+segmented controls, so it is one stop for Tab and the arrows choose; React has two buttons there. The
+tabs of the breakdown work the same way.
 
 ## GPUI traps
 
@@ -263,8 +315,10 @@ Drawing:
 - `Picture` fetches an item's picture once and keeps it by address, size and scheme. Use `ItemThumb` and
   not `img(url)`, which would ask any host the data names. See `platform/picture_file.rs`.
 - Pixels for GPUI are BGRA, not RGBA.
-- GPUI does not tell the app that the system asks for less motion. Everything that moves has to look at
-  `cx.reduce_motion()` anyway, because the tests and pictures turn it on.
+- `gpui_base::init` asks the system whether it wants less motion, which GPUI itself does not. Everything that
+  moves has to look at `cx.reduce_motion()`. The tests and pictures turn it on.
+- `.hover(...)` can be set once per element. The second call panics in a debug build, so a button that needs
+  another hover colour cannot start from `button`.
 - Ids have to be different among siblings. In a list use `("row", index)`; two elements with the same
   id share hover, scroll and focus.
 
@@ -300,11 +354,16 @@ fn the_breakdown_changes_with_its_tab(cx: &mut TestAppContext) {
 - `screen.at("Refresh")` is where a text was drawn. Of several with the same words it is the last one
   drawn. Only text made with `components::text` or `spaced` is found, which is why every word goes
   through them. `named` gives a name to something without words.
+- `screen.press("tab")` only presses the key. `screen.strike("enter")` also lets it go, which is what presses
+  a focused button. `screen.type_text("ak")` types.
 - `screen.host` holds what left the app (`posted`, `saved`) and decides what comes back: `answers` can be
   `Failure` or `Never`, `drop_stream` ends the live connection.
 - `screen.wait(duration)` moves the clock. Nothing waits for real time.
 - A row that a `uniform_list` has not drawn does not exist for a test. Scroll first, or open a taller
   window.
+
+A part that no page uses yet is tested in `tests/support/gallery.rs`, a view with every shared part once.
+`Gallery::stage(cx)` opens it in the app's own window root, with the same eyes and hands as `Screen`.
 
 What surprises people:
 
@@ -330,6 +389,8 @@ artifact `ui-pictures`:
 - `compared/` has the React app, ours, and ours faded with the differences in red, side by side.
 - `report.md` lists the share of pixels that differ, the largest first. It is in the job's summary too.
   Text is smoothed differently, so no page reaches zero.
+- `parts/` has the shared parts by themselves, from the gallery of the tests. React has no such page, so
+  there is nothing to compare them with. `--only parts` makes only these.
 - `own-fonts/` has the Dashboard with the fonts the app ships.
 
 To add a state, add an entry to `STATES` in `examples/pictures/states.rs`:

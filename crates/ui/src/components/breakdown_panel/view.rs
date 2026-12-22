@@ -1,15 +1,13 @@
 use super::config::{BreakdownKey, DEFAULT_TAB, ROW_LIMIT};
 use super::slices::color_slices;
 use crate::components::bar_list::{bar_list, bar_list_skeleton, bar_rows};
-use crate::components::button::focus_ring;
 use crate::components::donut_chart::{donut_chart, donut_skeleton, slice_at};
 use crate::components::panel::{card, panel_title};
+use crate::components::segmented::{Segment, Segmented, SegmentedLook};
 use crate::components::skeleton::Skeleton;
-use crate::components::text::text;
-use crate::theme::{TypeScale, colors};
 use gpui::{
-    App, Bounds, Context, Div, FontWeight, IntoElement, MouseMoveEvent, Pixels, Point, Render,
-    Role, Stateful, Window, div, prelude::*, px,
+    App, Bounds, Context, Div, IntoElement, MouseMoveEvent, Pixels, Point, Render, Stateful,
+    Window, div, prelude::*, px,
 };
 use oi_core::copy::dashboard::{BREAKDOWN_TITLE, OTHER_LABEL};
 use oi_core::items::dashboard_types::{Dashboard, Slice};
@@ -72,19 +70,12 @@ impl BreakdownPanel {
         self.set_highlight(found.map(|index| slices.swap_remove(index).label), cx);
     }
 
-    fn tabs(&self, cx: &mut Context<Self>) -> Div {
-        let tabs = BreakdownKey::ALL.map(|key| {
-            let choose = cx.listener(move |this, _, _, cx| {
-                this.selected = key;
-                this.highlight = None;
-                cx.notify();
-            });
-            let tab = tab(key, self.selected == key, cx)
-                .tab_index(0)
-                .cursor_pointer();
-            focus_ring(tab, colors(cx)).on_click(choose)
-        });
-        tab_list(cx).children(tabs)
+    fn tabs(&self, cx: &mut Context<Self>) -> Segmented<BreakdownKey> {
+        tabs(self.selected).on_change(cx.listener(|this, key, _, cx| {
+            this.selected = *key;
+            this.highlight = None;
+            cx.notify();
+        }))
     }
 
     fn ring(&self, slices: &[Slice], cx: &mut Context<Self>) -> Option<Stateful<Div>> {
@@ -107,7 +98,7 @@ impl BreakdownPanel {
     }
 }
 
-fn frame(tabs: Div, cx: &App) -> Div {
+fn frame(tabs: Segmented<BreakdownKey>, cx: &App) -> Div {
     card(cx).p(px(16.0)).child(
         div()
             .flex()
@@ -121,41 +112,9 @@ fn frame(tabs: Div, cx: &App) -> Div {
     )
 }
 
-fn tab_list(cx: &App) -> Div {
-    div()
-        .flex()
-        .gap(px(2.0))
-        .rounded_md()
-        .border_1()
-        .border_color(colors(cx).control)
-        .p(px(2.0))
-}
-
-fn tab(key: BreakdownKey, active: bool, cx: &App) -> Stateful<Div> {
-    let colors = colors(cx);
-    let tab = div()
-        .id(key.label())
-        .role(Role::Tab)
-        .aria_label(key.label())
-        .aria_selected(active)
-        .flex()
-        .items_center()
-        .h(px(24.0))
-        .rounded_sm()
-        .border_1()
-        .px(px(8.0))
-        .type_xs()
-        .child(text(key.label()));
-    if active {
-        tab.border_color(colors.accent_edge)
-            .bg(colors.accent)
-            .text_color(colors.accent_foreground)
-            .font_weight(FontWeight::SEMIBOLD)
-    } else {
-        tab.border_color(gpui::transparent_black())
-            .text_color(colors.muted_foreground)
-            .hover(|style| style.bg(colors.muted).text_color(colors.foreground))
-    }
+fn tabs(selected: BreakdownKey) -> Segmented<BreakdownKey> {
+    let tabs = BreakdownKey::ALL.map(|key| Segment::new(key, key.label()));
+    Segmented::new("breakdown", BREAKDOWN_TITLE, tabs, selected).look(SegmentedLook::Tabs)
 }
 
 impl Render for BreakdownPanel {
@@ -178,10 +137,9 @@ impl Render for BreakdownPanel {
 
 /// The real title and tabs (they need no data), with a ring and rows where the numbers go.
 pub fn breakdown_skeleton(skeleton: Skeleton, cx: &App) -> Div {
-    let tabs = BreakdownKey::ALL.map(|key| tab(key, key == DEFAULT_TAB, cx));
     // The tail folds into one "Other" row, hence one more than the row limit.
     let rows = bar_list_skeleton(ROW_LIMIT + 1, skeleton, cx);
-    frame(tab_list(cx).children(tabs), cx)
+    frame(tabs(DEFAULT_TAB), cx)
         .child(
             div()
                 .flex()
