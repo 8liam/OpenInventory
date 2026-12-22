@@ -127,9 +127,12 @@ jobs:
       - uses: actions/checkout@v7
       - run: rustup toolchain install
       - uses: Swatinem/rust-cache@v2
-      - run: cargo clippy -p oi-ui --all-targets --features fixture --locked -- -D warnings
+      - id: ready
+        run: cargo clippy -p oi-ui --all-targets --features fixture --locked -- -D warnings
       - run: cargo test -p oi-ui --features fixture --no-fail-fast --locked
       - name: Build the app
+        id: app
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         run: |
           cargo build --release -p oi-ui --bin openinventory-app --locked
           app="$RUNNER_TEMP/OpenInventory preview.app/Contents"
@@ -142,10 +145,12 @@ jobs:
           ditto -c -k --keepParent "$(dirname "$app")" pictures/OpenInventory-preview-macos.zip
           ls -l target/release/openinventory-app pictures | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.app.outcome == 'success' }}
         with:
           name: ui-macos-app
           path: pictures/OpenInventory-preview-macos.zip
       - name: Run it on the fixture
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         env:
           OPENINVENTORY_DATA_DIR: ${{ runner.temp }}/data
         run: |
@@ -160,15 +165,36 @@ jobs:
           osascript -e 'tell application "System Events" to get name of every window of (processes whose name is "openinventory-app")' || true
           kill $!
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         with:
           name: ui-macos-window
           path: window
+
+  # The tools that take the pictures. Apart from ui-web, which needs the packages of site/ as well.
+  ui-tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.14.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc -b
+      - run: pnpm exec vp lint scripts/gpui
+      - run: pnpm exec vp fmt --check scripts/gpui
 
   # The same app in Chrome: how big it is, how fast it starts, and what it looks like beside React.
   ui-web:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    defaults:
+      run:
+        # Named, so that a failure in front of a pipe counts.
+        shell: bash
     env:
       TRUNK_VERSION: 0.22.3
       TRUNK_SHA256: 755255661b7742c87dcf7f966d71c5b0b36cc45ab937305f3a5d297c46f5e797
@@ -201,9 +227,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm install --frozen-lockfile
         working-directory: site
-      - run: pnpm exec tsc -b
-      - run: pnpm exec vp lint scripts/gpui
-      - run: pnpm exec vp fmt --check scripts/gpui
       - run: pnpm exec vp build
       - name: How big it is
         run: |
@@ -219,7 +242,9 @@ jobs:
           } | tee --append "$GITHUB_STEP_SUMMARY"
       - run: pnpm exec playwright install --with-deps --no-shell chromium
         working-directory: site
-      - run: cargo build -p oi-server --features fixture --locked
+      # The last thing the steps below need. Each of them then runs even if another failed.
+      - id: ready
+        run: cargo build -p oi-server --features fixture --locked
       - name: Pictures beside React's
         run: |
           pip install --quiet --break-system-packages fonttools
@@ -227,16 +252,16 @@ jobs:
           python3 scripts/gpui/parity-fonts.py parity-dist
           node scripts/gpui/shots.ts --out pictures --server "$SERVER" --web-dir parity-dist
       - name: Pictures with the app's own fonts
-        if: always()
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         run: node scripts/gpui/shots.ts --alone --only dashboard,dashboard-full --out pictures/own-fonts --server "$SERVER" --web-dir crates/ui/dist
       - name: On a phone
-        if: always()
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         run: node scripts/gpui/phone.ts --out pictures/phone --server "$SERVER" --web-dir crates/ui/dist
       - name: How fast it starts
-        if: always()
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         run: node scripts/gpui/measure.ts --server "$SERVER" --web-dir crates/ui/dist | tee --append "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         with:
           name: ui-web-pictures
           path: pictures
