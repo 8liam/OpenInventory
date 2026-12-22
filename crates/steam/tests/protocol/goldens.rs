@@ -1,5 +1,9 @@
 //! Frames that steam-user, steam-session and globaloffensive sent, from
 //! `scripts/goldens/record-steam.ts`.
+#![allow(
+    dead_code,
+    reason = "two test programs share this, and each uses a part of it"
+)]
 
 use std::sync::LazyLock;
 
