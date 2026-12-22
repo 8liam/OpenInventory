@@ -358,6 +358,14 @@ fn crowded(window: (f32, f32), cx: &mut TestAppContext) -> (Screen, List) {
 fn a_low_window_with_every_banner_still_shows_the_whole_list(cx: &mut TestAppContext) {
     let (mut screen, list) = crowded(LOW, cx);
     wheel_to_the_end(&mut screen);
+    // That moved the list's footer under the pointer. The rows scroll with the pointer over them.
+    let footer = screen.at(&list.footer);
+    wheel(
+        &mut screen,
+        footer.center() - point(px(0.0), px(60.0)),
+        5000.0,
+    );
+    assert_eq!(screen.at(&list.footer), footer, "the page went on");
     end_in_view(&mut screen, &list);
     // And all the way back.
     let place = screen.window_area().center();
