@@ -6,6 +6,7 @@ import { cleanup, render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { act } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { accountState, appSnapshot, STEAM_ID_A } from "~test/fake-api";
 import type { GoldenCase, GoldenCases } from "./cases.types";
 import { DASHBOARD_CASES } from "./dashboard.cases";
 import { FIGURE_CASES } from "./figures.cases";
@@ -15,6 +16,9 @@ import { PAGE_CASES } from "./pages.cases";
 import { PRIMITIVE_CASES } from "./primitives.cases";
 import { SELECT_CASES } from "./select.cases";
 import { TABLE_CASES } from "./data-table.cases";
+import { TERMINAL_CASES } from "./terminals.cases";
+import { TRADE_UP_CASES } from "./tradeup.cases";
+import { WATCHLIST_CASES } from "./watchlist.cases";
 
 const OUT = "fixtures/golden/dom";
 /** UTC+10, the zone the browser tests run in. */
@@ -31,6 +35,9 @@ const GROUPS: Readonly<Record<string, GoldenCases>> = {
   dashboard: DASHBOARD_CASES,
   "opening-stats": OPENING_STATS_CASES,
   pages: PAGE_CASES,
+  terminals: TERMINAL_CASES,
+  tradeup: TRADE_UP_CASES,
+  watchlist: WATCHLIST_CASES,
 };
 
 mkdirSync(OUT, { recursive: true });
@@ -43,15 +50,18 @@ for (const [group, cases] of Object.entries(GROUPS)) {
 process.exit(0);
 
 async function record(golden: GoldenCase): Promise<string> {
-  const { ui, before, act: steps, server, portal } = golden;
+  const { ui, before, act: steps, server, portal, api } = golden;
   before?.();
   if (server) return renderToStaticMarkup(ui);
+  const connected = api?.();
   const { container } = render(ui);
+  await connected?.push(appSnapshot([accountState(STEAM_ID_A)]));
   await steps?.(userEvent.setup({ document }), container);
   await act(async () => {});
   const html = portal ? document.querySelector(portal)?.outerHTML : container.innerHTML;
   if (html === undefined) throw new Error(`nothing matches ${portal}`);
   cleanup();
+  connected?.restore();
   return html;
 }
 
