@@ -5,12 +5,13 @@ use leptos::prelude::window;
 use oi_core::storage::types::AppSnapshot;
 use oi_web::client::forget_everything;
 use oi_web::stores::{
-    Persisted, SELECTED_ACCOUNT, SelectedAccount, close_sign_in_dialog, dismiss_sign_in_outcome,
+    Persisted, SELECTED_ACCOUNT, SelectedAccount, close_sign_in_dialog, open_add_account,
     reset_settings,
 };
 use serde_json::Value;
-use std::cell::RefCell;
+use std::cell::{OnceCell, RefCell};
 use std::rc::Rc;
+use std::thread::LocalKey;
 use wasm_bindgen::closure::Closure;
 use wasm_bindgen::{JsCast, JsValue};
 use wasm_bindgen_futures::future_to_promise;
@@ -143,8 +144,9 @@ impl FakeApi {
         forget_everything();
         reset_settings();
         SELECTED_ACCOUNT.set(SelectedAccount::parse(None));
+        // Opening it is what clears an earlier account and outcome.
+        open_add_account();
         close_sign_in_dialog();
-        dismiss_sign_in_outcome();
         let calls = Rc::<RefCell<Vec<FetchCall>>>::default();
         let responders = Rc::<RefCell<Vec<Responder>>>::default();
         let (record, scripts) = (Rc::clone(&calls), Rc::clone(&responders));
@@ -167,9 +169,11 @@ impl FakeApi {
             .call1(&JsValue::NULL, &sources)
             .unwrap();
         let real = [
-            (FETCH, replace(FETCH, fetch.as_ref())),
-            (EVENT_SOURCE, replace(EVENT_SOURCE, &event_source)),
+            (FETCH, real(FETCH, &REAL_FETCH)),
+            (EVENT_SOURCE, real(EVENT_SOURCE, &REAL_EVENT_SOURCE)),
         ];
+        replace(FETCH, fetch.as_ref());
+        replace(EVENT_SOURCE, &event_source);
         Self {
             calls,
             responders,
@@ -254,11 +258,21 @@ impl Drop for FakeApi {
     }
 }
 
-/// Puts `value` on the window and returns what was there.
-fn replace(name: &str, value: &JsValue) -> JsValue {
-    let before = Reflect::get(&window(), &name.into()).unwrap();
+thread_local! {
+    static REAL_FETCH: OnceCell<JsValue> = const { OnceCell::new() };
+    static REAL_EVENT_SOURCE: OnceCell<JsValue> = const { OnceCell::new() };
+}
+
+/// The browser's own `name`, kept from the first time: a test that fails never puts it back.
+fn real(name: &str, kept: &'static LocalKey<OnceCell<JsValue>>) -> JsValue {
+    kept.with(|kept| {
+        kept.get_or_init(|| Reflect::get(&window(), &name.into()).unwrap())
+            .clone()
+    })
+}
+
+fn replace(name: &str, value: &JsValue) {
     set(&window(), name, value);
-    before
 }
 
 fn set(target: &JsValue, name: &str, value: impl Into<JsValue>) {

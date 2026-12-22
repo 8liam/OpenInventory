@@ -68,10 +68,19 @@ pub async fn mount_at<V: IntoView + 'static>(
     .await
 }
 
-/// Waits until signals, effects and what they schedule have reached the DOM.
+/// Waits until signals, effects and what they schedule have reached the DOM, and until the browser
+/// has sent the events it holds back until it draws, such as `scroll` and a dialog's `close`.
 pub async fn settle() {
     sleep(Duration::ZERO).await;
+    frame().await;
     sleep(Duration::ZERO).await;
+}
+
+async fn frame() {
+    let promise = web_sys::js_sys::Promise::new(&mut |resolve, _| {
+        window().request_animation_frame(&resolve).unwrap();
+    });
+    wasm_bindgen_futures::JsFuture::from(promise).await.unwrap();
 }
 
 /// Waits for something the browser does in its own time, such as going back in history.

@@ -22,7 +22,7 @@ async fn auth_gate() -> impl Deref<Target = HtmlElement> {
     mount(|| {
         view! {
             <AuthGate>
-                <p>"app"</p>
+                <p id="inside">"app"</p>
             </AuthGate>
         }
     })
@@ -34,7 +34,7 @@ async fn the_auth_gate_loads_then_shows_the_app() {
     let api = FakeApi::install();
     let host = auth_gate().await;
     assert!(exists(&host, "[role=status][aria-busy=true]"));
-    assert!(!shows_text(&host, "app"));
+    assert!(!exists(&host, "#inside"));
 
     api.push(&app_snapshot([alpha()])).await;
     assert_eq!(host.inner_text(), "app");
@@ -64,10 +64,10 @@ async fn the_auth_gate_asks_for_a_first_account_and_keeps_the_app_after_that() {
     let host = auth_gate().await;
     api.push(&app_snapshot([])).await;
     assert_eq!(text_of(&find(&host, "h1")), "Connect your Steam account");
-    assert!(!shows_text(&host, "app"));
+    assert!(!exists(&host, "#inside"));
 
     api.push(&app_snapshot([alpha()])).await;
-    let app = find(&host, "p");
+    let app = find(&host, "#inside");
     api.push(&app_snapshot([alpha(), bravo()])).await;
     assert!(app.is_connected());
 }
