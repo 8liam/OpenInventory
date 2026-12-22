@@ -97,7 +97,11 @@ impl FixtureGateway {
             .unwrap_or_default()
     }
 
-    fn next_offer(&self, terminal_id: &str) -> Result<Vec<Arc<GcItem>>, UserFacingError> {
+    fn next_offer(
+        &self,
+        terminal_id: &str,
+        seen: Option<&str>,
+    ) -> Result<Vec<Arc<GcItem>>, UserFacingError> {
         self.change(|state| {
             let offers = self.fixture.offers.get(terminal_id);
             let offers = offers.ok_or_else(|| UserFacingError::conflict(message::NO_OFFER))?;
@@ -105,6 +109,11 @@ impl FixtureGateway {
             let offer = offers
                 .get(next)
                 .ok_or_else(|| UserFacingError::conflict(message::FINAL_OFFER))?;
+            let current = self.offer(state, terminal_id);
+            let current = current.first().map(|offer| offer.id.to_string());
+            if seen.is_some_and(|seen| current.as_deref() != Some(seen)) {
+                return Err(UserFacingError::conflict(message::OFFER_CHANGED));
+            }
             let points = offer.points.min(FINAL_OFFER_POINTS);
             state.offer_index.insert(terminal_id.to_owned(), next);
             state.set_item_attribute(terminal_id, gc_attribute::QUEST_POINTS_REMAINING, points);
@@ -320,8 +329,12 @@ impl StorageGateway for FixtureGateway {
         now_or_later(Ok(self.offer(&lock(&self.state), terminal_id)))
     }
 
-    fn request_next_offer(&self, terminal_id: &str) -> GatewayFuture<'_, Vec<Arc<GcItem>>> {
-        now_or_later(self.next_offer(terminal_id))
+    fn request_next_offer(
+        &self,
+        terminal_id: &str,
+        seen: Option<&str>,
+    ) -> GatewayFuture<'_, Vec<Arc<GcItem>>> {
+        now_or_later(self.next_offer(terminal_id, seen))
     }
 
     fn web_cookies(&self, _refresh: bool) -> GatewayFuture<'_, WebCookies> {

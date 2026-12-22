@@ -102,6 +102,7 @@ pub(super) async fn next_offer(
     body: &Value,
 ) -> Result<TerminalOfferResponse, ApiFailure> {
     let asked = read(app, url, body).await?;
-    let offered = asked.gateway.request_next_offer(&asked.id).await?;
+    let seen = body::seen_offer(body)?;
+    let offered = asked.gateway.request_next_offer(&asked.id, seen).await?;
     Ok(describe(app, asked, &offered))
 }

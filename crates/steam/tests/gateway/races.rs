@@ -135,8 +135,8 @@ async fn two_clients_asking_for_the_next_offer_get_one_between_them() {
     two.unwrap();
     gateway.terminal_offer("70").await.unwrap();
     let (one, two) = tokio::join!(
-        gateway.request_next_offer("70"),
-        gateway.request_next_offer("70")
+        gateway.request_next_offer("70", None),
+        gateway.request_next_offer("70", None)
     );
     assert_eq!(one.unwrap(), two.unwrap());
     assert_eq!(

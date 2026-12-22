@@ -424,7 +424,13 @@ impl Coordinator {
         }
     }
 
-    fn make_offer(&self, terminal: u64, points: u32) {
+    pub fn make_offer(&self, terminal: u64, points: u32) {
+        self.put_offer(terminal, points);
+        self.notice(terminal, LOADED);
+    }
+
+    /// The items of an offer without the notice that ends it.
+    pub fn put_offer(&self, terminal: u64, points: u32) {
         let offered = {
             let mut state = self.state();
             state.next_offer_id += 1;
@@ -438,7 +444,6 @@ impl Coordinator {
         };
         self.change(terminal, |item| item.points = Some(points));
         self.object(ESOMsg::k_ESOMsg_Create, &offered);
-        self.notice(terminal, LOADED);
     }
 }
 

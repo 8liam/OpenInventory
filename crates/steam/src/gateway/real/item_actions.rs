@@ -3,6 +3,7 @@
 //! [`TaskEvents::ask`]: super::events::TaskEvents::ask
 
 use std::cmp::Reverse;
+use std::collections::HashSet;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -72,13 +73,25 @@ impl GcTask {
         if expires(&*self.terminal(terminal)?) {
             return Err(UserFacingError::conflict(message::TERMINAL_ALREADY_ACTIVE));
         }
+        // The notice lists items "to which something happened". Nothing says which ones those are
+        // after an unlock, so one without this Terminal can still be about it. One about something
+        // else we already held is not: it is the late answer to an earlier activation.
+        let inventory = self.live.client.inventory().into_iter();
+        let others: HashSet<_> = inventory
+            .map(|item| item.id)
+            .filter(|id| *id != terminal)
+            .collect();
+        let is_about_it =
+            |ids: &[ItemId]| ids.contains(&terminal) || !ids.iter().any(|id| others.contains(id));
         self.request(
             gc_message::OPEN_CRATE,
             encode_open_crate(terminal),
             ACTIVATE_CONFIRM_TIMEOUT,
             message::ACTIVATION_UNCONFIRMED,
             |event| match event {
-                GcEvent::Customization { kind, .. } => *kind == UNLOCK_CRATE_NOTIFICATION,
+                GcEvent::Customization { kind, item_ids } => {
+                    *kind == UNLOCK_CRATE_NOTIFICATION && is_about_it(item_ids)
+                }
                 GcEvent::ItemChanged { new, .. } => new.id == terminal && expires(new),
                 _ => false,
             },
@@ -125,26 +138,55 @@ impl GcTask {
             return Ok(existing);
         }
         // No points yet means the first offer was never generated; otherwise just load it.
-        let (kind, body) = match points {
-            None => (gc_message::OPEN_CRATE, encode_request_offer(terminal, 0)),
-            Some(points) => (
-                gc_message::LOAD_TERMINAL_OFFER,
-                encode_load_terminal_offer(terminal, points),
-            ),
+        let Some(points) = points else {
+            return self.move_on(terminal, 0).await;
         };
-        self.request_offer(terminal, kind, body).await
+        let body = encode_load_terminal_offer(terminal, points);
+        self.request_offer(terminal, gc_message::LOAD_TERMINAL_OFFER, body)
+            .await
     }
 
-    pub(super) async fn next_offer(&mut self, terminal: ItemId) -> TaskResult {
+    /// Asks for the offer after the one that goes with `points`. After a request nobody answered it
+    /// refuses: that one may still go through, and a second would skip an offer nobody has seen.
+    async fn move_on(&mut self, terminal: ItemId, points: u32) -> TaskResult {
+        if !self.live.begin_offer(terminal) {
+            return Err(UserFacingError::conflict(message::OFFER_PENDING));
+        }
+        let body = encode_request_offer(terminal, points);
+        self.request_offer(terminal, gc_message::OPEN_CRATE, body)
+            .await
+    }
+
+    /// The points of a Terminal that has an offer, and another one after it.
+    fn points_to_move_on(&self, terminal: ItemId) -> Result<u32, UserFacingError> {
         let points = self
             .points(terminal)?
             .ok_or_else(|| UserFacingError::conflict(message::NO_OFFER))?;
         if points == FINAL_OFFER_POINTS {
             return Err(UserFacingError::conflict(message::FINAL_OFFER));
         }
-        let body = encode_request_offer(terminal, points);
-        self.request_offer(terminal, gc_message::OPEN_CRATE, body)
-            .await
+        Ok(points)
+    }
+
+    /// Gives up the offer on the table, which has to be `seen` if that is given.
+    pub(super) async fn next_offer(
+        &mut self,
+        terminal: ItemId,
+        seen: Option<ItemId>,
+    ) -> TaskResult {
+        let mut points = self.points_to_move_on(terminal)?;
+        if let Some(seen) = seen {
+            // A new session does not know the offer before it is asked to load it.
+            self.current_offer(terminal).await?;
+            // The points first: were another offer to arrive between the two lines, the message
+            // would still be about the one before, and this would notice.
+            points = self.points_to_move_on(terminal)?;
+            let offered = self.offered_by(terminal);
+            if offered.first().is_none_or(|offer| offer.id != seen) {
+                return Err(UserFacingError::conflict(message::OFFER_CHANGED));
+            }
+        }
+        self.move_on(terminal, points).await
     }
 }
 

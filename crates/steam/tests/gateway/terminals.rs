@@ -24,7 +24,7 @@ async fn opens_a_terminal_and_walks_through_its_offers() {
     world.gateway.activate_terminal("70").await.unwrap();
     assert_eq!(world.gc.take_log(), ["activate 70"]);
 
-    let no_offer = world.gateway.request_next_offer("70").await;
+    let no_offer = world.gateway.request_next_offer("70", None).await;
     let message = "This Terminal has no offer yet";
     assert_eq!(refused(no_offer), (409, message.into()));
 
@@ -36,7 +36,7 @@ async fn opens_a_terminal_and_walks_through_its_offers() {
     assert_eq!(ids(&again), [9_001]);
     assert_eq!(world.gc.take_log(), [""; 0]);
 
-    let next = world.gateway.request_next_offer("70").await.unwrap();
+    let next = world.gateway.request_next_offer("70", None).await.unwrap();
     assert_eq!(ids(&next), [9_002, 9_001], "the newest first");
     assert_eq!(world.gc.take_log(), ["next offer 70 at 3"]);
 }
@@ -74,7 +74,7 @@ async fn nothing_that_can_not_be_undone_is_ever_sent_twice() {
 
     let world = World::ready(vec![active(Some(2))]).await;
     world.gc.rules(|rules| rules.offers = false);
-    let next = world.gateway.request_next_offer("70").await;
+    let next = world.gateway.request_next_offer("70", None).await;
     assert_eq!(refused(next), (409, message.into()));
     sleep(Duration::from_secs(300)).await;
     assert_eq!(world.gc.take_log(), ["next offer 70 at 2", "stop"]);
@@ -98,7 +98,7 @@ async fn an_activation_cut_short_is_not_repeated_after_the_relogin() {
 #[tokio::test(start_paused = true)]
 async fn refuses_what_a_terminal_can_not_do() {
     let world = World::ready(vec![active(Some(4_294_967_291))]).await;
-    let next = world.gateway.request_next_offer("70").await;
+    let next = world.gateway.request_next_offer("70", None).await;
     assert_eq!(refused(next), (409, "This is the final offer".into()));
     let activated = world.gateway.activate_terminal("70").await;
     let message = "That Terminal is already active";

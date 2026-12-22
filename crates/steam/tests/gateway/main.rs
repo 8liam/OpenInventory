@@ -19,6 +19,7 @@ mod coordinator;
 #[cfg(feature = "fixture")]
 mod fixture;
 mod items;
+mod late_answers;
 mod memory_store;
 mod moves;
 mod races;

@@ -211,5 +211,5 @@ async fn requests_before_the_first_sync_say_what_is_missing() {
     assert_eq!(refused(world.transfer("inventory", "2", &[1]).await), no_gc);
     assert_eq!(refused(gateway.rename_unit("2", "x").await), no_gc);
     assert_eq!(refused(gateway.activate_terminal("1").await), no_gc);
-    assert_eq!(refused(gateway.request_next_offer("1").await), no_gc);
+    assert_eq!(refused(gateway.request_next_offer("1", None).await), no_gc);
 }

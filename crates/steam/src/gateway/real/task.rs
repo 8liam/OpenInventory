@@ -14,11 +14,20 @@ use crate::{GcEvent, GcItem, ItemId, SteamEvent};
 /// when another loads, and moves answer without saying which item they were about.
 #[derive(Debug, PartialEq)]
 pub(super) enum Task {
-    Sync { force: bool },
-    Rename { unit: ItemId, name: String },
+    Sync {
+        force: bool,
+    },
+    Rename {
+        unit: ItemId,
+        name: String,
+    },
     Activate(ItemId),
     Offer(ItemId),
-    NextOffer(ItemId),
+    NextOffer {
+        terminal: ItemId,
+        /// The offer to give up, if whoever asks says which.
+        seen: Option<ItemId>,
+    },
     Move(Box<Moves>),
 }
 
@@ -78,7 +87,7 @@ pub(super) async fn run(
         Task::Rename { unit, name } => gc.rename(*unit, name).await?,
         Task::Activate(terminal) => gc.activate(*terminal).await?,
         Task::Offer(terminal) => return gc.current_offer(*terminal).await,
-        Task::NextOffer(terminal) => return gc.next_offer(*terminal).await,
+        Task::NextOffer { terminal, seen } => return gc.next_offer(*terminal, *seen).await,
         Task::Move(moves) => gc.run_moves(moves).await,
     }
     Ok(Vec::new())

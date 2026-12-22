@@ -5,6 +5,7 @@ use super::terminals::{catch_up, open};
 use crate::harness::script::Answer;
 use crate::harness::{Rule, Screen, TRADE};
 use gpui::TestAppContext;
+use oi_core::items::types::TerminalOfferResponse;
 use oi_core::settings::config::Currency;
 use oi_ui::platform::{Request, RequestError};
 use std::time::Duration;
@@ -58,6 +59,12 @@ fn from_server(screen: &Screen) -> Answer {
     screen.host.carry_out(request(OFFER))
 }
 
+/// The id of the offer in an answer.
+fn offer_id(answer: &str) -> String {
+    let answer: TerminalOfferResponse = serde_json::from_str(answer).unwrap();
+    answer.offers[0].id.clone()
+}
+
 fn lost() -> Answer {
     Err(RequestError::Unreachable(LOST.to_owned()))
 }
@@ -96,12 +103,17 @@ fn the_next_offer_needs_the_tick_and_the_button(cx: &mut TestAppContext) {
 #[gpui::test]
 fn it_asks_for_one_offer_of_that_terminal_and_remembers_the_one_before(cx: &mut TestAppContext) {
     let mut screen = open(cx);
+    let first = offer_id(&from_server(&screen).unwrap());
     confirm(&mut screen);
     screen.hides(&[TITLE, FIRST]);
     screen.shows(&[SECOND, EARLIER, FIRST_BEFORE, NEXT]);
-    // It looks at what is on the table first, and then goes on once.
+    // It looks at what is on the table first, and then goes on once, from that offer.
     assert_eq!(screen.host.requests_to(OFFER), [sent(OFFER, GENESIS)]);
-    let next = [sent(NEXT_OFFER, GENESIS)];
+    let ours = r#"{"accountId":"76561198000000001","id":"41000000021""#;
+    let next = [sent(
+        NEXT_OFFER,
+        &format!(r#"{ours},"offerId":"{first}"}}"#),
+    )];
     assert_eq!(screen.host.requests_to(NEXT_OFFER), next);
 }
 
@@ -183,6 +195,25 @@ fn an_offer_that_came_meanwhile_is_shown_and_not_given_up(cx: &mut TestAppContex
     screen.hides(&[TITLE, LAST]);
     screen.shows(&[SECOND, FIRST_BEFORE, NEXT]);
     assert_eq!(next_offers(&screen), 0);
+}
+
+/// The offer changes after the app has looked and before its request arrives.
+#[gpui::test]
+fn the_server_has_the_last_word_on_which_offer_goes(cx: &mut TestAppContext) {
+    let mut screen = open(cx);
+    let first = from_server(&screen);
+    screen.host.script.set(OFFER, Rule::Answer(first));
+    screen.host.carry_out(request(NEXT_OFFER)).unwrap();
+    confirm(&mut screen);
+    screen.shows(&[
+        TITLE,
+        "This Terminal has a different offer now, so nothing was given up. Look at that one first.",
+    ]);
+    screen.host.script.clear(OFFER);
+    screen.click(CONFIRM);
+    screen.hides(&[TITLE, LAST]);
+    screen.shows(&[SECOND, FIRST_BEFORE, NEXT]);
+    assert_eq!(next_offers(&screen), 1);
 }
 
 #[gpui::test]
