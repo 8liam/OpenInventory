@@ -1,7 +1,7 @@
 use super::item_cell::PICTURE_SIDE;
 use super::panel::{card, panel};
 use super::skeleton::{Skeleton, loading_region};
-use super::text::{paragraph, text};
+use super::text::paragraph;
 use crate::theme::{TypeScale, colors};
 use crate::viewport::Viewport;
 use gpui::{App, Div, Stateful, Window, div, prelude::*, px};
@@ -47,7 +47,7 @@ pub fn tradeup_skeleton(skeleton: Skeleton, window: &Window, cx: &App) -> Statef
         .gap(px(12.0))
         .child(panel(INPUTS, inputs, cx))
         .child(panel(OUTCOMES, outcomes, cx));
-    let note = text(FORMULA_NOTE).whitespace_normal();
+    let note = paragraph(FORMULA_NOTE, None);
     loading_region(
         div()
             .flex()
