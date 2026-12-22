@@ -16,6 +16,11 @@ use oi_core::items::dashboard_types::{Dashboard, Slice};
 use std::cell::Cell;
 use std::rc::Rc;
 
+/// Between the ring, or without one the tabs, and the list.
+const LIST_GAP: Pixels = px(20.0);
+/// Below the tabs.
+const HEADER_GAP: Pixels = px(16.0);
+
 /// One panel, one question at a time: where the value sits by type, rarity, wear or location.
 pub struct BreakdownPanel {
     dashboard: Rc<Dashboard>,
@@ -113,7 +118,7 @@ fn frame(tabs: Div, cx: &App) -> Div {
             .items_center()
             .justify_between()
             .gap(px(12.0))
-            .mb(px(16.0))
+            .mb(HEADER_GAP)
             .child(panel_title(BREAKDOWN_TITLE))
             .child(tabs),
     )
@@ -167,14 +172,16 @@ impl Render for BreakdownPanel {
             }))
         });
         let rows: Vec<_> = rows.collect();
+        let ring = self.ring(&slices, cx);
+        // In a browser the two margins around a missing ring overlap; GPUI adds them up.
+        let list_gap = if ring.is_some() {
+            LIST_GAP
+        } else {
+            LIST_GAP - HEADER_GAP
+        };
         frame(self.tabs(cx), cx)
-            .child(
-                div()
-                    .flex()
-                    .justify_center()
-                    .children(self.ring(&slices, cx)),
-            )
-            .child(bar_list(cx).mt(px(20.0)).children(rows))
+            .children(ring.map(|ring| div().flex().justify_center().child(ring)))
+            .child(bar_list(cx).mt(list_gap).children(rows))
     }
 }
 
@@ -190,5 +197,5 @@ pub fn breakdown_skeleton(skeleton: Skeleton, cx: &App) -> Div {
                 .justify_center()
                 .child(donut_skeleton(skeleton)),
         )
-        .child(rows.mt(px(20.0)))
+        .child(rows.mt(LIST_GAP))
 }

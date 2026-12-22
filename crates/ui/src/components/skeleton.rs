@@ -1,11 +1,13 @@
 use crate::platform::host;
 use crate::theme::colors;
-use gpui::{App, Div, Pixels, Window, div, prelude::*};
+use gpui::{App, Div, Pixels, Window, div, prelude::*, px};
 use std::f32::consts::TAU;
 
 const PULSE_MS: i64 = 1400;
 /// The skeleton's opacity in the middle of a pulse.
 const LOWEST: f32 = 0.45;
+/// The corners of a block that does not name its own.
+const RADIUS: Pixels = px(4.0);
 
 /// How a loading view draws its placeholders in this frame. Taken once per view, so that all of
 /// them pulse together.
@@ -32,7 +34,12 @@ impl Skeleton {
     }
 
     pub fn block(self, width: Pixels, height: Pixels) -> Div {
-        div().flex_none().w(width).h(height).bg(self.color)
+        div()
+            .flex_none()
+            .w(width)
+            .h(height)
+            .rounded(RADIUS)
+            .bg(self.color)
     }
 }
 

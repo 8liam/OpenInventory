@@ -5,7 +5,7 @@ mod config;
 mod type_scale;
 
 pub use config::fonts;
-pub use type_scale::{TypeScale, figure_features};
+pub use type_scale::{TypeScale, figure_features, tabular_features};
 
 use color::{ColorContext, mix, parse_css_color};
 use config::{
@@ -159,8 +159,15 @@ pub fn safe_data_color(hex: &str) -> String {
 mod tests {
     use super::*;
 
+    /// As a screen shows it. GPUI's own conversion to a number rounds down instead.
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "channels are 0 to 1"
+    )]
     fn bytes(color: Hsla) -> [u8; 4] {
-        u32::from(Rgba::from(color)).to_be_bytes()
+        let Rgba { r, g, b, a } = Rgba::from(color);
+        [r, g, b, a].map(|channel| (channel * 255.0).round() as u8)
     }
 
     #[test]

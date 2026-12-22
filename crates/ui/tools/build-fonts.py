@@ -31,16 +31,33 @@ FONTS = [
     ("inter.ttf", "Inter-SemiBold.ttf", {"opsz": 14, "wght": 600}, TEXT),
     ("jbmono.ttf", "JetBrainsMono-Regular.ttf", {"wght": 400}, FIGURES),
     ("jbmono.ttf", "JetBrainsMono-Medium.ttf", {"wght": 500}, FIGURES),
-    ("newsreader.ttf", "Newsreader-Regular.ttf", {"opsz": 72, "wght": 400}, FIGURES),
+    ("newsreader.ttf", "Newsreader-Regular.ttf", {"opsz": 24, "wght": 400}, FIGURES),
 ]
+
+# Newsreader sits high in its line. The React app asks the system for its serif, so ours takes the
+# line box of the one a Mac has (New York), in parts of the font size.
+LINE_BOXES = {"newsreader.ttf": (0.952, 0.241)}
+
+
+def set_line_box(font: TTFont, ascent: float, descent: float) -> None:
+    units = font["head"].unitsPerEm
+    up, down = round(ascent * units), round(descent * units)
+    font["hhea"].ascent, font["hhea"].descent = up, -down
+    metrics = font["OS/2"]
+    metrics.sTypoAscender, metrics.sTypoDescender = up, -down
+    metrics.usWinAscent, metrics.usWinDescent = up, down
 
 
 def cut(source: Path, target: Path, axes: dict[str, float], characters: list[int]) -> None:
-    font = instantiateVariableFont(TTFont(source), axes, updateFontNames=True)
+    # Newsreader has no name for the optical size used here, and its own names already fit.
+    named = source.name not in LINE_BOXES
+    font = instantiateVariableFont(TTFont(source), axes, updateFontNames=named)
     options = Options(layout_features=FEATURES, name_IDs=["*"], hinting=False)
     subsetter = Subsetter(options)
     subsetter.populate(unicodes=characters)
     subsetter.subset(font)
+    if source.name in LINE_BOXES:
+        set_line_box(font, *LINE_BOXES[source.name])
     font.save(target)
 
 

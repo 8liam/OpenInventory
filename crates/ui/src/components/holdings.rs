@@ -5,11 +5,11 @@ use super::item_label::{Item, NameFit, item_label, split_item_name};
 use super::skeleton::Skeleton;
 use super::text::text;
 use crate::state::{AppState, Route};
-use crate::theme::{TypeScale, colors, fonts};
+use crate::theme::{TypeScale, colors, fonts, tabular_features};
 use crate::viewport::Viewport;
 use gpui::{
-    App, Div, Entity, FontWeight, Pixels, Role, SharedString, Stateful, TextAlign, TextRun, Window,
-    div, font, prelude::*, px,
+    App, Div, Entity, Font, FontFeatures, FontWeight, Pixels, Role, SharedString, Stateful,
+    TextAlign, TextRun, Window, div, font, prelude::*, px,
 };
 use oi_core::copy::dashboard::holdings_columns as copy;
 use oi_core::items::dashboard_types::Holding;
@@ -139,7 +139,8 @@ struct Columns([f32; 4]);
 
 impl Columns {
     fn of(rows: &[Row], window: &Window) -> Self {
-        let wide = |content: &str, size| text_width(content, size, window);
+        let wide = |content: &str, size| text_width(content, size, FontFeatures::default(), window);
+        let figure = |content: &str| text_width(content, BODY_SIZE, tabular_features(), window);
         let widest = |head, cells: &dyn Fn(&Row) -> f32| {
             let widths = rows.iter().map(cells);
             widths.fold(wide(head, HEAD_SIZE), f32::max)
@@ -152,9 +153,9 @@ impl Columns {
         };
         Self([
             widest(copy::ITEM, &label),
-            widest(copy::QTY, &|row| wide(&row.count, BODY_SIZE)),
-            widest(copy::UNIT, &|row| wide(&row.unit, BODY_SIZE)),
-            widest(copy::TOTAL, &|row| wide(&row.total, BODY_SIZE)),
+            widest(copy::QTY, &|row| figure(&row.count)),
+            widest(copy::UNIT, &|row| figure(&row.unit)),
+            widest(copy::TOTAL, &|row| figure(&row.total)),
         ])
     }
 
@@ -170,10 +171,13 @@ impl Columns {
     }
 }
 
-fn text_width(content: &str, size: Pixels, window: &Window) -> f32 {
+fn text_width(content: &str, size: Pixels, features: FontFeatures, window: &Window) -> f32 {
     let run = TextRun {
         len: content.len(),
-        font: font(fonts::SANS),
+        font: Font {
+            features,
+            ..font(fonts::SANS)
+        },
         color: gpui::black(),
         background_color: None,
         underline: None,

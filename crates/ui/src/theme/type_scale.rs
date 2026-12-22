@@ -36,7 +36,7 @@ pub trait TypeScale: Styled {
 
     /// Numbers in the interface font, all as wide as each other.
     fn tabular(self) -> Self {
-        self.font_features(features(&[TABULAR]))
+        self.font_features(tabular_features())
     }
 
     fn mono(self) -> Self {
@@ -52,6 +52,10 @@ pub trait TypeScale: Styled {
 }
 
 impl<T: Styled> TypeScale for T {}
+
+pub fn tabular_features() -> FontFeatures {
+    features(&[TABULAR])
+}
 
 pub fn figure_features() -> FontFeatures {
     features(&[LINING, TABULAR])
