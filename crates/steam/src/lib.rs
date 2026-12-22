@@ -5,6 +5,9 @@
 //!
 //! On top of that, [`gateway`] keeps one account's inventory and storage units in sync and moves
 //! items, and [`accounts`] holds the saved logins and one gateway for each.
+//!
+//! Ported from steam-session, steam-user and globaloffensive by Alex Corn (DoctorMcKay), MIT.
+//! See `CREDITS.md`.
 
 pub mod accounts;
 pub mod auth;
