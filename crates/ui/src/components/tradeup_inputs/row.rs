@@ -1,6 +1,6 @@
 use super::config::{
-    BOX_SIDE, DISABLED_OPACITY, FLOAT_WIDTH, GAP, INSPECT_WIDTH, LOCATION_WIDTH, NARROW_GAP,
-    PRICE_WIDTH, ROW_PADDING,
+    BOX_SIDE, DISABLED_BOX_OPACITY, DISABLED_OPACITY, FLOAT_WIDTH, GAP, INSPECT_WIDTH,
+    LOCATION_WIDTH, NARROW_GAP, PRICE_WIDTH, ROW_PADDING,
 };
 use crate::components::checkbox::{Checked, checkbox};
 use crate::components::data_table::config::{CHECKED_BAR, CHECKED_HOVER_SHARE, CHECKED_SHARE};
@@ -93,7 +93,9 @@ impl CandidateRow<'_> {
         )
         .tab_stop(false)
         .size(px(BOX_SIDE))
-        .when(is_disabled, |tick_box| tick_box.cursor_not_allowed());
+        .when(is_disabled, |tick_box| {
+            tick_box.opacity(DISABLED_BOX_OPACITY).cursor_not_allowed()
+        });
         let label = label.child(tick_box);
         let taken = 2.0 * ROW_PADDING + INSPECT_WIDTH + gap;
         let room = self.width - taken;

@@ -30,6 +30,8 @@ pub const FLOAT_WIDTH: f32 = 64.0;
 pub const LOCATION_WIDTH: f32 = 112.0;
 pub const PRICE_WIDTH: f32 = 80.0;
 pub const DISABLED_OPACITY: f32 = 0.4;
+/// A browser draws a box that cannot be ticked fainter still.
+pub const DISABLED_BOX_OPACITY: f32 = 0.3;
 
 /// "Inputs · 3/10".
 pub fn panel_title(picked: usize, count: usize) -> String {
