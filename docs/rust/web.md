@@ -34,7 +34,7 @@ class must appear whole in a literal. `format!("text-{tone}")` produces no CSS.
 | `src/client/`                       | Requests, the live snapshot, pages' data, the accounts in view  |
 | `src/stores/`                       | State the whole app shares                                      |
 | `src/dom/`                          | Listeners, timers, focus, portals, ids, attribute values        |
-| `src/view.rs`, `src/signals.rs`     | `Slot`, `keyed`, `shown`; `set_if_new`, `AsyncCallback`         |
+| `src/view.rs`, `src/signals.rs`     | `Slot`, `keyed`, `renewed`, `shown`; `set_if_new`, `AsyncCallback` |
 | `src/router/`                       | `Route`, `Link`, `Search`, `use_router`                         |
 | `src/virtual_list/`                 | Windowed lists                                                  |
 
@@ -67,6 +67,16 @@ State that is not persisted is a `static LazyLock<ArcRwSignal<T>>`.
 let currency = move || SETTINGS.with(|settings| settings.currency);
 update_settings(|settings| settings.currency = Currency::Eur); // stores it, applies the theme
 ```
+
+**The shell.** `AppShell` draws the page inside `AccountGate`, which mounts it anew when the account
+in view changes. A page therefore starts clean for each account and never sees one that is not
+connected. Call `restore_focus_to_heading` when a control goes away with nothing nearer to take its
+focus, and `focus_transfer_status` when a transfer replaces the control that started it.
+`open_add_account` and `open_reauth` open the one sign-in dialog from anywhere. Links preload
+nothing: the TypeScript did it for its code-split pages, and here all pages are in one bundle.
+
+**Panics.** A panic in WebAssembly cannot be caught. `install_panic_screen` puts `RootError` in
+place of the app, as React's error boundary did for a render that threw.
 
 **Context.** For what one part of the tree shares. Wrap the value in a type of its own, since the
 type is the key.
@@ -116,6 +126,13 @@ the handler refused, as React does.
 **Attributes.** A `bool` attribute is present or absent, right for `disabled` and wrong for ARIA:
 use `aria-expanded=move || aria(open.get())`. `None` leaves an attribute out. Numbers go through
 `number`, `px` or `percent`, which print as JavaScript does. Ids come from `use_id()`.
+
+**A `key` that starts something over.** `{move || view(key.get())}` keeps the elements when the
+type of the view is the same. Use `renewed(key, |key| ...)` where React gives one element a `key`.
+
+**Handlers that run while an element is removed.** Removing a focused element fires `focusout`
+after its signals are gone. Read signals and run callbacks there with the `try_` forms: a panic
+ends the app.
 
 **Lists.** `keyed` keeps a row's element while its key is there, and gives the row its item as a
 signal. Use it wherever rows change. A fixed list is `collect_view()`.
@@ -197,6 +214,12 @@ TZ=Etc/GMT-10 node --import ./test/setup/register.ts crates/web/tools/goldens/do
 The Rust test mounts the same case and calls `Golden::new(GOLDEN).assert("case name", &host)`. It
 compares tags, order, text, attributes and parsed styles. It ignores comments, the order of
 attributes (the `view!` macro writes `class` and `style` first) and the numbers in generated ids.
+
+A page is a case too. `served(page(Route, "/path"), replies)` in `tools/goldens/page.tsx` renders it
+against samples from `pages.samples.json`, and `server` and `open_page` in `tests/browser/pages.rs`
+do the same for Rust. Use `becomes` in place of `assert` there, as it waits for the page to settle.
+Mount cases with images after `OutOfSight::new()`: the recorded images are still loading, and in a
+real browser they would have failed by then.
 
 Behaviour tests use `tests/browser/support`: `mount`, `find`, `click`, `press` and `settle`. If
 every test that waits for a frame, a resize or a dialog's `close` event fails at once, your

@@ -1,8 +1,7 @@
 use super::RemoteStatus;
-use crate::components::page_header::HEADING_ID;
-use crate::dom::{after_render, restore_lost_focus};
+use crate::components::page_header::restore_focus_to_heading;
+use crate::dom::after_render;
 use leptos::prelude::*;
-use wasm_bindgen::JsCast;
 
 /// The error and its Retry button stay mounted (and focused) while a retry runs, and unmount
 /// only when the load recovers, which would leave focus on `<body>`. Put focus on the page
@@ -16,11 +15,7 @@ pub fn use_restore_focus_on_recovery(status: Signal<RemoteStatus>) {
             RemoteStatus::Loading => failed,
             RemoteStatus::Ready => {
                 if failed {
-                    after_render(|| {
-                        let heading = document().get_element_by_id(HEADING_ID);
-                        let heading = heading.and_then(|heading| heading.dyn_into().ok());
-                        restore_lost_focus(heading.as_ref(), None);
-                    });
+                    after_render(|| restore_focus_to_heading(None));
                 }
                 false
             }
