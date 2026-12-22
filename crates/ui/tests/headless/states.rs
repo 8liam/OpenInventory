@@ -1,5 +1,5 @@
 use crate::harness::{Answers, Screen, Start};
-use gpui::TestAppContext;
+use gpui::{TestAppContext, px};
 use oi_core::accounts::config::ALL_ACCOUNTS;
 use oi_core::storage::types::AuthState;
 use std::time::Duration;
@@ -66,6 +66,9 @@ fn an_account_with_nothing_in_it_has_no_charms_and_no_minus_sign(cx: &mut TestAp
     let mut screen = Screen::open(&start, cx);
     screen.shows(&["Freshly added", "$0.00", "0/0 units"]);
     screen.hides(&["-$0.00", "Charms", "CSV"]);
+    // Without a ring the breakdown is only its tabs and an empty list, as in the React app.
+    let height = screen.at("Insights").top() - screen.at("Breakdown").top();
+    assert!(height < px(100.0), "{height:?}");
 }
 
 #[gpui::test]

@@ -4,22 +4,22 @@ use gpui::{ScrollDelta, ScrollEvent, TestAppContext, point, px};
 #[gpui::test]
 fn a_wide_window_has_a_sidebar_and_a_narrow_one_has_tabs(cx: &mut TestAppContext) {
     let mut screen = Screen::open(&Start::default(), cx);
-    let (items, watchlist) = (screen.at("Items"), screen.at("Watchlist"));
-    assert_eq!(items.left(), watchlist.left());
-    assert!(items.top() < watchlist.top());
+    // Not "Items", which the split of the total says too.
+    let (cases, watchlist) = (screen.at("Cases"), screen.at("Watchlist"));
+    assert_eq!(cases.left(), watchlist.left());
+    assert!(cases.top() < watchlist.top());
     screen.resize(PHONE);
-    let (items, watchlist) = (screen.at("Items"), screen.at("Watchlist"));
-    assert!(watchlist.left() > items.left());
-    assert!(items.top() > px(PHONE.1 - 60.0), "{items:?}");
+    let (cases, watchlist) = (screen.at("Cases"), screen.at("Watchlist"));
+    assert!(watchlist.left() > cases.left());
+    assert!(cases.top() > px(PHONE.1 - 60.0), "{cases:?}");
 }
 
 #[gpui::test]
 fn the_breakdown_moves_under_the_holdings_when_there_is_no_room(cx: &mut TestAppContext) {
     let mut screen = Screen::open(&Start::default(), cx);
-    assert_eq!(
-        screen.at("Top holdings").top(),
-        screen.at("Breakdown").top()
-    );
+    let (holdings, breakdown) = (screen.at("Top holdings"), screen.at("Breakdown"));
+    assert!(breakdown.left() > holdings.right());
+    assert!(breakdown.top() < holdings.bottom());
     screen.resize((768.0, 3200.0));
     let (holdings, breakdown) = (screen.at("Top holdings"), screen.at("Breakdown"));
     assert!(breakdown.top() > holdings.bottom());

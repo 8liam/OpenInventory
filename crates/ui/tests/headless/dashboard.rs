@@ -53,9 +53,9 @@ fn the_chart_tells_the_value_under_the_pointer_and_under_a_tap(cx: &mut TestAppC
     const POINT: [&str; 2] = ["$325,858.66", "May 7, 9:30 AM"];
     let mut screen = Screen::open(&Start::default(), cx);
     screen.hides(&POINT);
-    // The middle of the chart, as the reference picture has it.
+    // The middle of the chart with its labels, where the reference picture has the pointer.
     let axis = screen.at("$336K");
-    let chart = point(px(874.0), axis.center().y + px(80.0));
+    let chart = point(px(832.0), axis.center().y + px(80.0));
     screen.hover(chart);
     screen.shows(&POINT);
     screen.hover(screen_corner());
