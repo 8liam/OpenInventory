@@ -219,6 +219,29 @@ fn other_prices_are_asked_for_and_a_late_answer_changes_nothing(cx: &mut TestApp
 }
 
 #[gpui::test]
+fn other_prices_wait_until_the_terminal_has_moved_on(cx: &mut TestAppContext) {
+    let mut screen = open(cx);
+    screen.host.script.set(NEXT_OFFER, Rule::Hold);
+    confirm(&mut screen);
+    let of_genesis = |screen: &Screen| {
+        let asked = screen.host.requests_to(OFFER).into_iter();
+        asked.filter(|(_, body)| body == GENESIS).count()
+    };
+    assert_eq!(of_genesis(&screen), 1);
+    screen.app(|app, cx| {
+        app.change_settings(|settings| settings.currency = Currency::Eur, cx);
+    });
+    // Until then the answer could be about either offer.
+    assert_eq!(of_genesis(&screen), 1);
+    let answer = screen.host.carry_out(request(NEXT_OFFER));
+    screen.host.script.let_go(NEXT_OFFER, answer);
+    screen.settle();
+    assert_eq!(of_genesis(&screen), 2);
+    screen.shows(&[SECOND, FIRST_BEFORE]);
+    assert_eq!(next_offers(&screen), 1);
+}
+
+#[gpui::test]
 fn a_late_look_at_the_table_does_not_bring_an_old_offer_back(cx: &mut TestAppContext) {
     let mut screen = open(cx);
     let old = from_server(&screen);
