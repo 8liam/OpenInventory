@@ -64,11 +64,7 @@ pub fn insights(
 ) -> Div {
     let currency = app.read(cx).currency();
     let muted = colors(cx).muted_foreground;
-    let fit = if Viewport::of(window).is_medium_up() {
-        NameFit::Single
-    } else {
-        NameFit::Double
-    };
+    let fit = NameFit::responsive(window);
     let stacks = insights.stacks.iter().map(|stack| {
         let count = format_integer(stack.count.into());
         let value = format_money(stack.total_value, currency);

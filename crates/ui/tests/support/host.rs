@@ -1,4 +1,5 @@
 use super::placeholder::placeholder;
+use super::script::{Answer, Script};
 use futures::channel::mpsc::{UnboundedSender, unbounded};
 use futures::channel::oneshot::{Sender, channel};
 use futures::executor::block_on;
@@ -29,8 +30,6 @@ pub enum Answers {
     Held,
 }
 
-type Answer = Result<String, RequestError>;
-
 fn failure() -> Answer {
     let body = r#"{"error":"The price list is unreadable"}"#;
     Err(RequestError::refused(500, body))
@@ -50,6 +49,7 @@ pub struct TestHost {
     pub posted: RefCell<Vec<Request>>,
     pub saved: RefCell<Vec<Download>>,
     pub opened: RefCell<Vec<String>>,
+    pub script: Script,
 }
 
 impl TestHost {
@@ -64,6 +64,7 @@ impl TestHost {
             posted: RefCell::default(),
             saved: RefCell::default(),
             opened: RefCell::default(),
+            script: Script::default(),
         }
     }
 
@@ -128,6 +129,25 @@ impl TestHost {
         serde_json::from_str(&block_on(self.server.request(request)).unwrap()).unwrap()
     }
 
+    /// Has the server carry out a request the app knows nothing of.
+    pub fn carry_out(&self, request: Request) -> Answer {
+        block_on(self.server.request(request))
+    }
+
+    /// What was posted to `path` so far, whatever its query: each request's whole path and its body.
+    pub fn requests_to(&self, path: &str) -> Vec<(String, String)> {
+        let posted = self.posted.borrow();
+        let posted = posted.iter().filter(|request| {
+            let own = request.path.split('?').next();
+            own == Some(path)
+        });
+        let posted = posted.map(|request| {
+            let body = request.body.clone();
+            (request.path.clone(), body.unwrap())
+        });
+        posted.collect()
+    }
+
     pub fn state(&self) -> AppSnapshot {
         self.fetch(storage_api::STATE)
     }
@@ -181,6 +201,12 @@ impl Host for TestHost {
     fn request(&self, request: Request) -> LocalFuture<Result<String, RequestError>> {
         if request.body.is_some() {
             self.posted.borrow_mut().push(request.clone());
+        }
+        let scripted = self
+            .script
+            .answer(&request, |request| self.carry_out(request));
+        if let Some(answer) = scripted {
+            return answer;
         }
         match self.answers.get() {
             Answers::Never => Box::pin(std::future::pending()),

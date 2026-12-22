@@ -9,6 +9,7 @@
 
 mod accounts;
 mod accounts_panel;
+mod cases;
 mod choices;
 mod controls;
 mod dashboard;
@@ -31,3 +32,5 @@ mod sign_in;
 mod states;
 mod storage_page;
 mod table;
+mod terminal_offers;
+mod terminals;

@@ -1,6 +1,6 @@
 use super::text::text;
 use crate::theme::colors;
-use gpui::{App, Div, FontWeight, div, prelude::*, px};
+use gpui::{App, Div, FontWeight, SharedString, div, prelude::*, px};
 
 /// The surface cards are made of.
 pub fn card(cx: &App) -> Div {
@@ -12,12 +12,12 @@ pub fn card(cx: &App) -> Div {
         .bg(colors.card)
 }
 
-pub fn panel_title(title: &'static str) -> Div {
+pub fn panel_title(title: impl Into<SharedString>) -> Div {
     text(title).font_weight(FontWeight::SEMIBOLD)
 }
 
 /// A card with its title.
-pub fn panel(title: &'static str, body: impl IntoElement, cx: &App) -> Div {
+pub fn panel(title: impl Into<SharedString>, body: impl IntoElement, cx: &App) -> Div {
     card(cx)
         .flex()
         .flex_col()

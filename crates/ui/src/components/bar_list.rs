@@ -1,9 +1,10 @@
+use super::figures::Figures;
 use super::skeleton::Skeleton;
 use super::text::{text, truncated};
 use crate::theme::{Theme, TypeScale, colors};
 use gpui::{App, Div, Hsla, Pixels, Stateful, div, prelude::*, px, relative};
 use oi_core::items::dashboard_types::Slice;
-use oi_core::utils::format::{format_integer, format_money, format_percent_plain};
+use oi_core::utils::format::{format_integer, format_percent_plain};
 
 const TICK_SIDE: Pixels = px(8.0);
 const BAR_HEIGHT: Pixels = px(6.0);
@@ -33,12 +34,12 @@ fn row(cx: &App) -> Div {
 }
 
 /// Ranked rows for [`bar_list`]: label and value on one line, a thin share bar beneath. The
-/// caller adds what the pointer does.
+/// caller adds what the pointer does. A count is the value itself, so it is not said twice.
 #[expect(clippy::cast_possible_truncation, reason = "a part of a width")]
 pub fn bar_rows(
     slices: &[Slice],
     highlight: Option<&str>,
-    currency: &str,
+    figures: Figures<'_>,
     cx: &App,
 ) -> Vec<Stateful<Div>> {
     let theme = cx.global::<Theme>();
@@ -47,6 +48,13 @@ pub fn bar_rows(
     let largest = slices.iter().map(|slice| slice.value).fold(0.0, f64::max);
     let row = |(index, slice): (usize, &Slice)| {
         let color = theme.chart_color(slice.color.as_deref());
+        let count = matches!(figures, Figures::Money(_)).then(|| {
+            text(format_integer(slice.count.into()))
+                .flex_none()
+                .type_xs()
+                .tabular()
+                .text_color(colors.muted_foreground)
+        });
         let label = div()
             .flex()
             .min_w(px(0.0))
@@ -60,19 +68,13 @@ pub fn bar_rows(
                     .bg(color),
             )
             .child(truncated(slice.label.clone()))
-            .child(
-                text(format_integer(slice.count.into()))
-                    .flex_none()
-                    .type_xs()
-                    .tabular()
-                    .text_color(colors.muted_foreground),
-            );
-        let figures = div()
+            .children(count);
+        let values = div()
             .flex()
             .flex_none()
             .type_xs()
             .mono()
-            .child(text(format_money(slice.value, currency)))
+            .child(text(figures.format(slice.value)))
             .child(
                 text(format_percent_plain(share_of(slice.value, total)))
                     .ml(px(8.0))
@@ -82,7 +84,6 @@ pub fn bar_rows(
             );
         row(cx)
             .id(("bar", index))
-            .hover(|style| style.bg(colors.muted))
             .when(highlight.is_some_and(|label| label != slice.label), |row| {
                 row.opacity(DIMMED_OPACITY)
             })
@@ -93,7 +94,7 @@ pub fn bar_rows(
                     .justify_between()
                     .gap(px(12.0))
                     .child(label)
-                    .child(figures),
+                    .child(values),
             )
             .child(bar(
                 share_of(slice.value, largest) as f32,

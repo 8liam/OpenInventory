@@ -19,7 +19,7 @@ use futures::stream::Stream;
 use gpui::{App, Global, RenderImage};
 use oi_core::storage::config::remote_data::SERVER_ERROR_STATUS;
 use oi_core::storage::types::ApiError;
-use oi_core::utils::format::{format_date, format_date_time};
+use oi_core::utils::format::{format_date, format_date_time, format_timestamp};
 use serde::de::DeserializeOwned;
 use std::any::Any;
 use std::pin::Pin;
@@ -154,6 +154,11 @@ pub fn open_link(link: &str, cx: &mut App) {
     } else {
         tracing::warn!("a link that is neither a web page nor an item was not opened");
     }
+}
+
+/// The moment to the second, in figures.
+pub fn local_timestamp(timestamp_ms: i64, cx: &App) -> String {
+    format_timestamp(timestamp_ms, host(cx).utc_offset_minutes(timestamp_ms))
 }
 
 pub fn host(cx: &App) -> Rc<dyn Host> {

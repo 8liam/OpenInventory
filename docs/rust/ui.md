@@ -1,8 +1,9 @@
 # The GPUI app
 
 `crates/ui` (`oi-ui`) is the desktop app. So far it has the frame (sidebar, header and tabs of a
-narrow window, account switcher, banners, dialogs), the Dashboard, Items, Storage with its organiser, the
-Settings and the sign-in. The other pages have a place in the shell and say that they are not ported.
+narrow window, account switcher, banners, dialogs), the Dashboard, Items, Storage with its organiser,
+Cases, Terminals, the Settings and the sign-in. The other pages have a place in the shell and say that
+they are not ported.
 
 ## Why plain GPUI, and one library
 
@@ -317,9 +318,12 @@ Written, in `src/components/`:
 
 | Part | For |
 | --- | --- |
-| `button`: `button`, `small_button`, `primary_button`, `destructive_button`, `destructive_outline_button`, `ghost_button`, `pill`, `pressable`, `focus_ring` | Everything that can be pressed, and toggle chips |
+| `button`: `button`, `small_button`, `primary_button`, `destructive_button`, `destructive_outline_button`, `ghost_button`, `pill`, `pill_frame`, `pressable`, `focus_ring` | Everything that can be pressed, and toggle chips |
 | `text_field`: `TextField` | A line of text, a search, a number, a hidden code |
 | `select`: `Select`, `SelectOption` | A choice out of a list, with a search field from eight options on. `.icon(...)` makes the trigger a small button |
+| `disclosure`: `disclosure` | A line of words with a triangle that opens what is below it |
+| `scroll_region`: `scroll_region` | The part of a page that scrolls, also by keys |
+| `figures`: `Figures` | Whether the numbers of `bar_list` and `donut_chart` are money or a count |
 | `segmented`: `Segmented`, `Segment` | A few choices side by side, as words or icons. `SegmentedLook::Tabs` for tabs |
 | `radio_group`: `RadioGroup` | The keys and roles of a radio group, for choices that look like something else: `Segmented` and the pickers of the settings |
 | `settings_section`: `settings_section`, `settings_rows`, `settings_row`, `select_box` | A titled section of the settings, and a card of rows with a control each |
@@ -327,7 +331,7 @@ Written, in `src/components/`:
 | `checkbox`: `checkbox`, `Checked` | The box alone, also half ticked. The words beside it are the caller's |
 | `chip`: `Chip`, `chip_row` | Small labels, one that can be pressed, one with a cross |
 | `tooltip`: `Tooltip` | The name of a picture, for the pointer and the keyboard |
-| `dialog`: `open_dialog`, `close_dialog`, `lock_dialog`, `confirm_danger` | Dialogs |
+| `dialog`: `open_dialog`, `close_dialog`, `lock_dialog`, `confirm_danger`, `confirm_danger_for` | Dialogs. The last one belongs to a part of the page and closes when that part goes |
 | `empty_state`: `empty_state`, `filtered_empty` | A section with nothing in it, and a list whose filters hide everything |
 | `choose_account` | The card that asks for an account. The shell shows it |
 | `text`: `text`, `truncated`, `paragraph`; `spaced_text`: `spaced`, `kicker` | Words. Titles and small capitals have letter spacing |
@@ -338,7 +342,7 @@ Written, in `src/components/`:
 | `item_table_skeleton`, `data_table::TableSkeleton` | The table before its rows are there |
 | `load_error`: `load_error`, `titled_error`, `band`, `retry_button` | A page that failed, and any band with a way out |
 | `item_thumb`, `item_label`, `holdings::item_link` | An item's picture, name, and link |
-| `bar_list`, `donut_chart`, `value_chart`, `change_line` | Charts. Cases uses the first two again |
+| `bar_list`, `donut_chart`, `value_chart`, `change_line` | Charts. `donut_chart` takes a `Readout`: the words and the kind of number in its middle |
 | `item_collection`: `ItemCollection`, `ItemFilter`, `ItemsLook` | Items as a table or as cards, with filter, sort and selection |
 | `data_table`: `DataTable`, `Column`, `Track`, `Compact` | Any other long table |
 | `item_grid`: `ItemGrid`; `item_grid_card` | The cards alone, for a list without a table |
@@ -356,13 +360,13 @@ Written, in `src/components/`:
 | `item_cell`, `item_highlights`, `item_attachments`, `float_bar` | What an item's row and card are made of: name, tier, stickers, charms, note, wear |
 | `highlight_disclosure`: `HighlightDisclosure` | The badge that opens the reasons an item stands out |
 | `inspect_button` | Opens an item in the viewer. Emits `ItemAction::Inspect` |
-| `monthly_bars`: `MonthlyBars` | Columns per month, for Cases |
+| `monthly_bars`: `MonthlyBars` | Columns per month |
+| `terminal_activate`: `TerminalActivate`, `confirm_activation` | Activates a sealed Terminal after a question. Items can open the same question |
 | `reveal`: `Reveal` | A part of the page that grows in and out |
 | `scrollbar`: `scrollbar` | The bar beside a long list, which GPUI does not draw |
 | `stale_banner`, `partial_notice`, `sync_error`, `account_status`, `connection_problem`, `status_dot` | The state of the server and the accounts. The shell shows them, so a page does not |
 
-The filters of Cases (`kind-pills` in React) can use `pill`. The React app has no toasts, so none are
-missing: what went wrong stands next to the button that caused it.
+The React app has no toasts, so none are missing: what went wrong stands next to the button that caused it.
 
 Some parts differ from React on purpose. The view toggle (List and Grid) is a radio group like the other
 segmented controls, so it is one stop for Tab and the arrows choose; React has two buttons there. The
@@ -440,6 +444,9 @@ fn the_breakdown_changes_with_its_tab(cx: &mut TestAppContext) {
 - A post changes the server and not the screen, because the test drives the live connection:
   `screen.show(&screen.host.state())` sends what the server has now.
 - `screen.restart(cx)` opens the app again on the same data folder.
+- `screen.host.script` does the same for one path. A `Rule` gives an answer of the test's own, holds
+  requests until `let_go`, or lets the server act and loses its answer. `requests_to(path)` lists the
+  whole path and the body of what was sent there. Anything that spends something is tested with these.
 - `screen.wait(duration)` moves the clock. Nothing waits for real time.
 - A row that a `uniform_list` has not drawn does not exist for a test. Scroll first, or open a taller
   window.
@@ -475,7 +482,8 @@ artifact `ui-pictures`:
   there is nothing to compare them with. `--only parts` makes only these.
 - `own-fonts/` has the Dashboard with the fonts the app ships.
 
-To add a state, add an entry to the list of its page in `examples/pictures/states.rs` or `states/`:
+To add a state, add an entry to the list of its page in `examples/pictures/states/`, or to `DASHBOARD` in
+`examples/pictures/states.rs`:
 
 ```rust
 State {
@@ -490,8 +498,8 @@ State {
 `BASE` is the main account at three widths in light and dark; `EVERY_WIDTH`, `ENDS` and `BOTH` are lists
 to choose from. The name has to be one from `scripts/parity/shots/states/`, because that is how the React picture is
 found; CI takes that one by itself. `scenario`, `account` and `answers` choose the data, `full` makes
-the window tall enough for the whole page, and `prepare` clicks, hovers and presses keys through
-`Screen`.
+the window tall enough for the whole page, `arrange` scripts some answers before the page opens, and
+`prepare` clicks, hovers and presses keys through `Screen`.
 
 ```sh
 cargo run -p oi-ui --features fixture --example pictures -- --out pictures --only items-search
