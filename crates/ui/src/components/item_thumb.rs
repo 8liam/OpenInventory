@@ -19,12 +19,22 @@ const CARD_HEIGHT: f32 = 96.0;
 /// The box of a card's picture. It is the same for every width of card, so a window that is being
 /// resized does not ask for the pictures again and again.
 const CARD_ART: (f32, f32) = (128.0, 90.0);
+const SLOT_SIDE: f32 = 40.0;
+const TILE_HEIGHT: f32 = 80.0;
+/// The same for every width of tile, like [`CARD_ART`]. The narrowest tile has this much room.
+const TILE_ART: (f32, f32) = (120.0, 74.0);
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum ThumbSize {
     Square(f32),
     /// As wide as the card it is in, and always as high.
     Card {
+        width: f32,
+    },
+    /// In a slot of a trade-up, which has the frame and the rarity itself.
+    Slot,
+    /// Across the top of a trade-up's card, which has the rarity itself.
+    Tile {
         width: f32,
     },
 }
@@ -34,7 +44,17 @@ impl ThumbSize {
         match self {
             Self::Square(side) => (side, side),
             Self::Card { width } => (width, CARD_HEIGHT),
+            Self::Slot => (SLOT_SIDE, SLOT_SIDE),
+            Self::Tile { width } => (width, TILE_HEIGHT),
         }
+    }
+
+    fn border(self) -> f32 {
+        if self == Self::Slot { 0.0 } else { BORDER }
+    }
+
+    fn has_rarity_key(self) -> bool {
+        matches!(self, Self::Square(_) | Self::Card { .. })
     }
 
     fn art(self) -> Size<Pixels> {
@@ -44,6 +64,8 @@ impl ThumbSize {
                 (side, side)
             }
             Self::Card { .. } => CARD_ART,
+            Self::Slot => (SLOT_SIDE - 2.0 * PADDING, SLOT_SIDE - 2.0 * PADDING),
+            Self::Tile { .. } => TILE_ART,
         };
         size(px(width), px(height))
     }
@@ -106,7 +128,10 @@ impl RenderOnce for ItemThumb {
         let border = theme.colors.border;
         let tint = theme.thumb_colors(self.rarity.as_deref());
         let (width, height) = self.size.outer();
-        let (inner_width, inner_height) = (width - 2.0 * BORDER, height - 2.0 * BORDER);
+        let border_width = self.size.border();
+        let is_tile = matches!(self.size, ThumbSize::Tile { .. });
+        let key = tint.rarity.filter(|_| self.size.has_rarity_key());
+        let (inner_width, inner_height) = (width - 2.0 * border_width, height - 2.0 * border_width);
         let pattern = inner_width.max(inner_height).max(PATTERN_SIDE);
         let url = self.url.filter(|url| !url.is_empty());
         let art = self.size.art();
@@ -121,8 +146,8 @@ impl RenderOnce for ItemThumb {
             .w(px(width))
             .h(px(height))
             .overflow_hidden()
-            .rounded_sm()
-            .border(px(BORDER))
+            .when(!is_tile, Styled::rounded_sm)
+            .border(px(border_width))
             .border_color(border)
             .bg(tint.base)
             .child(
@@ -135,7 +160,7 @@ impl RenderOnce for ItemThumb {
                 .top(px((inner_height - pattern) / 2.0))
                 .left(px((inner_width - pattern) / 2.0)),
             )
-            .when_some(tint.rarity, |thumb, rarity| {
+            .when_some(key, |thumb, rarity| {
                 let key = div().absolute().bottom_0().left_0().right_0();
                 thumb.child(key.h(RARITY_HEIGHT).bg(rarity))
             })

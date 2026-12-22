@@ -1,6 +1,7 @@
 use crate::platform::host;
 use crate::theme::colors;
-use gpui::{App, Div, Pixels, Window, div, prelude::*, px};
+use gpui::{App, Div, IntoElement, Pixels, Role, Stateful, Window, div, prelude::*, px};
+use oi_core::copy::common::LOADING;
 use std::f32::consts::TAU;
 
 const PULSE_MS: i64 = 1400;
@@ -41,6 +42,19 @@ impl Skeleton {
             .rounded(RADIUS)
             .bg(self.color)
     }
+}
+
+/// Tells screen readers that what is inside still loads. The placeholders say nothing themselves.
+pub fn loading_region(content: impl IntoElement) -> Stateful<Div> {
+    div()
+        .id("loading")
+        .role(Role::Status)
+        .aria_label(LOADING)
+        .flex()
+        .flex_1()
+        .min_h(px(0.0))
+        .flex_col()
+        .child(content)
 }
 
 #[expect(clippy::cast_precision_loss, reason = "a part of one pulse")]

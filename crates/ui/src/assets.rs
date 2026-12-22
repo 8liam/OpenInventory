@@ -48,6 +48,7 @@ drawings! {
     PACKAGE = "icons/package-light.svg";
     PACKAGE_BOLD = "icons/package.svg";
     PACKAGE_OPEN = "icons/package-open-light.svg";
+    PACKAGE_SEARCH = "icons/package-search.svg";
     PLAY = "icons/play.svg";
     PLUS = "icons/plus.svg";
     REFRESH = "icons/refresh-cw.svg";

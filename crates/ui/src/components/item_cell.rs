@@ -16,7 +16,7 @@ use oi_core::utils::format::format_float;
 use std::rc::Rc;
 use std::sync::Arc;
 
-const PICTURE_SIDE: f32 = 48.0;
+pub const PICTURE_SIDE: f32 = 48.0;
 const NARROW_PICTURE_SIDE: f32 = 32.0;
 const NARROW_GAP: f32 = 8.0;
 const ATTACHMENT_SIDE: f32 = 18.0;
@@ -37,6 +37,17 @@ impl From<&ListedItem> for Item {
 
 /// An item in a table that has a column for everything else.
 pub fn item_cell(item: &Arc<ListedItem>, context: &ItemContext, width: Pixels, cx: &App) -> Div {
+    fitted_item_cell(item, context, NameFit::Single, width, cx)
+}
+
+/// The same with a name that may take more than one line.
+pub fn fitted_item_cell(
+    item: &Arc<ListedItem>,
+    context: &ItemContext,
+    fit: NameFit,
+    width: Pixels,
+    cx: &App,
+) -> Div {
     let highlights = item.highlights(context.threshold);
     let room = width - px(PICTURE_SIDE + ItemLabel::GAP);
     let extras = extras(item, context, cx).map(IntoElement::into_any_element);
@@ -44,7 +55,7 @@ pub fn item_cell(item: &Arc<ListedItem>, context: &ItemContext, width: Pixels, c
     let pattern = item
         .pattern
         .map(|pattern| quiet(format!("{PATTERN} #{pattern}"), cx));
-    let mut label = label(item, PICTURE_SIDE, NameFit::Single);
+    let mut label = label(item, PICTURE_SIDE, fit);
     label
         .below
         .extend(pattern.map(IntoElement::into_any_element));

@@ -2,15 +2,18 @@ use super::item_thumb::{ItemThumb, ThumbSize};
 use super::spaced_text::spaced_truncated;
 use super::text::{named, text};
 use crate::theme::colors;
+use crate::viewport::Viewport;
 use gpui::{
-    AnyElement, App, Div, FontWeight, HighlightStyle, Hsla, Pixels, SharedString, StyledText, div,
-    prelude::*, px,
+    AnyElement, App, Div, FontWeight, HighlightStyle, Hsla, Pixels, SharedString, StyledText,
+    Window, div, prelude::*, px,
 };
 
 const NAME_SEPARATOR: &str = " | ";
 const WEAPON_SIZE: Pixels = px(11.0);
 /// `tracking-wide`.
 const WEAPON_TRACKING: f32 = 0.025;
+/// Between two words of a weapon's name that may wrap.
+const WEAPON_SPACE: Pixels = px(3.5);
 const NAME_LINE: Pixels = px(16.0);
 const CLAMPED_LINES: usize = 2;
 
@@ -23,6 +26,17 @@ pub enum NameFit {
     Double,
     /// As many lines as it takes.
     Wrap,
+}
+
+impl NameFit {
+    /// One line, or two on a phone.
+    pub fn responsive(window: &Window) -> Self {
+        if Viewport::of(window).is_medium_up() {
+            Self::Single
+        } else {
+            Self::Double
+        }
+    }
 }
 
 /// What a label shows of an item.
@@ -77,7 +91,7 @@ impl ItemLabel {
         let muted = colors(cx).muted_foreground;
         let (weapon, skin) = split_item_name(&self.item.name);
         let weapon = weapon.filter(|weapon| !weapon.is_empty()).map(|weapon| {
-            spaced_truncated(weapon.to_uppercase(), WEAPON_TRACKING)
+            weapon_name(weapon.to_uppercase(), self.fit)
                 .mb(px(2.0))
                 .text_size(WEAPON_SIZE)
                 .line_height(WEAPON_SIZE)
@@ -111,6 +125,20 @@ impl ItemLabel {
                     .children(self.below),
             )
     }
+}
+
+/// Spaced letters do not wrap by themselves, so a name that may wrap is laid out word by word.
+fn weapon_name(name: String, fit: NameFit) -> Div {
+    if fit != NameFit::Wrap || !name.contains(' ') {
+        return spaced_truncated(name, WEAPON_TRACKING);
+    }
+    let words = name.split(' ').map(str::to_owned);
+    let words = words.map(|word| spaced_truncated(word, WEAPON_TRACKING));
+    named(&name.clone().into())
+        .flex()
+        .flex_wrap()
+        .gap_x(WEAPON_SPACE)
+        .children(words)
 }
 
 /// The skin's name, and after it the player's own in a quieter colour.
