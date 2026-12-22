@@ -19,6 +19,8 @@ use oi_core::utils::plural::format_count;
 /// From this much room the units stand beside the contents: 56rem, enough for a table with every
 /// column it needs.
 const SPLIT_WIDTH: Pixels = px(896.0);
+/// Between the line about the unit, the bar of a selection and the items.
+pub(super) const CONTENTS_GAP: Pixels = px(12.0);
 const SEPARATOR: &str = " · ";
 
 impl StoragePage {
@@ -94,7 +96,7 @@ impl StoragePage {
             .min_w(px(0.0))
             .min_h(px(0.0))
             .flex_col()
-            .gap(px(12.0))
+            .gap(CONTENTS_GAP)
             .children(line)
             .child(self.bar.clone())
             .child(self.list(selected, is_pending, window, cx))

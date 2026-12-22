@@ -9,8 +9,8 @@ use crate::components::text::{paragraph, text};
 use crate::theme::colors;
 use crate::viewport::Viewport;
 use gpui::{
-    Context, Entity, EventEmitter, FocusHandle, FontWeight, Render, Role, SharedString, Window,
-    div, prelude::*, px,
+    Context, Entity, EventEmitter, FocusHandle, FontWeight, Pixels, Render, Role, SharedString,
+    Window, div, prelude::*, px,
 };
 use oi_core::items::listed_item::ListedItem;
 use oi_core::storage::types::{StorageUnit, TransferRequest};
@@ -69,6 +69,14 @@ impl TransferBar {
             reveal: Reveal::default(),
             move_button: cx.focus_handle().tab_index(0).tab_stop(true),
             confirm_button: cx.focus_handle().tab_index(0).tab_stop(true),
+        }
+    }
+
+    /// For a place among parts that stand `gap` apart, and not as the parts of a page do.
+    pub fn in_gap(self, gap: Pixels) -> Self {
+        Self {
+            reveal: Reveal::in_gap(gap),
+            ..self
         }
     }
 

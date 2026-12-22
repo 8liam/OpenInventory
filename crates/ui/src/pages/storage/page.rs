@@ -1,3 +1,4 @@
+use super::contents::CONTENTS_GAP;
 use super::header::Reload;
 use super::units::{UnitState, contents};
 use crate::components::item_collection::{ItemCollection, ItemFilter, Place};
@@ -50,7 +51,7 @@ impl StoragePage {
         let shown = look(state, state.currency().into(), false);
         let (view, sort) = (state.item_view(), state.settings().default_sort);
         let collection = cx.new(|cx| ItemCollection::new(shown, view, sort, cx));
-        let bar = cx.new(TransferBar::new);
+        let bar = cx.new(|cx| TransferBar::new(cx).in_gap(CONTENTS_GAP));
         let watches = [
             cx.observe(&app, |this, _, cx| {
                 this.sync(cx);

@@ -19,11 +19,21 @@ pub struct Reveal {
     open: bool,
     /// Ends the closing. While it runs, the content is still there.
     closing: Option<Task<()>>,
+    /// The room between the parts around it, if that is not the page's.
+    gap: Option<Pixels>,
     /// The height of the content when it was last drawn.
     height: Rc<Cell<Pixels>>,
 }
 
 impl Reveal {
+    /// For a place among parts that stand `gap` apart, at any width of the window.
+    pub fn in_gap(gap: Pixels) -> Self {
+        Self {
+            gap: Some(gap),
+            ..Self::default()
+        }
+    }
+
     pub fn is_open(&self) -> bool {
         self.open
     }
@@ -57,11 +67,8 @@ impl Reveal {
     }
 
     pub fn show(&self, content: impl IntoElement, window: &Window, _: &App) -> AnyElement {
-        let gap = if Viewport::of(window).is_medium_up() {
-            GAP
-        } else {
-            NARROW_GAP
-        };
+        let is_wide = Viewport::of(window).is_medium_up();
+        let gap = self.gap.unwrap_or(if is_wide { GAP } else { NARROW_GAP });
         let place = div().flex_none();
         if !self.has_content() {
             return place.mb(-gap).into_any_element();
