@@ -8,8 +8,28 @@ use serde::Serialize;
 
 use super::failure::ApiFailure;
 use super::guard::header_text;
-use crate::compression::encode_body;
+use crate::compression::{BROTLI, EncodedBody, accepts, encode_body};
 use crate::config::JSON_CONTENT_TYPE;
+
+/// A body as it goes out, with the headers that describe it.
+pub(super) fn written(
+    status: StatusCode,
+    content_type: &'static str,
+    cache_control: Option<&'static str>,
+    encoded: EncodedBody,
+) -> Response {
+    let mut response = (status, Body::from(encoded.body)).into_response();
+    let headers = response.headers_mut();
+    headers.insert(CONTENT_TYPE, HeaderValue::from_static(content_type));
+    headers.insert(VARY, HeaderValue::from_static("accept-encoding"));
+    if let Some(cache_control) = cache_control {
+        headers.insert(CACHE_CONTROL, HeaderValue::from_static(cache_control));
+    }
+    if let Some(encoding) = encoded.encoding {
+        headers.insert(CONTENT_ENCODING, HeaderValue::from_static(encoding));
+    }
+    response
+}
 
 /// Which encodings this client takes, and so how bodies are written for it.
 #[derive(Clone, Debug, Default)]
@@ -30,17 +50,11 @@ impl Encoding {
         body: Bytes,
     ) -> Response {
         let encoded = encode_body(body, content_type, self.0.as_deref()).await;
-        let mut response = (status, Body::from(encoded.body)).into_response();
-        let headers = response.headers_mut();
-        headers.insert(CONTENT_TYPE, HeaderValue::from_static(content_type));
-        headers.insert(VARY, HeaderValue::from_static("accept-encoding"));
-        if let Some(cache_control) = cache_control {
-            headers.insert(CACHE_CONTROL, HeaderValue::from_static(cache_control));
-        }
-        if let Some(encoding) = encoded.encoding {
-            headers.insert(CONTENT_ENCODING, HeaderValue::from_static(encoding));
-        }
-        response
+        written(status, content_type, cache_control, encoded)
+    }
+
+    pub(super) fn takes_brotli(&self) -> bool {
+        accepts(self.0.as_deref(), BROTLI)
     }
 
     /// A 200 with JSON that has been written already.

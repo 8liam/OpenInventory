@@ -5,6 +5,7 @@ pub(super) const API_PREFIX: &str = "/api/";
 pub(super) const INDEX_FILE: &str = "index.html";
 /// Trunk and Vite both put a hash in the name of every file in here.
 pub(super) const ASSETS_FOLDER: &str = "assets";
+pub(super) const BROTLI_SUFFIX: &str = ".br";
 
 /// Pages are asked for by path alone, so any origin does for reading a URL.
 pub(super) const URL_BASE: &str = "http://localhost";

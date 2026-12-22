@@ -116,6 +116,7 @@ pub const TEXT_PLAIN: &str = "text/plain; charset=utf-8";
 pub const JSON_CONTENT_TYPE: &str = "application/json";
 
 pub const WASM_CONTENT_TYPE: &str = "application/wasm";
+pub const TTF_CONTENT_TYPE: &str = "font/ttf";
 pub const HTML_CONTENT_TYPE: &str = "text/html; charset=utf-8";
 
 /// Body of the 404 for a static path that resolves to no file.
@@ -147,7 +148,7 @@ pub mod server_limits {
 
 /// Content types for static files, keyed by lowercase extension; anything else is
 /// [`DEFAULT_CONTENT_TYPE`].
-pub const MIME_TYPES: [(&str, &str); 18] = [
+pub const MIME_TYPES: [(&str, &str); 19] = [
     (".html", HTML_CONTENT_TYPE),
     (".js", "text/javascript; charset=utf-8"),
     (".mjs", "text/javascript; charset=utf-8"),
@@ -165,6 +166,7 @@ pub const MIME_TYPES: [(&str, &str); 18] = [
     (".avif", "image/avif"),
     (".ico", "image/x-icon"),
     (".woff2", "font/woff2"),
+    (".ttf", TTF_CONTENT_TYPE),
     // Browsers only compile a module while it downloads when it has this type.
     (".wasm", WASM_CONTENT_TYPE),
 ];
