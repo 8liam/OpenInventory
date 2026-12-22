@@ -29,7 +29,7 @@ for (const file of readdirSync(join(ROOT, "src"), { recursive: true })) {
 const constant = (name) =>
   name.replace(/([a-z\d])([A-Z])/g, "$1_$2").replace(/([a-zA-Z])(\d)/g, "$1_$2").toUpperCase();
 
-const icons = [...names].sort().map((name) => {
+const icons = [...names].sort((a, b) => (a < b ? -1 : 1)).map((name) => {
   const html = renderToStaticMarkup(createElement(lucide[name]));
   const [, attributes, children] = /^<svg ([^>]*)>(.*)<\/svg>$/s.exec(html);
   const read = (attribute) => new RegExp(`${attribute}="([^"]*)"`).exec(attributes)[1];

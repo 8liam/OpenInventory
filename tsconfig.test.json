@@ -20,5 +20,5 @@
     "noFallthroughCasesInSwitch": true,
     "paths": { "~/*": ["./src/*"], "~test/*": ["./test/*"] }
   },
-  "include": ["src/**/*.test.tsx", "test"]
+  "include": ["src/**/*.test.tsx", "test", "crates/web/tools/goldens"]
 }

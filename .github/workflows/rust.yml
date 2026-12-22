@@ -3,7 +3,17 @@ name: Rust
 on:
   pull_request:
     branches: [main, develop, feature/rust-rewrite]
-    paths: ["crates/**", "data/**", "fixtures/**", "Cargo.*", "rust-toolchain.toml", "clippy.toml", "rustfmt.toml", ".github/workflows/rust.yml"]
+    paths:
+      [
+        "crates/**",
+        "data/**",
+        "fixtures/**",
+        "Cargo.*",
+        "rust-toolchain.toml",
+        "clippy.toml",
+        "rustfmt.toml",
+        ".github/workflows/rust.yml",
+      ]
   push:
     branches: [feature/rust-rewrite]
 
