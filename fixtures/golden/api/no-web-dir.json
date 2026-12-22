@@ -1,0 +1,39 @@
+{
+  "name": "no-web-dir",
+  "scenario": "main",
+  "servesStaticSite": false,
+  "exchanges": [
+    {
+      "name": "/",
+      "request": {"path":"/"},
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "21",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Not found"}
+      }
+    },
+    {
+      "name": "HEAD /",
+      "request": {"method":"HEAD","path":"/"},
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "21",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": null
+      }
+    }
+  ]
+}

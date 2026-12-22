@@ -1,0 +1,23 @@
+{
+  "name": "state-login-error",
+  "scenario": "login-error",
+  "servesStaticSite": false,
+  "exchanges": [
+    {
+      "name": "/api/state",
+      "request": {"path":"/api/state"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "117",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"accounts":[],"login":{"status":"error","message":"QR login timed out. Start again."},"lastLogin":null,"revision":0}
+      }
+    }
+  ]
+}

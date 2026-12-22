@@ -1,0 +1,625 @@
+{
+  "name": "requests",
+  "scenario": "main",
+  "servesStaticSite": true,
+  "exchanges": [
+    {
+      "name": "/healthz",
+      "request": {"path":"/healthz"},
+      "response": {"status":200,"headers":{"referrer-policy":"no-referrer","x-content-type-options":"nosniff","x-frame-options":"DENY"},"body":"ok"}
+    },
+    {
+      "name": "Health answers any method and host",
+      "request": {"method":"DELETE","path":"/healthz","headers":{"host":"evil.example"}},
+      "response": {"status":200,"headers":{"referrer-policy":"no-referrer","x-content-type-options":"nosniff","x-frame-options":"DENY"},"body":"ok"}
+    },
+    {
+      "name": "No content type",
+      "request": {"path":"/api/accounts/login/cancel","rawBody":"{}"},
+      "response": {
+        "status": 415,
+        "headers": {
+          "content-length": "49",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Content-Type must be application/json"}
+      }
+    },
+    {
+      "name": "A form content type",
+      "request": {"path":"/api/accounts/login/cancel","rawBody":"{}","headers":{"content-type":"text/plain"}},
+      "response": {
+        "status": 415,
+        "headers": {
+          "content-length": "49",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Content-Type must be application/json"}
+      }
+    },
+    {
+      "name": "JSON with a charset",
+      "request": {"path":"/api/accounts/login/cancel","rawBody":"{}","headers":{"content-type":"application/json; charset=utf-8"}},
+      "response": {"status":204,"headers":{"referrer-policy":"no-referrer","x-content-type-options":"nosniff","x-frame-options":"DENY"},"body":null}
+    },
+    {
+      "name": "This site's own origin",
+      "request": {"path":"/api/accounts/login/cancel","rawBody":"{}","headers":{"content-type":"application/json","origin":"http://{host}"}},
+      "response": {"status":204,"headers":{"referrer-policy":"no-referrer","x-content-type-options":"nosniff","x-frame-options":"DENY"},"body":null}
+    },
+    {
+      "name": "Another origin",
+      "request": {"path":"/api/accounts/login/cancel","rawBody":"{}","headers":{"content-type":"application/json","origin":"http://evil.example"}},
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "40",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Cross-origin request blocked"}
+      }
+    },
+    {
+      "name": "Another port",
+      "request": {"path":"/api/accounts/login/cancel","rawBody":"{}","headers":{"content-type":"application/json","origin":"http://127.0.0.1:1"}},
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "40",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Cross-origin request blocked"}
+      }
+    },
+    {
+      "name": "A null origin",
+      "request": {"path":"/api/accounts/login/cancel","rawBody":"{}","headers":{"content-type":"application/json","origin":"null"}},
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "40",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Cross-origin request blocked"}
+      }
+    },
+    {
+      "name": "A body that is not JSON",
+      "request": {"path":"/api/accounts/login/cancel","rawBody":"{","headers":{"content-type":"application/json"}},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "29",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Body must be JSON"}
+      }
+    },
+    {
+      "name": "An empty body",
+      "request": {"method":"POST","path":"/api/accounts/login/cancel","headers":{"content-type":"application/json"}},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "29",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Body must be JSON"}
+      }
+    },
+    {
+      "name": "A body of exactly the limit",
+      "request": {"path":"/api/accounts/login/cancel","rawBody":"{}","headers":{"content-type":"application/json"},"padTo":1000000},
+      "response": {"status":204,"headers":{"referrer-policy":"no-referrer","x-content-type-options":"nosniff","x-frame-options":"DENY"},"body":null}
+    },
+    {
+      "name": "A body one byte over the limit",
+      "request": {"path":"/api/accounts/login/cancel","rawBody":"{}","headers":{"content-type":"application/json"},"padTo":1000001},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "29",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Request too large"}
+      }
+    },
+    {
+      "name": "A JSON array where an object belongs",
+      "request": {"path":"/api/transfer","body":[]},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "46",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Choose an account for this request"}
+      }
+    },
+    {
+      "name": "/api/nothing-here",
+      "request": {"path":"/api/nothing-here"},
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "21",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Not found"}
+      }
+    },
+    {
+      "name": "GET on a POST endpoint",
+      "request": {"path":"/api/transfer"},
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "21",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Not found"}
+      }
+    },
+    {
+      "name": "POST on a GET endpoint",
+      "request": {"path":"/api/state","body":{}},
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "21",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Not found"}
+      }
+    },
+    {
+      "name": "POST to an unknown endpoint",
+      "request": {"path":"/api/nothing-here","body":{}},
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "21",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Not found"}
+      }
+    },
+    {
+      "name": "PUT on an endpoint",
+      "request": {"method":"PUT","path":"/api/state"},
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "21",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Not found"}
+      }
+    },
+    {
+      "name": "HEAD on an endpoint",
+      "request": {"method":"HEAD","path":"/api/state"},
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "21",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": null
+      }
+    },
+    {
+      "name": "POST to a page",
+      "request": {"path":"/items","body":{}},
+      "response": {
+        "status": 405,
+        "headers": {
+          "content-length": "30",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Method not allowed"}
+      }
+    },
+    {
+      "name": "PUT to a page",
+      "request": {"method":"PUT","path":"/items"},
+      "response": {
+        "status": 405,
+        "headers": {
+          "content-length": "30",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Method not allowed"}
+      }
+    },
+    {
+      "name": "OPTIONS on a page",
+      "request": {"method":"OPTIONS","path":"/"},
+      "response": {
+        "status": 405,
+        "headers": {
+          "content-length": "30",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Method not allowed"}
+      }
+    },
+    {
+      "name": "Paths are case sensitive, so this is a page",
+      "request": {"path":"/API/state"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "cache-control": "no-cache",
+          "content-length": "121",
+          "content-type": "text/html; charset=utf-8",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": "<!doctype html>\n<html lang=\"en\">\n  <head><title>Parity shell</title></head>\n  <body><div id=\"root\"></div></body>\n</html>\n"
+      }
+    },
+    {
+      "name": "A trailing slash is another path",
+      "request": {"path":"/api/state/"},
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "21",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Not found"}
+      }
+    },
+    {
+      "name": "Host: 127.0.0.1:9",
+      "request": {"path":"/api/nothing-here","headers":{"host":"127.0.0.1:9"}},
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "21",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Not found"}
+      }
+    },
+    {
+      "name": "Host: [::1]:9",
+      "request": {"path":"/api/nothing-here","headers":{"host":"[::1]:9"}},
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "21",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Not found"}
+      }
+    },
+    {
+      "name": "Host: 192.168.1.20",
+      "request": {"path":"/api/nothing-here","headers":{"host":"192.168.1.20"}},
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "21",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Not found"}
+      }
+    },
+    {
+      "name": "Host: nas",
+      "request": {"path":"/api/nothing-here","headers":{"host":"nas"}},
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "21",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Not found"}
+      }
+    },
+    {
+      "name": "Host: NAS:4174",
+      "request": {"path":"/api/nothing-here","headers":{"host":"NAS:4174"}},
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "21",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Not found"}
+      }
+    },
+    {
+      "name": "Host: localhost",
+      "request": {"path":"/api/nothing-here","headers":{"host":"localhost"}},
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "21",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Not found"}
+      }
+    },
+    {
+      "name": "Host: app.localhost",
+      "request": {"path":"/api/nothing-here","headers":{"host":"app.localhost"}},
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "21",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Not found"}
+      }
+    },
+    {
+      "name": "Host: box.local",
+      "request": {"path":"/api/nothing-here","headers":{"host":"box.local"}},
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "21",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Not found"}
+      }
+    },
+    {
+      "name": "Host: pc.home.arpa",
+      "request": {"path":"/api/nothing-here","headers":{"host":"pc.home.arpa"}},
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "21",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Not found"}
+      }
+    },
+    {
+      "name": "Host: a.internal",
+      "request": {"path":"/api/nothing-here","headers":{"host":"a.internal"}},
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "21",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Not found"}
+      }
+    },
+    {
+      "name": "Host: me.tail1234.ts.net",
+      "request": {"path":"/api/nothing-here","headers":{"host":"me.tail1234.ts.net"}},
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "21",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Not found"}
+      }
+    },
+    {
+      "name": "Host: ts.net",
+      "request": {"path":"/api/nothing-here","headers":{"host":"ts.net"}},
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "21",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Not found"}
+      }
+    },
+    {
+      "name": "Host: evil.example",
+      "request": {"path":"/api/nothing-here","headers":{"host":"evil.example"}},
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "98",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Host not allowed. Add it to OPENINVENTORY_ALLOWED_HOSTS or set OPENINVENTORY_PASSWORD."}
+      }
+    },
+    {
+      "name": "Host: notlocal",
+      "request": {"path":"/api/nothing-here","headers":{"host":"notlocal"}},
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "21",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Not found"}
+      }
+    },
+    {
+      "name": "Host: evil-ts.net",
+      "request": {"path":"/api/nothing-here","headers":{"host":"evil-ts.net"}},
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "98",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Host not allowed. Add it to OPENINVENTORY_ALLOWED_HOSTS or set OPENINVENTORY_PASSWORD."}
+      }
+    },
+    {
+      "name": "Host: box.local.evil.example",
+      "request": {"path":"/api/nothing-here","headers":{"host":"box.local.evil.example"}},
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "98",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Host not allowed. Add it to OPENINVENTORY_ALLOWED_HOSTS or set OPENINVENTORY_PASSWORD."}
+      }
+    },
+    {
+      "name": "Host: bad host",
+      "request": {"path":"/api/nothing-here","headers":{"host":"bad host"}},
+      "response": {
+        "status": 403,
+        "headers": {
+          "content-length": "98",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Host not allowed. Add it to OPENINVENTORY_ALLOWED_HOSTS or set OPENINVENTORY_PASSWORD."}
+      }
+    }
+  ]
+}

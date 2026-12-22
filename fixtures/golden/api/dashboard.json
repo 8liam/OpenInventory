@@ -1,0 +1,2332 @@
+{
+  "name": "dashboard",
+  "scenario": "main",
+  "servesStaticSite": false,
+  "exchanges": [
+    {
+      "name": "/api/dashboard?account=76561198000000001",
+      "request": {"path":"/api/dashboard?account=76561198000000001"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "24273",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "currency": "USD",
+          "priceUpdatedAt": 1794994200000,
+          "totals": {
+            "value": 244190.08000000005,
+            "itemCount": 106,
+            "inventoryValue": 213881.76000000004,
+            "storageValue": 30308.320000000003,
+            "charmsValue": 5.7,
+            "unitsLoaded": 4,
+            "unitsTotal": 4
+          },
+          "change": {"day":214482.80000000005,"week":216134.97000000003,"month":214608.95000000004},
+          "history": [
+            {"takenAt":1763890200000,"totalValue":27950,"inventoryValue":21500,"storageValue":6450},
+            {"takenAt":1764149400000,"totalValue":28198.13,"inventoryValue":21748.13,"storageValue":6450},
+            {"takenAt":1764408600000,"totalValue":28441.27,"inventoryValue":21991.27,"storageValue":6450},
+            {"takenAt":1764667800000,"totalValue":28674.53,"inventoryValue":22224.53,"storageValue":6450},
+            {"takenAt":1764927000000,"totalValue":28893.23,"inventoryValue":22443.23,"storageValue":6450},
+            {"takenAt":1765186200000,"totalValue":29092.98,"inventoryValue":22642.98,"storageValue":6450},
+            {"takenAt":1765445400000,"totalValue":29269.78,"inventoryValue":22819.78,"storageValue":6450},
+            {"takenAt":1765704600000,"totalValue":29420.08,"inventoryValue":22970.08,"storageValue":6450},
+            {"takenAt":1765963800000,"totalValue":29540.9,"inventoryValue":23090.9,"storageValue":6450},
+            {"takenAt":1766223000000,"totalValue":29629.83,"inventoryValue":23179.83,"storageValue":6450},
+            {"takenAt":1766482200000,"totalValue":29685.13,"inventoryValue":23235.13,"storageValue":6450},
+            {"takenAt":1766741400000,"totalValue":29705.75,"inventoryValue":23255.75,"storageValue":6450},
+            {"takenAt":1767000600000,"totalValue":29691.32,"inventoryValue":23241.32,"storageValue":6450},
+            {"takenAt":1767259800000,"totalValue":29642.22,"inventoryValue":23192.22,"storageValue":6450},
+            {"takenAt":1767519000000,"totalValue":29559.49,"inventoryValue":23109.49,"storageValue":6450},
+            {"takenAt":1767778200000,"totalValue":29444.9,"inventoryValue":22994.9,"storageValue":6450},
+            {"takenAt":1768037400000,"totalValue":29300.85,"inventoryValue":22850.85,"storageValue":6450},
+            {"takenAt":1768296600000,"totalValue":29130.34,"inventoryValue":22680.34,"storageValue":6450},
+            {"takenAt":1768555800000,"totalValue":28936.9,"inventoryValue":22486.9,"storageValue":6450},
+            {"takenAt":1768815000000,"totalValue":28724.55,"inventoryValue":22274.55,"storageValue":6450},
+            {"takenAt":1769074200000,"totalValue":28497.68,"inventoryValue":22047.68,"storageValue":6450},
+            {"takenAt":1769333400000,"totalValue":28260.98,"inventoryValue":21810.98,"storageValue":6450},
+            {"takenAt":1769592600000,"totalValue":28019.33,"inventoryValue":21569.33,"storageValue":6450},
+            {"takenAt":1769851800000,"totalValue":27777.72,"inventoryValue":21327.72,"storageValue":6450},
+            {"takenAt":1770111000000,"totalValue":27541.14,"inventoryValue":21091.14,"storageValue":6450},
+            {"takenAt":1770370200000,"totalValue":27314.49,"inventoryValue":20864.49,"storageValue":6450},
+            {"takenAt":1770629400000,"totalValue":27102.44,"inventoryValue":20652.44,"storageValue":6450},
+            {"takenAt":1770888600000,"totalValue":26909.37,"inventoryValue":20459.37,"storageValue":6450},
+            {"takenAt":1771147800000,"totalValue":26739.3,"inventoryValue":20289.3,"storageValue":6450},
+            {"takenAt":1771407000000,"totalValue":26595.75,"inventoryValue":20145.75,"storageValue":6450},
+            {"takenAt":1771666200000,"totalValue":26481.7,"inventoryValue":20031.7,"storageValue":6450},
+            {"takenAt":1771925400000,"totalValue":26399.56,"inventoryValue":19949.56,"storageValue":6450},
+            {"takenAt":1772184600000,"totalValue":26351.06,"inventoryValue":19901.06,"storageValue":6450},
+            {"takenAt":1772443800000,"totalValue":26337.25,"inventoryValue":19887.25,"storageValue":6450},
+            {"takenAt":1772703000000,"totalValue":26358.49,"inventoryValue":19908.49,"storageValue":6450},
+            {"takenAt":1772962200000,"totalValue":26414.4,"inventoryValue":19964.4,"storageValue":6450},
+            {"takenAt":1773221400000,"totalValue":26503.91,"inventoryValue":20053.91,"storageValue":6450},
+            {"takenAt":1773480600000,"totalValue":26625.27,"inventoryValue":20175.27,"storageValue":6450},
+            {"takenAt":1773739800000,"totalValue":26776.07,"inventoryValue":20326.07,"storageValue":6450},
+            {"takenAt":1773999000000,"totalValue":26953.31,"inventoryValue":20503.31,"storageValue":6450},
+            {"takenAt":1774258200000,"totalValue":27153.43,"inventoryValue":20703.43,"storageValue":6450},
+            {"takenAt":1774517400000,"totalValue":27372.43,"inventoryValue":20922.43,"storageValue":6450},
+            {"takenAt":1774776600000,"totalValue":27605.91,"inventoryValue":21155.91,"storageValue":6450},
+            {"takenAt":1775035800000,"totalValue":27849.18,"inventoryValue":21399.18,"storageValue":6450},
+            {"takenAt":1775295000000,"totalValue":28097.35,"inventoryValue":21647.35,"storageValue":6450},
+            {"takenAt":1775554200000,"totalValue":28345.43,"inventoryValue":21895.43,"storageValue":6450},
+            {"takenAt":1775813400000,"totalValue":28588.44,"inventoryValue":22138.44,"storageValue":6450},
+            {"takenAt":1776072600000,"totalValue":28821.49,"inventoryValue":22371.49,"storageValue":6450},
+            {"takenAt":1776331800000,"totalValue":29039.89,"inventoryValue":22589.89,"storageValue":6450},
+            {"takenAt":1776591000000,"totalValue":29239.27,"inventoryValue":22789.27,"storageValue":6450},
+            {"takenAt":1776850200000,"totalValue":29415.62,"inventoryValue":22965.62,"storageValue":6450},
+            {"takenAt":1777109400000,"totalValue":29565.43,"inventoryValue":23115.43,"storageValue":6450},
+            {"takenAt":1777368600000,"totalValue":29685.7,"inventoryValue":23235.7,"storageValue":6450},
+            {"takenAt":1777627800000,"totalValue":29774.05,"inventoryValue":23324.05,"storageValue":6450},
+            {"takenAt":1777887000000,"totalValue":29828.74,"inventoryValue":23378.74,"storageValue":6450},
+            {"takenAt":1778146200000,"totalValue":29848.74,"inventoryValue":23398.74,"storageValue":6450},
+            {"takenAt":1778405400000,"totalValue":29833.7,"inventoryValue":23383.7,"storageValue":6450},
+            {"takenAt":1778664600000,"totalValue":29783.98,"inventoryValue":23333.98,"storageValue":6450},
+            {"takenAt":1778923800000,"totalValue":29700.68,"inventoryValue":23250.68,"storageValue":6450},
+            {"takenAt":1779183000000,"totalValue":29585.54,"inventoryValue":23135.54,"storageValue":6450},
+            {"takenAt":1779442200000,"totalValue":29441,"inventoryValue":22991,"storageValue":6450},
+            {"takenAt":1779701400000,"totalValue":29270.05,"inventoryValue":22820.05,"storageValue":6450},
+            {"takenAt":1779960600000,"totalValue":29076.24,"inventoryValue":22626.24,"storageValue":6450},
+            {"takenAt":1780219800000,"totalValue":28863.59,"inventoryValue":22413.59,"storageValue":6450},
+            {"takenAt":1780479000000,"totalValue":28636.51,"inventoryValue":22186.51,"storageValue":6450},
+            {"takenAt":1780738200000,"totalValue":28399.67,"inventoryValue":21949.67,"storageValue":6450},
+            {"takenAt":1780997400000,"totalValue":28157.98,"inventoryValue":21707.98,"storageValue":6450},
+            {"takenAt":1781256600000,"totalValue":27916.41,"inventoryValue":21466.41,"storageValue":6450},
+            {"takenAt":1781515800000,"totalValue":27679.97,"inventoryValue":21229.97,"storageValue":6450},
+            {"takenAt":1781775000000,"totalValue":27453.54,"inventoryValue":21003.54,"storageValue":6450},
+            {"takenAt":1782034200000,"totalValue":27241.78,"inventoryValue":20791.78,"storageValue":6450},
+            {"takenAt":1782293400000,"totalValue":27049.09,"inventoryValue":20599.09,"storageValue":6450},
+            {"takenAt":1782552600000,"totalValue":26879.46,"inventoryValue":20429.46,"storageValue":6450},
+            {"takenAt":1782811800000,"totalValue":26736.4,"inventoryValue":20286.4,"storageValue":6450},
+            {"takenAt":1783071000000,"totalValue":26622.91,"inventoryValue":20172.91,"storageValue":6450},
+            {"takenAt":1783330200000,"totalValue":26541.35,"inventoryValue":20091.35,"storageValue":6450},
+            {"takenAt":1783589400000,"totalValue":26493.45,"inventoryValue":20043.45,"storageValue":6450},
+            {"takenAt":1783848600000,"totalValue":26480.27,"inventoryValue":20030.27,"storageValue":6450},
+            {"takenAt":1784107800000,"totalValue":26502.12,"inventoryValue":20052.12,"storageValue":6450},
+            {"takenAt":1784367000000,"totalValue":26558.64,"inventoryValue":20108.64,"storageValue":6450},
+            {"takenAt":1784626200000,"totalValue":26648.73,"inventoryValue":20198.73,"storageValue":6450},
+            {"takenAt":1784885400000,"totalValue":26770.64,"inventoryValue":20320.64,"storageValue":6450},
+            {"takenAt":1785144600000,"totalValue":26921.93,"inventoryValue":20471.93,"storageValue":6450},
+            {"takenAt":1785403800000,"totalValue":27099.6,"inventoryValue":20649.6,"storageValue":6450},
+            {"takenAt":1785663000000,"totalValue":27300.09,"inventoryValue":20850.09,"storageValue":6450},
+            {"takenAt":1785922200000,"totalValue":27519.39,"inventoryValue":21069.39,"storageValue":6450},
+            {"takenAt":1786181400000,"totalValue":27753.08,"inventoryValue":21303.08,"storageValue":6450},
+            {"takenAt":1786440600000,"totalValue":27996.48,"inventoryValue":21546.48,"storageValue":6450},
+            {"takenAt":1786699800000,"totalValue":28244.7,"inventoryValue":21794.7,"storageValue":6450},
+            {"takenAt":1786959000000,"totalValue":28492.74,"inventoryValue":22042.74,"storageValue":6450},
+            {"takenAt":1787218200000,"totalValue":28735.61,"inventoryValue":22285.61,"storageValue":6450},
+            {"takenAt":1787477400000,"totalValue":28968.44,"inventoryValue":22518.44,"storageValue":6450},
+            {"takenAt":1787736600000,"totalValue":29186.54,"inventoryValue":22736.54,"storageValue":6450},
+            {"takenAt":1787995800000,"totalValue":29385.54,"inventoryValue":22935.54,"storageValue":6450},
+            {"takenAt":1788255000000,"totalValue":29561.46,"inventoryValue":23111.46,"storageValue":6450},
+            {"takenAt":1790069400000,"totalValue":29710.76,"inventoryValue":23260.76,"storageValue":6450},
+            {"takenAt":1790328600000,"totalValue":29830.49,"inventoryValue":23380.49,"storageValue":6450},
+            {"takenAt":1790587800000,"totalValue":29918.25,"inventoryValue":23468.25,"storageValue":6450},
+            {"takenAt":1790847000000,"totalValue":29972.34,"inventoryValue":23522.34,"storageValue":6450},
+            {"takenAt":1791106200000,"totalValue":29991.72,"inventoryValue":23541.72,"storageValue":6450},
+            {"takenAt":1791365400000,"totalValue":29976.06,"inventoryValue":23526.06,"storageValue":6450},
+            {"takenAt":1791624600000,"totalValue":29925.74,"inventoryValue":23475.74,"storageValue":6450},
+            {"takenAt":1791883800000,"totalValue":29841.85,"inventoryValue":23391.85,"storageValue":6450},
+            {"takenAt":1792143000000,"totalValue":29726.18,"inventoryValue":23276.18,"storageValue":6450},
+            {"takenAt":1792402200000,"totalValue":29581.13,"inventoryValue":23131.13,"storageValue":6450},
+            {"takenAt":1792661400000,"totalValue":29409.75,"inventoryValue":22959.75,"storageValue":6450},
+            {"takenAt":1792920600000,"totalValue":29215.57,"inventoryValue":22765.57,"storageValue":6450},
+            {"takenAt":1793179800000,"totalValue":29002.63,"inventoryValue":22552.63,"storageValue":6450},
+            {"takenAt":1793439000000,"totalValue":28775.33,"inventoryValue":22325.33,"storageValue":6450},
+            {"takenAt":1793698200000,"totalValue":28538.36,"inventoryValue":22088.36,"storageValue":6450},
+            {"takenAt":1793957400000,"totalValue":28296.63,"inventoryValue":21846.63,"storageValue":6450},
+            {"takenAt":1794216600000,"totalValue":28055.11,"inventoryValue":21605.11,"storageValue":6450},
+            {"takenAt":1794475800000,"totalValue":27818.81,"inventoryValue":21368.81,"storageValue":6450},
+            {"takenAt":1794735000000,"totalValue":27592.59,"inventoryValue":21142.59,"storageValue":6450},
+            {"takenAt":1794821400000,"totalValue":27381.14,"inventoryValue":20931.14,"storageValue":6450},
+            {"takenAt":1794825000000,"totalValue":27188.82,"inventoryValue":20738.82,"storageValue":6450},
+            {"takenAt":1794828600000,"totalValue":27019.63,"inventoryValue":20569.63,"storageValue":6450},
+            {"takenAt":1794832200000,"totalValue":26877.07,"inventoryValue":20427.07,"storageValue":6450},
+            {"takenAt":1794835800000,"totalValue":26764.12,"inventoryValue":20314.12,"storageValue":6450},
+            {"takenAt":1794839400000,"totalValue":26683.15,"inventoryValue":20233.15,"storageValue":6450},
+            {"takenAt":1794843000000,"totalValue":26635.86,"inventoryValue":20185.86,"storageValue":6450},
+            {"takenAt":1794846600000,"totalValue":26623.29,"inventoryValue":20173.29,"storageValue":6450},
+            {"takenAt":1794850200000,"totalValue":26645.77,"inventoryValue":20195.77,"storageValue":6450},
+            {"takenAt":1794853800000,"totalValue":26702.89,"inventoryValue":20252.89,"storageValue":6450},
+            {"takenAt":1794857400000,"totalValue":26793.57,"inventoryValue":20343.57,"storageValue":6450},
+            {"takenAt":1794861000000,"totalValue":26916.01,"inventoryValue":20466.01,"storageValue":6450},
+            {"takenAt":1794864600000,"totalValue":27067.8,"inventoryValue":20617.8,"storageValue":6450},
+            {"takenAt":1794868200000,"totalValue":27245.91,"inventoryValue":20795.91,"storageValue":6450},
+            {"takenAt":1794871800000,"totalValue":27446.77,"inventoryValue":20996.77,"storageValue":6450},
+            {"takenAt":1794875400000,"totalValue":27666.36,"inventoryValue":21216.36,"storageValue":6450},
+            {"takenAt":1794879000000,"totalValue":27900.26,"inventoryValue":21450.26,"storageValue":6450},
+            {"takenAt":1794882600000,"totalValue":28143.79,"inventoryValue":21693.79,"storageValue":6450},
+            {"takenAt":1794886200000,"totalValue":28392.05,"inventoryValue":21942.05,"storageValue":6450},
+            {"takenAt":1794889800000,"totalValue":28640.04,"inventoryValue":22190.04,"storageValue":6450},
+            {"takenAt":1794893400000,"totalValue":28882.78,"inventoryValue":22432.78,"storageValue":6450},
+            {"takenAt":1794897000000,"totalValue":29115.38,"inventoryValue":22665.38,"storageValue":6450},
+            {"takenAt":1794900600000,"totalValue":29333.18,"inventoryValue":22883.18,"storageValue":6450},
+            {"takenAt":1794904200000,"totalValue":29531.81,"inventoryValue":23081.81,"storageValue":6450},
+            {"takenAt":1794907800000,"totalValue":29707.28,"inventoryValue":23257.28,"storageValue":6450},
+            {"takenAt":1794911400000,"totalValue":29856.09,"inventoryValue":23406.09,"storageValue":6450},
+            {"takenAt":1794915000000,"totalValue":29975.27,"inventoryValue":23525.27,"storageValue":6450},
+            {"takenAt":1794918600000,"totalValue":30062.45,"inventoryValue":23612.45,"storageValue":6450},
+            {"takenAt":1794922200000,"totalValue":30115.93,"inventoryValue":23665.93,"storageValue":6450},
+            {"takenAt":1794925800000,"totalValue":30134.69,"inventoryValue":23684.69,"storageValue":6450},
+            {"takenAt":1794929400000,"totalValue":30118.41,"inventoryValue":23668.41,"storageValue":6450},
+            {"takenAt":1794933000000,"totalValue":30067.48,"inventoryValue":23617.48,"storageValue":6450},
+            {"takenAt":1794936600000,"totalValue":29983.02,"inventoryValue":23533.02,"storageValue":6450},
+            {"takenAt":1794940200000,"totalValue":29866.8,"inventoryValue":23416.8,"storageValue":6450},
+            {"takenAt":1794943800000,"totalValue":29721.26,"inventoryValue":23271.26,"storageValue":6450},
+            {"takenAt":1794947400000,"totalValue":29549.44,"inventoryValue":23099.44,"storageValue":6450},
+            {"takenAt":1794951000000,"totalValue":29354.89,"inventoryValue":22904.89,"storageValue":6450},
+            {"takenAt":1794954600000,"totalValue":29141.66,"inventoryValue":22691.66,"storageValue":6450},
+            {"takenAt":1794958200000,"totalValue":28914.14,"inventoryValue":22464.14,"storageValue":6450},
+            {"takenAt":1794961800000,"totalValue":28677.05,"inventoryValue":22227.05,"storageValue":6450},
+            {"takenAt":1794965400000,"totalValue":28435.28,"inventoryValue":21985.28,"storageValue":6450},
+            {"takenAt":1794969000000,"totalValue":28193.81,"inventoryValue":21743.81,"storageValue":6450},
+            {"takenAt":1794972600000,"totalValue":27957.64,"inventoryValue":21507.64,"storageValue":6450},
+            {"takenAt":1794976200000,"totalValue":27731.65,"inventoryValue":21281.65,"storageValue":6450},
+            {"takenAt":1794979800000,"totalValue":27520.5,"inventoryValue":21070.5,"storageValue":6450},
+            {"takenAt":1794983400000,"totalValue":27328.56,"inventoryValue":20878.56,"storageValue":6450},
+            {"takenAt":1794987000000,"totalValue":27159.81,"inventoryValue":20709.81,"storageValue":6450},
+            {"takenAt":1794990600000,"totalValue":27017.75,"inventoryValue":20567.75,"storageValue":6450},
+            {"takenAt":1794994200000,"totalValue":26905.35,"inventoryValue":20455.35,"storageValue":6450},
+            {"takenAt":1794994200000,"totalValue":244190.08000000005,"inventoryValue":213881.76000000004,"storageValue":30308.320000000003}
+          ],
+          "byCategory": [
+            {"label":"Sticker","value":149108.19999999998,"count":6},
+            {"label":"Container","value":67261.43,"count":20},
+            {"label":"Rifles","value":19078.229999999996,"count":23},
+            {"label":"Knives","value":8146.5,"count":8},
+            {"label":"SMGs","value":337.79999999999995,"count":9},
+            {"label":"Gloves","value":112.08,"count":3},
+            {"label":"Agent","value":61.690000000000005,"count":3},
+            {"label":"Pistols","value":31.06,"count":8},
+            {"label":"Patch","value":19.67,"count":1},
+            {"label":"Heavy","value":12.980000000000004,"count":11},
+            {"label":"Charm","value":10.28,"count":2},
+            {"label":"Music Kit","value":8.58,"count":3},
+            {"label":"Graffiti","value":1.33,"count":3},
+            {"label":"Souvenir Charm","value":0.25,"count":1},
+            {"label":"Key","value":0,"count":1},
+            {"label":"Tool","value":0,"count":1},
+            {"label":"Collectible","value":0,"count":1},
+            {"label":"Sticker Slab","value":0,"count":1},
+            {"label":"Other","value":0,"count":1}
+          ],
+          "byRarity": [
+            {"label":"Remarkable","value":149037.47,"count":2,"color":"#8847ff"},
+            {"label":"Base Grade","value":67261.45,"count":22,"color":"#b0c3d9"},
+            {"label":"Covert","value":21257.239999999998,"count":18,"color":"#eb4b4b"},
+            {"label":"Contraband","value":5438.38,"count":1,"color":"#e4ae39"},
+            {"label":"Classified","value":759.27,"count":8,"color":"#d32ce6"},
+            {"label":"Mil-Spec Grade","value":122.85,"count":24,"color":"#4b69ff"},
+            {"label":"Extraordinary","value":112.08,"count":5,"color":"#eb4b4b"},
+            {"label":"Exotic","value":100.82999999999998,"count":6,"color":"#d32ce6"},
+            {"label":"Superior","value":50.56,"count":2,"color":"#d32ce6"},
+            {"label":"Industrial Grade","value":18.630000000000003,"count":2,"color":"#5e98d9"},
+            {"label":"Master","value":11.13,"count":1,"color":"#eb4b4b"},
+            {"label":"High Grade","value":9.74,"count":5,"color":"#4b69ff"},
+            {"label":"Restricted","value":5.2299999999999995,"count":3,"color":"#8847ff"},
+            {"label":"Consumer Grade","value":4.97,"count":2,"color":"#b0c3d9"},
+            {"label":"Other","value":0.25,"count":4},
+            {"label":"Stock","value":0,"count":1,"color":"#ded6cc"}
+          ],
+          "byWear": [
+            {"label":"Factory New","value":24321.000000000007,"count":14},
+            {"label":"Minimal Wear","value":439.94,"count":10},
+            {"label":"Field-Tested","value":484.36,"count":23},
+            {"label":"Well-Worn","value":212.93,"count":5},
+            {"label":"Battle-Scarred","value":564.96,"count":8}
+          ],
+          "byLocation": [
+            {"id":"inventory","label":"Inventory","value":213881.76000000004,"count":82},
+            {"id":"40000000002","label":"Cases & capsules","value":29994.76,"count":9},
+            {"id":"40000000001","label":"Play skins","value":312.4,"count":13},
+            {"id":"40000000003","label":"Nearly full","value":1.16,"count":2}
+          ],
+          "topHoldings": [
+            {
+              "name": "Sticker | Titan (Holo) | Katowice 2014",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/eb00d9611dc31df87ea3/128fx128f",
+              "rarityColor": "#8847ff",
+              "count": 1,
+              "unitPrice": 149037.47,
+              "totalValue": 149037.47
+            },
+            {
+              "name": "EMS Katowice 2014 Legends",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/0258f6e44c210bc5873e/128fx128f",
+              "rarityColor": "#b0c3d9",
+              "count": 2,
+              "unitPrice": 29807.34,
+              "totalValue": 59614.68
+            },
+            {
+              "name": "Souvenir AWP | Dragon Lore (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/bfe95983b6d372395852/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "count": 1,
+              "unitPrice": 11475.88,
+              "totalValue": 11475.88
+            },
+            {
+              "name": "ESL One Cologne 2014 Cobblestone Souvenir Package",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/159814d661df5111008d/128fx128f",
+              "rarityColor": "#b0c3d9",
+              "count": 1,
+              "unitPrice": 7450.53,
+              "totalValue": 7450.53
+            },
+            {
+              "name": "M4A4 | Howl (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/37a01c9b8d21e94835c1/128fx128f",
+              "rarityColor": "#e4ae39",
+              "count": 1,
+              "unitPrice": 5438.38,
+              "totalValue": 5438.38
+            },
+            {
+              "name": "★ Karambit | Doppler (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/5661d2201f015858f63e/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "count": 2,
+              "unitPrice": 1056.68,
+              "totalValue": 2113.36
+            },
+            {
+              "name": "★ Karambit | Vanilla",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/4307202f0a56828e77a1/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "count": 2,
+              "unitPrice": 847.73,
+              "totalValue": 1695.46
+            },
+            {
+              "name": "★ Karambit | Fade (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/6947e1d0a9c6af54fd36/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "count": 1,
+              "unitPrice": 1533.3,
+              "totalValue": 1533.3
+            },
+            {
+              "name": "★ Butterfly Knife | Gamma Doppler (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/7ecdddc22c7bfa6c7502/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "count": 1,
+              "unitPrice": 1445.23,
+              "totalValue": 1445.23
+            },
+            {
+              "name": "★ StatTrak™ Karambit | Doppler (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/8eaa29d16d711e770d7a/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "count": 1,
+              "unitPrice": 1087.9,
+              "totalValue": 1087.9
+            }
+          ],
+          "insights": {
+            "lowestFloats": [
+              {
+                "id": "76561198000000001:inventory:41000000168",
+                "name": "AWP | Lightning Strike (Factory New)",
+                "wear": 0.005499999970197678,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/913134936b24adaa4b6d/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": 412.24
+              },
+              {
+                "id": "76561198000000001:inventory:41000000049",
+                "name": "★ Karambit | Doppler (Factory New)",
+                "wear": 0.008799999952316284,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/e79e7fe1f7cae3dc00b3/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": 1056.68
+              },
+              {
+                "id": "76561198000000001:inventory:41000000042",
+                "name": "★ Karambit | Doppler (Factory New)",
+                "wear": 0.012299999594688416,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/5661d2201f015858f63e/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": 1056.68
+              },
+              {
+                "id": "76561198000000001:inventory:41000000070",
+                "name": "★ Butterfly Knife | Gamma Doppler (Factory New)",
+                "wear": 0.017100000753998756,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/7ecdddc22c7bfa6c7502/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": 1445.23
+              },
+              {
+                "id": "76561198000000001:inventory:41000000224",
+                "name": "AK-47 | Elite Build (Factory New)",
+                "wear": 0.019999999552965164,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/cc51004f1c1992036a37/128fx128f",
+                "rarityColor": "#4b69ff",
+                "price": 6.29
+              }
+            ],
+            "highestFloats": [
+              {
+                "id": "76561198000000001:inventory:41000000154",
+                "name": "AWP | Asiimov (Battle-Scarred)",
+                "wear": 0.9311000108718872,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/3514cb78ae716b9f6959/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": 66.32
+              },
+              {
+                "id": "76561198000000001:inventory:41000000175",
+                "name": "Souvenir Dual Berettas | Sweet Little Angels (Battle-Scarred)",
+                "wear": 0.8087999820709229,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/d52af0aa6f99dd5545a5/128fx128f",
+                "rarityColor": "#8847ff",
+                "price": 2.01
+              },
+              {
+                "id": "76561198000000001:inventory:41000000112",
+                "name": "★ Hand Wraps | Overprint (Battle-Scarred)",
+                "wear": 0.7980999946594238,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/6d90aa0344402be12352/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": 50.21
+              },
+              {
+                "id": "76561198000000001:40000000001:41000000637",
+                "name": "AK-47 | Redline (Battle-Scarred)",
+                "wear": 0.6991000175476074,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/6041798a13de851c8569/128fx128f",
+                "rarityColor": "#d32ce6",
+                "price": 18.48
+              },
+              {
+                "id": "76561198000000001:inventory:41000000259",
+                "name": "AK-47 | Elite Build (Battle-Scarred)",
+                "wear": 0.6700000166893005,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/d6858e1f54da20871961/128fx128f",
+                "rarityColor": "#4b69ff",
+                "price": 1.21
+              }
+            ],
+            "stacks": [
+              {
+                "name": "Chroma 2 Case",
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/2f924db430c17b9bbd13/128fx128f",
+                "rarityColor": "#b0c3d9",
+                "count": 9,
+                "unitPrice": 2.82,
+                "totalValue": 25.38
+              },
+              {
+                "name": "Sawed-Off | Origami (Field-Tested)",
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/945417013c8ebc19fe24/128fx128f",
+                "rarityColor": "#4b69ff",
+                "count": 5,
+                "unitPrice": 0.3,
+                "totalValue": 1.5
+              },
+              {
+                "name": "EMS Katowice 2014 Legends",
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/0258f6e44c210bc5873e/128fx128f",
+                "rarityColor": "#b0c3d9",
+                "count": 2,
+                "unitPrice": 29807.34,
+                "totalValue": 59614.68
+              },
+              {
+                "name": "★ Karambit | Doppler (Factory New)",
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/5661d2201f015858f63e/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "count": 2,
+                "unitPrice": 1056.68,
+                "totalValue": 2113.36
+              },
+              {
+                "name": "★ Karambit | Vanilla",
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/4307202f0a56828e77a1/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "count": 2,
+                "unitPrice": 847.73,
+                "totalValue": 1695.46
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "/api/dashboard?account=76561198000000002",
+      "request": {"path":"/api/dashboard?account=76561198000000002"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "19445",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "currency": "USD",
+          "priceUpdatedAt": 1794994200000,
+          "totals": {"value":6618.659999999999,"itemCount":10,"inventoryValue":6617.909999999999,"storageValue":0.75,"charmsValue":0,"unitsLoaded":1,"unitsTotal":1},
+          "change": {"day":1950.4399999999987,"week":2263.8099999999986,"month":2063.1899999999987},
+          "history": [
+            {"takenAt":1769074200000,"totalValue":4165.58,"inventoryValue":3235.36,"storageValue":930.22},
+            {"takenAt":1769333400000,"totalValue":4134.23,"inventoryValue":3204.01,"storageValue":930.22},
+            {"takenAt":1769592600000,"totalValue":4102.16,"inventoryValue":3171.94,"storageValue":930.22},
+            {"takenAt":1769851800000,"totalValue":4070.09,"inventoryValue":3139.87,"storageValue":930.22},
+            {"takenAt":1770111000000,"totalValue":4038.76,"inventoryValue":3108.54,"storageValue":930.22},
+            {"takenAt":1770370200000,"totalValue":4008.85,"inventoryValue":3078.63,"storageValue":930.22},
+            {"takenAt":1770629400000,"totalValue":3981.05,"inventoryValue":3050.83,"storageValue":930.22},
+            {"takenAt":1770888600000,"totalValue":3955.98,"inventoryValue":3025.76,"storageValue":930.22},
+            {"takenAt":1771147800000,"totalValue":3934.24,"inventoryValue":3004.02,"storageValue":930.22},
+            {"takenAt":1771407000000,"totalValue":3916.32,"inventoryValue":2986.1,"storageValue":930.22},
+            {"takenAt":1771666200000,"totalValue":3902.65,"inventoryValue":2972.43,"storageValue":930.22},
+            {"takenAt":1771925400000,"totalValue":3893.58,"inventoryValue":2963.36,"storageValue":930.22},
+            {"takenAt":1772184600000,"totalValue":3889.37,"inventoryValue":2959.15,"storageValue":930.22},
+            {"takenAt":1772443800000,"totalValue":3890.16,"inventoryValue":2959.94,"storageValue":930.22},
+            {"takenAt":1772703000000,"totalValue":3896,"inventoryValue":2965.78,"storageValue":930.22},
+            {"takenAt":1772962200000,"totalValue":3906.85,"inventoryValue":2976.63,"storageValue":930.22},
+            {"takenAt":1773221400000,"totalValue":3922.54,"inventoryValue":2992.32,"storageValue":930.22},
+            {"takenAt":1773480600000,"totalValue":3942.82,"inventoryValue":3012.6,"storageValue":930.22},
+            {"takenAt":1773739800000,"totalValue":3967.35,"inventoryValue":3037.13,"storageValue":930.22},
+            {"takenAt":1773999000000,"totalValue":3995.7,"inventoryValue":3065.48,"storageValue":930.22},
+            {"takenAt":1774258200000,"totalValue":4027.34,"inventoryValue":3097.12,"storageValue":930.22},
+            {"takenAt":1774517400000,"totalValue":4061.7,"inventoryValue":3131.48,"storageValue":930.22},
+            {"takenAt":1774776600000,"totalValue":4098.16,"inventoryValue":3167.94,"storageValue":930.22},
+            {"takenAt":1775035800000,"totalValue":4136.02,"inventoryValue":3205.8,"storageValue":930.22},
+            {"takenAt":1775295000000,"totalValue":4174.6,"inventoryValue":3244.38,"storageValue":930.22},
+            {"takenAt":1775554200000,"totalValue":4213.16,"inventoryValue":3282.94,"storageValue":930.22},
+            {"takenAt":1775813400000,"totalValue":4250.99,"inventoryValue":3320.77,"storageValue":930.22},
+            {"takenAt":1776072600000,"totalValue":4287.38,"inventoryValue":3357.16,"storageValue":930.22},
+            {"takenAt":1776331800000,"totalValue":4321.66,"inventoryValue":3391.44,"storageValue":930.22},
+            {"takenAt":1776591000000,"totalValue":4353.19,"inventoryValue":3422.97,"storageValue":930.22},
+            {"takenAt":1776850200000,"totalValue":4381.41,"inventoryValue":3451.19,"storageValue":930.22},
+            {"takenAt":1777109400000,"totalValue":4405.79,"inventoryValue":3475.57,"storageValue":930.22},
+            {"takenAt":1777368600000,"totalValue":4425.92,"inventoryValue":3495.7,"storageValue":930.22},
+            {"takenAt":1777627800000,"totalValue":4441.44,"inventoryValue":3511.22,"storageValue":930.22},
+            {"takenAt":1777887000000,"totalValue":4452.11,"inventoryValue":3521.89,"storageValue":930.22},
+            {"takenAt":1778146200000,"totalValue":4457.78,"inventoryValue":3527.56,"storageValue":930.22},
+            {"takenAt":1778405400000,"totalValue":4458.39,"inventoryValue":3528.17,"storageValue":930.22},
+            {"takenAt":1778664600000,"totalValue":4454,"inventoryValue":3523.78,"storageValue":930.22},
+            {"takenAt":1778923800000,"totalValue":4444.77,"inventoryValue":3514.55,"storageValue":930.22},
+            {"takenAt":1779183000000,"totalValue":4430.95,"inventoryValue":3500.73,"storageValue":930.22},
+            {"takenAt":1779442200000,"totalValue":4412.88,"inventoryValue":3482.66,"storageValue":930.22},
+            {"takenAt":1779701400000,"totalValue":4391.01,"inventoryValue":3460.79,"storageValue":930.22},
+            {"takenAt":1779960600000,"totalValue":4365.84,"inventoryValue":3435.62,"storageValue":930.22},
+            {"takenAt":1780219800000,"totalValue":4337.95,"inventoryValue":3407.73,"storageValue":930.22},
+            {"takenAt":1780479000000,"totalValue":4307.98,"inventoryValue":3377.76,"storageValue":930.22},
+            {"takenAt":1780738200000,"totalValue":4276.61,"inventoryValue":3346.39,"storageValue":930.22},
+            {"takenAt":1780997400000,"totalValue":4244.53,"inventoryValue":3314.31,"storageValue":930.22},
+            {"takenAt":1781256600000,"totalValue":4212.47,"inventoryValue":3282.25,"storageValue":930.22},
+            {"takenAt":1781515800000,"totalValue":4181.15,"inventoryValue":3250.93,"storageValue":930.22},
+            {"takenAt":1781775000000,"totalValue":4151.28,"inventoryValue":3221.06,"storageValue":930.22},
+            {"takenAt":1782034200000,"totalValue":4123.52,"inventoryValue":3193.3,"storageValue":930.22},
+            {"takenAt":1782293400000,"totalValue":4098.51,"inventoryValue":3168.29,"storageValue":930.22},
+            {"takenAt":1782552600000,"totalValue":4076.83,"inventoryValue":3146.61,"storageValue":930.22},
+            {"takenAt":1782811800000,"totalValue":4058.98,"inventoryValue":3128.76,"storageValue":930.22},
+            {"takenAt":1783071000000,"totalValue":4045.39,"inventoryValue":3115.17,"storageValue":930.22},
+            {"takenAt":1783330200000,"totalValue":4036.41,"inventoryValue":3106.19,"storageValue":930.22},
+            {"takenAt":1783589400000,"totalValue":4032.28,"inventoryValue":3102.06,"storageValue":930.22},
+            {"takenAt":1783848600000,"totalValue":4033.16,"inventoryValue":3102.94,"storageValue":930.22},
+            {"takenAt":1784107800000,"totalValue":4039.1,"inventoryValue":3108.88,"storageValue":930.22},
+            {"takenAt":1784367000000,"totalValue":4050.03,"inventoryValue":3119.81,"storageValue":930.22},
+            {"takenAt":1784626200000,"totalValue":4065.8,"inventoryValue":3135.58,"storageValue":930.22},
+            {"takenAt":1784885400000,"totalValue":4086.17,"inventoryValue":3155.95,"storageValue":930.22},
+            {"takenAt":1785144600000,"totalValue":4110.77,"inventoryValue":3180.55,"storageValue":930.22},
+            {"takenAt":1785403800000,"totalValue":4139.17,"inventoryValue":3208.95,"storageValue":930.22},
+            {"takenAt":1785663000000,"totalValue":4170.87,"inventoryValue":3240.65,"storageValue":930.22},
+            {"takenAt":1785922200000,"totalValue":4205.28,"inventoryValue":3275.06,"storageValue":930.22},
+            {"takenAt":1786181400000,"totalValue":4241.76,"inventoryValue":3311.54,"storageValue":930.22},
+            {"takenAt":1786440600000,"totalValue":4279.65,"inventoryValue":3349.43,"storageValue":930.22},
+            {"takenAt":1786699800000,"totalValue":4318.22,"inventoryValue":3388,"storageValue":930.22},
+            {"takenAt":1786959000000,"totalValue":4356.78,"inventoryValue":3426.56,"storageValue":930.22},
+            {"takenAt":1787218200000,"totalValue":4394.59,"inventoryValue":3464.37,"storageValue":930.22},
+            {"takenAt":1787477400000,"totalValue":4430.95,"inventoryValue":3500.73,"storageValue":930.22},
+            {"takenAt":1787736600000,"totalValue":4465.18,"inventoryValue":3534.96,"storageValue":930.22},
+            {"takenAt":1787995800000,"totalValue":4496.66,"inventoryValue":3566.44,"storageValue":930.22},
+            {"takenAt":1788255000000,"totalValue":4524.82,"inventoryValue":3594.6,"storageValue":930.22},
+            {"takenAt":1790069400000,"totalValue":4549.13,"inventoryValue":3618.91,"storageValue":930.22},
+            {"takenAt":1790328600000,"totalValue":4569.18,"inventoryValue":3638.96,"storageValue":930.22},
+            {"takenAt":1790587800000,"totalValue":4584.62,"inventoryValue":3654.4,"storageValue":930.22},
+            {"takenAt":1790847000000,"totalValue":4595.2,"inventoryValue":3664.98,"storageValue":930.22},
+            {"takenAt":1791106200000,"totalValue":4600.78,"inventoryValue":3670.56,"storageValue":930.22},
+            {"takenAt":1791365400000,"totalValue":4601.3,"inventoryValue":3671.08,"storageValue":930.22},
+            {"takenAt":1791624600000,"totalValue":4596.82,"inventoryValue":3666.6,"storageValue":930.22},
+            {"takenAt":1791883800000,"totalValue":4587.51,"inventoryValue":3657.29,"storageValue":930.22},
+            {"takenAt":1792143000000,"totalValue":4573.6,"inventoryValue":3643.38,"storageValue":930.22},
+            {"takenAt":1792402200000,"totalValue":4555.47,"inventoryValue":3625.25,"storageValue":930.22},
+            {"takenAt":1792661400000,"totalValue":4533.53,"inventoryValue":3603.31,"storageValue":930.22},
+            {"takenAt":1792920600000,"totalValue":4508.31,"inventoryValue":3578.09,"storageValue":930.22},
+            {"takenAt":1793179800000,"totalValue":4480.38,"inventoryValue":3550.16,"storageValue":930.22},
+            {"takenAt":1793439000000,"totalValue":4450.38,"inventoryValue":3520.16,"storageValue":930.22},
+            {"takenAt":1793698200000,"totalValue":4418.98,"inventoryValue":3488.76,"storageValue":930.22},
+            {"takenAt":1793957400000,"totalValue":4386.9,"inventoryValue":3456.68,"storageValue":930.22},
+            {"takenAt":1794216600000,"totalValue":4354.85,"inventoryValue":3424.63,"storageValue":930.22},
+            {"takenAt":1794475800000,"totalValue":4323.55,"inventoryValue":3393.33,"storageValue":930.22},
+            {"takenAt":1794735000000,"totalValue":4293.71,"inventoryValue":3363.49,"storageValue":930.22},
+            {"takenAt":1794821400000,"totalValue":4265.99,"inventoryValue":3335.77,"storageValue":930.22},
+            {"takenAt":1794825000000,"totalValue":4241.04,"inventoryValue":3310.82,"storageValue":930.22},
+            {"takenAt":1794828600000,"totalValue":4219.42,"inventoryValue":3289.2,"storageValue":930.22},
+            {"takenAt":1794832200000,"totalValue":4201.64,"inventoryValue":3271.42,"storageValue":930.22},
+            {"takenAt":1794835800000,"totalValue":4188.13,"inventoryValue":3257.91,"storageValue":930.22},
+            {"takenAt":1794839400000,"totalValue":4179.24,"inventoryValue":3249.02,"storageValue":930.22},
+            {"takenAt":1794843000000,"totalValue":4175.2,"inventoryValue":3244.98,"storageValue":930.22},
+            {"takenAt":1794846600000,"totalValue":4176.17,"inventoryValue":3245.95,"storageValue":930.22},
+            {"takenAt":1794850200000,"totalValue":4182.19,"inventoryValue":3251.97,"storageValue":930.22},
+            {"takenAt":1794853800000,"totalValue":4193.21,"inventoryValue":3262.99,"storageValue":930.22},
+            {"takenAt":1794857400000,"totalValue":4209.07,"inventoryValue":3278.85,"storageValue":930.22},
+            {"takenAt":1794861000000,"totalValue":4229.51,"inventoryValue":3299.29,"storageValue":930.22},
+            {"takenAt":1794864600000,"totalValue":4254.18,"inventoryValue":3323.96,"storageValue":930.22},
+            {"takenAt":1794868200000,"totalValue":4282.65,"inventoryValue":3352.43,"storageValue":930.22},
+            {"takenAt":1794871800000,"totalValue":4314.4,"inventoryValue":3384.18,"storageValue":930.22},
+            {"takenAt":1794875400000,"totalValue":4348.85,"inventoryValue":3418.63,"storageValue":930.22},
+            {"takenAt":1794879000000,"totalValue":4385.36,"inventoryValue":3455.14,"storageValue":930.22},
+            {"takenAt":1794882600000,"totalValue":4423.27,"inventoryValue":3493.05,"storageValue":930.22},
+            {"takenAt":1794886200000,"totalValue":4461.85,"inventoryValue":3531.63,"storageValue":930.22},
+            {"takenAt":1794889800000,"totalValue":4500.4,"inventoryValue":3570.18,"storageValue":930.22},
+            {"takenAt":1794893400000,"totalValue":4538.19,"inventoryValue":3607.97,"storageValue":930.22},
+            {"takenAt":1794897000000,"totalValue":4574.52,"inventoryValue":3644.3,"storageValue":930.22},
+            {"takenAt":1794900600000,"totalValue":4608.71,"inventoryValue":3678.49,"storageValue":930.22},
+            {"takenAt":1794904200000,"totalValue":4640.14,"inventoryValue":3709.92,"storageValue":930.22},
+            {"takenAt":1794907800000,"totalValue":4668.22,"inventoryValue":3738,"storageValue":930.22},
+            {"takenAt":1794911400000,"totalValue":4692.47,"inventoryValue":3762.25,"storageValue":930.22},
+            {"takenAt":1794915000000,"totalValue":4712.44,"inventoryValue":3782.22,"storageValue":930.22},
+            {"takenAt":1794918600000,"totalValue":4727.79,"inventoryValue":3797.57,"storageValue":930.22},
+            {"takenAt":1794922200000,"totalValue":4738.29,"inventoryValue":3808.07,"storageValue":930.22},
+            {"takenAt":1794925800000,"totalValue":4743.77,"inventoryValue":3813.55,"storageValue":930.22},
+            {"takenAt":1794929400000,"totalValue":4744.2,"inventoryValue":3813.98,"storageValue":930.22},
+            {"takenAt":1794933000000,"totalValue":4739.64,"inventoryValue":3809.42,"storageValue":930.22},
+            {"takenAt":1794936600000,"totalValue":4730.24,"inventoryValue":3800.02,"storageValue":930.22},
+            {"takenAt":1794940200000,"totalValue":4716.26,"inventoryValue":3786.04,"storageValue":930.22},
+            {"takenAt":1794943800000,"totalValue":4698.05,"inventoryValue":3767.83,"storageValue":930.22},
+            {"takenAt":1794947400000,"totalValue":4676.05,"inventoryValue":3745.83,"storageValue":930.22},
+            {"takenAt":1794951000000,"totalValue":4650.78,"inventoryValue":3720.56,"storageValue":930.22},
+            {"takenAt":1794954600000,"totalValue":4622.81,"inventoryValue":3692.59,"storageValue":930.22},
+            {"takenAt":1794958200000,"totalValue":4592.77,"inventoryValue":3662.55,"storageValue":930.22},
+            {"takenAt":1794961800000,"totalValue":4561.36,"inventoryValue":3631.14,"storageValue":930.22},
+            {"takenAt":1794965400000,"totalValue":4529.27,"inventoryValue":3599.05,"storageValue":930.22},
+            {"takenAt":1794969000000,"totalValue":4497.23,"inventoryValue":3567.01,"storageValue":930.22},
+            {"takenAt":1794972600000,"totalValue":4465.95,"inventoryValue":3535.73,"storageValue":930.22},
+            {"takenAt":1794976200000,"totalValue":4436.14,"inventoryValue":3505.92,"storageValue":930.22},
+            {"takenAt":1794979800000,"totalValue":4408.47,"inventoryValue":3478.25,"storageValue":930.22},
+            {"takenAt":1794983400000,"totalValue":4383.57,"inventoryValue":3453.35,"storageValue":930.22},
+            {"takenAt":1794987000000,"totalValue":4362.01,"inventoryValue":3431.79,"storageValue":930.22},
+            {"takenAt":1794990600000,"totalValue":4344.31,"inventoryValue":3414.09,"storageValue":930.22},
+            {"takenAt":1794994200000,"totalValue":4330.88,"inventoryValue":3400.66,"storageValue":930.22},
+            {"takenAt":1794994200000,"totalValue":6618.659999999999,"inventoryValue":6617.909999999999,"storageValue":0.75}
+          ],
+          "byCategory": [
+            {"label":"Rifles","value":4722.3099999999995,"count":3},
+            {"label":"Sticker","value":1155.04,"count":1},
+            {"label":"Knives","value":737.74,"count":1},
+            {"label":"Container","value":2.82,"count":2},
+            {"label":"SMGs","value":0.75,"count":3}
+          ],
+          "byRarity": [
+            {"label":"Contraband","value":5700.61,"count":2,"color":"#e4ae39"},
+            {"label":"Covert","value":832.01,"count":2,"color":"#eb4b4b"},
+            {"label":"Classified","value":82.47,"count":1,"color":"#d32ce6"},
+            {"label":"Base Grade","value":2.82,"count":2,"color":"#b0c3d9"},
+            {"label":"Mil-Spec Grade","value":0.75,"count":3,"color":"#4b69ff"}
+          ],
+          "byWear": [
+            {"label":"Factory New","value":737.74,"count":1},
+            {"label":"Minimal Wear","value":4628.37,"count":3},
+            {"label":"Field-Tested","value":94.68999999999998,"count":3}
+          ],
+          "byLocation": [{"id":"inventory","label":"Inventory","value":6617.909999999999,"count":7},{"id":"40000000011","label":"Trade stock","value":0.75,"count":3}],
+          "topHoldings": [
+            {
+              "name": "M4A4 | Howl (Minimal Wear)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/37a01c9b8d21e94835c1/128fx128f",
+              "rarityColor": "#e4ae39",
+              "count": 1,
+              "unitPrice": 4545.57,
+              "totalValue": 4545.57
+            },
+            {
+              "name": "Sticker | Howling Dawn",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/91b70859c55f173e7847/128fx128f",
+              "rarityColor": "#e4ae39",
+              "count": 1,
+              "unitPrice": 1155.04,
+              "totalValue": 1155.04
+            },
+            {
+              "name": "★ Karambit | Tiger Tooth (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/9fa7ed2d26c9b24984c7/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "count": 1,
+              "unitPrice": 737.74,
+              "totalValue": 737.74
+            },
+            {
+              "name": "AWP | Asiimov (Field-Tested)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/4387e9ff486e958fb3b6/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "count": 1,
+              "unitPrice": 94.27,
+              "totalValue": 94.27
+            },
+            {
+              "name": "Galil AR | Eco (Minimal Wear)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/cf57bfdadf60107801a3/128fx128f",
+              "rarityColor": "#d32ce6",
+              "count": 1,
+              "unitPrice": 82.47,
+              "totalValue": 82.47
+            },
+            {
+              "name": "Chroma 2 Case",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/2f924db430c17b9bbd13/128fx128f",
+              "rarityColor": "#b0c3d9",
+              "count": 1,
+              "unitPrice": 2.82,
+              "totalValue": 2.82
+            },
+            {
+              "name": "MP7 | Armor Core (Field-Tested)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/d3af7205805b79d4398c/128fx128f",
+              "rarityColor": "#4b69ff",
+              "count": 2,
+              "unitPrice": 0.21,
+              "totalValue": 0.42
+            },
+            {
+              "name": "MP7 | Armor Core (Minimal Wear)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/f751853f9d27ac719e89/128fx128f",
+              "rarityColor": "#4b69ff",
+              "count": 1,
+              "unitPrice": 0.33,
+              "totalValue": 0.33
+            },
+            {
+              "name": "Sealed Dead Hand Terminal",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/19ba990483d1c06649c4/128fx128f",
+              "rarityColor": "#b0c3d9",
+              "count": 1,
+              "unitPrice": 0,
+              "totalValue": 0
+            }
+          ],
+          "insights": {
+            "lowestFloats": [
+              {
+                "id": "76561198000000002:inventory:41000000777",
+                "name": "★ Karambit | Tiger Tooth (Factory New)",
+                "wear": 0.0210999995470047,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/9fa7ed2d26c9b24984c7/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": 737.74
+              },
+              {
+                "id": "76561198000000002:inventory:41000000798",
+                "name": "M4A4 | Howl (Minimal Wear)",
+                "wear": 0.07209999859333038,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/37a01c9b8d21e94835c1/128fx128f",
+                "rarityColor": "#e4ae39",
+                "price": 4545.57
+              },
+              {
+                "id": "76561198000000002:40000000011:41000000826",
+                "name": "MP7 | Armor Core (Minimal Wear)",
+                "wear": 0.10000000149011612,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/f751853f9d27ac719e89/128fx128f",
+                "rarityColor": "#4b69ff",
+                "price": 0.33
+              },
+              {
+                "id": "76561198000000002:inventory:41000000791",
+                "name": "Galil AR | Eco (Minimal Wear)",
+                "wear": 0.13220000267028809,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/cf57bfdadf60107801a3/128fx128f",
+                "rarityColor": "#d32ce6",
+                "price": 82.47
+              },
+              {
+                "id": "76561198000000002:40000000011:41000000833",
+                "name": "MP7 | Armor Core (Field-Tested)",
+                "wear": 0.20000000298023224,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/d3af7205805b79d4398c/128fx128f",
+                "rarityColor": "#4b69ff",
+                "price": 0.21
+              }
+            ],
+            "highestFloats": [
+              {
+                "id": "76561198000000002:inventory:41000000784",
+                "name": "AWP | Asiimov (Field-Tested)",
+                "wear": 0.33009999990463257,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/4387e9ff486e958fb3b6/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": 94.27
+              },
+              {
+                "id": "76561198000000002:40000000011:41000000840",
+                "name": "MP7 | Armor Core (Field-Tested)",
+                "wear": 0.30000001192092896,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/d3af7205805b79d4398c/128fx128f",
+                "rarityColor": "#4b69ff",
+                "price": 0.21
+              },
+              {
+                "id": "76561198000000002:40000000011:41000000833",
+                "name": "MP7 | Armor Core (Field-Tested)",
+                "wear": 0.20000000298023224,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/d3af7205805b79d4398c/128fx128f",
+                "rarityColor": "#4b69ff",
+                "price": 0.21
+              },
+              {
+                "id": "76561198000000002:inventory:41000000791",
+                "name": "Galil AR | Eco (Minimal Wear)",
+                "wear": 0.13220000267028809,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/cf57bfdadf60107801a3/128fx128f",
+                "rarityColor": "#d32ce6",
+                "price": 82.47
+              },
+              {
+                "id": "76561198000000002:40000000011:41000000826",
+                "name": "MP7 | Armor Core (Minimal Wear)",
+                "wear": 0.10000000149011612,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/f751853f9d27ac719e89/128fx128f",
+                "rarityColor": "#4b69ff",
+                "price": 0.33
+              }
+            ],
+            "stacks": [
+              {
+                "name": "MP7 | Armor Core (Field-Tested)",
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/d3af7205805b79d4398c/128fx128f",
+                "rarityColor": "#4b69ff",
+                "count": 2,
+                "unitPrice": 0.21,
+                "totalValue": 0.42
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "/api/dashboard?account=all",
+      "request": {"path":"/api/dashboard?account=all"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "25332",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "currency": "USD",
+          "priceUpdatedAt": 1794994200000,
+          "totals": {
+            "value": 250808.74000000005,
+            "itemCount": 116,
+            "inventoryValue": 220499.67000000004,
+            "storageValue": 30309.070000000003,
+            "charmsValue": 5.7,
+            "unitsLoaded": 5,
+            "unitsTotal": 5
+          },
+          "change": {"day":216433.24000000005,"week":218398.78000000006,"month":216672.14000000004},
+          "history": [
+            {"takenAt":1763890200000,"totalValue":27950,"inventoryValue":21500,"storageValue":6450},
+            {"takenAt":1764149400000,"totalValue":28198.13,"inventoryValue":21748.13,"storageValue":6450},
+            {"takenAt":1764408600000,"totalValue":28441.27,"inventoryValue":21991.27,"storageValue":6450},
+            {"takenAt":1764667800000,"totalValue":28674.53,"inventoryValue":22224.53,"storageValue":6450},
+            {"takenAt":1764927000000,"totalValue":28893.23,"inventoryValue":22443.23,"storageValue":6450},
+            {"takenAt":1765186200000,"totalValue":29092.98,"inventoryValue":22642.98,"storageValue":6450},
+            {"takenAt":1765445400000,"totalValue":29269.78,"inventoryValue":22819.78,"storageValue":6450},
+            {"takenAt":1765704600000,"totalValue":29420.08,"inventoryValue":22970.08,"storageValue":6450},
+            {"takenAt":1765963800000,"totalValue":29540.9,"inventoryValue":23090.9,"storageValue":6450},
+            {"takenAt":1766223000000,"totalValue":29629.83,"inventoryValue":23179.83,"storageValue":6450},
+            {"takenAt":1766482200000,"totalValue":29685.13,"inventoryValue":23235.13,"storageValue":6450},
+            {"takenAt":1766741400000,"totalValue":29705.75,"inventoryValue":23255.75,"storageValue":6450},
+            {"takenAt":1767000600000,"totalValue":29691.32,"inventoryValue":23241.32,"storageValue":6450},
+            {"takenAt":1767259800000,"totalValue":29642.22,"inventoryValue":23192.22,"storageValue":6450},
+            {"takenAt":1767519000000,"totalValue":29559.49,"inventoryValue":23109.49,"storageValue":6450},
+            {"takenAt":1767778200000,"totalValue":29444.9,"inventoryValue":22994.9,"storageValue":6450},
+            {"takenAt":1768037400000,"totalValue":29300.85,"inventoryValue":22850.85,"storageValue":6450},
+            {"takenAt":1768296600000,"totalValue":29130.34,"inventoryValue":22680.34,"storageValue":6450},
+            {"takenAt":1768555800000,"totalValue":28936.9,"inventoryValue":22486.9,"storageValue":6450},
+            {"takenAt":1768815000000,"totalValue":28724.55,"inventoryValue":22274.55,"storageValue":6450},
+            {"takenAt":1769074200000,"totalValue":32663.260000000002,"inventoryValue":25283.04,"storageValue":7380.22},
+            {"takenAt":1769333400000,"totalValue":32395.21,"inventoryValue":25014.989999999998,"storageValue":7380.22},
+            {"takenAt":1769592600000,"totalValue":32121.49,"inventoryValue":24741.27,"storageValue":7380.22},
+            {"takenAt":1769851800000,"totalValue":31847.81,"inventoryValue":24467.59,"storageValue":7380.22},
+            {"takenAt":1770111000000,"totalValue":31579.9,"inventoryValue":24199.68,"storageValue":7380.22},
+            {"takenAt":1770370200000,"totalValue":31323.34,"inventoryValue":23943.120000000003,"storageValue":7380.22},
+            {"takenAt":1770629400000,"totalValue":31083.489999999998,"inventoryValue":23703.269999999997,"storageValue":7380.22},
+            {"takenAt":1770888600000,"totalValue":30865.35,"inventoryValue":23485.129999999997,"storageValue":7380.22},
+            {"takenAt":1771147800000,"totalValue":30673.54,"inventoryValue":23293.32,"storageValue":7380.22},
+            {"takenAt":1771407000000,"totalValue":30512.07,"inventoryValue":23131.85,"storageValue":7380.22},
+            {"takenAt":1771666200000,"totalValue":30384.350000000002,"inventoryValue":23004.13,"storageValue":7380.22},
+            {"takenAt":1771925400000,"totalValue":30293.14,"inventoryValue":22912.920000000002,"storageValue":7380.22},
+            {"takenAt":1772184600000,"totalValue":30240.43,"inventoryValue":22860.210000000003,"storageValue":7380.22},
+            {"takenAt":1772443800000,"totalValue":30227.41,"inventoryValue":22847.19,"storageValue":7380.22},
+            {"takenAt":1772703000000,"totalValue":30254.49,"inventoryValue":22874.27,"storageValue":7380.22},
+            {"takenAt":1772962200000,"totalValue":30321.25,"inventoryValue":22941.030000000002,"storageValue":7380.22},
+            {"takenAt":1773221400000,"totalValue":30426.45,"inventoryValue":23046.23,"storageValue":7380.22},
+            {"takenAt":1773480600000,"totalValue":30568.09,"inventoryValue":23187.87,"storageValue":7380.22},
+            {"takenAt":1773739800000,"totalValue":30743.42,"inventoryValue":23363.2,"storageValue":7380.22},
+            {"takenAt":1773999000000,"totalValue":30949.010000000002,"inventoryValue":23568.79,"storageValue":7380.22},
+            {"takenAt":1774258200000,"totalValue":31180.77,"inventoryValue":23800.55,"storageValue":7380.22},
+            {"takenAt":1774517400000,"totalValue":31434.13,"inventoryValue":24053.91,"storageValue":7380.22},
+            {"takenAt":1774776600000,"totalValue":31704.07,"inventoryValue":24323.85,"storageValue":7380.22},
+            {"takenAt":1775035800000,"totalValue":31985.2,"inventoryValue":24604.98,"storageValue":7380.22},
+            {"takenAt":1775295000000,"totalValue":32271.949999999997,"inventoryValue":24891.73,"storageValue":7380.22},
+            {"takenAt":1775554200000,"totalValue":32558.59,"inventoryValue":25178.37,"storageValue":7380.22},
+            {"takenAt":1775813400000,"totalValue":32839.43,"inventoryValue":25459.21,"storageValue":7380.22},
+            {"takenAt":1776072600000,"totalValue":33108.87,"inventoryValue":25728.65,"storageValue":7380.22},
+            {"takenAt":1776331800000,"totalValue":33361.55,"inventoryValue":25981.329999999998,"storageValue":7380.22},
+            {"takenAt":1776591000000,"totalValue":33592.46,"inventoryValue":26212.24,"storageValue":7380.22},
+            {"takenAt":1776850200000,"totalValue":33797.03,"inventoryValue":26416.809999999998,"storageValue":7380.22},
+            {"takenAt":1777109400000,"totalValue":33971.22,"inventoryValue":26591,"storageValue":7380.22},
+            {"takenAt":1777368600000,"totalValue":34111.62,"inventoryValue":26731.4,"storageValue":7380.22},
+            {"takenAt":1777627800000,"totalValue":34215.49,"inventoryValue":26835.27,"storageValue":7380.22},
+            {"takenAt":1777887000000,"totalValue":34280.85,"inventoryValue":26900.63,"storageValue":7380.22},
+            {"takenAt":1778146200000,"totalValue":34306.520000000004,"inventoryValue":26926.300000000003,"storageValue":7380.22},
+            {"takenAt":1778405400000,"totalValue":34292.090000000004,"inventoryValue":26911.870000000003,"storageValue":7380.22},
+            {"takenAt":1778664600000,"totalValue":34237.979999999996,"inventoryValue":26857.76,"storageValue":7380.22},
+            {"takenAt":1778923800000,"totalValue":34145.45,"inventoryValue":26765.23,"storageValue":7380.22},
+            {"takenAt":1779183000000,"totalValue":34016.49,"inventoryValue":26636.27,"storageValue":7380.22},
+            {"takenAt":1779442200000,"totalValue":33853.88,"inventoryValue":26473.66,"storageValue":7380.22},
+            {"takenAt":1779701400000,"totalValue":33661.06,"inventoryValue":26280.84,"storageValue":7380.22},
+            {"takenAt":1779960600000,"totalValue":33442.08,"inventoryValue":26061.86,"storageValue":7380.22},
+            {"takenAt":1780219800000,"totalValue":33201.54,"inventoryValue":25821.32,"storageValue":7380.22},
+            {"takenAt":1780479000000,"totalValue":32944.49,"inventoryValue":25564.269999999997,"storageValue":7380.22},
+            {"takenAt":1780738200000,"totalValue":32676.28,"inventoryValue":25296.059999999998,"storageValue":7380.22},
+            {"takenAt":1780997400000,"totalValue":32402.51,"inventoryValue":25022.29,"storageValue":7380.22},
+            {"takenAt":1781256600000,"totalValue":32128.88,"inventoryValue":24748.66,"storageValue":7380.22},
+            {"takenAt":1781515800000,"totalValue":31861.120000000003,"inventoryValue":24480.9,"storageValue":7380.22},
+            {"takenAt":1781775000000,"totalValue":31604.82,"inventoryValue":24224.600000000002,"storageValue":7380.22},
+            {"takenAt":1782034200000,"totalValue":31365.3,"inventoryValue":23985.079999999998,"storageValue":7380.22},
+            {"takenAt":1782293400000,"totalValue":31147.6,"inventoryValue":23767.38,"storageValue":7380.22},
+            {"takenAt":1782552600000,"totalValue":30956.29,"inventoryValue":23576.07,"storageValue":7380.22},
+            {"takenAt":1782811800000,"totalValue":30795.38,"inventoryValue":23415.160000000003,"storageValue":7380.22},
+            {"takenAt":1783071000000,"totalValue":30668.3,"inventoryValue":23288.08,"storageValue":7380.22},
+            {"takenAt":1783330200000,"totalValue":30577.76,"inventoryValue":23197.539999999997,"storageValue":7380.22},
+            {"takenAt":1783589400000,"totalValue":30525.73,"inventoryValue":23145.510000000002,"storageValue":7380.22},
+            {"takenAt":1783848600000,"totalValue":30513.43,"inventoryValue":23133.21,"storageValue":7380.22},
+            {"takenAt":1784107800000,"totalValue":30541.219999999998,"inventoryValue":23161,"storageValue":7380.22},
+            {"takenAt":1784367000000,"totalValue":30608.67,"inventoryValue":23228.45,"storageValue":7380.22},
+            {"takenAt":1784626200000,"totalValue":30714.53,"inventoryValue":23334.309999999998,"storageValue":7380.22},
+            {"takenAt":1784885400000,"totalValue":30856.809999999998,"inventoryValue":23476.59,"storageValue":7380.22},
+            {"takenAt":1785144600000,"totalValue":31032.7,"inventoryValue":23652.48,"storageValue":7380.22},
+            {"takenAt":1785403800000,"totalValue":31238.769999999997,"inventoryValue":23858.55,"storageValue":7380.22},
+            {"takenAt":1785663000000,"totalValue":31470.96,"inventoryValue":24090.74,"storageValue":7380.22},
+            {"takenAt":1785922200000,"totalValue":31724.67,"inventoryValue":24344.45,"storageValue":7380.22},
+            {"takenAt":1786181400000,"totalValue":31994.840000000004,"inventoryValue":24614.620000000003,"storageValue":7380.22},
+            {"takenAt":1786440600000,"totalValue":32276.129999999997,"inventoryValue":24895.91,"storageValue":7380.22},
+            {"takenAt":1786699800000,"totalValue":32562.920000000002,"inventoryValue":25182.7,"storageValue":7380.22},
+            {"takenAt":1786959000000,"totalValue":32849.520000000004,"inventoryValue":25469.300000000003,"storageValue":7380.22},
+            {"takenAt":1787218200000,"totalValue":33130.2,"inventoryValue":25749.98,"storageValue":7380.22},
+            {"takenAt":1787477400000,"totalValue":33399.39,"inventoryValue":26019.17,"storageValue":7380.22},
+            {"takenAt":1787736600000,"totalValue":33651.72,"inventoryValue":26271.5,"storageValue":7380.22},
+            {"takenAt":1787995800000,"totalValue":33882.2,"inventoryValue":26501.98,"storageValue":7380.22},
+            {"takenAt":1788255000000,"totalValue":34086.28,"inventoryValue":26706.059999999998,"storageValue":7380.22},
+            {"takenAt":1790069400000,"totalValue":34259.89,"inventoryValue":26879.67,"storageValue":7380.22},
+            {"takenAt":1790328600000,"totalValue":34399.67,"inventoryValue":27019.45,"storageValue":7380.22},
+            {"takenAt":1790587800000,"totalValue":34502.87,"inventoryValue":27122.65,"storageValue":7380.22},
+            {"takenAt":1790847000000,"totalValue":34567.54,"inventoryValue":27187.32,"storageValue":7380.22},
+            {"takenAt":1791106200000,"totalValue":34592.5,"inventoryValue":27212.280000000002,"storageValue":7380.22},
+            {"takenAt":1791365400000,"totalValue":34577.36,"inventoryValue":27197.14,"storageValue":7380.22},
+            {"takenAt":1791624600000,"totalValue":34522.56,"inventoryValue":27142.34,"storageValue":7380.22},
+            {"takenAt":1791883800000,"totalValue":34429.36,"inventoryValue":27049.14,"storageValue":7380.22},
+            {"takenAt":1792143000000,"totalValue":34299.78,"inventoryValue":26919.56,"storageValue":7380.22},
+            {"takenAt":1792402200000,"totalValue":34136.6,"inventoryValue":26756.38,"storageValue":7380.22},
+            {"takenAt":1792661400000,"totalValue":33943.28,"inventoryValue":26563.06,"storageValue":7380.22},
+            {"takenAt":1792920600000,"totalValue":33723.88,"inventoryValue":26343.66,"storageValue":7380.22},
+            {"takenAt":1793179800000,"totalValue":33483.01,"inventoryValue":26102.79,"storageValue":7380.22},
+            {"takenAt":1793439000000,"totalValue":33225.71,"inventoryValue":25845.49,"storageValue":7380.22},
+            {"takenAt":1793698200000,"totalValue":32957.34,"inventoryValue":25577.120000000003,"storageValue":7380.22},
+            {"takenAt":1793957400000,"totalValue":32683.53,"inventoryValue":25303.31,"storageValue":7380.22},
+            {"takenAt":1794216600000,"totalValue":32409.96,"inventoryValue":25029.74,"storageValue":7380.22},
+            {"takenAt":1794475800000,"totalValue":32142.36,"inventoryValue":24762.14,"storageValue":7380.22},
+            {"takenAt":1794735000000,"totalValue":31886.3,"inventoryValue":24506.08,"storageValue":7380.22},
+            {"takenAt":1794821400000,"totalValue":31647.129999999997,"inventoryValue":24266.91,"storageValue":7380.22},
+            {"takenAt":1794825000000,"totalValue":31429.86,"inventoryValue":24049.64,"storageValue":7380.22},
+            {"takenAt":1794828600000,"totalValue":31239.050000000003,"inventoryValue":23858.83,"storageValue":7380.22},
+            {"takenAt":1794832200000,"totalValue":31078.71,"inventoryValue":23698.489999999998,"storageValue":7380.22},
+            {"takenAt":1794835800000,"totalValue":30952.25,"inventoryValue":23572.03,"storageValue":7380.22},
+            {"takenAt":1794839400000,"totalValue":30862.39,"inventoryValue":23482.170000000002,"storageValue":7380.22},
+            {"takenAt":1794843000000,"totalValue":30811.06,"inventoryValue":23430.84,"storageValue":7380.22},
+            {"takenAt":1794846600000,"totalValue":30799.46,"inventoryValue":23419.24,"storageValue":7380.22},
+            {"takenAt":1794850200000,"totalValue":30827.96,"inventoryValue":23447.74,"storageValue":7380.22},
+            {"takenAt":1794853800000,"totalValue":30896.1,"inventoryValue":23515.879999999997,"storageValue":7380.22},
+            {"takenAt":1794857400000,"totalValue":31002.64,"inventoryValue":23622.42,"storageValue":7380.22},
+            {"takenAt":1794861000000,"totalValue":31145.519999999997,"inventoryValue":23765.3,"storageValue":7380.22},
+            {"takenAt":1794864600000,"totalValue":31321.98,"inventoryValue":23941.76,"storageValue":7380.22},
+            {"takenAt":1794868200000,"totalValue":31528.559999999998,"inventoryValue":24148.34,"storageValue":7380.22},
+            {"takenAt":1794871800000,"totalValue":31761.17,"inventoryValue":24380.95,"storageValue":7380.22},
+            {"takenAt":1794875400000,"totalValue":32015.21,"inventoryValue":24634.99,"storageValue":7380.22},
+            {"takenAt":1794879000000,"totalValue":32285.62,"inventoryValue":24905.399999999998,"storageValue":7380.22},
+            {"takenAt":1794882600000,"totalValue":32567.06,"inventoryValue":25186.84,"storageValue":7380.22},
+            {"takenAt":1794886200000,"totalValue":32853.9,"inventoryValue":25473.68,"storageValue":7380.22},
+            {"takenAt":1794889800000,"totalValue":33140.44,"inventoryValue":25760.22,"storageValue":7380.22},
+            {"takenAt":1794893400000,"totalValue":33420.97,"inventoryValue":26040.75,"storageValue":7380.22},
+            {"takenAt":1794897000000,"totalValue":33689.9,"inventoryValue":26309.68,"storageValue":7380.22},
+            {"takenAt":1794900600000,"totalValue":33941.89,"inventoryValue":26561.67,"storageValue":7380.22},
+            {"takenAt":1794904200000,"totalValue":34171.950000000004,"inventoryValue":26791.730000000003,"storageValue":7380.22},
+            {"takenAt":1794907800000,"totalValue":34375.5,"inventoryValue":26995.28,"storageValue":7380.22},
+            {"takenAt":1794911400000,"totalValue":34548.56,"inventoryValue":27168.34,"storageValue":7380.22},
+            {"takenAt":1794915000000,"totalValue":34687.71,"inventoryValue":27307.49,"storageValue":7380.22},
+            {"takenAt":1794918600000,"totalValue":34790.24,"inventoryValue":27410.02,"storageValue":7380.22},
+            {"takenAt":1794922200000,"totalValue":34854.22,"inventoryValue":27474,"storageValue":7380.22},
+            {"takenAt":1794925800000,"totalValue":34878.46,"inventoryValue":27498.239999999998,"storageValue":7380.22},
+            {"takenAt":1794929400000,"totalValue":34862.61,"inventoryValue":27482.39,"storageValue":7380.22},
+            {"takenAt":1794933000000,"totalValue":34807.12,"inventoryValue":27426.9,"storageValue":7380.22},
+            {"takenAt":1794936600000,"totalValue":34713.26,"inventoryValue":27333.04,"storageValue":7380.22},
+            {"takenAt":1794940200000,"totalValue":34583.06,"inventoryValue":27202.84,"storageValue":7380.22},
+            {"takenAt":1794943800000,"totalValue":34419.31,"inventoryValue":27039.089999999997,"storageValue":7380.22},
+            {"takenAt":1794947400000,"totalValue":34225.49,"inventoryValue":26845.269999999997,"storageValue":7380.22},
+            {"takenAt":1794951000000,"totalValue":34005.67,"inventoryValue":26625.45,"storageValue":7380.22},
+            {"takenAt":1794954600000,"totalValue":33764.47,"inventoryValue":26384.25,"storageValue":7380.22},
+            {"takenAt":1794958200000,"totalValue":33506.91,"inventoryValue":26126.69,"storageValue":7380.22},
+            {"takenAt":1794961800000,"totalValue":33238.409999999996,"inventoryValue":25858.19,"storageValue":7380.22},
+            {"takenAt":1794965400000,"totalValue":32964.55,"inventoryValue":25584.329999999998,"storageValue":7380.22},
+            {"takenAt":1794969000000,"totalValue":32691.04,"inventoryValue":25310.82,"storageValue":7380.22},
+            {"takenAt":1794972600000,"totalValue":32423.59,"inventoryValue":25043.37,"storageValue":7380.22},
+            {"takenAt":1794976200000,"totalValue":32167.79,"inventoryValue":24787.57,"storageValue":7380.22},
+            {"takenAt":1794979800000,"totalValue":31928.97,"inventoryValue":24548.75,"storageValue":7380.22},
+            {"takenAt":1794983400000,"totalValue":31712.13,"inventoryValue":24331.91,"storageValue":7380.22},
+            {"takenAt":1794987000000,"totalValue":31521.82,"inventoryValue":24141.600000000002,"storageValue":7380.22},
+            {"takenAt":1794990600000,"totalValue":31362.06,"inventoryValue":23981.84,"storageValue":7380.22},
+            {"takenAt":1794994200000,"totalValue":31236.23,"inventoryValue":23856.01,"storageValue":7380.22},
+            {"takenAt":1794994200000,"totalValue":250808.74000000005,"inventoryValue":220499.67000000004,"storageValue":30309.070000000003}
+          ],
+          "byCategory": [
+            {"label":"Sticker","value":150263.24,"count":7},
+            {"label":"Container","value":67264.25,"count":22},
+            {"label":"Rifles","value":23800.539999999997,"count":26},
+            {"label":"Knives","value":8884.24,"count":9},
+            {"label":"SMGs","value":338.5499999999999,"count":12},
+            {"label":"Gloves","value":112.08,"count":3},
+            {"label":"Agent","value":61.690000000000005,"count":3},
+            {"label":"Pistols","value":31.06,"count":8},
+            {"label":"Patch","value":19.67,"count":1},
+            {"label":"Heavy","value":12.980000000000004,"count":11},
+            {"label":"Charm","value":10.28,"count":2},
+            {"label":"Music Kit","value":8.58,"count":3},
+            {"label":"Graffiti","value":1.33,"count":3},
+            {"label":"Souvenir Charm","value":0.25,"count":1},
+            {"label":"Key","value":0,"count":1},
+            {"label":"Tool","value":0,"count":1},
+            {"label":"Collectible","value":0,"count":1},
+            {"label":"Sticker Slab","value":0,"count":1},
+            {"label":"Other","value":0,"count":1}
+          ],
+          "byRarity": [
+            {"label":"Remarkable","value":149037.47,"count":2,"color":"#8847ff"},
+            {"label":"Base Grade","value":67264.27,"count":24,"color":"#b0c3d9"},
+            {"label":"Covert","value":22089.25,"count":20,"color":"#eb4b4b"},
+            {"label":"Contraband","value":11138.990000000002,"count":3,"color":"#e4ae39"},
+            {"label":"Classified","value":841.74,"count":9,"color":"#d32ce6"},
+            {"label":"Mil-Spec Grade","value":123.59999999999998,"count":27,"color":"#4b69ff"},
+            {"label":"Extraordinary","value":112.08,"count":5,"color":"#eb4b4b"},
+            {"label":"Exotic","value":100.82999999999998,"count":6,"color":"#d32ce6"},
+            {"label":"Superior","value":50.56,"count":2,"color":"#d32ce6"},
+            {"label":"Industrial Grade","value":18.630000000000003,"count":2,"color":"#5e98d9"},
+            {"label":"Master","value":11.13,"count":1,"color":"#eb4b4b"},
+            {"label":"High Grade","value":9.74,"count":5,"color":"#4b69ff"},
+            {"label":"Restricted","value":5.2299999999999995,"count":3,"color":"#8847ff"},
+            {"label":"Consumer Grade","value":4.97,"count":2,"color":"#b0c3d9"},
+            {"label":"Other","value":0.25,"count":4},
+            {"label":"Stock","value":0,"count":1,"color":"#ded6cc"}
+          ],
+          "byWear": [
+            {"label":"Factory New","value":25058.74000000001,"count":15},
+            {"label":"Minimal Wear","value":5068.3099999999995,"count":13},
+            {"label":"Field-Tested","value":579.0500000000001,"count":26},
+            {"label":"Well-Worn","value":212.93,"count":5},
+            {"label":"Battle-Scarred","value":564.96,"count":8}
+          ],
+          "byLocation": [
+            {"id":"inventory","label":"Inventory","value":220499.67000000004,"count":89},
+            {"id":"40000000002","label":"Cases & capsules","value":29994.76,"count":9},
+            {"id":"40000000001","label":"Play skins","value":312.4,"count":13},
+            {"id":"40000000003","label":"Nearly full","value":1.16,"count":2},
+            {"id":"40000000011","label":"Trade stock","value":0.75,"count":3}
+          ],
+          "topHoldings": [
+            {
+              "name": "Sticker | Titan (Holo) | Katowice 2014",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/eb00d9611dc31df87ea3/128fx128f",
+              "rarityColor": "#8847ff",
+              "count": 1,
+              "unitPrice": 149037.47,
+              "totalValue": 149037.47
+            },
+            {
+              "name": "EMS Katowice 2014 Legends",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/0258f6e44c210bc5873e/128fx128f",
+              "rarityColor": "#b0c3d9",
+              "count": 2,
+              "unitPrice": 29807.34,
+              "totalValue": 59614.68
+            },
+            {
+              "name": "Souvenir AWP | Dragon Lore (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/bfe95983b6d372395852/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "count": 1,
+              "unitPrice": 11475.88,
+              "totalValue": 11475.88
+            },
+            {
+              "name": "ESL One Cologne 2014 Cobblestone Souvenir Package",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/159814d661df5111008d/128fx128f",
+              "rarityColor": "#b0c3d9",
+              "count": 1,
+              "unitPrice": 7450.53,
+              "totalValue": 7450.53
+            },
+            {
+              "name": "M4A4 | Howl (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/37a01c9b8d21e94835c1/128fx128f",
+              "rarityColor": "#e4ae39",
+              "count": 1,
+              "unitPrice": 5438.38,
+              "totalValue": 5438.38
+            },
+            {
+              "name": "M4A4 | Howl (Minimal Wear)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/37a01c9b8d21e94835c1/128fx128f",
+              "rarityColor": "#e4ae39",
+              "count": 1,
+              "unitPrice": 4545.57,
+              "totalValue": 4545.57
+            },
+            {
+              "name": "★ Karambit | Doppler (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/5661d2201f015858f63e/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "count": 2,
+              "unitPrice": 1056.68,
+              "totalValue": 2113.36
+            },
+            {
+              "name": "★ Karambit | Vanilla",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/4307202f0a56828e77a1/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "count": 2,
+              "unitPrice": 847.73,
+              "totalValue": 1695.46
+            },
+            {
+              "name": "★ Karambit | Fade (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/6947e1d0a9c6af54fd36/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "count": 1,
+              "unitPrice": 1533.3,
+              "totalValue": 1533.3
+            },
+            {
+              "name": "★ Butterfly Knife | Gamma Doppler (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/7ecdddc22c7bfa6c7502/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "count": 1,
+              "unitPrice": 1445.23,
+              "totalValue": 1445.23
+            }
+          ],
+          "insights": {
+            "lowestFloats": [
+              {
+                "id": "76561198000000001:inventory:41000000168",
+                "name": "AWP | Lightning Strike (Factory New)",
+                "wear": 0.005499999970197678,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/913134936b24adaa4b6d/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": 412.24
+              },
+              {
+                "id": "76561198000000001:inventory:41000000049",
+                "name": "★ Karambit | Doppler (Factory New)",
+                "wear": 0.008799999952316284,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/e79e7fe1f7cae3dc00b3/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": 1056.68
+              },
+              {
+                "id": "76561198000000001:inventory:41000000042",
+                "name": "★ Karambit | Doppler (Factory New)",
+                "wear": 0.012299999594688416,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/5661d2201f015858f63e/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": 1056.68
+              },
+              {
+                "id": "76561198000000001:inventory:41000000070",
+                "name": "★ Butterfly Knife | Gamma Doppler (Factory New)",
+                "wear": 0.017100000753998756,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/7ecdddc22c7bfa6c7502/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": 1445.23
+              },
+              {
+                "id": "76561198000000001:inventory:41000000224",
+                "name": "AK-47 | Elite Build (Factory New)",
+                "wear": 0.019999999552965164,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/cc51004f1c1992036a37/128fx128f",
+                "rarityColor": "#4b69ff",
+                "price": 6.29
+              }
+            ],
+            "highestFloats": [
+              {
+                "id": "76561198000000001:inventory:41000000154",
+                "name": "AWP | Asiimov (Battle-Scarred)",
+                "wear": 0.9311000108718872,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/3514cb78ae716b9f6959/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": 66.32
+              },
+              {
+                "id": "76561198000000001:inventory:41000000175",
+                "name": "Souvenir Dual Berettas | Sweet Little Angels (Battle-Scarred)",
+                "wear": 0.8087999820709229,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/d52af0aa6f99dd5545a5/128fx128f",
+                "rarityColor": "#8847ff",
+                "price": 2.01
+              },
+              {
+                "id": "76561198000000001:inventory:41000000112",
+                "name": "★ Hand Wraps | Overprint (Battle-Scarred)",
+                "wear": 0.7980999946594238,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/6d90aa0344402be12352/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": 50.21
+              },
+              {
+                "id": "76561198000000001:40000000001:41000000637",
+                "name": "AK-47 | Redline (Battle-Scarred)",
+                "wear": 0.6991000175476074,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/6041798a13de851c8569/128fx128f",
+                "rarityColor": "#d32ce6",
+                "price": 18.48
+              },
+              {
+                "id": "76561198000000001:inventory:41000000259",
+                "name": "AK-47 | Elite Build (Battle-Scarred)",
+                "wear": 0.6700000166893005,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/d6858e1f54da20871961/128fx128f",
+                "rarityColor": "#4b69ff",
+                "price": 1.21
+              }
+            ],
+            "stacks": [
+              {
+                "name": "Chroma 2 Case",
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/2f924db430c17b9bbd13/128fx128f",
+                "rarityColor": "#b0c3d9",
+                "count": 10,
+                "unitPrice": 2.82,
+                "totalValue": 28.2
+              },
+              {
+                "name": "Sawed-Off | Origami (Field-Tested)",
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/945417013c8ebc19fe24/128fx128f",
+                "rarityColor": "#4b69ff",
+                "count": 5,
+                "unitPrice": 0.3,
+                "totalValue": 1.5
+              },
+              {
+                "name": "EMS Katowice 2014 Legends",
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/0258f6e44c210bc5873e/128fx128f",
+                "rarityColor": "#b0c3d9",
+                "count": 2,
+                "unitPrice": 29807.34,
+                "totalValue": 59614.68
+              },
+              {
+                "name": "★ Karambit | Doppler (Factory New)",
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/5661d2201f015858f63e/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "count": 2,
+                "unitPrice": 1056.68,
+                "totalValue": 2113.36
+              },
+              {
+                "name": "★ Karambit | Vanilla",
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/4307202f0a56828e77a1/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "count": 2,
+                "unitPrice": 847.73,
+                "totalValue": 1695.46
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "/api/dashboard?account=76561198000000001&marketplace=skinport",
+      "request": {"path":"/api/dashboard?account=76561198000000001&marketplace=skinport"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "14803",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "currency": "USD",
+          "priceUpdatedAt": 1794994200000,
+          "totals": {
+            "value": 55518.389999999985,
+            "itemCount": 106,
+            "inventoryValue": 36895.97999999998,
+            "storageValue": 18622.41,
+            "charmsValue": 5.01,
+            "unitsLoaded": 4,
+            "unitsTotal": 4
+          },
+          "change": {"day":24939.469999999987,"week":26638.239999999983,"month":25066.079999999984},
+          "history": [
+            {"takenAt":1792143000000,"totalValue":30601.77,"inventoryValue":23959.62,"storageValue":6642.15},
+            {"takenAt":1792402200000,"totalValue":30452.31,"inventoryValue":23810.16,"storageValue":6642.15},
+            {"takenAt":1792661400000,"totalValue":30275.72,"inventoryValue":23633.57,"storageValue":6642.15},
+            {"takenAt":1792920600000,"totalValue":30075.66,"inventoryValue":23433.51,"storageValue":6642.15},
+            {"takenAt":1793179800000,"totalValue":29856.28,"inventoryValue":23214.13,"storageValue":6642.15},
+            {"takenAt":1793439000000,"totalValue":29622.11,"inventoryValue":22979.96,"storageValue":6642.15},
+            {"takenAt":1793698200000,"totalValue":29377.99,"inventoryValue":22735.84,"storageValue":6642.15},
+            {"takenAt":1793957400000,"totalValue":29128.95,"inventoryValue":22486.8,"storageValue":6642.15},
+            {"takenAt":1794216600000,"totalValue":28880.15,"inventoryValue":22238,"storageValue":6642.15},
+            {"takenAt":1794475800000,"totalValue":28636.7,"inventoryValue":21994.55,"storageValue":6642.15},
+            {"takenAt":1794735000000,"totalValue":28403.65,"inventoryValue":21761.5,"storageValue":6642.15},
+            {"takenAt":1794821400000,"totalValue":28185.8,"inventoryValue":21543.65,"storageValue":6642.15},
+            {"takenAt":1794825000000,"totalValue":27987.66,"inventoryValue":21345.51,"storageValue":6642.15},
+            {"takenAt":1794828600000,"totalValue":27813.33,"inventoryValue":21171.18,"storageValue":6642.15},
+            {"takenAt":1794832200000,"totalValue":27666.43,"inventoryValue":21024.28,"storageValue":6642.15},
+            {"takenAt":1794835800000,"totalValue":27550.02,"inventoryValue":20907.87,"storageValue":6642.15},
+            {"takenAt":1794839400000,"totalValue":27466.53,"inventoryValue":20824.38,"storageValue":6642.15},
+            {"takenAt":1794843000000,"totalValue":27417.74,"inventoryValue":20775.59,"storageValue":6642.15},
+            {"takenAt":1794846600000,"totalValue":27404.7,"inventoryValue":20762.55,"storageValue":6642.15},
+            {"takenAt":1794850200000,"totalValue":27427.75,"inventoryValue":20785.6,"storageValue":6642.15},
+            {"takenAt":1794853800000,"totalValue":27486.48,"inventoryValue":20844.33,"storageValue":6642.15},
+            {"takenAt":1794857400000,"totalValue":27579.76,"inventoryValue":20937.61,"storageValue":6642.15},
+            {"takenAt":1794861000000,"totalValue":27705.76,"inventoryValue":21063.61,"storageValue":6642.15},
+            {"takenAt":1794864600000,"totalValue":27861.97,"inventoryValue":21219.82,"storageValue":6642.15},
+            {"takenAt":1794868200000,"totalValue":28045.29,"inventoryValue":21403.14,"storageValue":6642.15},
+            {"takenAt":1794871800000,"totalValue":28252.03,"inventoryValue":21609.88,"storageValue":6642.15},
+            {"takenAt":1794875400000,"totalValue":28478.07,"inventoryValue":21835.92,"storageValue":6642.15},
+            {"takenAt":1794879000000,"totalValue":28718.85,"inventoryValue":22076.7,"storageValue":6642.15},
+            {"takenAt":1794882600000,"totalValue":28969.53,"inventoryValue":22327.38,"storageValue":6642.15},
+            {"takenAt":1794886200000,"totalValue":29225.09,"inventoryValue":22582.94,"storageValue":6642.15},
+            {"takenAt":1794889800000,"totalValue":29480.37,"inventoryValue":22838.22,"storageValue":6642.15},
+            {"takenAt":1794893400000,"totalValue":29730.24,"inventoryValue":23088.09,"storageValue":6642.15},
+            {"takenAt":1794897000000,"totalValue":29969.68,"inventoryValue":23327.53,"storageValue":6642.15},
+            {"takenAt":1794900600000,"totalValue":30193.87,"inventoryValue":23551.72,"storageValue":6642.15},
+            {"takenAt":1794904200000,"totalValue":30398.32,"inventoryValue":23756.17,"storageValue":6642.15},
+            {"takenAt":1794907800000,"totalValue":30578.92,"inventoryValue":23936.77,"storageValue":6642.15},
+            {"takenAt":1794911400000,"totalValue":30732.06,"inventoryValue":24089.91,"storageValue":6642.15},
+            {"takenAt":1794915000000,"totalValue":30854.7,"inventoryValue":24212.55,"storageValue":6642.15},
+            {"takenAt":1794918600000,"totalValue":30944.38,"inventoryValue":24302.23,"storageValue":6642.15},
+            {"takenAt":1794922200000,"totalValue":30999.36,"inventoryValue":24357.21,"storageValue":6642.15},
+            {"takenAt":1794925800000,"totalValue":31018.58,"inventoryValue":24376.43,"storageValue":6642.15},
+            {"takenAt":1794929400000,"totalValue":31001.71,"inventoryValue":24359.56,"storageValue":6642.15},
+            {"takenAt":1794933000000,"totalValue":30949.17,"inventoryValue":24307.02,"storageValue":6642.15},
+            {"takenAt":1794936600000,"totalValue":30862.1,"inventoryValue":24219.95,"storageValue":6642.15},
+            {"takenAt":1794940200000,"totalValue":30742.32,"inventoryValue":24100.17,"storageValue":6642.15},
+            {"takenAt":1794943800000,"totalValue":30592.35,"inventoryValue":23950.2,"storageValue":6642.15},
+            {"takenAt":1794947400000,"totalValue":30415.31,"inventoryValue":23773.16,"storageValue":6642.15},
+            {"takenAt":1794951000000,"totalValue":30214.87,"inventoryValue":23572.72,"storageValue":6642.15},
+            {"takenAt":1794954600000,"totalValue":29995.19,"inventoryValue":23353.04,"storageValue":6642.15},
+            {"takenAt":1794958200000,"totalValue":29760.8,"inventoryValue":23118.65,"storageValue":6642.15},
+            {"takenAt":1794961800000,"totalValue":29516.55,"inventoryValue":22874.4,"storageValue":6642.15},
+            {"takenAt":1794965400000,"totalValue":29267.47,"inventoryValue":22625.32,"storageValue":6642.15},
+            {"takenAt":1794969000000,"totalValue":29018.72,"inventoryValue":22376.57,"storageValue":6642.15},
+            {"takenAt":1794972600000,"totalValue":28775.42,"inventoryValue":22133.27,"storageValue":6642.15},
+            {"takenAt":1794976200000,"totalValue":28542.59,"inventoryValue":21900.44,"storageValue":6642.15},
+            {"takenAt":1794979800000,"totalValue":28325.05,"inventoryValue":21682.9,"storageValue":6642.15},
+            {"takenAt":1794983400000,"totalValue":28127.3,"inventoryValue":21485.15,"storageValue":6642.15},
+            {"takenAt":1794987000000,"totalValue":27953.43,"inventoryValue":21311.28,"storageValue":6642.15},
+            {"takenAt":1794990600000,"totalValue":27807.04,"inventoryValue":21164.89,"storageValue":6642.15},
+            {"takenAt":1794994200000,"totalValue":27691.19,"inventoryValue":21049.04,"storageValue":6642.15},
+            {"takenAt":1794994200000,"totalValue":55518.389999999985,"inventoryValue":36895.97999999998,"storageValue":18622.41}
+          ],
+          "byCategory": [
+            {"label":"Container","value":38190.70999999999,"count":20},
+            {"label":"Knives","value":8793.13,"count":8},
+            {"label":"Rifles","value":7873.879999999998,"count":23},
+            {"label":"SMGs","value":267.17,"count":9},
+            {"label":"Gloves","value":114.86,"count":3},
+            {"label":"Sticker","value":83.38999999999999,"count":6},
+            {"label":"Agent","value":70.96000000000001,"count":3},
+            {"label":"Patch","value":51.87,"count":1},
+            {"label":"Pistols","value":27.22,"count":8},
+            {"label":"Heavy","value":17.620000000000008,"count":11},
+            {"label":"Charm","value":11.32,"count":2},
+            {"label":"Music Kit","value":7.94,"count":3},
+            {"label":"Key","value":5.78,"count":1},
+            {"label":"Graffiti","value":2.33,"count":3},
+            {"label":"Souvenir Charm","value":0.21,"count":1},
+            {"label":"Tool","value":0,"count":1},
+            {"label":"Collectible","value":0,"count":1},
+            {"label":"Sticker Slab","value":0,"count":1},
+            {"label":"Other","value":0,"count":1}
+          ],
+          "byRarity": [
+            {"label":"Base Grade","value":38190.74999999999,"count":22,"color":"#b0c3d9"},
+            {"label":"Covert","value":10367.41,"count":18,"color":"#eb4b4b"},
+            {"label":"Contraband","value":5766.92,"count":1,"color":"#e4ae39"},
+            {"label":"Classified","value":721.4200000000001,"count":8,"color":"#d32ce6"},
+            {"label":"Exotic","value":147.73000000000002,"count":6,"color":"#d32ce6"},
+            {"label":"Extraordinary","value":114.86,"count":5,"color":"#eb4b4b"},
+            {"label":"Mil-Spec Grade","value":90.98000000000002,"count":24,"color":"#4b69ff"},
+            {"label":"Superior","value":58.22,"count":2,"color":"#d32ce6"},
+            {"label":"Industrial Grade","value":22.19,"count":2,"color":"#5e98d9"},
+            {"label":"Master","value":12.74,"count":1,"color":"#eb4b4b"},
+            {"label":"High Grade","value":9.08,"count":5,"color":"#4b69ff"},
+            {"label":"Consumer Grade","value":7.069999999999999,"count":2,"color":"#b0c3d9"},
+            {"label":"Other","value":5.99,"count":4},
+            {"label":"Restricted","value":3.0300000000000002,"count":3,"color":"#8847ff"},
+            {"label":"Stock","value":0,"count":1,"color":"#ded6cc"},
+            {"label":"Remarkable","value":0,"count":2,"color":"#8847ff"}
+          ],
+          "byWear": [
+            {"label":"Factory New","value":13695.039999999999,"count":14},
+            {"label":"Minimal Wear","value":393.89,"count":10},
+            {"label":"Field-Tested","value":460.96000000000004,"count":23},
+            {"label":"Well-Worn","value":174.12,"count":5},
+            {"label":"Battle-Scarred","value":543.4700000000001,"count":8}
+          ],
+          "byLocation": [
+            {"id":"inventory","label":"Inventory","value":36895.97999999998,"count":82},
+            {"id":"40000000002","label":"Cases & capsules","value":18305.87,"count":9},
+            {"id":"40000000001","label":"Play skins","value":315.40000000000003,"count":13},
+            {"id":"40000000003","label":"Nearly full","value":1.14,"count":2}
+          ],
+          "topHoldings": [
+            {
+              "name": "EMS Katowice 2014 Legends",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/0258f6e44c210bc5873e/128fx128f",
+              "rarityColor": "#b0c3d9",
+              "count": 2,
+              "unitPrice": 18115.73,
+              "totalValue": 36231.46
+            },
+            {
+              "name": "M4A4 | Howl (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/37a01c9b8d21e94835c1/128fx128f",
+              "rarityColor": "#e4ae39",
+              "count": 1,
+              "unitPrice": 5766.92,
+              "totalValue": 5766.92
+            },
+            {
+              "name": "★ StatTrak™ Karambit | Doppler (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/8eaa29d16d711e770d7a/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "count": 1,
+              "unitPrice": 2917.91,
+              "totalValue": 2917.91
+            },
+            {
+              "name": "★ Karambit | Doppler (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/5661d2201f015858f63e/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "count": 2,
+              "unitPrice": 1092.3,
+              "totalValue": 2184.6
+            },
+            {
+              "name": "★ Karambit | Vanilla",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/4307202f0a56828e77a1/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "count": 2,
+              "unitPrice": 913.2,
+              "totalValue": 1826.4
+            },
+            {
+              "name": "ESL One Cologne 2014 Cobblestone Souvenir Package",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/159814d661df5111008d/128fx128f",
+              "rarityColor": "#b0c3d9",
+              "count": 1,
+              "unitPrice": 1761.06,
+              "totalValue": 1761.06
+            },
+            {
+              "name": "★ Karambit | Fade (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/6947e1d0a9c6af54fd36/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "count": 1,
+              "unitPrice": 1599.45,
+              "totalValue": 1599.45
+            },
+            {
+              "name": "AK-47 | Leet Museo (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/a1e3e89930209f847e97/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "count": 1,
+              "unitPrice": 548.68,
+              "totalValue": 548.68
+            },
+            {
+              "name": "AWP | Lightning Strike (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/913134936b24adaa4b6d/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "count": 1,
+              "unitPrice": 389.25,
+              "totalValue": 389.25
+            },
+            {
+              "name": "StatTrak™ AK-47 | Case Hardened (Battle-Scarred)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/9bf9f361c19e36c0c71f/128fx128f",
+              "rarityColor": "#d32ce6",
+              "count": 1,
+              "unitPrice": 338.47,
+              "totalValue": 338.47
+            }
+          ],
+          "insights": {
+            "lowestFloats": [
+              {
+                "id": "76561198000000001:inventory:41000000168",
+                "name": "AWP | Lightning Strike (Factory New)",
+                "wear": 0.005499999970197678,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/913134936b24adaa4b6d/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": 389.25
+              },
+              {
+                "id": "76561198000000001:inventory:41000000049",
+                "name": "★ Karambit | Doppler (Factory New)",
+                "wear": 0.008799999952316284,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/e79e7fe1f7cae3dc00b3/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": 1092.3
+              },
+              {
+                "id": "76561198000000001:inventory:41000000042",
+                "name": "★ Karambit | Doppler (Factory New)",
+                "wear": 0.012299999594688416,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/5661d2201f015858f63e/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": 1092.3
+              },
+              {
+                "id": "76561198000000001:inventory:41000000070",
+                "name": "★ Butterfly Knife | Gamma Doppler (Factory New)",
+                "wear": 0.017100000753998756,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/7ecdddc22c7bfa6c7502/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": null
+              },
+              {
+                "id": "76561198000000001:inventory:41000000224",
+                "name": "AK-47 | Elite Build (Factory New)",
+                "wear": 0.019999999552965164,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/cc51004f1c1992036a37/128fx128f",
+                "rarityColor": "#4b69ff",
+                "price": 7.61
+              }
+            ],
+            "highestFloats": [
+              {
+                "id": "76561198000000001:inventory:41000000154",
+                "name": "AWP | Asiimov (Battle-Scarred)",
+                "wear": 0.9311000108718872,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/3514cb78ae716b9f6959/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": 70.25
+              },
+              {
+                "id": "76561198000000001:inventory:41000000175",
+                "name": "Souvenir Dual Berettas | Sweet Little Angels (Battle-Scarred)",
+                "wear": 0.8087999820709229,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/d52af0aa6f99dd5545a5/128fx128f",
+                "rarityColor": "#8847ff",
+                "price": null
+              },
+              {
+                "id": "76561198000000001:inventory:41000000112",
+                "name": "★ Hand Wraps | Overprint (Battle-Scarred)",
+                "wear": 0.7980999946594238,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/6d90aa0344402be12352/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": 54.04
+              },
+              {
+                "id": "76561198000000001:40000000001:41000000637",
+                "name": "AK-47 | Redline (Battle-Scarred)",
+                "wear": 0.6991000175476074,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/6041798a13de851c8569/128fx128f",
+                "rarityColor": "#d32ce6",
+                "price": 17.73
+              },
+              {
+                "id": "76561198000000001:inventory:41000000259",
+                "name": "AK-47 | Elite Build (Battle-Scarred)",
+                "wear": 0.6700000166893005,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/d6858e1f54da20871961/128fx128f",
+                "rarityColor": "#4b69ff",
+                "price": 1.08
+              }
+            ],
+            "stacks": [
+              {
+                "name": "Chroma 2 Case",
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/2f924db430c17b9bbd13/128fx128f",
+                "rarityColor": "#b0c3d9",
+                "count": 9,
+                "unitPrice": 2.51,
+                "totalValue": 22.589999999999996
+              },
+              {
+                "name": "Sawed-Off | Origami (Field-Tested)",
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/945417013c8ebc19fe24/128fx128f",
+                "rarityColor": "#4b69ff",
+                "count": 5,
+                "unitPrice": 0.26,
+                "totalValue": 1.3
+              },
+              {
+                "name": "EMS Katowice 2014 Legends",
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/0258f6e44c210bc5873e/128fx128f",
+                "rarityColor": "#b0c3d9",
+                "count": 2,
+                "unitPrice": 18115.73,
+                "totalValue": 36231.46
+              },
+              {
+                "name": "★ Karambit | Doppler (Factory New)",
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/5661d2201f015858f63e/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "count": 2,
+                "unitPrice": 1092.3,
+                "totalValue": 2184.6
+              },
+              {
+                "name": "★ Karambit | Vanilla",
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/4307202f0a56828e77a1/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "count": 2,
+                "unitPrice": 913.2,
+                "totalValue": 1826.4
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "/api/dashboard?account=76561198000000001&currency=EUR&marketplace=csfloat",
+      "request": {"path":"/api/dashboard?account=76561198000000001&currency=EUR&marketplace=csfloat"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "9692",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "currency": "EUR",
+          "priceUpdatedAt": 1794994200000,
+          "totals": {
+            "value": 125726.56139598912,
+            "itemCount": 106,
+            "inventoryValue": 107407.2736154797,
+            "storageValue": 18319.287780509418,
+            "charmsValue": 5.502799596087023,
+            "unitsLoaded": 4,
+            "unitsTotal": 4
+          },
+          "change": {"day":null,"week":null,"month":null},
+          "history": [{"takenAt":1794994200000,"totalValue":125726.56139598912,"inventoryValue":107407.2736154797,"storageValue":18319.287780509418}],
+          "byCategory": [
+            {"label":"Sticker","value":63699.359971999365,"count":6},
+            {"label":"Container","value":36749.77329027174,"count":20},
+            {"label":"Rifles","value":17319.855841624183,"count":23},
+            {"label":"Knives","value":7483.910394208211,"count":8},
+            {"label":"SMGs","value":240.6258217935196,"count":9},
+            {"label":"Gloves","value":101.0437538077408,"count":3},
+            {"label":"Agent","value":58.60294399778391,"count":3},
+            {"label":"Pistols","value":26.784034768709287,"count":8},
+            {"label":"Patch","value":17.481683070562177,"count":1},
+            {"label":"Heavy","value":11.258278765463755,"count":11},
+            {"label":"Charm","value":9.639257795866724,"count":2},
+            {"label":"Music Kit","value":8.029595328984126,"count":3},
+            {"label":"Souvenir Charm","value":0.19652855700310795,"count":1},
+            {"label":"Key","value":0,"count":1},
+            {"label":"Tool","value":0,"count":1},
+            {"label":"Collectible","value":0,"count":1},
+            {"label":"Graffiti","value":0,"count":3},
+            {"label":"Sticker Slab","value":0,"count":1},
+            {"label":"Other","value":0,"count":1}
+          ],
+          "byRarity": [
+            {"label":"Remarkable","value":63637.818458149246,"count":2,"color":"#8847ff"},
+            {"label":"Base Grade","value":36749.77329027174,"count":22,"color":"#b0c3d9"},
+            {"label":"Covert","value":19154.365694723772,"count":18,"color":"#eb4b4b"},
+            {"label":"Contraband","value":5193.969006510711,"count":1,"color":"#e4ae39"},
+            {"label":"Classified","value":646.2233294370768,"count":8,"color":"#d32ce6"},
+            {"label":"Extraordinary","value":101.0437538077408,"count":5,"color":"#eb4b4b"},
+            {"label":"Exotic","value":87.61430241252842,"count":6,"color":"#d32ce6"},
+            {"label":"Mil-Spec Grade","value":63.68461097172142,"count":24,"color":"#4b69ff"},
+            {"label":"Superior","value":48.64549710962644,"count":2,"color":"#d32ce6"},
+            {"label":"Industrial Grade","value":15.319868943527988,"count":2,"color":"#5e98d9"},
+            {"label":"Master","value":9.95744688815747,"count":1,"color":"#eb4b4b"},
+            {"label":"High Grade","value":9.077747633000701,"count":5,"color":"#4b69ff"},
+            {"label":"Consumer Grade","value":4.445288789356013,"count":2,"color":"#b0c3d9"},
+            {"label":"Restricted","value":4.426571783927146,"count":3,"color":"#8847ff"},
+            {"label":"Other","value":0.19652855700310795,"count":4},
+            {"label":"Stock","value":0,"count":1,"color":"#ded6cc"}
+          ],
+          "byWear": [
+            {"label":"Factory New","value":22147.654712427255,"count":14},
+            {"label":"Minimal Wear","value":350.700530720689,"count":10},
+            {"label":"Field-Tested","value":428.5351977966342,"count":23},
+            {"label":"Well-Worn","value":172.82346962744737,"count":5},
+            {"label":"Battle-Scarred","value":478.4066587618514,"count":8}
+          ],
+          "byLocation": [
+            {"id":"inventory","label":"Inventory","value":107407.2736154797,"count":82},
+            {"id":"40000000002","label":"Cases & capsules","value":18038.813454157844,"count":9},
+            {"id":"40000000001","label":"Play skins","value":279.4261740475618,"count":13},
+            {"id":"40000000003","label":"Nearly full","value":1.0481523040165759,"count":2}
+          ],
+          "topHoldings": [
+            {
+              "name": "Sticker | Titan (Holo) | Katowice 2014",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/eb00d9611dc31df87ea3/128fx128f",
+              "rarityColor": "#8847ff",
+              "count": 1,
+              "unitPrice": 63637.818458149246,
+              "totalValue": 63637.818458149246
+            },
+            {
+              "name": "EMS Katowice 2014 Legends",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/0258f6e44c210bc5873e/128fx128f",
+              "rarityColor": "#b0c3d9",
+              "count": 2,
+              "unitPrice": 17870.060933211174,
+              "totalValue": 35740.12186642235
+            },
+            {
+              "name": "Souvenir AWP | Dragon Lore (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/bfe95983b6d372395852/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "count": 1,
+              "unitPrice": 10212.38186060136,
+              "totalValue": 10212.38186060136
+            },
+            {
+              "name": "M4A4 | Howl (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/37a01c9b8d21e94835c1/128fx128f",
+              "rarityColor": "#e4ae39",
+              "count": 1,
+              "unitPrice": 5193.969006510711,
+              "totalValue": 5193.969006510711
+            },
+            {
+              "name": "★ Karambit | Doppler (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/5661d2201f015858f63e/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "count": 2,
+              "unitPrice": 992.0012877299736,
+              "totalValue": 1984.0025754599471
+            },
+            {
+              "name": "★ Karambit | Vanilla",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/4307202f0a56828e77a1/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "count": 2,
+              "unitPrice": 802.6787778169796,
+              "totalValue": 1605.3575556339592
+            },
+            {
+              "name": "★ Karambit | Fade (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/6947e1d0a9c6af54fd36/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "count": 1,
+              "unitPrice": 1362.588636718834,
+              "totalValue": 1362.588636718834
+            },
+            {
+              "name": "★ Butterfly Knife | Gamma Doppler (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/7ecdddc22c7bfa6c7502/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "count": 1,
+              "unitPrice": 1325.772287040252,
+              "totalValue": 1325.772287040252
+            },
+            {
+              "name": "★ StatTrak™ Karambit | Doppler (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/8eaa29d16d711e770d7a/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "count": 1,
+              "unitPrice": 954.5672768722387,
+              "totalValue": 954.5672768722387
+            },
+            {
+              "name": "ESL One Cologne 2014 Cobblestone Souvenir Package",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/159814d661df5111008d/128fx128f",
+              "rarityColor": "#b0c3d9",
+              "count": 1,
+              "unitPrice": 832.9067415846005,
+              "totalValue": 832.9067415846005
+            }
+          ],
+          "insights": {
+            "lowestFloats": [
+              {
+                "id": "76561198000000001:inventory:41000000168",
+                "name": "AWP | Lightning Strike (Factory New)",
+                "wear": 0.005499999970197678,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/913134936b24adaa4b6d/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": 374.34010857734853
+              },
+              {
+                "id": "76561198000000001:inventory:41000000049",
+                "name": "★ Karambit | Doppler (Factory New)",
+                "wear": 0.008799999952316284,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/e79e7fe1f7cae3dc00b3/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": 992.0012877299736
+              },
+              {
+                "id": "76561198000000001:inventory:41000000042",
+                "name": "★ Karambit | Doppler (Factory New)",
+                "wear": 0.012299999594688416,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/5661d2201f015858f63e/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": 992.0012877299736
+              },
+              {
+                "id": "76561198000000001:inventory:41000000070",
+                "name": "★ Butterfly Knife | Gamma Doppler (Factory New)",
+                "wear": 0.017100000753998756,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/7ecdddc22c7bfa6c7502/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": 1325.772287040252
+              },
+              {
+                "id": "76561198000000001:inventory:41000000224",
+                "name": "AK-47 | Elite Build (Factory New)",
+                "wear": 0.019999999552965164,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/cc51004f1c1992036a37/128fx128f",
+                "rarityColor": "#4b69ff",
+                "price": 5.886498207378805
+              }
+            ],
+            "highestFloats": [
+              {
+                "id": "76561198000000001:inventory:41000000154",
+                "name": "AWP | Asiimov (Battle-Scarred)",
+                "wear": 0.9311000108718872,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/3514cb78ae716b9f6959/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": 59.53879426922728
+              },
+              {
+                "id": "76561198000000001:inventory:41000000175",
+                "name": "Souvenir Dual Berettas | Sweet Little Angels (Battle-Scarred)",
+                "wear": 0.8087999820709229,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/d52af0aa6f99dd5545a5/128fx128f",
+                "rarityColor": "#8847ff",
+                "price": 1.441209418022792
+              },
+              {
+                "id": "76561198000000001:inventory:41000000112",
+                "name": "★ Hand Wraps | Overprint (Battle-Scarred)",
+                "wear": 0.7980999946594238,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/6d90aa0344402be12352/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": 45.92217281972623
+              },
+              {
+                "id": "76561198000000001:40000000001:41000000637",
+                "name": "AK-47 | Redline (Battle-Scarred)",
+                "wear": 0.6991000175476074,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/6041798a13de851c8569/128fx128f",
+                "rarityColor": "#d32ce6",
+                "price": 17.56590959499208
+              },
+              {
+                "id": "76561198000000001:inventory:41000000259",
+                "name": "AK-47 | Elite Build (Battle-Scarred)",
+                "wear": 0.6700000166893005,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/d6858e1f54da20871961/128fx128f",
+                "rarityColor": "#4b69ff",
+                "price": 1.076227812159877
+              }
+            ],
+            "stacks": [
+              {
+                "name": "Chroma 2 Case",
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/2f924db430c17b9bbd13/128fx128f",
+                "rarityColor": "#b0c3d9",
+                "count": 9,
+                "unitPrice": 2.54551273832597,
+                "totalValue": 22.909614644933733
+              },
+              {
+                "name": "Sawed-Off | Origami (Field-Tested)",
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/945417013c8ebc19fe24/128fx128f",
+                "rarityColor": "#4b69ff",
+                "count": 5,
+                "unitPrice": 0.28075508143301137,
+                "totalValue": 1.4037754071650568
+              },
+              {
+                "name": "EMS Katowice 2014 Legends",
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/0258f6e44c210bc5873e/128fx128f",
+                "rarityColor": "#b0c3d9",
+                "count": 2,
+                "unitPrice": 17870.060933211174,
+                "totalValue": 35740.12186642235
+              },
+              {
+                "name": "★ Karambit | Doppler (Factory New)",
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/5661d2201f015858f63e/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "count": 2,
+                "unitPrice": 992.0012877299736,
+                "totalValue": 1984.0025754599471
+              },
+              {
+                "name": "★ Karambit | Vanilla",
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/4307202f0a56828e77a1/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "count": 2,
+                "unitPrice": 802.6787778169796,
+                "totalValue": 1605.3575556339592
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "The same scope again: the first request recorded a value snapshot",
+      "request": {"path":"/api/dashboard?account=76561198000000001&currency=EUR&marketplace=csfloat"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "9819",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "currency": "EUR",
+          "priceUpdatedAt": 1794994200000,
+          "totals": {
+            "value": 125726.56139598912,
+            "itemCount": 106,
+            "inventoryValue": 107407.2736154797,
+            "storageValue": 18319.287780509418,
+            "charmsValue": 5.502799596087023,
+            "unitsLoaded": 4,
+            "unitsTotal": 4
+          },
+          "change": {"day":null,"week":null,"month":null},
+          "history": [
+            {"takenAt":1794994200000,"totalValue":125726.56139598912,"inventoryValue":107407.2736154797,"storageValue":18319.287780509418},
+            {"takenAt":1794994200000,"totalValue":125726.56139598912,"inventoryValue":107407.2736154797,"storageValue":18319.287780509418}
+          ],
+          "byCategory": [
+            {"label":"Sticker","value":63699.359971999365,"count":6},
+            {"label":"Container","value":36749.77329027174,"count":20},
+            {"label":"Rifles","value":17319.855841624183,"count":23},
+            {"label":"Knives","value":7483.910394208211,"count":8},
+            {"label":"SMGs","value":240.6258217935196,"count":9},
+            {"label":"Gloves","value":101.0437538077408,"count":3},
+            {"label":"Agent","value":58.60294399778391,"count":3},
+            {"label":"Pistols","value":26.784034768709287,"count":8},
+            {"label":"Patch","value":17.481683070562177,"count":1},
+            {"label":"Heavy","value":11.258278765463755,"count":11},
+            {"label":"Charm","value":9.639257795866724,"count":2},
+            {"label":"Music Kit","value":8.029595328984126,"count":3},
+            {"label":"Souvenir Charm","value":0.19652855700310795,"count":1},
+            {"label":"Key","value":0,"count":1},
+            {"label":"Tool","value":0,"count":1},
+            {"label":"Collectible","value":0,"count":1},
+            {"label":"Graffiti","value":0,"count":3},
+            {"label":"Sticker Slab","value":0,"count":1},
+            {"label":"Other","value":0,"count":1}
+          ],
+          "byRarity": [
+            {"label":"Remarkable","value":63637.818458149246,"count":2,"color":"#8847ff"},
+            {"label":"Base Grade","value":36749.77329027174,"count":22,"color":"#b0c3d9"},
+            {"label":"Covert","value":19154.365694723772,"count":18,"color":"#eb4b4b"},
+            {"label":"Contraband","value":5193.969006510711,"count":1,"color":"#e4ae39"},
+            {"label":"Classified","value":646.2233294370768,"count":8,"color":"#d32ce6"},
+            {"label":"Extraordinary","value":101.0437538077408,"count":5,"color":"#eb4b4b"},
+            {"label":"Exotic","value":87.61430241252842,"count":6,"color":"#d32ce6"},
+            {"label":"Mil-Spec Grade","value":63.68461097172142,"count":24,"color":"#4b69ff"},
+            {"label":"Superior","value":48.64549710962644,"count":2,"color":"#d32ce6"},
+            {"label":"Industrial Grade","value":15.319868943527988,"count":2,"color":"#5e98d9"},
+            {"label":"Master","value":9.95744688815747,"count":1,"color":"#eb4b4b"},
+            {"label":"High Grade","value":9.077747633000701,"count":5,"color":"#4b69ff"},
+            {"label":"Consumer Grade","value":4.445288789356013,"count":2,"color":"#b0c3d9"},
+            {"label":"Restricted","value":4.426571783927146,"count":3,"color":"#8847ff"},
+            {"label":"Other","value":0.19652855700310795,"count":4},
+            {"label":"Stock","value":0,"count":1,"color":"#ded6cc"}
+          ],
+          "byWear": [
+            {"label":"Factory New","value":22147.654712427255,"count":14},
+            {"label":"Minimal Wear","value":350.700530720689,"count":10},
+            {"label":"Field-Tested","value":428.5351977966342,"count":23},
+            {"label":"Well-Worn","value":172.82346962744737,"count":5},
+            {"label":"Battle-Scarred","value":478.4066587618514,"count":8}
+          ],
+          "byLocation": [
+            {"id":"inventory","label":"Inventory","value":107407.2736154797,"count":82},
+            {"id":"40000000002","label":"Cases & capsules","value":18038.813454157844,"count":9},
+            {"id":"40000000001","label":"Play skins","value":279.4261740475618,"count":13},
+            {"id":"40000000003","label":"Nearly full","value":1.0481523040165759,"count":2}
+          ],
+          "topHoldings": [
+            {
+              "name": "Sticker | Titan (Holo) | Katowice 2014",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/eb00d9611dc31df87ea3/128fx128f",
+              "rarityColor": "#8847ff",
+              "count": 1,
+              "unitPrice": 63637.818458149246,
+              "totalValue": 63637.818458149246
+            },
+            {
+              "name": "EMS Katowice 2014 Legends",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/0258f6e44c210bc5873e/128fx128f",
+              "rarityColor": "#b0c3d9",
+              "count": 2,
+              "unitPrice": 17870.060933211174,
+              "totalValue": 35740.12186642235
+            },
+            {
+              "name": "Souvenir AWP | Dragon Lore (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/bfe95983b6d372395852/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "count": 1,
+              "unitPrice": 10212.38186060136,
+              "totalValue": 10212.38186060136
+            },
+            {
+              "name": "M4A4 | Howl (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/37a01c9b8d21e94835c1/128fx128f",
+              "rarityColor": "#e4ae39",
+              "count": 1,
+              "unitPrice": 5193.969006510711,
+              "totalValue": 5193.969006510711
+            },
+            {
+              "name": "★ Karambit | Doppler (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/5661d2201f015858f63e/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "count": 2,
+              "unitPrice": 992.0012877299736,
+              "totalValue": 1984.0025754599471
+            },
+            {
+              "name": "★ Karambit | Vanilla",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/4307202f0a56828e77a1/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "count": 2,
+              "unitPrice": 802.6787778169796,
+              "totalValue": 1605.3575556339592
+            },
+            {
+              "name": "★ Karambit | Fade (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/6947e1d0a9c6af54fd36/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "count": 1,
+              "unitPrice": 1362.588636718834,
+              "totalValue": 1362.588636718834
+            },
+            {
+              "name": "★ Butterfly Knife | Gamma Doppler (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/7ecdddc22c7bfa6c7502/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "count": 1,
+              "unitPrice": 1325.772287040252,
+              "totalValue": 1325.772287040252
+            },
+            {
+              "name": "★ StatTrak™ Karambit | Doppler (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/8eaa29d16d711e770d7a/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "count": 1,
+              "unitPrice": 954.5672768722387,
+              "totalValue": 954.5672768722387
+            },
+            {
+              "name": "ESL One Cologne 2014 Cobblestone Souvenir Package",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/159814d661df5111008d/128fx128f",
+              "rarityColor": "#b0c3d9",
+              "count": 1,
+              "unitPrice": 832.9067415846005,
+              "totalValue": 832.9067415846005
+            }
+          ],
+          "insights": {
+            "lowestFloats": [
+              {
+                "id": "76561198000000001:inventory:41000000168",
+                "name": "AWP | Lightning Strike (Factory New)",
+                "wear": 0.005499999970197678,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/913134936b24adaa4b6d/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": 374.34010857734853
+              },
+              {
+                "id": "76561198000000001:inventory:41000000049",
+                "name": "★ Karambit | Doppler (Factory New)",
+                "wear": 0.008799999952316284,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/e79e7fe1f7cae3dc00b3/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": 992.0012877299736
+              },
+              {
+                "id": "76561198000000001:inventory:41000000042",
+                "name": "★ Karambit | Doppler (Factory New)",
+                "wear": 0.012299999594688416,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/5661d2201f015858f63e/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": 992.0012877299736
+              },
+              {
+                "id": "76561198000000001:inventory:41000000070",
+                "name": "★ Butterfly Knife | Gamma Doppler (Factory New)",
+                "wear": 0.017100000753998756,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/7ecdddc22c7bfa6c7502/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": 1325.772287040252
+              },
+              {
+                "id": "76561198000000001:inventory:41000000224",
+                "name": "AK-47 | Elite Build (Factory New)",
+                "wear": 0.019999999552965164,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/cc51004f1c1992036a37/128fx128f",
+                "rarityColor": "#4b69ff",
+                "price": 5.886498207378805
+              }
+            ],
+            "highestFloats": [
+              {
+                "id": "76561198000000001:inventory:41000000154",
+                "name": "AWP | Asiimov (Battle-Scarred)",
+                "wear": 0.9311000108718872,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/3514cb78ae716b9f6959/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": 59.53879426922728
+              },
+              {
+                "id": "76561198000000001:inventory:41000000175",
+                "name": "Souvenir Dual Berettas | Sweet Little Angels (Battle-Scarred)",
+                "wear": 0.8087999820709229,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/d52af0aa6f99dd5545a5/128fx128f",
+                "rarityColor": "#8847ff",
+                "price": 1.441209418022792
+              },
+              {
+                "id": "76561198000000001:inventory:41000000112",
+                "name": "★ Hand Wraps | Overprint (Battle-Scarred)",
+                "wear": 0.7980999946594238,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/6d90aa0344402be12352/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "price": 45.92217281972623
+              },
+              {
+                "id": "76561198000000001:40000000001:41000000637",
+                "name": "AK-47 | Redline (Battle-Scarred)",
+                "wear": 0.6991000175476074,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/6041798a13de851c8569/128fx128f",
+                "rarityColor": "#d32ce6",
+                "price": 17.56590959499208
+              },
+              {
+                "id": "76561198000000001:inventory:41000000259",
+                "name": "AK-47 | Elite Build (Battle-Scarred)",
+                "wear": 0.6700000166893005,
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/d6858e1f54da20871961/128fx128f",
+                "rarityColor": "#4b69ff",
+                "price": 1.076227812159877
+              }
+            ],
+            "stacks": [
+              {
+                "name": "Chroma 2 Case",
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/2f924db430c17b9bbd13/128fx128f",
+                "rarityColor": "#b0c3d9",
+                "count": 9,
+                "unitPrice": 2.54551273832597,
+                "totalValue": 22.909614644933733
+              },
+              {
+                "name": "Sawed-Off | Origami (Field-Tested)",
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/945417013c8ebc19fe24/128fx128f",
+                "rarityColor": "#4b69ff",
+                "count": 5,
+                "unitPrice": 0.28075508143301137,
+                "totalValue": 1.4037754071650568
+              },
+              {
+                "name": "EMS Katowice 2014 Legends",
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/0258f6e44c210bc5873e/128fx128f",
+                "rarityColor": "#b0c3d9",
+                "count": 2,
+                "unitPrice": 17870.060933211174,
+                "totalValue": 35740.12186642235
+              },
+              {
+                "name": "★ Karambit | Doppler (Factory New)",
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/5661d2201f015858f63e/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "count": 2,
+                "unitPrice": 992.0012877299736,
+                "totalValue": 1984.0025754599471
+              },
+              {
+                "name": "★ Karambit | Vanilla",
+                "imageUrl": "https://community.akamai.steamstatic.com/economy/image/4307202f0a56828e77a1/128fx128f",
+                "rarityColor": "#eb4b4b",
+                "count": 2,
+                "unitPrice": 802.6787778169796,
+                "totalValue": 1605.3575556339592
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "/api/dashboard",
+      "request": {"path":"/api/dashboard"},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "46",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Choose an account for this request"}
+      }
+    },
+    {
+      "name": "/api/dashboard?account=123",
+      "request": {"path":"/api/dashboard?account=123"},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "46",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Choose an account for this request"}
+      }
+    },
+    {
+      "name": "/api/dashboard?account=76561198000000099",
+      "request": {"path":"/api/dashboard?account=76561198000000099"},
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "27",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Unknown account"}
+      }
+    },
+    {
+      "name": "/api/dashboard?account=76561198000000002&currency=usd",
+      "request": {"path":"/api/dashboard?account=76561198000000002&currency=usd"},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "28",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Invalid currency"}
+      }
+    },
+    {
+      "name": "/api/dashboard?account=76561198000000002&currency=DOLLAR",
+      "request": {"path":"/api/dashboard?account=76561198000000002&currency=DOLLAR"},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "28",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Invalid currency"}
+      }
+    },
+    {
+      "name": "/api/dashboard?account=76561198000000002&currency=XXX (well formed, but there is no rate for it)",
+      "request": {"path":"/api/dashboard?account=76561198000000002&currency=XXX"},
+      "response": {
+        "status": 502,
+        "headers": {
+          "content-length": "62",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Price source unavailable: No exchange rate for XXX"}
+      }
+    },
+    {
+      "name": "/api/dashboard?account=76561198000000002&marketplace=nowhere",
+      "request": {"path":"/api/dashboard?account=76561198000000002&marketplace=nowhere"},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "31",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Invalid marketplace"}
+      }
+    }
+  ]
+}
