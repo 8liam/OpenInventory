@@ -14,6 +14,8 @@ const SESSIONS = join(USER_DATA, "data", "sessions");
 const WATCHED = "AK-47 | Redline (Field-Tested)";
 const PRICES = { currency: "AUD", marketplace: "buff163" };
 const ACCOUNT = { steamId: "76561198000000001", displayName: "Made Up", label: "trade" };
+/** What a Steam client's own login is for. The apps take no other. */
+const AUDIENCES = ["client", "web", "renew", "derive"];
 /** What both apps ask for a way to Steam. */
 const STEAM = "api.steampowered.com";
 const LOOPBACK = ["127.0.0.1", "::1"];
@@ -45,12 +47,12 @@ async function closeSteam() {
   check(await isClosed(), "Steam cannot be reached from here");
 }
 
-/** A login the Electron app takes for one and Steam does not. For before that app starts. */
+/** A login both apps take for one and Steam does not. For before that app starts. */
 export async function saveLogin() {
   if (!process.env.CI) throw new Error("This uses your own OpenInventory folder. Run it on CI.");
   await closeSteam();
   const part = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
-  const claims = { iss: "steam", sub: ACCOUNT.steamId, aud: ["client"], exp: 4102444800 };
+  const claims = { iss: "steam", sub: ACCOUNT.steamId, aud: AUDIENCES, exp: 4102444800 };
   const refreshToken = `${part({ alg: "none" })}.${part(claims)}.made-up`;
   const { steamId, displayName } = ACCOUNT;
   const login = { refreshToken, accountName: "made_up", steamId, displayName };
@@ -96,6 +98,9 @@ export async function checkData(origin) {
     JSON.stringify(known) === JSON.stringify([ACCOUNT]),
     `the accounts are ${JSON.stringify(known)}`,
   );
+  // Without Steam there is no more to it than that the app tries.
+  const { status } = accounts[0].snapshot.auth;
+  check(status === "connecting", `it signs in with the saved login: ${status}`);
 }
 
 export function checkSettingsCameOver() {
