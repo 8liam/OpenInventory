@@ -48,7 +48,7 @@ fn the_account_the_prices_the_label_and_the_history_survive_a_restart(cx: &mut T
     // These prices have none yet, and the first look at them writes down their first value.
     app.shows(&[CSFLOAT, "Alt · Connected", NO_HISTORY]);
     app.hides(&[MAIN_TOTAL, "Nov 23, 2025"]);
-    let others = "SELECT steam_id || ' ' || currency FROM value_snapshots WHERE currency != 'USD'";
+    let others = "SELECT steam_id || ' ' || currency FROM value_snapshots WHERE currency LIKE 'EUR%'";
     assert_eq!(app.world.column(others), [format!("{MAIN} EUR:csfloat")]);
     let kept = rows(&app.world);
     let history: usize = before[0].parse().unwrap();

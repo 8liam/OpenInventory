@@ -44,7 +44,7 @@ fn the_exported_history_is_the_one_in_the_database(cx: &mut TestAppContext) {
     let lines = saved[0].content.trim_end().lines().count() - 1;
     assert_eq!(lines, rows.len());
     let kept = format!(
-        "SELECT count(*) FROM value_snapshots WHERE steam_id = '{MAIN}' AND currency = 'USD'"
+        "SELECT count(*) FROM value_snapshots WHERE steam_id = '{MAIN}' AND currency = 'USD:buff163'"
     );
     let kept: usize = app.world.column(&kept)[0].parse().unwrap();
     // The value of this moment may come on top of what is kept.
@@ -54,7 +54,7 @@ fn the_exported_history_is_the_one_in_the_database(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn units_that_still_load_are_counted_and_keep_a_refresh_from_steam(cx: &mut TestAppContext) {
-    let mut app = Running::start(World::viewing("loading-units", MAIN), cx);
+    let mut app = Running::start(World::acting("loading-units", MAIN), cx);
     app.shows(&["1/4 units", "Loading storage units…"]);
     app.click("Refresh");
     assert_eq!(app.host.posted_to(REFRESH), [""; 0]);

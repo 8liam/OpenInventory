@@ -65,8 +65,8 @@ fn a_damaged_database_is_set_aside_and_the_accounts_are_still_signed_in(cx: &mut
     // now, written down when the dashboard was first asked for.
     app.hides(&["Nov 23, 2025"]);
     app.shows(&[NO_HISTORY]);
-    let kept = "SELECT steam_id || ' ' || currency || ' ' || taken_at || ' ' || total_value FROM value_snapshots";
-    let now = format!("{MAIN} USD {CLOCK_MS} 244190.08");
+    let kept = "SELECT steam_id || ' ' || currency || ' ' || taken_at || ' ' || round(total_value, 2) FROM value_snapshots";
+    let now = format!("{MAIN} USD:buff163 {CLOCK_MS} 244190.08");
     assert_eq!(app.world.column(kept), [now]);
     let accounts = "SELECT steam_id FROM accounts ORDER BY steam_id";
     assert_eq!(app.world.column(accounts), [MAIN, TRADE]);

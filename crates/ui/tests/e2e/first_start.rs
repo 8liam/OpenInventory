@@ -47,7 +47,7 @@ fn a_first_start_signs_in_with_the_code_and_shows_what_the_account_is_worth(
     assert_eq!(state.accounts.len(), 1);
     app.shows(&[
         "Dashboard",
-        "Account: Parity Main",
+        "Parity Main",
         MAIN_TOTAL,
         "4/4 units",
         "106",

@@ -53,6 +53,8 @@ pub struct World {
     sessions: HashMap<String, SavedSession>,
     /// Set when Steam is the one that speaks the wire format, under the real gateway.
     wire: Option<Arc<Wire>>,
+    /// The fixture's scenario the made-up Steam acts out.
+    acting: &'static str,
     data: TempDir,
 }
 
@@ -73,6 +75,7 @@ impl World {
             web: Arc::new(Web::new(files)),
             sessions: sessions.collect(),
             wire: None,
+            acting: ACCOUNTS,
             data: tempfile::tempdir().unwrap(),
         }
     }
@@ -99,6 +102,14 @@ impl World {
     pub fn with_data(scenario: &str) -> Self {
         let world = Self::fresh();
         write_data_dir(&fixture(), scenario, world.data_dir(), "").unwrap();
+        world
+    }
+
+    /// As [`viewing`](Self::viewing), with Steam in the state `scenario` describes too: units that
+    /// still load, say.
+    pub fn acting(scenario: &'static str, account: &str) -> Self {
+        let mut world = Self::viewing(scenario, account);
+        world.acting = scenario;
         world
     }
 
@@ -174,7 +185,7 @@ impl World {
 
     /// What a server that starts now is connected to.
     pub fn upstreams(&self) -> Upstreams {
-        let fixture = upstreams(&fixture(), ACCOUNTS, CLOCK_MS).unwrap();
+        let fixture = upstreams(&fixture(), self.acting, CLOCK_MS).unwrap();
         if let Some(wire) = &self.wire {
             return Upstreams {
                 http: self.web.clone(),
