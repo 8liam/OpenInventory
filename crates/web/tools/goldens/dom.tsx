@@ -7,7 +7,9 @@ import userEvent from "@testing-library/user-event";
 import { act } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { GoldenCase, GoldenCases } from "./cases.types";
+import { DASHBOARD_CASES } from "./dashboard.cases";
 import { FIGURE_CASES } from "./figures.cases";
+import { OPENING_STATS_CASES } from "./opening-stats.cases";
 import { PRIMITIVE_CASES } from "./primitives.cases";
 import { SELECT_CASES } from "./select.cases";
 import { TABLE_CASES } from "./data-table.cases";
@@ -18,6 +20,8 @@ const GROUPS: Readonly<Record<string, GoldenCases>> = {
   figures: FIGURE_CASES,
   select: SELECT_CASES,
   "data-table": TABLE_CASES,
+  dashboard: DASHBOARD_CASES,
+  "opening-stats": OPENING_STATS_CASES,
 };
 
 mkdirSync(OUT, { recursive: true });
