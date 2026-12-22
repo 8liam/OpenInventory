@@ -4,6 +4,7 @@ use crate::assets::Assets;
 use crate::components::app_shell::Shell;
 use crate::keys;
 use crate::platform::{Host, NativeHost, RunningServer, StartError, set_host};
+use crate::updates;
 use gpui::{
     App, AppContext, Bounds, TitlebarOptions, WindowBounds, WindowOptions, point, px, size,
 };
@@ -112,6 +113,7 @@ pub fn run() -> Result<(), RunError> {
     let host = NativeHost::shared(&server);
     gpui_platform::application().with_assets(Assets).run(|cx| {
         prepare(host, fonts(), cx);
+        updates::start(&server, cx);
         let mut server = Some(server);
         cx.on_app_quit(move |_| {
             if let Some(server) = server.take() {

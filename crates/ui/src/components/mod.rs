@@ -111,6 +111,7 @@ pub mod transfer_bar;
 pub mod transfer_status;
 pub mod unit_card;
 pub mod unit_strip;
+pub mod update_question;
 pub mod value_chart;
 pub mod view_toggle;
 pub mod watchlist_search;

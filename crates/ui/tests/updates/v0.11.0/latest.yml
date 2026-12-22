@@ -1,0 +1,8 @@
+version: 0.11.0
+files:
+  - url: OpenInventory-0.11.0-win-x64.exe
+    sha512: P3nbfsyDOpZM+Sp6lwYUrZJyPGyU40PbOqsXrmSg06GR/ePqaTeV9XSzI7FPIVzkXPJBo6rrd9HH8wnm8jKpmg==
+    size: 127848606
+path: OpenInventory-0.11.0-win-x64.exe
+sha512: P3nbfsyDOpZM+Sp6lwYUrZJyPGyU40PbOqsXrmSg06GR/ePqaTeV9XSzI7FPIVzkXPJBo6rrd9HH8wnm8jKpmg==
+releaseDate: '2026-12-20T04:21:50.123Z'

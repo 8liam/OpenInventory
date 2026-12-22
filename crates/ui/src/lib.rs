@@ -9,4 +9,5 @@ pub mod pages;
 pub mod platform;
 pub mod state;
 pub mod theme;
+pub mod updates;
 pub mod viewport;
