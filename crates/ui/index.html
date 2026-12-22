@@ -37,12 +37,14 @@
     <link data-trunk rel="copy-file" href="../../public/logo.svg" />
     <link data-trunk rel="copy-dir" href="assets/fonts" />
     <!-- The server caches /assets/ for good, so only files with a hash in their name go there. -->
+    <!-- wasm-opt has to be told which WebAssembly features Rust uses: the build strips that list. -->
     <link
       data-trunk
       rel="rust"
       data-bin="openinventory-app"
       data-target-path="assets"
       data-wasm-opt="z"
+      data-wasm-opt-params="--enable-bulk-memory-opt --enable-nontrapping-float-to-int --enable-reference-types --enable-multivalue"
       data-cargo-profile-release="web"
     />
   </head>
