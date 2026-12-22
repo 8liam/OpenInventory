@@ -1,0 +1,14 @@
+[package]
+name = "oi-steam"
+description = "Steam connection, QR sign-in and the CS2 Game Coordinator."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]

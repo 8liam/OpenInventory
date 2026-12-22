@@ -26,3 +26,7 @@ dist-ssr
 electron-dist
 release
 perf-out
+
+# Rust
+/target
+crates/web/dist

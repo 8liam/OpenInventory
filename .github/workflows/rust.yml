@@ -1,0 +1,28 @@
+name: Rust
+
+on:
+  pull_request:
+    branches: [main, develop, feature/rust-rewrite]
+    paths: ["crates/**", "data/**", "fixtures/**", "Cargo.*", "rust-toolchain.toml", "clippy.toml", "rustfmt.toml", ".github/workflows/rust.yml"]
+  push:
+    branches: [feature/rust-rewrite]
+
+concurrency:
+  group: rust-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # rust-toolchain.toml picks the version, components and targets.
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --exclude oi-web --all-targets --locked -- -D warnings
+      - run: cargo clippy -p oi-web --target wasm32-unknown-unknown --locked -- -D warnings
+      - run: cargo test --workspace --exclude oi-web --locked
