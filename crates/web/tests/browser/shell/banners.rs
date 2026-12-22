@@ -7,12 +7,14 @@ use crate::support::{
     sleep, text_of, until,
 };
 use leptos::prelude::*;
-use oi_web::client::{use_app_snapshot, use_remote_data};
+use oi_core::items::listed_inventory::ListedInventory;
+use oi_core::settings::types::Settings;
+use oi_web::client::{use_app_snapshot, use_remote_data, use_scoped_path};
 use oi_web::components::inventory_prefetch::InventoryPrefetch;
 use oi_web::components::page_header::PageHeader;
 use oi_web::components::stale_banner::StaleBanner;
 use oi_web::components::sync_error::SyncError;
-use oi_web::stores::select_account;
+use oi_web::stores::{SETTINGS, select_account};
 use serde_json::json;
 use std::cell::Cell;
 use std::rc::Rc;
@@ -148,4 +150,47 @@ async fn the_inventory_is_fetched_once_an_account_is_connected() {
     assert!(path.contains(&format!("account={STEAM_ID_A}")), "{path}");
     settle().await;
     assert_eq!(text_of(&host), "");
+}
+
+#[wasm_bindgen_test]
+async fn a_page_finds_the_prefetched_inventory_in_the_cache() {
+    let api = FakeApi::install();
+    select_account(STEAM_ID_A);
+    api.respond("/api/items", |_| {
+        Reply::json(json!({ "items": [], "currency": "USD", "priceUpdatedAt": null }))
+    });
+    let host = mount(|| {
+        view! {
+            <InventoryPrefetch />
+            <Items />
+        }
+    })
+    .await;
+    api.push(&app_snapshot([alpha()])).await;
+    until(|| !api.calls_to("/api/items").is_empty()).await;
+    sleep(Duration::from_millis(50)).await;
+    click(&button(&host, "Items")).await;
+    // Shown at once, before its own request is answered.
+    assert_eq!(text_of(&find(&host, "#items")), "0 USD");
+}
+
+/// Reads the inventory as the Items page does, once opened.
+#[component]
+fn Items() -> impl IntoView {
+    let open = RwSignal::new(false);
+    let page = move || {
+        let path = use_scoped_path(Signal::derive(|| {
+            format!("/api/items?{}", SETTINGS.with(Settings::price_query))
+        }));
+        let items = use_remote_data::<ListedInventory>(path, 1).ready();
+        let text = move || {
+            let items = items.get();
+            items.map(|items| format!("{} {}", items.items.len(), items.currency))
+        };
+        view! { <p id="items">{text}</p> }
+    };
+    view! {
+        <button on:click=move |_| open.set(true)>"Items"</button>
+        {move || open.get().then(page)}
+    }
 }

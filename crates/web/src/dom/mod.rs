@@ -20,7 +20,9 @@ mod timer;
 mod viewport;
 
 pub use attr::{aria, data_color, number, percent, px};
-pub use clock::{browser_date_time, local_date, local_date_time, local_year_start, now_ms, today_iso};
+pub use clock::{
+    browser_date_time, local_date, local_date_time, local_year_start, now_ms, today_iso,
+};
 pub use download::download_text;
 pub use focus::{element_by_id, focus, focus_without_scroll, restore_lost_focus, root_element};
 pub use guard::Guard;
