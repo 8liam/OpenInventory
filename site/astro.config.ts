@@ -18,18 +18,18 @@ export default defineConfig({
   image: { layout: "constrained" },
   vite: {
     plugins: [appSource(), tailwindcss()],
-    server: { allowedHosts: [".ts.net"], fs: { allow: [fromHere("..")] } },
+    server: { allowedHosts: [".ts.net"] },
     resolve: {
       // React must stay one copy: the app's files and the site's islands share the site's.
       dedupe: ["react", "react-dom"],
       alias: [
-        // Exact module swaps first, then `~` is the real OpenInventory source at the repo root.
+        // Exact module swaps first, then `~` is the copy of the app's UI in src/app-ui.
         ...Object.entries(MODULE_OVERRIDES).map(([find, to]) => ({
           find,
           replacement: to.replace("@demo", fromHere("./src/mock")),
         })),
         { find: "@demo", replacement: fromHere("./src/mock") },
-        { find: /^~\//, replacement: fromHere("../src") + "/" },
+        { find: /^~\//, replacement: fromHere("./src/app-ui/src") + "/" },
       ],
     },
   },

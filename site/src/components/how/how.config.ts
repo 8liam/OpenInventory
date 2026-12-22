@@ -4,7 +4,7 @@ import { COPY } from "~/lib/copy/copy.config";
 import { STORAGE_LIMITS } from "~/lib/storage/storage.config";
 import { TRANSFER_STATUS } from "~/components/transfer-status/transfer-status.config";
 
-/** Copy that comes straight from the app is imported, so the landing page can never drift from the UI. */
+/** Copy that comes from the app is imported from its copy in src/app-ui, so page and demos agree. */
 export const howConfig = {
   eyebrow: "How it works",
   staggerSeconds: 0.08,

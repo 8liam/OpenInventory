@@ -15,30 +15,13 @@ function isAppFile(id: string): boolean {
 }
 
 /**
- * Lets the landing run the real OpenInventory UI straight from the repo root:
- *  - bare imports made by app files resolve against the site's own node_modules (the site is its
- *    own workspace and never installs the app's dependencies, so React stays a single copy);
- *  - the landing-only patches in `app-source.config.ts` are applied at transform time, and the
- *    build fails loudly if the app changed so much that a patch no longer matches.
+ * Applies the landing-only patches in `app-source.config.ts` to the copied app UI at transform
+ * time. The build fails loudly if a patch no longer matches the copy.
  */
 export function appSource(): Plugin {
   return {
     name: "openinventory-app-source",
     enforce: "pre",
-    async resolveId(source, importer, options) {
-      if (!importer || !isAppFile(importer.split("?")[0] ?? importer)) return null;
-      if (
-        source.startsWith(".") ||
-        source.startsWith("/") ||
-        source.startsWith("~") ||
-        source.startsWith("@demo")
-      )
-        return null;
-      return this.resolve(source, path.join(SITE_ROOT, "package.json"), {
-        ...options,
-        skipSelf: true,
-      });
-    },
     transform(code, rawId) {
       const id = rawId.split("?")[0] ?? rawId;
       if (!isAppFile(id)) return null;

@@ -11,7 +11,7 @@ const numbered = (prefix: string, values: readonly string[]): string[] =>
 
 /**
  * The app's palette and chart colours as one CSS rule for the demo scope, read straight from the
- * app's config at build time so the demos can never drift from the app.
+ * copied app config in src/app-ui at build time.
  */
 export function appTokenCss(): string {
   const variant = PALETTES[APP_TOKENS.palette][APP_TOKENS.scheme];
