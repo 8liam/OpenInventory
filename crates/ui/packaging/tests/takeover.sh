@@ -14,6 +14,12 @@ mkdir -p "$work/apps" "$pictures"
 export XDG_CONFIG_HOME=$work/config XDG_CACHE_HOME=$work/cache
 
 ok() { echo "ok: $1"; }
+check() {
+  local what=$1
+  shift
+  "$@" || { echo "Failed: $what" >&2 && exit 1; }
+  ok "$what"
+}
 wait_until() {
   local what=$1 seconds=$2
   shift 2
@@ -45,21 +51,40 @@ kill -TERM "$app"
 wait "$app"
 ok "it ends with 0, so the new file did what was asked of it"
 kill "$feed"
-test ! -e "$running" && ok "the old file is gone"
-cmp "$work/apps/$name" "$new/$name" && ok "the new one is in its place"
-test -x "$work/apps/$name" && ok "and can be started"
+check "the old file is gone" test ! -e "$running"
+check "the new one is in its place" cmp "$work/apps/$name" "$new/$name"
+check "and can be started" test -x "$work/apps/$name"
+
+start() {
+  local picture=$1
+  shift
+  "$work/apps/$name" "$@" > "$pictures/$picture.log" 2>&1 &
+  app=$!
+  wait_until "it has a window" 60 xdotool search --name '^OpenInventory$'
+  sleep 10
+  import -window root "$pictures/$picture.png"
+  check "it is still running" kill -0 "$app"
+  process=$(pgrep --newest openinventory-a)
+}
+stop() {
+  kill -TERM "$process"
+  wait "$app" || true
+}
+keyboard_library() { grep --only-matching --max-count 1 '/.*libxkbcommon-x11.*' "/proc/$process/maps"; }
 
 echo "--- The new app starts, with the arguments of an old menu entry"
 export OPENINVENTORY_DATA_DIR=$work/data
-"$work/apps/$name" --no-sandbox > "$pictures/app.log" 2>&1 &
-app=$!
-wait_until "it has a window" 60 xdotool search --name '^OpenInventory$' || { cat "$pictures/app.log"; exit 1; }
-sleep 10
-import -window root "$pictures/started.png"
-kill -0 "$app"
-ok "it is still running"
-grep -zq "$work/apps/$name" "/proc/$(pgrep -n openinventory-a)/environ"
-ok "it knows which file it is, which updates need"
-kill -TERM "$app"
-wait "$app" || true
-cat "$pictures/app.log"
+start started --no-sandbox
+check "it knows which file it is, which updates need" \
+  grep -zq "^APPIMAGE=$work/apps/$name$" "/proc/$process/environ"
+library=$(keyboard_library)
+check "it uses the system's $library" grep -q "^/usr/lib/" <<< "$library"
+stop
+
+echo "--- It starts on a system without that library too"
+sudo mv "$library" "$library.away"
+sudo ldconfig
+start without-library
+check "with $(keyboard_library)" grep -q "/.mount_" <<< "$(keyboard_library)"
+stop
+sudo mv "$library.away" "$library"

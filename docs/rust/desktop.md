@@ -23,6 +23,7 @@ Node and its own npm packages in the release of an app that has neither.
 | File | Does |
 | --- | --- |
 | `windows/installer.nsi` | The installer and the uninstaller |
+| `linux/build.sh` | The Linux program, in a container with an old C library (glibc 2.28) |
 | `linux/package.sh`, `linux/AppRun` | The AppImage. Its runtime is downloaded and checked against a sum |
 | `macos/package.sh` | The app, the dmg and the zip |
 | `notices.sh` | `CREDITS.md`, `LICENSE`, `NOTICE` and `licenses/` for each package. Fails for a font without a licence |

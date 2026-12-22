@@ -280,6 +280,8 @@ async fn redirects_end() {
         error,
         UpdateError::Download(DownloadError::Redirects)
     ));
+    // The manifest, the package and five redirects.
+    assert_eq!(check.asked().len(), 7);
     let error = Check::new()
         .with(MANIFEST_URL, Answer::Status(503))
         .refuses()

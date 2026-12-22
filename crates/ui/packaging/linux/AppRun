@@ -3,5 +3,14 @@
 # installation, and waits for it. There is nothing to finish.
 [ "${APPIMAGE_EXIT_AFTER_INSTALL:-}" = "true" ] && exit 0
 
+here=$(dirname "$(readlink -f "$0")")
+app=$here/usr/bin/openinventory-app
+
+# The libraries in here are for a system that has none. Its own ones come first, because they know the
+# keyboard files that belong to it.
+if LD_TRACE_LOADED_OBJECTS=1 "$app" | grep -q "not found"; then
+  export LD_LIBRARY_PATH="$here/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+fi
+
 # Started from a menu entry of the Electron version it gets that app's arguments, such as --no-sandbox.
-exec "$(dirname "$(readlink -f "$0")")/usr/bin/openinventory-app"
+exec "$app"
