@@ -8,9 +8,9 @@ use super::text::{paragraph, text};
 use super::window_root::window_root;
 use crate::keys::Dismiss;
 use gpui::{
-    App, AppContext, Bounds, Context, Entity, IntoElement, Render, ScrollHandle, SharedString,
-    Task, TitlebarOptions, Window, WindowBounds, WindowHandle, WindowOptions, div, prelude::*, px,
-    size,
+    App, AppContext, Bounds, Context, Entity, FocusHandle, IntoElement, Render, ScrollHandle,
+    SharedString, Task, TitlebarOptions, Window, WindowBounds, WindowHandle, WindowOptions, div,
+    prelude::*, px, size,
 };
 use oi_core::copy::brand;
 
@@ -27,6 +27,8 @@ pub struct Notice {
 pub struct NoticeView {
     notice: Notice,
     scroll: ScrollHandle,
+    /// The button has the keyboard from the start: Enter presses it.
+    focus: FocusHandle,
     dialogs: Entity<DialogLayer>,
 }
 
@@ -37,11 +39,13 @@ impl NoticeView {
             on_close(cx);
             true
         });
-        // The button is there to be focused once it has been drawn. Enter presses it then.
-        window.on_next_frame(|window, cx| window.focus_next(cx));
+        // Before the layer for dialogs, which takes the focus when nothing has it.
+        let focus = cx.focus_handle().tab_index(0).tab_stop(true);
+        window.focus(&focus, cx);
         Self {
             notice,
             scroll: ScrollHandle::new(),
+            focus,
             dialogs: cx.new(|cx| DialogLayer::new(window, cx)),
         }
     }
@@ -65,6 +69,7 @@ impl Render for NoticeView {
             .gap(px(10.0))
             .children(paragraphs);
         let button = primary_button("close-notice", *button, false, cx)
+            .track_focus(&self.focus)
             .child(text(*button))
             .on_click(move |_, _, cx| on_close(cx));
         let content = div()
