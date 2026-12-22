@@ -50,6 +50,8 @@ pub struct LiveHost {
     /// How often the interface opened the live connection.
     opened: Cell<usize>,
     pub saved: RefCell<Vec<Download>>,
+    /// The addresses the interface handed to the system's browser.
+    pub links: RefCell<Vec<String>>,
 }
 
 fn own_path(path: &str) -> &str {
@@ -70,6 +72,7 @@ impl LiveHost {
             lost: RefCell::default(),
             opened: Cell::default(),
             saved: RefCell::default(),
+            links: RefCell::default(),
         }
     }
 
@@ -217,6 +220,14 @@ impl Host for LiveHost {
 
     fn write_stored(&self, key: &str, value: &str) {
         self.native.write_stored(key, value);
+    }
+
+    fn remove_stored(&self, key: &str) {
+        self.native.remove_stored(key);
+    }
+
+    fn open_link(&self, address: &str, _: &mut App) {
+        self.links.borrow_mut().push(address.to_owned());
     }
 
     fn request(&self, request: Request) -> LocalFuture<Answer> {
