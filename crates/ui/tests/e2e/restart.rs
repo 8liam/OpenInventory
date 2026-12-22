@@ -83,7 +83,8 @@ fn the_account_the_prices_the_label_and_the_history_survive_a_restart(cx: &mut T
         .iter()
         .filter(|request| request.path.starts_with("/api/dashboard"));
     let dashboards: Vec<_> = dashboards.map(|request| request.path.as_str()).collect();
-    let expected = format!("/api/dashboard?account={MAIN}&currency=EUR&marketplace=csfloat");
+    // The prices come first and the account after them, as in the React app.
+    let expected = format!("/api/dashboard?currency=EUR&marketplace=csfloat&account={MAIN}");
     assert_eq!(dashboards, [expected]);
 }
 
