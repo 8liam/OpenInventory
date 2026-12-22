@@ -43,7 +43,7 @@ jobs:
       # Made-up Steam accounts, and with them the replay of every recorded request.
       - run: cargo clippy -p oi-steam -p oi-server --all-targets --features oi-steam/fixture,oi-server/fixture --locked -- -D warnings
       - run: cargo test -p oi-steam --features fixture --locked
-      - run: cargo test -p oi-server --features fixture --locked -- --nocapture
+      - run: cargo test -p oi-server --features fixture --no-fail-fast --locked -- --nocapture
       - name: Run the binary on the fixture
         env:
           OPENINVENTORY_DATA_DIR: ${{ runner.temp }}/data
