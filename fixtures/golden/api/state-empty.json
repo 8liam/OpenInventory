@@ -1,0 +1,145 @@
+{
+  "name": "state-empty",
+  "scenario": "empty",
+  "servesStaticSite": false,
+  "exchanges": [
+    {
+      "name": "/api/state",
+      "request": {"path":"/api/state"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "335",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "accounts": [
+            {
+              "steamId": "76561198000000003",
+              "label": null,
+              "addedAt": 1794994200000,
+              "displayName": "Freshly added",
+              "snapshot": {
+                "auth": {"status":"ready","displayName":"Freshly added"},
+                "units": [],
+                "loadingUnits": false,
+                "transfer": {"status":"idle"},
+                "syncError": null,
+                "revision": 1
+              }
+            }
+          ],
+          "login": {"status":"signed-out"},
+          "lastLogin": null,
+          "revision": 0
+        }
+      }
+    },
+    {
+      "name": "/api/items?account=all",
+      "request": {"path":"/api/items?account=all"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "60",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"items":[],"currency":"USD","priceUpdatedAt":1794994200000}
+      }
+    },
+    {
+      "name": "/api/dashboard?account=all",
+      "request": {"path":"/api/dashboard?account=all"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "440",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "currency": "USD",
+          "priceUpdatedAt": 1794994200000,
+          "totals": {"value":0,"itemCount":0,"inventoryValue":0,"storageValue":0,"charmsValue":0,"unitsLoaded":0,"unitsTotal":0},
+          "change": {"day":null,"week":null,"month":null},
+          "history": [{"takenAt":1794994200000,"totalValue":0,"inventoryValue":0,"storageValue":0}],
+          "byCategory": [],
+          "byRarity": [],
+          "byWear": [],
+          "byLocation": [],
+          "topHoldings": [],
+          "insights": {"lowestFloats":[],"highestFloats":[],"stacks":[]}
+        }
+      }
+    },
+    {
+      "name": "/api/watchlist",
+      "request": {"path":"/api/watchlist"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "86",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"entries":[],"currency":"USD","marketplace":"buff163","priceUpdatedAt":1794994200000}
+      }
+    },
+    {
+      "name": "/api/cases?account=76561198000000003",
+      "request": {"path":"/api/cases?account=76561198000000003"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "967",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "stats": {
+            "kind": "case",
+            "kindCounts": {"case":0,"souvenir":0,"capsule":0,"tradeUp":0,"drop":0},
+            "total": 0,
+            "gold": 0,
+            "statTrak": 0,
+            "firstOpenedAt": null,
+            "lastOpenedAt": null,
+            "casesSinceGold": null,
+            "casesToFirstGold": null,
+            "rarity": [],
+            "caseRarities": [
+              {"key":"gold","label":"Gold","color":"d4af37","count":0,"sinceLast":0,"hasDrop":false,"uncertain":false},
+              {"key":"covert","label":"Covert","color":"eb4b4b","count":0,"sinceLast":0,"hasDrop":false,"uncertain":false},
+              {"key":"classified","label":"Classified","color":"d32ce6","count":0,"sinceLast":0,"hasDrop":false,"uncertain":false},
+              {"key":"restricted","label":"Restricted","color":"8847ff","count":0,"sinceLast":0,"hasDrop":false,"uncertain":false},
+              {"key":"milSpec","label":"Mil-Spec","color":"4b69ff","count":0,"sinceLast":0,"hasDrop":false,"uncertain":false}
+            ],
+            "rarest": [],
+            "topItems": [],
+            "topCases": [],
+            "perMonth": [],
+            "recent": []
+          },
+          "sync": {"state":"running","pages":0,"events":0,"complete":false,"message":null,"lastSyncAt":null}
+        }
+      }
+    }
+  ]
+}

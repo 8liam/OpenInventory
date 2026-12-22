@@ -1,0 +1,78 @@
+{
+  "name": "state-transfer-failed",
+  "scenario": "transfer-failed",
+  "servesStaticSite": false,
+  "exchanges": [
+    {
+      "name": "/api/state",
+      "request": {"path":"/api/state"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "1361",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "accounts": [
+            {
+              "steamId": "76561198000000001",
+              "label": "main",
+              "addedAt": 1760434200000,
+              "displayName": "Parity Main",
+              "snapshot": {
+                "auth": {"status":"ready","displayName":"Parity Main"},
+                "units": [
+                  {"id":"40000000001","name":"Play skins","itemCount":13,"loaded":true},
+                  {"id":"40000000002","name":"Cases & capsules","itemCount":9,"loaded":true},
+                  {"id":"40000000003","name":"Nearly full","itemCount":999,"loaded":true},
+                  {"id":"40000000004","name":"Empty unit","itemCount":0,"loaded":true}
+                ],
+                "loadingUnits": false,
+                "transfer": {
+                  "status": "finished",
+                  "total": 12,
+                  "done": 10,
+                  "fromName": "Play skins",
+                  "toName": "Nearly full",
+                  "cancelled": false,
+                  "plan": null,
+                  "failures": [
+                    {
+                      "itemId": "41000000500",
+                      "name": "AK-47 | Redline (Field-Tested)",
+                      "reason": "The destination storage unit is full; the item was left in your inventory"
+                    },
+                    {"itemId":"41000000507","name":"Chroma 2 Case","reason":"The Game Coordinator did not confirm the move in time"}
+                  ]
+                },
+                "syncError": null,
+                "revision": 1
+              }
+            },
+            {
+              "steamId": "76561198000000002",
+              "label": "trade",
+              "addedAt": 1777714200000,
+              "displayName": "A very long Steam persona name",
+              "snapshot": {
+                "auth": {"status":"ready","displayName":"A very long Steam persona name"},
+                "units": [{"id":"40000000011","name":"Trade stock","itemCount":3,"loaded":true}],
+                "loadingUnits": false,
+                "transfer": {"status":"idle"},
+                "syncError": null,
+                "revision": 1
+              }
+            }
+          ],
+          "login": {"status":"signed-out"},
+          "lastLogin": null,
+          "revision": 0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,414 @@
+{
+  "name": "watchlist-writes",
+  "scenario": "main",
+  "servesStaticSite": false,
+  "exchanges": [
+    {
+      "name": "No item name",
+      "request": {"path":"/api/watchlist/add","body":{"currency":"USD","marketplace":"buff163"}},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "37",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Invalid watchlist request"}
+      }
+    },
+    {
+      "name": "An empty name",
+      "request": {"path":"/api/watchlist/add","body":{"marketHashName":"","currency":"USD","marketplace":"buff163"}},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "37",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Invalid watchlist request"}
+      }
+    },
+    {
+      "name": "A name with outer spaces",
+      "request": {"path":"/api/watchlist/add","body":{"marketHashName":" AK-47 | Redline (Minimal Wear)","currency":"USD","marketplace":"buff163"}},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "37",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Invalid watchlist request"}
+      }
+    },
+    {
+      "name": "A name of 201 characters",
+      "request": {
+        "path": "/api/watchlist/add",
+        "body": {
+          "marketHashName": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "currency": "USD",
+          "marketplace": "buff163"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "37",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Invalid watchlist request"}
+      }
+    },
+    {
+      "name": "A bad currency",
+      "request": {"path":"/api/watchlist/add","body":{"marketHashName":"AK-47 | Redline (Minimal Wear)","currency":"usd","marketplace":"buff163"}},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "37",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Invalid watchlist request"}
+      }
+    },
+    {
+      "name": "A bad marketplace",
+      "request": {"path":"/api/watchlist/add","body":{"marketHashName":"AK-47 | Redline (Minimal Wear)","currency":"USD","marketplace":"nowhere"}},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "37",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Invalid watchlist request"}
+      }
+    },
+    {
+      "name": "An item that is not in the catalog",
+      "request": {"path":"/api/watchlist/add","body":{"marketHashName":"Not an item","currency":"USD","marketplace":"buff163"}},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "42",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"That item isn't in the catalog"}
+      }
+    },
+    {
+      "name": "A currency with no exchange rate",
+      "request": {"path":"/api/watchlist/add","body":{"marketHashName":"AK-47 | Redline (Minimal Wear)","currency":"XXX","marketplace":"buff163"}},
+      "response": {
+        "status": 502,
+        "headers": {
+          "content-length": "62",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Price source unavailable: No exchange rate for XXX"}
+      }
+    },
+    {
+      "name": "Add",
+      "request": {"path":"/api/watchlist/add","body":{"marketHashName":"AK-47 | Redline (Minimal Wear)","currency":"USD","marketplace":"buff163"}},
+      "response": {"status":204,"headers":{"referrer-policy":"no-referrer","x-content-type-options":"nosniff","x-frame-options":"DENY"},"body":null}
+    },
+    {
+      "name": "Add an item that has no price",
+      "request": {"path":"/api/watchlist/add","body":{"marketHashName":"★ Moto Gloves | Polygon (Field-Tested)","currency":"USD","marketplace":"buff163"}},
+      "response": {"status":204,"headers":{"referrer-policy":"no-referrer","x-content-type-options":"nosniff","x-frame-options":"DENY"},"body":null}
+    },
+    {
+      "name": "Add an item that is already listed",
+      "request": {"path":"/api/watchlist/add","body":{"marketHashName":"M4A4 | Howl (Factory New)","currency":"EUR","marketplace":"buff163"}},
+      "response": {"status":204,"headers":{"referrer-policy":"no-referrer","x-content-type-options":"nosniff","x-frame-options":"DENY"},"body":null}
+    },
+    {
+      "name": "/api/watchlist",
+      "request": {"path":"/api/watchlist"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "2887",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "entries": [
+            {
+              "marketHashName": "AK-47 | Redline (Field-Tested)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/12203327492be91475de/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 23.4,
+              "addedAt": 1787218200000,
+              "addedPrice": {"price":19.5,"currency":"USD","marketplace":"buff163"},
+              "ownedCount": 0
+            },
+            {
+              "marketHashName": "★ Karambit | Doppler (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/60b5c37b166aa5be45ec/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": 1056.68,
+              "addedAt": 1789810200000,
+              "addedPrice": {"price":1500,"currency":"USD","marketplace":"buff163"},
+              "ownedCount": 2
+            },
+            {
+              "marketHashName": "AWP | Asiimov (Field-Tested)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/4387e9ff486e958fb3b6/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": 94.27,
+              "addedAt": 1792402200000,
+              "addedPrice": {"price":101.25,"currency":"EUR","marketplace":"csfloat"},
+              "ownedCount": 1
+            },
+            {
+              "marketHashName": "M4A4 | Howl (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/37a01c9b8d21e94835c1/128fx128f",
+              "rarityColor": "#e4ae39",
+              "price": 5438.38,
+              "addedAt": 1793266200000,
+              "addedPrice": null,
+              "ownedCount": 1
+            },
+            {
+              "marketHashName": "Sticker | Headhunter (Foil)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/3438e933cd89737da563/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": null,
+              "addedAt": 1794130200000,
+              "addedPrice": {"price":3.1,"currency":"USD","marketplace":"buff163"},
+              "ownedCount": 1
+            },
+            {
+              "marketHashName": "★ Specialist Gloves | Chocolate Chesterfield (Battle-Scarred)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/1e82d7dd9e2092777116/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": 61.87,
+              "addedAt": 1794562200000,
+              "addedPrice": {"price":80,"currency":"USD","marketplace":"buff163"},
+              "ownedCount": 1
+            },
+            {
+              "marketHashName": "Sticker | Removed From The Game",
+              "imageUrl": null,
+              "rarityColor": null,
+              "price": null,
+              "addedAt": 1794648600000,
+              "addedPrice": {"price":1,"currency":"USD","marketplace":"buff163"},
+              "ownedCount": 0
+            },
+            {
+              "marketHashName": "Chroma 2 Case",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/2f924db430c17b9bbd13/128fx128f",
+              "rarityColor": "#b0c3d9",
+              "price": 2.82,
+              "addedAt": 1794907800000,
+              "addedPrice": {"price":2.5,"currency":"USD","marketplace":"skinport"},
+              "ownedCount": 10
+            },
+            {
+              "marketHashName": "AK-47 | Redline (Minimal Wear)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/9d6c01edfc3789d2b354/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 117.07,
+              "addedAt": 1794994200000,
+              "addedPrice": {"price":117.07,"currency":"USD","marketplace":"buff163"},
+              "ownedCount": 1
+            },
+            {
+              "marketHashName": "★ Moto Gloves | Polygon (Field-Tested)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/0987c6871331fa6829af/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": null,
+              "addedAt": 1794994200000,
+              "addedPrice": null,
+              "ownedCount": 1
+            }
+          ],
+          "currency": "USD",
+          "marketplace": "buff163",
+          "priceUpdatedAt": 1794994200000
+        }
+      }
+    },
+    {
+      "name": "A bad name",
+      "request": {"path":"/api/watchlist/remove","body":{"marketHashName":""}},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "36",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Invalid market hash name"}
+      }
+    },
+    {
+      "name": "A body that is not an object",
+      "request": {"path":"/api/watchlist/remove","body":null},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "36",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Invalid market hash name"}
+      }
+    },
+    {
+      "name": "Remove",
+      "request": {"path":"/api/watchlist/remove","body":{"marketHashName":"AK-47 | Redline (Minimal Wear)"}},
+      "response": {"status":204,"headers":{"referrer-policy":"no-referrer","x-content-type-options":"nosniff","x-frame-options":"DENY"},"body":null}
+    },
+    {
+      "name": "Remove an item that is not listed",
+      "request": {"path":"/api/watchlist/remove","body":{"marketHashName":"AK-47 | Redline (Minimal Wear)"}},
+      "response": {"status":204,"headers":{"referrer-policy":"no-referrer","x-content-type-options":"nosniff","x-frame-options":"DENY"},"body":null}
+    },
+    {
+      "name": "/api/watchlist after removing",
+      "request": {"path":"/api/watchlist"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "2587",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "entries": [
+            {
+              "marketHashName": "AK-47 | Redline (Field-Tested)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/12203327492be91475de/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 23.4,
+              "addedAt": 1787218200000,
+              "addedPrice": {"price":19.5,"currency":"USD","marketplace":"buff163"},
+              "ownedCount": 0
+            },
+            {
+              "marketHashName": "★ Karambit | Doppler (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/60b5c37b166aa5be45ec/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": 1056.68,
+              "addedAt": 1789810200000,
+              "addedPrice": {"price":1500,"currency":"USD","marketplace":"buff163"},
+              "ownedCount": 2
+            },
+            {
+              "marketHashName": "AWP | Asiimov (Field-Tested)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/4387e9ff486e958fb3b6/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": 94.27,
+              "addedAt": 1792402200000,
+              "addedPrice": {"price":101.25,"currency":"EUR","marketplace":"csfloat"},
+              "ownedCount": 1
+            },
+            {
+              "marketHashName": "M4A4 | Howl (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/37a01c9b8d21e94835c1/128fx128f",
+              "rarityColor": "#e4ae39",
+              "price": 5438.38,
+              "addedAt": 1793266200000,
+              "addedPrice": null,
+              "ownedCount": 1
+            },
+            {
+              "marketHashName": "Sticker | Headhunter (Foil)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/3438e933cd89737da563/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": null,
+              "addedAt": 1794130200000,
+              "addedPrice": {"price":3.1,"currency":"USD","marketplace":"buff163"},
+              "ownedCount": 1
+            },
+            {
+              "marketHashName": "★ Specialist Gloves | Chocolate Chesterfield (Battle-Scarred)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/1e82d7dd9e2092777116/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": 61.87,
+              "addedAt": 1794562200000,
+              "addedPrice": {"price":80,"currency":"USD","marketplace":"buff163"},
+              "ownedCount": 1
+            },
+            {
+              "marketHashName": "Sticker | Removed From The Game",
+              "imageUrl": null,
+              "rarityColor": null,
+              "price": null,
+              "addedAt": 1794648600000,
+              "addedPrice": {"price":1,"currency":"USD","marketplace":"buff163"},
+              "ownedCount": 0
+            },
+            {
+              "marketHashName": "Chroma 2 Case",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/2f924db430c17b9bbd13/128fx128f",
+              "rarityColor": "#b0c3d9",
+              "price": 2.82,
+              "addedAt": 1794907800000,
+              "addedPrice": {"price":2.5,"currency":"USD","marketplace":"skinport"},
+              "ownedCount": 10
+            },
+            {
+              "marketHashName": "★ Moto Gloves | Polygon (Field-Tested)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/0987c6871331fa6829af/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": null,
+              "addedAt": 1794994200000,
+              "addedPrice": null,
+              "ownedCount": 1
+            }
+          ],
+          "currency": "USD",
+          "marketplace": "buff163",
+          "priceUpdatedAt": 1794994200000
+        }
+      }
+    }
+  ]
+}

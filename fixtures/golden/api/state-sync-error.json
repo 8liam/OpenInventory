@@ -1,0 +1,62 @@
+{
+  "name": "state-sync-error",
+  "scenario": "sync-error",
+  "servesStaticSite": false,
+  "exchanges": [
+    {
+      "name": "/api/state",
+      "request": {"path":"/api/state"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "1086",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "accounts": [
+            {
+              "steamId": "76561198000000001",
+              "label": "main",
+              "addedAt": 1760434200000,
+              "displayName": "Parity Main",
+              "snapshot": {
+                "auth": {"status":"ready","displayName":"Parity Main"},
+                "units": [
+                  {"id":"40000000001","name":"Play skins","itemCount":13,"loaded":true},
+                  {"id":"40000000002","name":"Cases & capsules","itemCount":9,"loaded":true},
+                  {"id":"40000000003","name":"Nearly full","itemCount":999,"loaded":true},
+                  {"id":"40000000004","name":"Empty unit","itemCount":0,"loaded":true}
+                ],
+                "loadingUnits": false,
+                "transfer": {"status":"idle"},
+                "syncError": "CS2 is running on another device, so OpenInventory can't open a session right now. Close CS2 to continue.",
+                "revision": 1
+              }
+            },
+            {
+              "steamId": "76561198000000002",
+              "label": "trade",
+              "addedAt": 1777714200000,
+              "displayName": "A very long Steam persona name",
+              "snapshot": {
+                "auth": {"status":"ready","displayName":"A very long Steam persona name"},
+                "units": [{"id":"40000000011","name":"Trade stock","itemCount":3,"loaded":true}],
+                "loadingUnits": false,
+                "transfer": {"status":"idle"},
+                "syncError": null,
+                "revision": 1
+              }
+            }
+          ],
+          "login": {"status":"signed-out"},
+          "lastLogin": null,
+          "revision": 0
+        }
+      }
+    }
+  ]
+}

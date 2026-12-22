@@ -1,0 +1,829 @@
+{
+  "name": "static",
+  "scenario": "main",
+  "servesStaticSite": true,
+  "exchanges": [
+    {
+      "name": "/",
+      "request": {"path":"/"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "cache-control": "no-cache",
+          "content-length": "121",
+          "content-type": "text/html; charset=utf-8",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": "<!doctype html>\n<html lang=\"en\">\n  <head><title>Parity shell</title></head>\n  <body><div id=\"root\"></div></body>\n</html>\n"
+      }
+    },
+    {
+      "name": "/index.html",
+      "request": {"path":"/index.html"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "cache-control": "no-cache",
+          "content-length": "121",
+          "content-type": "text/html; charset=utf-8",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": "<!doctype html>\n<html lang=\"en\">\n  <head><title>Parity shell</title></head>\n  <body><div id=\"root\"></div></body>\n</html>\n"
+      }
+    },
+    {
+      "name": "A route falls back to the shell",
+      "request": {"path":"/items?q=ak"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "cache-control": "no-cache",
+          "content-length": "121",
+          "content-type": "text/html; charset=utf-8",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": "<!doctype html>\n<html lang=\"en\">\n  <head><title>Parity shell</title></head>\n  <body><div id=\"root\"></div></body>\n</html>\n"
+      }
+    },
+    {
+      "name": "/a/deeper/route",
+      "request": {"path":"/a/deeper/route"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "cache-control": "no-cache",
+          "content-length": "121",
+          "content-type": "text/html; charset=utf-8",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": "<!doctype html>\n<html lang=\"en\">\n  <head><title>Parity shell</title></head>\n  <body><div id=\"root\"></div></body>\n</html>\n"
+      }
+    },
+    {
+      "name": "/assets/index-parity.js",
+      "request": {"path":"/assets/index-parity.js"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "cache-control": "public, max-age=31536000, immutable",
+          "content-length": "4240",
+          "content-type": "text/javascript; charset=utf-8",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": "export const value0 = \"line 0 of a file over the compression limit\";\nexport const value1 = \"line 1 of a file over the compression limit\";\nexport const value2 = \"line 2 of a file over the compression limit\";\nexport const value3 = \"line 3 of a file over the compression limit\";\nexport const value4 = \"line 4 of a file over the compression limit\";\nexport const value5 = \"line 5 of a file over the compression limit\";\nexport const value6 = \"line 6 of a file over the compression limit\";\nexport const value7 = \"line 7 of a file over the compression limit\";\nexport const value8 = \"line 8 of a file over the compression limit\";\nexport const value9 = \"line 9 of a file over the compression limit\";\nexport const value10 = \"line 10 of a file over the compression limit\";\nexport const value11 = \"line 11 of a file over the compression limit\";\nexport const value12 = \"line 12 of a file over the compression limit\";\nexport const value13 = \"line 13 of a file over the compression limit\";\nexport const value14 = \"line 14 of a file over the compression limit\";\nexport const value15 = \"line 15 of a file over the compression limit\";\nexport const value16 = \"line 16 of a file over the compression limit\";\nexport const value17 = \"line 17 of a file over the compression limit\";\nexport const value18 = \"line 18 of a file over the compression limit\";\nexport const value19 = \"line 19 of a file over the compression limit\";\nexport const value20 = \"line 20 of a file over the compression limit\";\nexport const value21 = \"line 21 of a file over the compression limit\";\nexport const value22 = \"line 22 of a file over the compression limit\";\nexport const value23 = \"line 23 of a file over the compression limit\";\nexport const value24 = \"line 24 of a file over the compression limit\";\nexport const value25 = \"line 25 of a file over the compression limit\";\nexport const value26 = \"line 26 of a file over the compression limit\";\nexport const value27 = \"line 27 of a file over the compression limit\";\nexport const value28 = \"line 28 of a file over the compression limit\";\nexport const value29 = \"line 29 of a file over the compression limit\";\nexport const value30 = \"line 30 of a file over the compression limit\";\nexport const value31 = \"line 31 of a file over the compression limit\";\nexport const value32 = \"line 32 of a file over the compression limit\";\nexport const value33 = \"line 33 of a file over the compression limit\";\nexport const value34 = \"line 34 of a file over the compression limit\";\nexport const value35 = \"line 35 of a file over the compression limit\";\nexport const value36 = \"line 36 of a file over the compression limit\";\nexport const value37 = \"line 37 of a file over the compression limit\";\nexport const value38 = \"line 38 of a file over the compression limit\";\nexport const value39 = \"line 39 of a file over the compression limit\";\nexport const value40 = \"line 40 of a file over the compression limit\";\nexport const value41 = \"line 41 of a file over the compression limit\";\nexport const value42 = \"line 42 of a file over the compression limit\";\nexport const value43 = \"line 43 of a file over the compression limit\";\nexport const value44 = \"line 44 of a file over the compression limit\";\nexport const value45 = \"line 45 of a file over the compression limit\";\nexport const value46 = \"line 46 of a file over the compression limit\";\nexport const value47 = \"line 47 of a file over the compression limit\";\nexport const value48 = \"line 48 of a file over the compression limit\";\nexport const value49 = \"line 49 of a file over the compression limit\";\nexport const value50 = \"line 50 of a file over the compression limit\";\nexport const value51 = \"line 51 of a file over the compression limit\";\nexport const value52 = \"line 52 of a file over the compression limit\";\nexport const value53 = \"line 53 of a file over the compression limit\";\nexport const value54 = \"line 54 of a file over the compression limit\";\nexport const value55 = \"line 55 of a file over the compression limit\";\nexport const value56 = \"line 56 of a file over the compression limit\";\nexport const value57 = \"line 57 of a file over the compression limit\";\nexport const value58 = \"line 58 of a file over the compression limit\";\nexport const value59 = \"line 59 of a file over the compression limit\";\n"
+      }
+    },
+    {
+      "name": "/assets/index-parity.css",
+      "request": {"path":"/assets/index-parity.css"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "cache-control": "public, max-age=31536000, immutable",
+          "content-length": "23",
+          "content-type": "text/css; charset=utf-8",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": "body {\n  color: red;\n}\n"
+      }
+    },
+    {
+      "name": "A folder without an index",
+      "request": {"path":"/assets"},
+      "response": {
+        "status": 500,
+        "headers": {
+          "content-length": "26",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Internal error"}
+      }
+    },
+    {
+      "name": "A folder with an index",
+      "request": {"path":"/docs"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "cache-control": "no-cache",
+          "content-length": "36",
+          "content-type": "text/html; charset=utf-8",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": "<!doctype html>\n<title>Docs</title>\n"
+      }
+    },
+    {
+      "name": "/docs/",
+      "request": {"path":"/docs/"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "cache-control": "no-cache",
+          "content-length": "36",
+          "content-type": "text/html; charset=utf-8",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": "<!doctype html>\n<title>Docs</title>\n"
+      }
+    },
+    {
+      "name": "/icon.svg",
+      "request": {"path":"/icon.svg"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "cache-control": "no-cache",
+          "content-length": "63",
+          "content-type": "image/svg+xml",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1\" height=\"1\"/>\n"
+      }
+    },
+    {
+      "name": "/site.webmanifest",
+      "request": {"path":"/site.webmanifest"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "cache-control": "no-cache",
+          "content-length": "18",
+          "content-type": "application/manifest+json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": "{\"name\":\"Parity\"}\n"
+      }
+    },
+    {
+      "name": "An unknown extension",
+      "request": {"path":"/data.bin"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "cache-control": "no-cache",
+          "content-length": "10",
+          "content-type": "application/octet-stream",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": "raw bytes\n"
+      }
+    },
+    {
+      "name": "An upper-case extension",
+      "request": {"path":"/ROBOTS.TXT"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "cache-control": "no-cache",
+          "content-length": "14",
+          "content-type": "text/plain; charset=utf-8",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": "User-agent: *\n"
+      }
+    },
+    {
+      "name": "A missing file with an extension",
+      "request": {"path":"/missing.js"},
+      "response": {
+        "status": 404,
+        "headers": {
+          "cache-control": "no-cache",
+          "content-length": "9",
+          "content-type": "text/plain; charset=utf-8",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": "Not found"
+      }
+    },
+    {
+      "name": "/assets/missing-abc123.js",
+      "request": {"path":"/assets/missing-abc123.js"},
+      "response": {
+        "status": 404,
+        "headers": {
+          "cache-control": "no-cache",
+          "content-length": "9",
+          "content-type": "text/plain; charset=utf-8",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": "Not found"
+      }
+    },
+    {
+      "name": "Climbing out is resolved away",
+      "request": {"path":"/../package.json"},
+      "response": {
+        "status": 404,
+        "headers": {
+          "cache-control": "no-cache",
+          "content-length": "9",
+          "content-type": "text/plain; charset=utf-8",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": "Not found"
+      }
+    },
+    {
+      "name": "An encoded climb is not decoded",
+      "request": {"path":"/..%2f..%2fpackage.json"},
+      "response": {
+        "status": 404,
+        "headers": {
+          "cache-control": "no-cache",
+          "content-length": "9",
+          "content-type": "text/plain; charset=utf-8",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": "Not found"
+      }
+    },
+    {
+      "name": "/%2e%2e/%2e%2e/etc/passwd",
+      "request": {"path":"/%2e%2e/%2e%2e/etc/passwd"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "cache-control": "no-cache",
+          "content-length": "121",
+          "content-type": "text/html; charset=utf-8",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": "<!doctype html>\n<html lang=\"en\">\n  <head><title>Parity shell</title></head>\n  <body><div id=\"root\"></div></body>\n</html>\n"
+      }
+    },
+    {
+      "name": "An encoded name is not decoded",
+      "request": {"path":"/icon%2Esvg"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "cache-control": "no-cache",
+          "content-length": "121",
+          "content-type": "text/html; charset=utf-8",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": "<!doctype html>\n<html lang=\"en\">\n  <head><title>Parity shell</title></head>\n  <body><div id=\"root\"></div></body>\n</html>\n"
+      }
+    },
+    {
+      "name": "HEAD on a page",
+      "request": {"method":"HEAD","path":"/"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "cache-control": "no-cache",
+          "content-length": "121",
+          "content-type": "text/html; charset=utf-8",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": null
+      }
+    },
+    {
+      "name": "HEAD on a missing file",
+      "request": {"method":"HEAD","path":"/missing.js"},
+      "response": {
+        "status": 404,
+        "headers": {
+          "cache-control": "no-cache",
+          "content-length": "9",
+          "content-type": "text/plain; charset=utf-8",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": null
+      }
+    },
+    {
+      "name": "/assets/index-parity.js accepting \"gzip\"",
+      "request": {"path":"/assets/index-parity.js","headers":{"accept-encoding":"gzip"}},
+      "response": {
+        "status": 200,
+        "headers": {
+          "cache-control": "public, max-age=31536000, immutable",
+          "content-encoding": "gzip",
+          "content-type": "text/javascript; charset=utf-8",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": "export const value0 = \"line 0 of a file over the compression limit\";\nexport const value1 = \"line 1 of a file over the compression limit\";\nexport const value2 = \"line 2 of a file over the compression limit\";\nexport const value3 = \"line 3 of a file over the compression limit\";\nexport const value4 = \"line 4 of a file over the compression limit\";\nexport const value5 = \"line 5 of a file over the compression limit\";\nexport const value6 = \"line 6 of a file over the compression limit\";\nexport const value7 = \"line 7 of a file over the compression limit\";\nexport const value8 = \"line 8 of a file over the compression limit\";\nexport const value9 = \"line 9 of a file over the compression limit\";\nexport const value10 = \"line 10 of a file over the compression limit\";\nexport const value11 = \"line 11 of a file over the compression limit\";\nexport const value12 = \"line 12 of a file over the compression limit\";\nexport const value13 = \"line 13 of a file over the compression limit\";\nexport const value14 = \"line 14 of a file over the compression limit\";\nexport const value15 = \"line 15 of a file over the compression limit\";\nexport const value16 = \"line 16 of a file over the compression limit\";\nexport const value17 = \"line 17 of a file over the compression limit\";\nexport const value18 = \"line 18 of a file over the compression limit\";\nexport const value19 = \"line 19 of a file over the compression limit\";\nexport const value20 = \"line 20 of a file over the compression limit\";\nexport const value21 = \"line 21 of a file over the compression limit\";\nexport const value22 = \"line 22 of a file over the compression limit\";\nexport const value23 = \"line 23 of a file over the compression limit\";\nexport const value24 = \"line 24 of a file over the compression limit\";\nexport const value25 = \"line 25 of a file over the compression limit\";\nexport const value26 = \"line 26 of a file over the compression limit\";\nexport const value27 = \"line 27 of a file over the compression limit\";\nexport const value28 = \"line 28 of a file over the compression limit\";\nexport const value29 = \"line 29 of a file over the compression limit\";\nexport const value30 = \"line 30 of a file over the compression limit\";\nexport const value31 = \"line 31 of a file over the compression limit\";\nexport const value32 = \"line 32 of a file over the compression limit\";\nexport const value33 = \"line 33 of a file over the compression limit\";\nexport const value34 = \"line 34 of a file over the compression limit\";\nexport const value35 = \"line 35 of a file over the compression limit\";\nexport const value36 = \"line 36 of a file over the compression limit\";\nexport const value37 = \"line 37 of a file over the compression limit\";\nexport const value38 = \"line 38 of a file over the compression limit\";\nexport const value39 = \"line 39 of a file over the compression limit\";\nexport const value40 = \"line 40 of a file over the compression limit\";\nexport const value41 = \"line 41 of a file over the compression limit\";\nexport const value42 = \"line 42 of a file over the compression limit\";\nexport const value43 = \"line 43 of a file over the compression limit\";\nexport const value44 = \"line 44 of a file over the compression limit\";\nexport const value45 = \"line 45 of a file over the compression limit\";\nexport const value46 = \"line 46 of a file over the compression limit\";\nexport const value47 = \"line 47 of a file over the compression limit\";\nexport const value48 = \"line 48 of a file over the compression limit\";\nexport const value49 = \"line 49 of a file over the compression limit\";\nexport const value50 = \"line 50 of a file over the compression limit\";\nexport const value51 = \"line 51 of a file over the compression limit\";\nexport const value52 = \"line 52 of a file over the compression limit\";\nexport const value53 = \"line 53 of a file over the compression limit\";\nexport const value54 = \"line 54 of a file over the compression limit\";\nexport const value55 = \"line 55 of a file over the compression limit\";\nexport const value56 = \"line 56 of a file over the compression limit\";\nexport const value57 = \"line 57 of a file over the compression limit\";\nexport const value58 = \"line 58 of a file over the compression limit\";\nexport const value59 = \"line 59 of a file over the compression limit\";\n"
+      }
+    },
+    {
+      "name": "/assets/index-parity.js accepting \"br, gzip;q=0.5\"",
+      "request": {"path":"/assets/index-parity.js","headers":{"accept-encoding":"br, gzip;q=0.5"}},
+      "response": {
+        "status": 200,
+        "headers": {
+          "cache-control": "public, max-age=31536000, immutable",
+          "content-encoding": "gzip",
+          "content-type": "text/javascript; charset=utf-8",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": "export const value0 = \"line 0 of a file over the compression limit\";\nexport const value1 = \"line 1 of a file over the compression limit\";\nexport const value2 = \"line 2 of a file over the compression limit\";\nexport const value3 = \"line 3 of a file over the compression limit\";\nexport const value4 = \"line 4 of a file over the compression limit\";\nexport const value5 = \"line 5 of a file over the compression limit\";\nexport const value6 = \"line 6 of a file over the compression limit\";\nexport const value7 = \"line 7 of a file over the compression limit\";\nexport const value8 = \"line 8 of a file over the compression limit\";\nexport const value9 = \"line 9 of a file over the compression limit\";\nexport const value10 = \"line 10 of a file over the compression limit\";\nexport const value11 = \"line 11 of a file over the compression limit\";\nexport const value12 = \"line 12 of a file over the compression limit\";\nexport const value13 = \"line 13 of a file over the compression limit\";\nexport const value14 = \"line 14 of a file over the compression limit\";\nexport const value15 = \"line 15 of a file over the compression limit\";\nexport const value16 = \"line 16 of a file over the compression limit\";\nexport const value17 = \"line 17 of a file over the compression limit\";\nexport const value18 = \"line 18 of a file over the compression limit\";\nexport const value19 = \"line 19 of a file over the compression limit\";\nexport const value20 = \"line 20 of a file over the compression limit\";\nexport const value21 = \"line 21 of a file over the compression limit\";\nexport const value22 = \"line 22 of a file over the compression limit\";\nexport const value23 = \"line 23 of a file over the compression limit\";\nexport const value24 = \"line 24 of a file over the compression limit\";\nexport const value25 = \"line 25 of a file over the compression limit\";\nexport const value26 = \"line 26 of a file over the compression limit\";\nexport const value27 = \"line 27 of a file over the compression limit\";\nexport const value28 = \"line 28 of a file over the compression limit\";\nexport const value29 = \"line 29 of a file over the compression limit\";\nexport const value30 = \"line 30 of a file over the compression limit\";\nexport const value31 = \"line 31 of a file over the compression limit\";\nexport const value32 = \"line 32 of a file over the compression limit\";\nexport const value33 = \"line 33 of a file over the compression limit\";\nexport const value34 = \"line 34 of a file over the compression limit\";\nexport const value35 = \"line 35 of a file over the compression limit\";\nexport const value36 = \"line 36 of a file over the compression limit\";\nexport const value37 = \"line 37 of a file over the compression limit\";\nexport const value38 = \"line 38 of a file over the compression limit\";\nexport const value39 = \"line 39 of a file over the compression limit\";\nexport const value40 = \"line 40 of a file over the compression limit\";\nexport const value41 = \"line 41 of a file over the compression limit\";\nexport const value42 = \"line 42 of a file over the compression limit\";\nexport const value43 = \"line 43 of a file over the compression limit\";\nexport const value44 = \"line 44 of a file over the compression limit\";\nexport const value45 = \"line 45 of a file over the compression limit\";\nexport const value46 = \"line 46 of a file over the compression limit\";\nexport const value47 = \"line 47 of a file over the compression limit\";\nexport const value48 = \"line 48 of a file over the compression limit\";\nexport const value49 = \"line 49 of a file over the compression limit\";\nexport const value50 = \"line 50 of a file over the compression limit\";\nexport const value51 = \"line 51 of a file over the compression limit\";\nexport const value52 = \"line 52 of a file over the compression limit\";\nexport const value53 = \"line 53 of a file over the compression limit\";\nexport const value54 = \"line 54 of a file over the compression limit\";\nexport const value55 = \"line 55 of a file over the compression limit\";\nexport const value56 = \"line 56 of a file over the compression limit\";\nexport const value57 = \"line 57 of a file over the compression limit\";\nexport const value58 = \"line 58 of a file over the compression limit\";\nexport const value59 = \"line 59 of a file over the compression limit\";\n"
+      }
+    },
+    {
+      "name": "/assets/index-parity.js accepting \"*\"",
+      "request": {"path":"/assets/index-parity.js","headers":{"accept-encoding":"*"}},
+      "response": {
+        "status": 200,
+        "headers": {
+          "cache-control": "public, max-age=31536000, immutable",
+          "content-encoding": "gzip",
+          "content-type": "text/javascript; charset=utf-8",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": "export const value0 = \"line 0 of a file over the compression limit\";\nexport const value1 = \"line 1 of a file over the compression limit\";\nexport const value2 = \"line 2 of a file over the compression limit\";\nexport const value3 = \"line 3 of a file over the compression limit\";\nexport const value4 = \"line 4 of a file over the compression limit\";\nexport const value5 = \"line 5 of a file over the compression limit\";\nexport const value6 = \"line 6 of a file over the compression limit\";\nexport const value7 = \"line 7 of a file over the compression limit\";\nexport const value8 = \"line 8 of a file over the compression limit\";\nexport const value9 = \"line 9 of a file over the compression limit\";\nexport const value10 = \"line 10 of a file over the compression limit\";\nexport const value11 = \"line 11 of a file over the compression limit\";\nexport const value12 = \"line 12 of a file over the compression limit\";\nexport const value13 = \"line 13 of a file over the compression limit\";\nexport const value14 = \"line 14 of a file over the compression limit\";\nexport const value15 = \"line 15 of a file over the compression limit\";\nexport const value16 = \"line 16 of a file over the compression limit\";\nexport const value17 = \"line 17 of a file over the compression limit\";\nexport const value18 = \"line 18 of a file over the compression limit\";\nexport const value19 = \"line 19 of a file over the compression limit\";\nexport const value20 = \"line 20 of a file over the compression limit\";\nexport const value21 = \"line 21 of a file over the compression limit\";\nexport const value22 = \"line 22 of a file over the compression limit\";\nexport const value23 = \"line 23 of a file over the compression limit\";\nexport const value24 = \"line 24 of a file over the compression limit\";\nexport const value25 = \"line 25 of a file over the compression limit\";\nexport const value26 = \"line 26 of a file over the compression limit\";\nexport const value27 = \"line 27 of a file over the compression limit\";\nexport const value28 = \"line 28 of a file over the compression limit\";\nexport const value29 = \"line 29 of a file over the compression limit\";\nexport const value30 = \"line 30 of a file over the compression limit\";\nexport const value31 = \"line 31 of a file over the compression limit\";\nexport const value32 = \"line 32 of a file over the compression limit\";\nexport const value33 = \"line 33 of a file over the compression limit\";\nexport const value34 = \"line 34 of a file over the compression limit\";\nexport const value35 = \"line 35 of a file over the compression limit\";\nexport const value36 = \"line 36 of a file over the compression limit\";\nexport const value37 = \"line 37 of a file over the compression limit\";\nexport const value38 = \"line 38 of a file over the compression limit\";\nexport const value39 = \"line 39 of a file over the compression limit\";\nexport const value40 = \"line 40 of a file over the compression limit\";\nexport const value41 = \"line 41 of a file over the compression limit\";\nexport const value42 = \"line 42 of a file over the compression limit\";\nexport const value43 = \"line 43 of a file over the compression limit\";\nexport const value44 = \"line 44 of a file over the compression limit\";\nexport const value45 = \"line 45 of a file over the compression limit\";\nexport const value46 = \"line 46 of a file over the compression limit\";\nexport const value47 = \"line 47 of a file over the compression limit\";\nexport const value48 = \"line 48 of a file over the compression limit\";\nexport const value49 = \"line 49 of a file over the compression limit\";\nexport const value50 = \"line 50 of a file over the compression limit\";\nexport const value51 = \"line 51 of a file over the compression limit\";\nexport const value52 = \"line 52 of a file over the compression limit\";\nexport const value53 = \"line 53 of a file over the compression limit\";\nexport const value54 = \"line 54 of a file over the compression limit\";\nexport const value55 = \"line 55 of a file over the compression limit\";\nexport const value56 = \"line 56 of a file over the compression limit\";\nexport const value57 = \"line 57 of a file over the compression limit\";\nexport const value58 = \"line 58 of a file over the compression limit\";\nexport const value59 = \"line 59 of a file over the compression limit\";\n"
+      }
+    },
+    {
+      "name": "/assets/index-parity.js accepting \"br\"",
+      "request": {"path":"/assets/index-parity.js","headers":{"accept-encoding":"br"}},
+      "response": {
+        "status": 200,
+        "headers": {
+          "cache-control": "public, max-age=31536000, immutable",
+          "content-length": "4240",
+          "content-type": "text/javascript; charset=utf-8",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": "export const value0 = \"line 0 of a file over the compression limit\";\nexport const value1 = \"line 1 of a file over the compression limit\";\nexport const value2 = \"line 2 of a file over the compression limit\";\nexport const value3 = \"line 3 of a file over the compression limit\";\nexport const value4 = \"line 4 of a file over the compression limit\";\nexport const value5 = \"line 5 of a file over the compression limit\";\nexport const value6 = \"line 6 of a file over the compression limit\";\nexport const value7 = \"line 7 of a file over the compression limit\";\nexport const value8 = \"line 8 of a file over the compression limit\";\nexport const value9 = \"line 9 of a file over the compression limit\";\nexport const value10 = \"line 10 of a file over the compression limit\";\nexport const value11 = \"line 11 of a file over the compression limit\";\nexport const value12 = \"line 12 of a file over the compression limit\";\nexport const value13 = \"line 13 of a file over the compression limit\";\nexport const value14 = \"line 14 of a file over the compression limit\";\nexport const value15 = \"line 15 of a file over the compression limit\";\nexport const value16 = \"line 16 of a file over the compression limit\";\nexport const value17 = \"line 17 of a file over the compression limit\";\nexport const value18 = \"line 18 of a file over the compression limit\";\nexport const value19 = \"line 19 of a file over the compression limit\";\nexport const value20 = \"line 20 of a file over the compression limit\";\nexport const value21 = \"line 21 of a file over the compression limit\";\nexport const value22 = \"line 22 of a file over the compression limit\";\nexport const value23 = \"line 23 of a file over the compression limit\";\nexport const value24 = \"line 24 of a file over the compression limit\";\nexport const value25 = \"line 25 of a file over the compression limit\";\nexport const value26 = \"line 26 of a file over the compression limit\";\nexport const value27 = \"line 27 of a file over the compression limit\";\nexport const value28 = \"line 28 of a file over the compression limit\";\nexport const value29 = \"line 29 of a file over the compression limit\";\nexport const value30 = \"line 30 of a file over the compression limit\";\nexport const value31 = \"line 31 of a file over the compression limit\";\nexport const value32 = \"line 32 of a file over the compression limit\";\nexport const value33 = \"line 33 of a file over the compression limit\";\nexport const value34 = \"line 34 of a file over the compression limit\";\nexport const value35 = \"line 35 of a file over the compression limit\";\nexport const value36 = \"line 36 of a file over the compression limit\";\nexport const value37 = \"line 37 of a file over the compression limit\";\nexport const value38 = \"line 38 of a file over the compression limit\";\nexport const value39 = \"line 39 of a file over the compression limit\";\nexport const value40 = \"line 40 of a file over the compression limit\";\nexport const value41 = \"line 41 of a file over the compression limit\";\nexport const value42 = \"line 42 of a file over the compression limit\";\nexport const value43 = \"line 43 of a file over the compression limit\";\nexport const value44 = \"line 44 of a file over the compression limit\";\nexport const value45 = \"line 45 of a file over the compression limit\";\nexport const value46 = \"line 46 of a file over the compression limit\";\nexport const value47 = \"line 47 of a file over the compression limit\";\nexport const value48 = \"line 48 of a file over the compression limit\";\nexport const value49 = \"line 49 of a file over the compression limit\";\nexport const value50 = \"line 50 of a file over the compression limit\";\nexport const value51 = \"line 51 of a file over the compression limit\";\nexport const value52 = \"line 52 of a file over the compression limit\";\nexport const value53 = \"line 53 of a file over the compression limit\";\nexport const value54 = \"line 54 of a file over the compression limit\";\nexport const value55 = \"line 55 of a file over the compression limit\";\nexport const value56 = \"line 56 of a file over the compression limit\";\nexport const value57 = \"line 57 of a file over the compression limit\";\nexport const value58 = \"line 58 of a file over the compression limit\";\nexport const value59 = \"line 59 of a file over the compression limit\";\n"
+      }
+    },
+    {
+      "name": "/assets/index-parity.js accepting \"gzip;q=0\"",
+      "request": {"path":"/assets/index-parity.js","headers":{"accept-encoding":"gzip;q=0"}},
+      "response": {
+        "status": 200,
+        "headers": {
+          "cache-control": "public, max-age=31536000, immutable",
+          "content-length": "4240",
+          "content-type": "text/javascript; charset=utf-8",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": "export const value0 = \"line 0 of a file over the compression limit\";\nexport const value1 = \"line 1 of a file over the compression limit\";\nexport const value2 = \"line 2 of a file over the compression limit\";\nexport const value3 = \"line 3 of a file over the compression limit\";\nexport const value4 = \"line 4 of a file over the compression limit\";\nexport const value5 = \"line 5 of a file over the compression limit\";\nexport const value6 = \"line 6 of a file over the compression limit\";\nexport const value7 = \"line 7 of a file over the compression limit\";\nexport const value8 = \"line 8 of a file over the compression limit\";\nexport const value9 = \"line 9 of a file over the compression limit\";\nexport const value10 = \"line 10 of a file over the compression limit\";\nexport const value11 = \"line 11 of a file over the compression limit\";\nexport const value12 = \"line 12 of a file over the compression limit\";\nexport const value13 = \"line 13 of a file over the compression limit\";\nexport const value14 = \"line 14 of a file over the compression limit\";\nexport const value15 = \"line 15 of a file over the compression limit\";\nexport const value16 = \"line 16 of a file over the compression limit\";\nexport const value17 = \"line 17 of a file over the compression limit\";\nexport const value18 = \"line 18 of a file over the compression limit\";\nexport const value19 = \"line 19 of a file over the compression limit\";\nexport const value20 = \"line 20 of a file over the compression limit\";\nexport const value21 = \"line 21 of a file over the compression limit\";\nexport const value22 = \"line 22 of a file over the compression limit\";\nexport const value23 = \"line 23 of a file over the compression limit\";\nexport const value24 = \"line 24 of a file over the compression limit\";\nexport const value25 = \"line 25 of a file over the compression limit\";\nexport const value26 = \"line 26 of a file over the compression limit\";\nexport const value27 = \"line 27 of a file over the compression limit\";\nexport const value28 = \"line 28 of a file over the compression limit\";\nexport const value29 = \"line 29 of a file over the compression limit\";\nexport const value30 = \"line 30 of a file over the compression limit\";\nexport const value31 = \"line 31 of a file over the compression limit\";\nexport const value32 = \"line 32 of a file over the compression limit\";\nexport const value33 = \"line 33 of a file over the compression limit\";\nexport const value34 = \"line 34 of a file over the compression limit\";\nexport const value35 = \"line 35 of a file over the compression limit\";\nexport const value36 = \"line 36 of a file over the compression limit\";\nexport const value37 = \"line 37 of a file over the compression limit\";\nexport const value38 = \"line 38 of a file over the compression limit\";\nexport const value39 = \"line 39 of a file over the compression limit\";\nexport const value40 = \"line 40 of a file over the compression limit\";\nexport const value41 = \"line 41 of a file over the compression limit\";\nexport const value42 = \"line 42 of a file over the compression limit\";\nexport const value43 = \"line 43 of a file over the compression limit\";\nexport const value44 = \"line 44 of a file over the compression limit\";\nexport const value45 = \"line 45 of a file over the compression limit\";\nexport const value46 = \"line 46 of a file over the compression limit\";\nexport const value47 = \"line 47 of a file over the compression limit\";\nexport const value48 = \"line 48 of a file over the compression limit\";\nexport const value49 = \"line 49 of a file over the compression limit\";\nexport const value50 = \"line 50 of a file over the compression limit\";\nexport const value51 = \"line 51 of a file over the compression limit\";\nexport const value52 = \"line 52 of a file over the compression limit\";\nexport const value53 = \"line 53 of a file over the compression limit\";\nexport const value54 = \"line 54 of a file over the compression limit\";\nexport const value55 = \"line 55 of a file over the compression limit\";\nexport const value56 = \"line 56 of a file over the compression limit\";\nexport const value57 = \"line 57 of a file over the compression limit\";\nexport const value58 = \"line 58 of a file over the compression limit\";\nexport const value59 = \"line 59 of a file over the compression limit\";\n"
+      }
+    },
+    {
+      "name": "/assets/index-parity.js accepting \"GZIP\"",
+      "request": {"path":"/assets/index-parity.js","headers":{"accept-encoding":"GZIP"}},
+      "response": {
+        "status": 200,
+        "headers": {
+          "cache-control": "public, max-age=31536000, immutable",
+          "content-encoding": "gzip",
+          "content-type": "text/javascript; charset=utf-8",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": "export const value0 = \"line 0 of a file over the compression limit\";\nexport const value1 = \"line 1 of a file over the compression limit\";\nexport const value2 = \"line 2 of a file over the compression limit\";\nexport const value3 = \"line 3 of a file over the compression limit\";\nexport const value4 = \"line 4 of a file over the compression limit\";\nexport const value5 = \"line 5 of a file over the compression limit\";\nexport const value6 = \"line 6 of a file over the compression limit\";\nexport const value7 = \"line 7 of a file over the compression limit\";\nexport const value8 = \"line 8 of a file over the compression limit\";\nexport const value9 = \"line 9 of a file over the compression limit\";\nexport const value10 = \"line 10 of a file over the compression limit\";\nexport const value11 = \"line 11 of a file over the compression limit\";\nexport const value12 = \"line 12 of a file over the compression limit\";\nexport const value13 = \"line 13 of a file over the compression limit\";\nexport const value14 = \"line 14 of a file over the compression limit\";\nexport const value15 = \"line 15 of a file over the compression limit\";\nexport const value16 = \"line 16 of a file over the compression limit\";\nexport const value17 = \"line 17 of a file over the compression limit\";\nexport const value18 = \"line 18 of a file over the compression limit\";\nexport const value19 = \"line 19 of a file over the compression limit\";\nexport const value20 = \"line 20 of a file over the compression limit\";\nexport const value21 = \"line 21 of a file over the compression limit\";\nexport const value22 = \"line 22 of a file over the compression limit\";\nexport const value23 = \"line 23 of a file over the compression limit\";\nexport const value24 = \"line 24 of a file over the compression limit\";\nexport const value25 = \"line 25 of a file over the compression limit\";\nexport const value26 = \"line 26 of a file over the compression limit\";\nexport const value27 = \"line 27 of a file over the compression limit\";\nexport const value28 = \"line 28 of a file over the compression limit\";\nexport const value29 = \"line 29 of a file over the compression limit\";\nexport const value30 = \"line 30 of a file over the compression limit\";\nexport const value31 = \"line 31 of a file over the compression limit\";\nexport const value32 = \"line 32 of a file over the compression limit\";\nexport const value33 = \"line 33 of a file over the compression limit\";\nexport const value34 = \"line 34 of a file over the compression limit\";\nexport const value35 = \"line 35 of a file over the compression limit\";\nexport const value36 = \"line 36 of a file over the compression limit\";\nexport const value37 = \"line 37 of a file over the compression limit\";\nexport const value38 = \"line 38 of a file over the compression limit\";\nexport const value39 = \"line 39 of a file over the compression limit\";\nexport const value40 = \"line 40 of a file over the compression limit\";\nexport const value41 = \"line 41 of a file over the compression limit\";\nexport const value42 = \"line 42 of a file over the compression limit\";\nexport const value43 = \"line 43 of a file over the compression limit\";\nexport const value44 = \"line 44 of a file over the compression limit\";\nexport const value45 = \"line 45 of a file over the compression limit\";\nexport const value46 = \"line 46 of a file over the compression limit\";\nexport const value47 = \"line 47 of a file over the compression limit\";\nexport const value48 = \"line 48 of a file over the compression limit\";\nexport const value49 = \"line 49 of a file over the compression limit\";\nexport const value50 = \"line 50 of a file over the compression limit\";\nexport const value51 = \"line 51 of a file over the compression limit\";\nexport const value52 = \"line 52 of a file over the compression limit\";\nexport const value53 = \"line 53 of a file over the compression limit\";\nexport const value54 = \"line 54 of a file over the compression limit\";\nexport const value55 = \"line 55 of a file over the compression limit\";\nexport const value56 = \"line 56 of a file over the compression limit\";\nexport const value57 = \"line 57 of a file over the compression limit\";\nexport const value58 = \"line 58 of a file over the compression limit\";\nexport const value59 = \"line 59 of a file over the compression limit\";\n"
+      }
+    },
+    {
+      "name": "/icon.svg accepting \"gzip\"",
+      "request": {"path":"/icon.svg","headers":{"accept-encoding":"gzip"}},
+      "response": {
+        "status": 200,
+        "headers": {
+          "cache-control": "no-cache",
+          "content-length": "63",
+          "content-type": "image/svg+xml",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1\" height=\"1\"/>\n"
+      }
+    },
+    {
+      "name": "A large JSON body, gzipped",
+      "request": {"path":"/api/items?account=76561198000000002","headers":{"accept-encoding":"gzip"}},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-encoding": "gzip",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "items": [
+            {
+              "id": "41000000777",
+              "name": "★ Karambit | Tiger Tooth (Factory New)",
+              "marketHashName": "★ Karambit | Tiger Tooth (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/9fa7ed2d26c9b24984c7/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "rarityName": "Covert",
+              "category": "Knives",
+              "customName": null,
+              "wear": 0.0210999995470047,
+              "paintSeed": 31,
+              "paintIndex": 409,
+              "minWear": 0,
+              "maxWear": 0.08,
+              "wearName": "Factory New",
+              "isStatTrak": false,
+              "isSouvenir": false,
+              "stickers": [],
+              "charms": [],
+              "pattern": null,
+              "terminal": null,
+              "videoUrl": null,
+              "tradableAfter": null,
+              "price": 737.74,
+              "locationId": "inventory",
+              "locationName": "Inventory",
+              "collections": [],
+              "accountId": "76561198000000002",
+              "note": null,
+              "inspectLink": "steam://run/730//+csgo_econ_action_preview%2000088298F9121089BAA9DE980118FB032099032806300338E8B3B3E503401F7D3B5790"
+            },
+            {
+              "id": "41000000784",
+              "name": "AWP | Asiimov (Field-Tested)",
+              "marketHashName": "AWP | Asiimov (Field-Tested)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/4387e9ff486e958fb3b6/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "rarityName": "Covert",
+              "category": "Rifles",
+              "customName": null,
+              "wear": 0.33009999990463257,
+              "paintSeed": 32,
+              "paintIndex": 279,
+              "minWear": 0.18,
+              "maxWear": 1,
+              "wearName": "Field-Tested",
+              "isStatTrak": false,
+              "isSouvenir": false,
+              "stickers": [],
+              "charms": [],
+              "pattern": null,
+              "terminal": null,
+              "videoUrl": null,
+              "tradableAfter": null,
+              "price": 94.27,
+              "locationId": "inventory",
+              "locationName": "Inventory",
+              "collections": ["The Phoenix Collection"],
+              "accountId": "76561198000000002",
+              "note": null,
+              "inspectLink": "steam://run/730//+csgo_econ_action_preview%2000088298F9121090BAA9DE980118092097022806300438DE85A4F50340204F20A1F8"
+            },
+            {
+              "id": "41000000791",
+              "name": "Galil AR | Eco (Minimal Wear)",
+              "marketHashName": "Galil AR | Eco (Minimal Wear)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/cf57bfdadf60107801a3/128fx128f",
+              "rarityColor": "#d32ce6",
+              "rarityName": "Classified",
+              "category": "Rifles",
+              "customName": null,
+              "wear": 0.13220000267028809,
+              "paintSeed": 33,
+              "paintIndex": 428,
+              "minWear": 0.1,
+              "maxWear": 0.85,
+              "wearName": "Minimal Wear",
+              "isStatTrak": false,
+              "isSouvenir": false,
+              "stickers": [],
+              "charms": [],
+              "pattern": null,
+              "terminal": null,
+              "videoUrl": null,
+              "tradableAfter": null,
+              "price": 82.47,
+              "locationId": "inventory",
+              "locationName": "Inventory",
+              "collections": ["The Chroma 2 Collection"],
+              "accountId": "76561198000000002",
+              "note": null,
+              "inspectLink": "steam://run/730//+csgo_econ_action_preview%2000088298F9121097BAA9DE9801180D20AC032805300438F0BE9DF00340210DE72CE8"
+            },
+            {
+              "id": "41000000798",
+              "name": "M4A4 | Howl (Minimal Wear)",
+              "marketHashName": "M4A4 | Howl (Minimal Wear)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/37a01c9b8d21e94835c1/128fx128f",
+              "rarityColor": "#e4ae39",
+              "rarityName": "Contraband",
+              "category": "Rifles",
+              "customName": null,
+              "wear": 0.07209999859333038,
+              "paintSeed": 34,
+              "paintIndex": 309,
+              "minWear": 0,
+              "maxWear": 0.4,
+              "wearName": "Minimal Wear",
+              "isStatTrak": false,
+              "isSouvenir": false,
+              "stickers": [],
+              "charms": [],
+              "pattern": null,
+              "terminal": null,
+              "videoUrl": null,
+              "tradableAfter": null,
+              "price": 4545.57,
+              "locationId": "inventory",
+              "locationName": "Inventory",
+              "collections": [],
+              "accountId": "76561198000000002",
+              "note": null,
+              "inspectLink": "steam://run/730//+csgo_econ_action_preview%2000088298F912109EBAA9DE9801181020B5022807300438AAD2CEEC03402282E800F4"
+            },
+            {
+              "id": "41000000805",
+              "name": "Chroma 2 Case",
+              "marketHashName": "Chroma 2 Case",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/2f924db430c17b9bbd13/128fx128f",
+              "rarityColor": "#b0c3d9",
+              "rarityName": "Base Grade",
+              "category": "Container",
+              "customName": null,
+              "wear": null,
+              "paintSeed": null,
+              "paintIndex": null,
+              "minWear": null,
+              "maxWear": null,
+              "wearName": null,
+              "isStatTrak": false,
+              "isSouvenir": false,
+              "stickers": [],
+              "charms": [],
+              "pattern": null,
+              "terminal": null,
+              "videoUrl": null,
+              "tradableAfter": null,
+              "price": 2.82,
+              "locationId": "inventory",
+              "locationName": "Inventory",
+              "collections": [],
+              "accountId": "76561198000000002",
+              "note": null,
+              "inspectLink": null
+            },
+            {
+              "id": "41000000812",
+              "name": "Sticker | Howling Dawn",
+              "marketHashName": "Sticker | Howling Dawn",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/91b70859c55f173e7847/128fx128f",
+              "rarityColor": "#e4ae39",
+              "rarityName": "Contraband",
+              "category": "Sticker",
+              "customName": null,
+              "wear": null,
+              "paintSeed": null,
+              "paintIndex": null,
+              "minWear": null,
+              "maxWear": null,
+              "wearName": null,
+              "isStatTrak": false,
+              "isSouvenir": false,
+              "stickers": [],
+              "charms": [],
+              "pattern": null,
+              "terminal": null,
+              "videoUrl": null,
+              "tradableAfter": null,
+              "price": 1155.04,
+              "locationId": "inventory",
+              "locationName": "Inventory",
+              "collections": [],
+              "accountId": "76561198000000002",
+              "note": null,
+              "inspectLink": null
+            },
+            {
+              "id": "41000000819",
+              "name": "Sealed Dead Hand Terminal",
+              "marketHashName": "Sealed Dead Hand Terminal",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/19ba990483d1c06649c4/128fx128f",
+              "rarityColor": "#b0c3d9",
+              "rarityName": "Base Grade",
+              "category": "Container",
+              "customName": null,
+              "wear": null,
+              "paintSeed": null,
+              "paintIndex": null,
+              "minWear": null,
+              "maxWear": null,
+              "wearName": null,
+              "isStatTrak": false,
+              "isSouvenir": false,
+              "stickers": [],
+              "charms": [],
+              "pattern": null,
+              "terminal": {"isActive":false,"expiresAt":null,"isFinalOffer":false},
+              "videoUrl": null,
+              "tradableAfter": null,
+              "price": null,
+              "locationId": "inventory",
+              "locationName": "Inventory",
+              "collections": [],
+              "accountId": "76561198000000002",
+              "note": null,
+              "inspectLink": null
+            },
+            {
+              "id": "41000000826",
+              "name": "MP7 | Armor Core (Minimal Wear)",
+              "marketHashName": "MP7 | Armor Core (Minimal Wear)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/f751853f9d27ac719e89/128fx128f",
+              "rarityColor": "#4b69ff",
+              "rarityName": "Mil-Spec Grade",
+              "category": "SMGs",
+              "customName": null,
+              "wear": 0.10000000149011612,
+              "paintSeed": 800,
+              "paintIndex": 423,
+              "minWear": 0,
+              "maxWear": 0.5,
+              "wearName": "Minimal Wear",
+              "isStatTrak": false,
+              "isSouvenir": false,
+              "stickers": [],
+              "charms": [],
+              "pattern": null,
+              "terminal": null,
+              "videoUrl": null,
+              "tradableAfter": null,
+              "price": 0.33,
+              "locationId": "40000000011",
+              "locationName": "Trade stock",
+              "collections": ["The Chroma 2 Collection"],
+              "accountId": "76561198000000002",
+              "note": null,
+              "inspectLink": "steam://run/730//+csgo_econ_action_preview%2000088298F91210BABAA9DE9801182120A7032803300438CD99B3EE0340A00624C0BEEC"
+            },
+            {
+              "id": "41000000833",
+              "name": "MP7 | Armor Core (Field-Tested)",
+              "marketHashName": "MP7 | Armor Core (Field-Tested)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/d3af7205805b79d4398c/128fx128f",
+              "rarityColor": "#4b69ff",
+              "rarityName": "Mil-Spec Grade",
+              "category": "SMGs",
+              "customName": null,
+              "wear": 0.20000000298023224,
+              "paintSeed": 801,
+              "paintIndex": 423,
+              "minWear": 0,
+              "maxWear": 0.5,
+              "wearName": "Field-Tested",
+              "isStatTrak": false,
+              "isSouvenir": false,
+              "stickers": [],
+              "charms": [],
+              "pattern": null,
+              "terminal": null,
+              "videoUrl": null,
+              "tradableAfter": null,
+              "price": 0.21,
+              "locationId": "40000000011",
+              "locationName": "Trade stock",
+              "collections": ["The Chroma 2 Collection"],
+              "accountId": "76561198000000002",
+              "note": null,
+              "inspectLink": "steam://run/730//+csgo_econ_action_preview%2000088298F91210C1BAA9DE9801182120A7032803300438CD99B3F20340A10630F9404E"
+            },
+            {
+              "id": "41000000840",
+              "name": "MP7 | Armor Core (Field-Tested)",
+              "marketHashName": "MP7 | Armor Core (Field-Tested)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/d3af7205805b79d4398c/128fx128f",
+              "rarityColor": "#4b69ff",
+              "rarityName": "Mil-Spec Grade",
+              "category": "SMGs",
+              "customName": null,
+              "wear": 0.30000001192092896,
+              "paintSeed": 802,
+              "paintIndex": 423,
+              "minWear": 0,
+              "maxWear": 0.5,
+              "wearName": "Field-Tested",
+              "isStatTrak": false,
+              "isSouvenir": false,
+              "stickers": [],
+              "charms": [],
+              "pattern": null,
+              "terminal": null,
+              "videoUrl": null,
+              "tradableAfter": null,
+              "price": 0.21,
+              "locationId": "40000000011",
+              "locationName": "Trade stock",
+              "collections": ["The Chroma 2 Collection"],
+              "accountId": "76561198000000002",
+              "note": null,
+              "inspectLink": "steam://run/730//+csgo_econ_action_preview%2000088298F91210C8BAA9DE9801182120A70328033004389AB3E6F40340A2068A37D53F"
+            }
+          ],
+          "currency": "USD",
+          "priceUpdatedAt": 1794994200000
+        }
+      }
+    },
+    {
+      "name": "A small JSON body stays plain",
+      "request": {"path":"/api/nothing-here","headers":{"accept-encoding":"gzip"}},
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "21",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Not found"}
+      }
+    }
+  ]
+}
