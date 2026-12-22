@@ -13,8 +13,6 @@ use oi_core::items::listed_item::ListedItem;
 use std::sync::Arc;
 
 /// An item in a list: its label, and under the name where it is and what is on it.
-///
-/// Still missing: the link that activates a sealed Terminal, which comes with `terminal_activate`.
 #[component]
 pub fn ItemCell(
     item: Arc<ListedItem>,
