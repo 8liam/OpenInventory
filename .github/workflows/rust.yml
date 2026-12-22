@@ -181,6 +181,7 @@ jobs:
       - run: cargo test -p oi-ui --features fixture --no-fail-fast --locked
         timeout-minutes: 25
       - run: cargo build --release -p oi-ui --locked
+        if: ${{ !cancelled() }}
       - name: Move over from the Electron app
         if: ${{ !cancelled() }}
         shell: bash
