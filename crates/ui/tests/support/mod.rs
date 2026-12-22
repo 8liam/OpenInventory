@@ -67,7 +67,7 @@ pub struct Screen {
     pub host: Rc<TestHost>,
     probe: Probe,
     shell: WindowHandle<Shell>,
-    _fixture: Fixture,
+    fixture: Fixture,
 }
 
 pub struct Start<'a> {
@@ -107,21 +107,33 @@ impl Screen {
     /// Before the server has said anything.
     pub fn waiting(start: &Start<'_>, cx: &mut TestAppContext) -> Self {
         let fixture = Fixture::start(start.scenario);
-        let host = Rc::new(TestHost::new(fixture.native_host()));
+        let host = fixture.native_host();
         host.write_stored(SELECTED_ACCOUNT_STORAGE_KEY, start.account);
         host.write_stored(SETTINGS_STORAGE_KEY, start.settings);
+        Self::launch(fixture, start.window, cx)
+    }
+
+    /// The app as it opens the next time, with what this one stored.
+    pub fn restart(self, cx: &mut TestAppContext) -> Self {
+        let mut screen = Self::launch(self.fixture, DESKTOP, cx);
+        let state = screen.host.settled_state();
+        screen.show(&state);
+        screen
+    }
+
+    fn launch(fixture: Fixture, (width, height): (f32, f32), cx: &mut TestAppContext) -> Self {
+        let host = Rc::new(TestHost::new(fixture.native_host()));
         let shared: Rc<dyn Host> = host.clone();
         cx.update(|cx| {
             cx.set_reduce_motion(true);
             prepare(shared, Vec::new(), cx);
         });
-        let (width, height) = start.window;
         let shell = cx.open_window(size(px(width), px(height)), Shell::new);
         let mut screen = Self {
             host,
             probe: Probe::new(shell.into(), cx),
             shell,
-            _fixture: fixture,
+            fixture,
         };
         screen.settle();
         screen

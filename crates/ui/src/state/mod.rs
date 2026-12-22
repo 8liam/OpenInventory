@@ -11,6 +11,7 @@ mod refresh;
 mod remote;
 mod route;
 mod schedule;
+mod sign_in;
 
 pub use accounts::Scope;
 pub use actions::{AccountAction, ActionState};
@@ -20,3 +21,4 @@ pub use post::{post, post_json};
 pub use refresh::RefreshAccounts;
 pub use remote::{Remote, RemoteData};
 pub use route::Route;
+pub use sign_in::{SignInOutcome, cancel_sign_in};

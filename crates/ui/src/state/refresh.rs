@@ -68,12 +68,22 @@ impl RefreshAccounts {
 
 impl AppState {
     /// What a refresh covers: `all accounts` or the account's name.
-    pub fn refresh_label(&self) -> SharedString {
+    pub fn refresh_scope(&self) -> &str {
         let accounts = self.scoped_accounts();
-        let covers = match accounts.first() {
+        match accounts.first() {
             Some(only) if self.scope() != Some(Scope::All) => account_name(only),
             _ => copy::refresh::ALL_ACCOUNTS,
-        };
-        copy::refresh::aria_for(covers).into()
+        }
+    }
+
+    /// The name of the button that refreshes them.
+    pub fn refresh_label(&self) -> SharedString {
+        copy::refresh::aria_for(self.refresh_scope()).into()
+    }
+
+    /// How many accounts in view a refresh leaves out, because they are not connected.
+    pub fn skipped_by_refresh(&self) -> usize {
+        let accounts = self.scoped_accounts().into_iter();
+        accounts.filter(|account| !is_ready(account)).count()
     }
 }

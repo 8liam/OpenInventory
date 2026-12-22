@@ -59,13 +59,17 @@ pub fn page_header(
     cx: &App,
 ) -> Div {
     let colors = colors(cx);
-    let actions = div()
-        .flex()
-        .flex_wrap()
-        .items_center()
-        .gap(px(8.0))
-        .when(!Viewport::of(window).is_small_up(), |row| row.w_full())
-        .children(actions);
+    let actions: Vec<_> = actions.into_iter().collect();
+    // An empty row would still take a line of its own in a narrow window.
+    let actions = (!actions.is_empty()).then(|| {
+        div()
+            .flex()
+            .flex_wrap()
+            .items_center()
+            .gap(px(8.0))
+            .when(!Viewport::of(window).is_small_up(), |row| row.w_full())
+            .children(actions)
+    });
     div()
         .flex()
         .flex_none()
@@ -81,5 +85,5 @@ pub fn page_header(
                     .text_color(colors.muted_foreground),
             ),
         )
-        .child(actions)
+        .children(actions)
 }

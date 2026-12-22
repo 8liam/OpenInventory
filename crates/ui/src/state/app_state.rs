@@ -3,6 +3,7 @@ use super::accounts::{Scope, is_ready, single_account_label};
 use super::actions::{AccountAction, ActionState};
 use super::cache::Cache;
 use super::post::post;
+use super::sign_in::SignInOutcome;
 use crate::platform::{StreamEvent, host};
 use crate::theme::Theme;
 use futures::StreamExt;
@@ -11,6 +12,7 @@ use oi_core::accounts::config::SELECTED_ACCOUNT_STORAGE_KEY;
 use oi_core::items::view_mode::{DEFAULT_VIEW_MODE, ItemViewMode, VIEW_MODE_STORAGE_KEY};
 use oi_core::settings::config::SETTINGS_STORAGE_KEY;
 use oi_core::settings::parse::parse_stored_settings;
+use oi_core::settings::tabs_config::{DEFAULT_SETTINGS_TAB, SettingsTab};
 use oi_core::settings::types::Settings;
 use oi_core::storage::config::{STREAM_RECONNECT_DELAYS, storage_api};
 use oi_core::storage::types::{AccountState, AppSnapshot, AuthStatus, SnapshotConnection};
@@ -32,7 +34,7 @@ pub struct StaleLoad {
 /// What every page shares. There is one, and the views watch it.
 pub struct AppState {
     /// `None` until the server's first push; before that "signed out" is a guess, not a fact.
-    snapshot: Option<AppSnapshot>,
+    pub(super) snapshot: Option<AppSnapshot>,
     connection: SnapshotConnection,
     last_snapshot_at: Option<i64>,
     attempts: usize,
@@ -47,10 +49,12 @@ pub struct AppState {
     prefers_dark: bool,
     route: Route,
     items_search: SharedString,
+    settings_tab: SettingsTab,
     visible: bool,
     /// The banners about running moves. They take the focus when a move starts and what started it
     /// goes away.
     transfer_status: FocusHandle,
+    pub(super) sign_in_outcome: Option<SignInOutcome>,
     pub(super) cache: Cache,
     pub(super) actions: HashMap<(AccountAction, String), ActionState>,
 }
@@ -77,8 +81,10 @@ impl AppState {
             prefers_dark: false,
             route: Route::default(),
             items_search: SharedString::default(),
+            settings_tab: DEFAULT_SETTINGS_TAB,
             visible: true,
             transfer_status: cx.focus_handle(),
+            sign_in_outcome: None,
             cache: Cache::default(),
             actions: HashMap::new(),
         };
@@ -153,6 +159,7 @@ impl AppState {
     pub fn open(&mut self, route: Route, cx: &mut Context<Self>) {
         self.route = route;
         self.items_search = SharedString::default();
+        self.settings_tab = DEFAULT_SETTINGS_TAB;
         cx.notify();
     }
 
@@ -172,6 +179,17 @@ impl AppState {
 
     pub fn transfer_status_focus(&self) -> &FocusHandle {
         &self.transfer_status
+    }
+
+    /// Opens Settings at one of its categories.
+    pub fn open_settings(&mut self, tab: SettingsTab, cx: &mut Context<Self>) {
+        self.route = Route::Settings;
+        self.settings_tab = tab;
+        cx.notify();
+    }
+
+    pub fn settings_tab(&self) -> SettingsTab {
+        self.settings_tab
     }
 
     pub fn is_visible(&self) -> bool {
@@ -299,6 +317,7 @@ impl AppState {
         if snapshot.accounts.is_empty() {
             self.cache.clear();
         }
+        self.forget_solved_failures(&snapshot);
         self.snapshot = Some(snapshot);
         self.connect_idle_accounts(cx);
     }
