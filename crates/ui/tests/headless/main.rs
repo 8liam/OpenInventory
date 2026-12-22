@@ -8,6 +8,7 @@
 )]
 
 mod accounts;
+mod accounts_panel;
 mod choices;
 mod controls;
 mod dashboard;
@@ -18,4 +19,7 @@ mod fields;
 mod harness;
 mod layout;
 mod live_host;
+mod reconnecting;
+mod settings;
+mod sign_in;
 mod states;
