@@ -220,6 +220,7 @@ jobs:
       - name: Build the bundle
         working-directory: crates/ui
         run: trunk build --release --locked
+      - run: node scripts/gpui/compress.ts crates/ui/dist
       - uses: actions/upload-artifact@v4
         with:
           name: ui-web-bundle
@@ -230,10 +231,11 @@ jobs:
       - run: pnpm exec vp build
       - name: How big it is
         run: |
-          row() { echo "| $1 | $(cat "${@:2}" | wc --bytes) | $(for file in "${@:2}"; do gzip --best --stdout "$file"; done | wc --bytes) |"; }
+          packed() { for file in "${@:2}"; do "$1" --best --stdout "$file"; done | wc --bytes; }
+          row() { echo "| $1 | $(cat "${@:2}" | wc --bytes) | $(packed gzip "${@:2}") | $(packed brotli "${@:2}") |"; }
           {
-            echo "| Files | Bytes | Gzipped |"
-            echo "| --- | ---: | ---: |"
+            echo "| Files | Bytes | Gzipped | Brotli |"
+            echo "| --- | ---: | ---: | ---: |"
             row "GPUI: WebAssembly" crates/ui/dist/assets/*.wasm
             row "GPUI: JavaScript" crates/ui/dist/assets/*.js
             row "GPUI: fonts" crates/ui/dist/fonts/*
