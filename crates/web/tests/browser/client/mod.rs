@@ -15,7 +15,7 @@ use oi_web::client::{PreviousPath, Remote, RemoteData, use_remote_data_with};
 use serde::de::DeserializeOwned;
 
 /// Longer than a new revision waits before it is fetched.
-const REVISION_FETCHED: std::time::Duration = std::time::Duration::from_millis(750);
+pub const REVISION_FETCHED: std::time::Duration = std::time::Duration::from_millis(750);
 
 /// What a page asks for, and what it got: the two ends of `use_remote_data`.
 #[derive(Clone, Copy)]
