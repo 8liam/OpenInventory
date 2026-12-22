@@ -1,6 +1,6 @@
 //! Several accounts: adding one, removing one, and one that fails beside one that works.
 
-use super::{ADDED, ALL_TOTAL, LOGIN, MAIN, Running, TRADE, TRADE_TOTAL, World};
+use super::{ADDED, ALL_TOTAL, LOGIN, MAIN, MAIN_TOTAL, Running, TRADE, TRADE_TOTAL, World};
 use gpui::{TestAppContext, point};
 use oi_core::accounts::config::ALL_ACCOUNTS;
 use oi_core::copy::accounts::partial_notice;
@@ -130,4 +130,47 @@ fn a_dialog_that_is_closed_calls_the_code_off_at_steam(cx: &mut TestAppContext) 
     // The next dialog starts without the old code.
     app.click("Add account");
     app.shows(&[DIALOG, "Show QR code"]);
+}
+
+/// The account in view with its login gone, and the dialog that signs it in again.
+fn signing_in_again(cx: &mut TestAppContext) -> Running {
+    let mut app = Running::start(World::viewing("main", MAIN), cx);
+    app.world.steam.disconnect(MAIN, "The saved login expired");
+    app.sync();
+    app.shows(&["Parity Main isn't connected", "Sign in again"]);
+    app.hides(&[MAIN_TOTAL]);
+    app.click("Sign in again");
+    app.shows(&["Sign in to Parity Main again"]);
+    app.click("Show QR code");
+    app
+}
+
+#[gpui::test]
+fn a_broken_account_signed_in_again_has_its_page_back(cx: &mut TestAppContext) {
+    let mut app = signing_in_again(cx);
+    let logins = app.world.saved_logins();
+    app.world.steam.mend(MAIN);
+    app.world.qr.approve(MAIN);
+    app.until(|state| state.last_login.is_some());
+    app.hides(&[
+        "Sign in to Parity Main again",
+        "Parity Main isn't connected",
+    ]);
+    app.shows(&["Signed in to Parity Main again.", MAIN_TOTAL]);
+    assert_eq!(app.world.steam.asked("qr"), ["qr start"]);
+    assert_eq!(app.world.saved_logins(), logins);
+    assert_eq!(app.world.column(ACCOUNTS), [MAIN, TRADE]);
+}
+
+#[gpui::test]
+fn signing_in_to_another_account_instead_is_a_warning(cx: &mut TestAppContext) {
+    let mut app = signing_in_again(cx);
+    app.world.qr.approve(TRADE);
+    app.until(|state| state.last_login.is_some());
+    app.shows(&[
+        "Signed in as A very long Steam persona name, not Parity Main. Sign in again from Parity Main's Steam app to reconnect it.",
+        "View A very long Steam persona name",
+    ]);
+    app.hides(&[MAIN_TOTAL]);
+    assert_eq!(app.world.column(ACCOUNTS), [MAIN, TRADE]);
 }

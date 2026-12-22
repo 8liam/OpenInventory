@@ -14,13 +14,16 @@ use oi_ui::platform::{
     Download, EventFeed, Host, LocalFuture, PictureError, PictureSource, Request, RequestError,
     StreamEvent,
 };
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
 use tokio::runtime::{Builder, Runtime};
 use tokio::time::timeout;
 
 type Answer = Result<String, RequestError>;
+
+/// What the interface hears when an answer does not arrive.
+pub const LOST_ANSWER: &str = "The connection was lost";
 
 /// A request the server is working on, whose answer the interface has not been given.
 struct Parked {
@@ -42,6 +45,10 @@ pub struct LiveHost {
     pub requests: RefCell<Vec<Request>>,
     deferred: RefCell<Vec<&'static str>>,
     parked: RefCell<Vec<Parked>>,
+    /// Paths whose next answer gets lost on the way back.
+    lost: RefCell<Vec<&'static str>>,
+    /// How often the interface opened the live connection.
+    opened: Cell<usize>,
     pub saved: RefCell<Vec<Download>>,
 }
 
@@ -60,6 +67,8 @@ impl LiveHost {
             requests: RefCell::default(),
             deferred: RefCell::default(),
             parked: RefCell::default(),
+            lost: RefCell::default(),
+            opened: Cell::default(),
             saved: RefCell::default(),
         }
     }
@@ -88,7 +97,7 @@ impl LiveHost {
 
     /// Hands the next message of the live connection to the interface. `None` once it has ended.
     #[track_caller]
-    fn pass_on(&self) -> Option<AppSnapshot> {
+    pub fn pass_on(&self) -> Option<AppSnapshot> {
         let event = {
             let mut stream = self.stream.borrow_mut();
             let stream = stream.as_mut().unwrap();
@@ -164,6 +173,23 @@ impl LiveHost {
         to_path.filter_map(|request| request.body.clone()).collect()
     }
 
+    /// The server does what the next request to `path` asks, and the answer never arrives.
+    pub fn lose_answer(&self, path: &'static str) {
+        self.lost.borrow_mut().push(path);
+    }
+
+    /// The live connection breaks. The interface is told, and opens another when it wants to.
+    pub fn drop_stream(&self) {
+        self.stream.take();
+        if let Some(interface) = self.interface.take() {
+            let _ = interface.unbounded_send(StreamEvent::Dropped);
+        }
+    }
+
+    pub fn streams_opened(&self) -> usize {
+        self.opened.get()
+    }
+
     /// Closes the live connection from this side, as quitting does.
     pub fn hang_up(&self) {
         self.stream.take();
@@ -208,10 +234,21 @@ impl Host for LiveHost {
             let gone = || RequestError::Unreachable("the test ended".to_owned());
             return Box::pin(async move { answered.await.unwrap_or_else(|_| Err(gone())) });
         }
-        Box::pin(std::future::ready(self.wait(&path, answer)))
+        let answer = self.wait(&path, answer);
+        let lost = {
+            let mut lost = self.lost.borrow_mut();
+            let next = lost.iter().position(|lost| *lost == path);
+            next.map(|next| lost.remove(next))
+        };
+        if lost.is_some() {
+            let gone = RequestError::Unreachable(LOST_ANSWER.to_owned());
+            return Box::pin(std::future::ready(Err(gone)));
+        }
+        Box::pin(std::future::ready(answer))
     }
 
     fn events(&self, path: &str) -> EventFeed {
+        self.opened.set(self.opened.get() + 1);
         self.stream.replace(Some(self.native.events(path)));
         let (interface, events) = unbounded();
         self.interface.replace(Some(interface));

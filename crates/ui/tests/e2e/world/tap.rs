@@ -143,6 +143,11 @@ impl Tap {
             .notify_changed();
     }
 
+    /// The account is well again at Steam, and nobody is told: the next sign-in finds out.
+    pub fn mend(&self, steam_id: &str) {
+        self.state().trouble.remove(steam_id);
+    }
+
     /// The account as Steam has it, for what happens there without the app: CS2 on another
     /// computer, say. Nothing done through it is written down.
     pub fn elsewhere(&self, steam_id: &str) -> Arc<dyn StorageGateway> {

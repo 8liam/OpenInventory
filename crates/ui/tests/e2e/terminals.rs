@@ -1,9 +1,11 @@
 //! Terminals, where every request spends something: what Steam was asked, and that it was asked
 //! once.
 
+use super::host::LOST_ANSWER;
 use super::{MAIN, Running, World};
 use futures::executor::block_on;
 use gpui::TestAppContext;
+use std::time::Duration;
 
 const ACTIVATE: &str = "/api/terminals/activate";
 const NEXT_OFFER: &str = "/api/terminals/next-offer";
@@ -190,4 +192,40 @@ fn a_next_offer_steam_refuses_keeps_the_one_on_the_table(cx: &mut TestAppContext
     app.shows(&[NEXT_TITLE, "Steam didn't send the offer", FIRST]);
     app.hides(&[SECOND]);
     assert_eq!(next_offers(&app).len(), 1);
+}
+
+/// The server activated it and the answer got lost. The inventory says so a moment later.
+#[gpui::test]
+fn an_activation_whose_answer_is_lost_is_not_sent_again(cx: &mut TestAppContext) {
+    let mut app = open(cx);
+    app.world.steam.forget();
+    app.host.lose_answer(ACTIVATE);
+    ask_to_activate(&mut app);
+    app.click_only(CONFIRM);
+    app.settle();
+    app.shows(&[TITLE, LOST_ANSWER]);
+    app.wait(Duration::from_mins(1));
+    assert_eq!(activations(&app), [format!("activate {MAIN} {SEALED}")]);
+    app.sync();
+    app.hides(&[TITLE, CONFIRM, GENESIS_BUTTON]);
+    app.shows(&[ACTIVE]);
+    assert_eq!(activations(&app).len(), 1);
+    assert_eq!(app.host.posted_to(ACTIVATE).len(), 1);
+}
+
+/// The second offer is on the table by now. The question was about the first one.
+#[gpui::test]
+fn trying_again_after_a_lost_answer_does_not_give_up_another_offer(cx: &mut TestAppContext) {
+    let mut app = open(cx);
+    app.world.steam.forget();
+    app.host.lose_answer(NEXT_OFFER);
+    ask_for_the_next(&mut app);
+    app.click(NEXT_CONFIRM);
+    app.shows(&[NEXT_TITLE, LOST_ANSWER, SECOND, FIRST_BEFORE]);
+    assert_eq!(next_offers(&app).len(), 1);
+    app.click(NEXT_CONFIRM);
+    app.hides(&[NEXT_TITLE, LAST]);
+    app.shows(&[SECOND, FIRST_BEFORE, NEXT]);
+    assert_eq!(next_offers(&app), [format!("next-offer {MAIN} {OFFERING}")]);
+    assert_eq!(app.host.posted_to(NEXT_OFFER).len(), 1);
 }

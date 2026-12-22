@@ -6,9 +6,11 @@
 //! These let the server speak, so they find what goes wrong between the layers.
 
 mod accounts;
+mod cases;
 mod disk;
 mod first_start;
 mod host;
+mod pages;
 mod restart;
 mod running;
 mod terminals;

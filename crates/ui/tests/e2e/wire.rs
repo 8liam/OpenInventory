@@ -4,10 +4,12 @@
 //!
 //! Time is real here, so a request Steam never answers takes the gateway's fifteen seconds.
 
+use super::cases::{BUTTON as SYNC_BUTTON, follow};
 use super::{Running, World};
 use crate::goldens::RECORDED;
 use crate::items::{Item, loose, stored, terminal, unit};
 use gpui::TestAppContext;
+use oi_core::storage::config::storage_api::CASES_SYNC;
 use oi_core::storage::types::{AppSnapshot, AuthState};
 
 const ACTIVATE: &str = "/api/terminals/activate";
@@ -28,6 +30,9 @@ const NEXT: &str = "Next offer…";
 const NEXT_TICK: &str = "I understand I can't go back";
 const NEXT_CONFIRM: &str = "Show next offer";
 const NO_OFFER: &str = "Steam didn't send the offer";
+const HISTORY: &str = "https://steamcommunity.com/profiles/";
+/// A page of the inventory history with nothing on it and none after it.
+const LAST_PAGE: &str = r#"{"success":true,"html":"","descriptions":{}}"#;
 
 fn sealed() -> Item {
     Item {
@@ -192,4 +197,37 @@ fn a_next_offer_that_times_out_is_asked_for_again_only_by_the_user(cx: &mut Test
     let asked = format!("next offer {ACTIVE} at 2");
     assert_eq!(app.world.wire().spent(), [asked.clone(), asked]);
     assert_eq!(app.host.posted_to(NEXT_OFFER).len(), 2);
+}
+
+/// The cookies come from the token Steam gives the real client, and the pages from the web.
+#[gpui::test]
+fn the_case_history_is_read_with_the_cookies_steam_gives(cx: &mut TestAppContext) {
+    let world = World::wired(Vec::new());
+    world.web.serve(HISTORY, LAST_PAGE);
+    let mut app = Running::start(world, cx);
+    app.until(is_synced);
+    // A history that was never read is read by looking at it.
+    app.click("Cases");
+    app.world.web.until_asked_times(HISTORY, 1);
+    follow(&mut app);
+    app.shows(&["Last synced 11/18/2026, 9:30:00 AM", SYNC_BUTTON]);
+
+    app.click(SYNC_BUTTON);
+    app.world.web.until_asked_times(HISTORY, 2);
+    follow(&mut app);
+    app.shows(&["Last synced 11/18/2026, 9:30:00 AM", SYNC_BUTTON]);
+    let pages = app.world.web.asked(HISTORY);
+    let own = format!("{HISTORY}{}/inventoryhistory/", RECORDED.steam_id);
+    assert_eq!(pages.len(), 2);
+    assert!(pages.iter().all(|page| page.starts_with(&own)), "{pages:?}");
+    // The login cookie is the recorded account's, and its token was bought once.
+    let cookies = app.world.web.cookies_sent(HISTORY);
+    let ours = cookies
+        .iter()
+        .filter(|sent| sent.starts_with(&RECORDED.cookies[0]));
+    assert_eq!(ours.count(), 2);
+    assert_eq!(app.world.wire().asked("web token").len(), 1);
+    let body = format!(r#"{{"accountId":"{}"}}"#, RECORDED.steam_id);
+    assert_eq!(app.host.posted_to(CASES_SYNC), [body]);
+    assert_eq!(app.world.wire().spent(), [""; 0]);
 }
