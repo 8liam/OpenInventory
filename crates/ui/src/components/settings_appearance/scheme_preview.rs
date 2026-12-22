@@ -21,6 +21,8 @@ const NAV_LABEL_OPEN: f32 = 0.7;
 
 const NAV_ROWS: [bool; 4] = [false, true, false, false];
 const CARDS: usize = 3;
+/// A card's border, padding, four gaps and four lines, without its picture.
+const CARD_LEAST: f32 = 2.0 + 8.0 + 16.0 + 26.0;
 
 /// A line that stands for words.
 fn line(height: f32, color: Hsla) -> Div {
@@ -114,20 +116,20 @@ fn item(colors: &Colors) -> Div {
         .min_h(px(0.0))
         .rounded(px(4.0))
         .bg(colors.muted_foreground.opacity(TINT));
-    // As the rows of the sidebar, these get lower with the preview.
-    let words = |height, part, color| part_line(height, part, color).flex_shrink(1.0);
     surface(colors, px(6.0))
         .flex()
         .flex_1()
         .flex_col()
         .min_w(px(0.0))
+        // In a low preview the foot of the card is cut off instead of the lines getting lower.
+        .min_h(px(CARD_LEAST))
         .gap(px(4.0))
         .p(px(4.0))
         .child(picture)
-        .child(words(4.0, 1.0 / 3.0, muted))
-        .child(words(6.0, 0.75, text))
-        .child(words(8.0, 0.5, text))
-        .child(words(8.0, 0.4, muted).rounded(px(4.0)))
+        .child(part_line(4.0, 1.0 / 3.0, muted))
+        .child(part_line(6.0, 0.75, text))
+        .child(part_line(8.0, 0.5, text))
+        .child(part_line(8.0, 0.4, muted).rounded(px(4.0)))
 }
 
 fn page(colors: &Colors) -> Div {
