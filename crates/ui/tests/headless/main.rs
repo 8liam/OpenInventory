@@ -26,6 +26,7 @@ mod layout;
 mod live_host;
 mod moves;
 mod organiser;
+mod page_scroll;
 mod reconnecting;
 mod settings;
 mod sign_in;
