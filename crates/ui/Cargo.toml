@@ -72,7 +72,7 @@ gpui_platform = { version = "=0.3.0", default-features = false, features = ["fon
 [target.'cfg(target_os = "linux")'.dependencies]
 gpui_platform = { version = "=0.3.0", default-features = false, features = ["wayland", "x11"] }
 
-# The icon, the version and the manifest inside the program.
+# The icon and the version inside the program.
 [target.'cfg(windows)'.build-dependencies]
 embed-resource = "3"
 

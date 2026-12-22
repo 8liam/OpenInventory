@@ -1,4 +1,4 @@
-//! Puts the icon, the version and the manifest into the Windows program.
+//! Puts the icon and the version into the Windows program. Its manifest comes from GPUI.
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
@@ -12,7 +12,7 @@ mod windows {
     use std::{env, fs};
 
     const VERSION: &str = "OPENINVENTORY_VERSION";
-    const RESOURCES: [&str; 2] = ["packaging/icons/icon.ico", "packaging/windows/app.manifest"];
+    const ICON: &str = "packaging/icons/icon.ico";
 
     /// GPUI gives the window the icon with the number 1.
     pub fn embed() {
@@ -20,14 +20,11 @@ mod windows {
         let own = env::var("CARGO_PKG_VERSION").unwrap_or_default();
         let version = env::var(VERSION).unwrap_or(own);
         let folder = env::var("CARGO_MANIFEST_DIR").unwrap_or_default();
-        let [icon, manifest] = RESOURCES.map(|file| {
-            println!("cargo:rerun-if-changed={file}");
-            format!("{folder}/{file}").replace('\\', "/")
-        });
+        println!("cargo:rerun-if-changed={ICON}");
+        let icon = format!("{folder}/{ICON}").replace('\\', "/");
         let numbers = version.replace('.', ",");
         let script = format!(
             r#"1 ICON "{icon}"
-1 24 "{manifest}"
 1 VERSIONINFO
 FILEVERSION {numbers},0
 PRODUCTVERSION {numbers},0

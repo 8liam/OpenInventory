@@ -30,7 +30,7 @@ Node and its own npm packages in the release of an app that has neither.
 | `update-manifests.mjs` | The three `.yml` files |
 | `tests/` | The manifests read by electron-updater, and the updates from Electron on Windows and Linux |
 
-The icon, the version and the manifest of the Windows program come from `crates/ui/build.rs`.
+The icon and the version of the Windows program come from `crates/ui/build.rs`.
 
 ## Taking over from Electron
 
