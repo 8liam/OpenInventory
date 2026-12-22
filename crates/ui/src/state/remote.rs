@@ -67,6 +67,8 @@ pub struct Remote<T> {
     app: Entity<AppState>,
     inputs: Option<Inputs>,
     loaded: Loaded<T>,
+    /// Whether the data of another path of the same account stays while this one loads.
+    keeps_previous: bool,
     schedule: Schedule,
     /// The fetch under way, or waiting for its moment. Replacing it cancels it.
     fetch: Option<Task<()>>,
@@ -88,10 +90,18 @@ impl<T: DeserializeOwned + 'static> Remote<T> {
                 path: None,
                 value: Value::Loading,
             },
+            keeps_previous: true,
             schedule: Schedule::default(),
             fetch: None,
             retry: None,
         }
+    }
+
+    /// Shows nothing of another path while this one loads, not even for the same account. For data
+    /// that can be acted on, which must be what was asked for.
+    pub fn without_previous(mut self) -> Self {
+        self.keeps_previous = false;
+        self
     }
 
     /// GETs `path` when it is time to. Without a path nothing is fetched.
@@ -125,7 +135,7 @@ impl<T: DeserializeOwned + 'static> Remote<T> {
         if let Some(cached) = self.app.read(cx).cache.read(path) {
             return RemoteData::Ready(cached.data);
         }
-        if current.and_then(account_of) == account_of(path) {
+        if self.keeps_previous && current.and_then(account_of) == account_of(path) {
             (&self.loaded.value).into()
         } else {
             RemoteData::Loading
