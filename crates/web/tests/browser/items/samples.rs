@@ -1,5 +1,6 @@
 //! The items of `tools/goldens/items.cases.tsx`, and what the item tests share.
 
+use crate::support::SPACER_ID;
 use leptos::prelude::*;
 use oi_core::items::listed_item::ListedItem;
 use oi_core::items::types::{CharmView, ItemView, StickerView};
@@ -59,7 +60,13 @@ impl OutOfSight {
     pub fn new() -> Self {
         let spacer = document().create_element("div").unwrap();
         spacer.set_attribute("style", "height: 50000px").unwrap();
-        document().body().unwrap().append_child(&spacer).unwrap();
+        // A failed test leaves its spacer behind, and only one may have the id.
+        if let Some(left) = document().get_element_by_id(SPACER_ID) {
+            left.remove();
+        }
+        spacer.set_id(SPACER_ID);
+        let body = document().body().unwrap();
+        body.prepend_with_node_1(&spacer).unwrap();
         Self(spacer)
     }
 }

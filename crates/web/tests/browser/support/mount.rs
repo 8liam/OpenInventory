@@ -47,6 +47,9 @@ impl<M: Mountable> Drop for Mounted<M> {
     }
 }
 
+/// The spacer `OutOfSight` puts at the top of the page.
+pub const SPACER_ID: &str = "spacer";
+
 /// The page has no stylesheet here. A list that opens over the page must not take part in its
 /// layout even so: scrolling an option into view would scroll the page, and that closes the list.
 const OVERLAY_CSS: &str = ".fixed { position: fixed; }";
@@ -69,11 +72,15 @@ pub async fn mount<V: IntoView + 'static>(
     style_overlays();
     let host: HtmlElement = document().create_element("div").unwrap().unchecked_into();
     // At the top, so that what a test uses is in view however much the runner has printed below.
-    document()
-        .body()
-        .unwrap()
-        .prepend_with_node_1(&host)
-        .unwrap();
+    // A test that wants to be out of view has put a spacer there first.
+    match document().get_element_by_id(SPACER_ID) {
+        Some(spacer) => spacer.after_with_node_1(&host).unwrap(),
+        None => document()
+            .body()
+            .unwrap()
+            .prepend_with_node_1(&host)
+            .unwrap(),
+    }
     window().scroll_to_with_x_and_y(0.0, 0.0);
     let handle = mount_to(host.clone(), move || render().into_view());
     let handle = Rc::new(RefCell::new(Some(handle)));
