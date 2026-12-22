@@ -22,12 +22,22 @@ impl Golden {
     /// mark places, and the exact numbers in generated ids.
     #[track_caller]
     pub fn assert(&self, name: &str, host: &Element) {
-        let expected = self.0[name]
+        assert_eq!(outline(host), self.expected(name), "{name}");
+    }
+
+    /// Whether `assert` would pass, for waiting until it does.
+    pub fn matches(&self, name: &str, host: &Element) -> bool {
+        outline(host) == self.expected(name)
+    }
+
+    #[track_caller]
+    fn expected(&self, name: &str) -> String {
+        let html = self.0[name]
             .as_str()
             .unwrap_or_else(|| panic!("no golden {name:?}"));
         let reference: HtmlElement = document().create_element("div").unwrap().unchecked_into();
-        reference.set_inner_html(expected);
-        assert_eq!(outline(host), outline(&reference), "{name}");
+        reference.set_inner_html(html);
+        outline(&reference)
     }
 }
 
