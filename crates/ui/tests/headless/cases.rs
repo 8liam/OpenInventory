@@ -160,6 +160,8 @@ fn nobody_looks_so_it_does_not_ask(cx: &mut TestAppContext) {
     screen.wait(POLL * 4);
     assert_eq!(screen.host.script.held(CASES), 0);
     screen.app(|app, cx| app.set_visible(true, cx));
+    // Nothing was asked for in the meantime, so there is nothing to catch up with at once.
+    assert_eq!(screen.host.script.held(CASES), 0);
     screen.wait(POLL);
     assert!(screen.host.script.held(CASES) > 0);
 }
