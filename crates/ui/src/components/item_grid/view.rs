@@ -44,6 +44,8 @@ pub struct ItemGrid {
     rows: Rows,
     /// How many cards were in a row in the last frame.
     columns: usize,
+    /// The keyboard went to another card, which has to come into view.
+    has_moved: bool,
     grip: Grip,
     /// Where the whole grid was in the last frame.
     place: Rc<Cell<Bounds<Pixels>>>,
@@ -73,6 +75,7 @@ impl ItemGrid {
             focus: cx.focus_handle().tab_index(0).tab_stop(true),
             rows: Rows::default(),
             columns: 1,
+            has_moved: false,
             grip: Grip::default(),
             place: Rc::default(),
             _watch: watch,
@@ -162,7 +165,7 @@ impl ItemGrid {
         cx.stop_propagation();
         self.active = next.min(last);
         self.rows.reveal(self.active / self.columns);
-        bring_focus_into_view(window, cx);
+        self.has_moved = true;
         cx.notify();
     }
 
@@ -323,7 +326,11 @@ impl ItemGrid {
 }
 
 impl Render for ItemGrid {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        // Not from the key itself: where a row is that was never drawn is known after this frame.
+        if std::mem::take(&mut self.has_moved) {
+            bring_focus_into_view(window, cx);
+        }
         // How many cards fit depends on the grid's own width, which is known once its place is.
         let grid = cx.entity();
         let content = container_query(move |size, _, cx| {
