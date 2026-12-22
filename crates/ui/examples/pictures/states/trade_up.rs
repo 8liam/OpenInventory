@@ -17,8 +17,18 @@ const FLOAT_BELOW: Pixels = px(26.0);
 const WHEEL_STEP: Pixels = px(120.0);
 const MOST_STEPS: usize = 30;
 
+/// React's pictures are taken with the pointer elsewhere.
+fn step_aside(screen: &mut Screen) {
+    screen.hover(point(px(1.0), px(1.0)));
+}
+
+fn press(screen: &mut Screen, text: &str) {
+    screen.click(text);
+    step_aside(screen);
+}
+
 fn open_finder(screen: &mut Screen) {
-    screen.click("EV finder");
+    press(screen, "EV finder");
 }
 
 /// Moves the list of skins down with the wheel, the pointer in its middle.
@@ -54,6 +64,7 @@ fn pick_partial(screen: &mut Screen) {
     }
     if let Some(place) = row(screen) {
         screen.click_at(place);
+        step_aside(screen);
     }
 }
 
@@ -86,7 +97,7 @@ pub static STATES: [State; 13] = [
         name: "tradeup-odds",
         widths: ENDS,
         full: true,
-        prepare: |screen| screen.click("Pick cheapest"),
+        prepare: |screen| press(screen, "Pick cheapest"),
         ..TRADE_UP
     },
     State {
@@ -100,8 +111,8 @@ pub static STATES: [State; 13] = [
         widths: ENDS,
         full: true,
         prepare: |screen| {
-            screen.click("Covert");
-            screen.click("Pick cheapest");
+            press(screen, "Covert");
+            press(screen, "Pick cheapest");
         },
         ..TRADE_UP
     },
@@ -109,7 +120,7 @@ pub static STATES: [State; 13] = [
         name: "tradeup-no-skins",
         account: TRADE,
         widths: ENDS,
-        prepare: |screen| screen.click("Consumer"),
+        prepare: |screen| press(screen, "Consumer"),
         ..TRADE_UP
     },
     State {
@@ -117,7 +128,7 @@ pub static STATES: [State; 13] = [
         widths: ENDS,
         prepare: |screen| {
             open_finder(screen);
-            screen.click("Include all");
+            press(screen, "Include all");
         },
         ..TRADE_UP
     },
@@ -126,8 +137,8 @@ pub static STATES: [State; 13] = [
         widths: ENDS,
         prepare: |screen| {
             open_finder(screen);
-            screen.click("Include all");
-            screen.click("StatTrak only");
+            press(screen, "Include all");
+            press(screen, "StatTrak only");
         },
         ..TRADE_UP
     },
@@ -137,7 +148,7 @@ pub static STATES: [State; 13] = [
         full: true,
         prepare: |screen| {
             open_finder(screen);
-            screen.click("Contract #1");
+            press(screen, "Contract #1");
         },
         ..TRADE_UP
     },
