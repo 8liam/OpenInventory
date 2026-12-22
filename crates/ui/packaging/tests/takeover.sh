@@ -96,7 +96,10 @@ keyboard_library() { grep --only-matching --max-count 1 '/.*libxkbcommon-x11.*' 
 
 echo "--- Restart now in the Electron version opens the new one with the same data"
 start_electron restart
-xdotool search --name '^Update ready$' windowactivate --sync key Return
+xdotool search --name '^Update ready$' windowactivate --sync
+sleep 1
+# On its own, because a key for a named window is one that GTK does not take.
+xdotool key Return
 wait "$app"
 ok "the Electron version ends with 0"
 opened restarted
