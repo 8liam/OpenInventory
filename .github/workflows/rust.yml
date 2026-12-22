@@ -37,9 +37,9 @@ jobs:
       - run: rustup toolchain install
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --all --check
-      - run: cargo clippy --workspace --exclude oi-web --all-targets --locked -- -D warnings
+      - run: cargo clippy --workspace --exclude oi-web --exclude oi-desktop --all-targets --locked -- -D warnings
       - run: cargo clippy -p oi-web --all-targets --target wasm32-unknown-unknown --locked -- -D warnings
-      - run: cargo test --workspace --exclude oi-web --locked
+      - run: cargo test --workspace --exclude oi-web --exclude oi-desktop --locked
       # Made-up Steam accounts, and with them the replay of every recorded request.
       - run: cargo clippy -p oi-steam -p oi-server --all-targets --features oi-steam/fixture,oi-server/fixture --locked -- -D warnings
       - run: cargo test -p oi-steam --features fixture --locked

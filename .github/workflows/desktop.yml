@@ -1,0 +1,221 @@
+name: Desktop
+
+on:
+  pull_request:
+    branches: [main, develop, feature/rust-rewrite]
+    paths: ["crates/desktop/**", "build/icon.png", ".github/workflows/desktop.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  TAURI_CLI_VERSION: 2.13.1
+  # Newer than any Electron release, so that the released app takes it for an update.
+  VERSION: 99.0.0
+  # The last Electron release.
+  ELECTRON_VERSION: 0.11.0
+
+jobs:
+  # Built once: the files are the same for every system.
+  web:
+    runs-on: ubuntu-latest
+    env:
+      TRUNK_VERSION: 0.22.3
+      TRUNK_SHA256: 755255661b7742c87dcf7f966d71c5b0b36cc45ab937305f3a5d297c46f5e797
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Trunk
+        run: |
+          curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/trunk.tar.gz" \
+            "https://github.com/trunk-rs/trunk/releases/download/v$TRUNK_VERSION/trunk-x86_64-unknown-linux-gnu.tar.gz"
+          echo "$TRUNK_SHA256  $RUNNER_TEMP/trunk.tar.gz" | sha256sum --check
+          tar --extract --gzip --file "$RUNNER_TEMP/trunk.tar.gz" --directory "$HOME/.cargo/bin"
+      - run: trunk build --release --locked
+        working-directory: crates/web
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: crates/web/dist
+
+  app:
+    needs: web
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            bundles: app
+          - os: windows-latest
+            bundles: nsis
+          # The oldest one there is: an AppImage runs on systems as old as the one it is built on.
+          - os: ubuntu-22.04
+            bundles: appimage
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install the system's webview
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes libwebkit2gtk-4.1-dev librsvg2-dev patchelf xvfb dbus-x11
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy -p oi-desktop --all-targets --locked -- -D warnings
+      - run: cargo test -p oi-desktop --locked
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: web
+          path: crates/web/dist
+      # A key that is thrown away, to know that a signed build works. The other two are built as they
+      # are without a key.
+      - name: Make a signing key
+        if: runner.os == 'Linux'
+        run: |
+          npx --yes "@tauri-apps/cli@$TAURI_CLI_VERSION" signer generate --ci --password "" --write-keys "$RUNNER_TEMP/key"
+          {
+            echo "UPDATER_PUBLIC_KEY=$(cat "$RUNNER_TEMP/key.pub")"
+            echo "TAURI_SIGNING_PRIVATE_KEY=$(cat "$RUNNER_TEMP/key")"
+            echo "TAURI_SIGNING_PRIVATE_KEY_PASSWORD="
+          } >> "$GITHUB_ENV"
+      - name: Bundle
+        working-directory: crates/desktop
+        env:
+          # The machine has no FUSE, which linuxdeploy's own AppImages would need.
+          APPIMAGE_EXTRACT_AND_RUN: 1
+        run: |
+          node packaging/bundle-config.mjs "$VERSION" > "$RUNNER_TEMP/bundle.json"
+          npx --yes "@tauri-apps/cli@$TAURI_CLI_VERSION" build --debug --ci \
+            --bundles ${{ matrix.bundles }} --config "$RUNNER_TEMP/bundle.json" -- --locked
+      - name: Name the download as a release does
+        run: |
+          find target/debug/bundle -maxdepth 2
+          mkdir release
+          case "$RUNNER_OS" in
+            Linux)
+              name="OpenInventory-$VERSION-linux-x86_64.AppImage"
+              cp target/debug/bundle/appimage/*.AppImage "release/$name"
+              cp target/debug/bundle/appimage/*.AppImage.sig "release/$name.sig"
+              base64 --decode "release/$name.sig" | grep "$VERSION"
+              ;;
+            Windows) cp target/debug/bundle/nsis/*.exe "release/OpenInventory-$VERSION-win-x64.exe" ;;
+          esac
+          node crates/desktop/packaging/update-manifests.mjs release "$VERSION"
+          for file in release/latest*; do [ -f "$file" ] && cat "$file"; done
+          ls -l release
+
+      # Each of these runs the app itself, on the machine's own settings folder.
+      - name: Start it on macOS
+        if: runner.os == 'macOS'
+        run: |
+          app=target/debug/bundle/macos/OpenInventory.app
+          ls "$app/Contents/Resources" "$app/Contents/Resources/web"
+          test -f "$app/Contents/Resources/CREDITS.md"
+          test -f "$app/Contents/Resources/licenses/steam-user.txt"
+          node crates/desktop/tests/app/smoke.mjs "$app/Contents/MacOS/OpenInventory"
+      - name: Start it on Linux
+        if: runner.os == 'Linux'
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: 1
+          XDG_CONFIG_HOME: ${{ runner.temp }}/smoke/config
+          XDG_DATA_HOME: ${{ runner.temp }}/smoke/data
+        run: |
+          chmod +x release/*.AppImage
+          dbus-run-session -- xvfb-run --auto-servernum \
+            node crates/desktop/tests/app/smoke.mjs "$PWD/release/OpenInventory-$VERSION-linux-x86_64.AppImage"
+
+      - name: Download the Electron app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir electron-app
+          case "$RUNNER_OS" in
+            Linux) file=linux-x86_64.AppImage ;;
+            Windows) file=win-x64.exe ;;
+            macOS) file=mac-arm64.zip ;;
+          esac
+          gh release download "v$ELECTRON_VERSION" --pattern "*-$file" --dir electron-app
+      - name: Move over from it on macOS
+        if: runner.os == 'macOS'
+        run: |
+          ditto -x -k electron-app/*.zip electron-app
+          rm -rf "$HOME/Library/Application Support/openinventory" "$HOME/Library/WebKit/com.openinventory.app"
+          node crates/desktop/tests/app/upgrade.mjs \
+            electron-app/OpenInventory.app/Contents/MacOS/OpenInventory \
+            target/debug/bundle/macos/OpenInventory.app/Contents/MacOS/OpenInventory
+      - name: Update from it on Linux
+        if: runner.os == 'Linux'
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: 1
+          XDG_CONFIG_HOME: ${{ runner.temp }}/upgrade/config
+          XDG_DATA_HOME: ${{ runner.temp }}/upgrade/data
+          XDG_CACHE_HOME: ${{ runner.temp }}/upgrade/cache
+        run: |
+          cd electron-app
+          old="$PWD/OpenInventory-$ELECTRON_VERSION-linux-x86_64.AppImage"
+          chmod +x "$old"
+          # Unpacked, because where it looks for updates is inside.
+          "$old" --appimage-extract > /dev/null
+          APPIMAGE="$old" dbus-run-session -- xvfb-run --auto-servernum \
+            node ../crates/desktop/tests/app/upgrade.mjs "$PWD/squashfs-root/AppRun" \
+            "$PWD/OpenInventory-$VERSION-linux-x86_64.AppImage" ../release squashfs-root/resources
+          ls -l
+          test ! -e "$old"
+          cmp OpenInventory-$VERSION-linux-x86_64.AppImage ../release/OpenInventory-$VERSION-linux-x86_64.AppImage
+      - name: Update from it on Windows
+        if: runner.os == 'Windows'
+        run: |
+          programs=$(cygpath "$LOCALAPPDATA")
+          "./electron-app/OpenInventory-$ELECTRON_VERSION-win-x64.exe" //S
+          ls "$programs/Programs/openinventory" "$programs/Programs/openinventory/resources"
+          node crates/desktop/tests/app/upgrade.mjs \
+            "$LOCALAPPDATA\\Programs\\openinventory\\OpenInventory.exe" \
+            "$LOCALAPPDATA\\OpenInventory\\OpenInventory.exe" \
+            release "$LOCALAPPDATA\\Programs\\openinventory\\resources"
+      - name: What is left on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: crates/desktop/tests/app/installed.ps1 -Version $env:VERSION
+      - name: Start it on Windows
+        if: runner.os == 'Windows'
+        run: node crates/desktop/tests/app/smoke.mjs "$LOCALAPPDATA\\OpenInventory\\OpenInventory.exe"
+      # What the Electron app starts when the user picks "Restart now".
+      - name: Restart into the update on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Start-Process -Wait "$env:LOCALAPPDATA\OpenInventory\uninstall.exe" -ArgumentList "/S"
+          Start-Process -Wait "electron-app\OpenInventory-$env:ELECTRON_VERSION-win-x64.exe" -ArgumentList "/S"
+          $installer = Start-Process -PassThru "release\OpenInventory-$env:VERSION-win-x64.exe" -ArgumentList "--updated", "--force-run"
+          if (-not $installer.WaitForExit(180000)) { throw "The installer is waiting for someone" }
+          crates/desktop/tests/app/installed.ps1 -Version $env:VERSION
+          $deadline = (Get-Date).AddSeconds(30)
+          while (-not (Get-Process OpenInventory -ErrorAction SilentlyContinue)) {
+            if ((Get-Date) -gt $deadline) { throw "The new app was not started" }
+            Start-Sleep 1
+          }
+          (Get-Process OpenInventory).Path
+          Stop-Process -Name OpenInventory -Force
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: OpenInventory-${{ runner.os }}
+          path: |
+            release
+            target/debug/bundle/macos
+          if-no-files-found: ignore
+          retention-days: 5

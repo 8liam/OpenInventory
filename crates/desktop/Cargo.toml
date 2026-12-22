@@ -1,0 +1,41 @@
+[package]
+name = "oi-desktop"
+description = "The OpenInventory desktop app: the server and a window that shows it."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+publish.workspace = true
+build = "build.rs"
+
+[lints]
+workspace = true
+
+# Not `openinventory`: the server's binary has that name and lands in the same folder.
+[[bin]]
+name = "openinventory-desktop"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = "2"
+
+[dependencies]
+oi-server.workspace = true
+open = { version = "5", features = ["shellexecute-on-windows"] }
+rusty-leveldb = "4"
+serde.workspace = true
+serde_json.workspace = true
+tauri = "2.13"
+tauri-plugin-dialog = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-updater = "2.14"
+tempfile = "3"
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber = { version = "0.3", default-features = false, features = ["ansi", "fmt", "tracing-log"] }
+url = "2"
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }

@@ -1,6 +1,8 @@
 [workspace]
 resolver = "3"
-members = ["crates/core", "crates/steam", "crates/server", "crates/web"]
+members = ["crates/core", "crates/desktop", "crates/steam", "crates/server", "crates/web"]
+# Not the desktop app: it needs the system's webview libraries, and desktop.yml checks it.
+default-members = ["crates/core", "crates/steam", "crates/server", "crates/web"]
 
 [workspace.package]
 version = "0.0.0"
