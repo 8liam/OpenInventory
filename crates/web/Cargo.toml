@@ -23,39 +23,54 @@ workspace = true
 
 [dependencies]
 oi-core.workspace = true
+futures-util = { version = "0.3", default-features = false, features = ["alloc"] }
 js-sys = "0.3"
 leptos = { version = "0.8.23", default-features = false, features = ["csr"] }
 send_wrapper = "0.6"
+serde.workspace = true
 serde_json.workspace = true
+thiserror.workspace = true
 url = "2"
 wasm-bindgen = "=0.2.130"
+wasm-bindgen-futures = "0.4"
 
 [dependencies.web-sys]
 version = "0.3"
 features = [
+  "AbortController",
+  "AbortSignal",
   "AddEventListenerOptions",
   "CssStyleDeclaration",
+  "Document",
   "DomRect",
   "Element",
   "FocusOptions",
+  "EventSource",
   "EventTarget",
+  "Headers",
   "HtmlDialogElement",
   "HtmlElement",
+  "HtmlImageElement",
   "HtmlInputElement",
+  "IdleRequestOptions",
   "KeyboardEvent",
   "Location",
   "History",
   "MediaQueryList",
+  "MessageEvent",
   "MouseEvent",
   "Node",
   "PopStateEvent",
   "PointerEvent",
+  "RequestInit",
   "ResizeObserver",
   "ResizeObserverEntry",
+  "Response",
   "ScrollIntoViewOptions",
   "ScrollLogicalPosition",
   "Storage",
   "SvgElement",
+  "VisibilityState",
   "Window",
 ]
 
@@ -64,7 +79,6 @@ name = "browser"
 path = "tests/browser/main.rs"
 
 [dev-dependencies]
-wasm-bindgen-futures = "0.4"
 wasm-bindgen-test = "0.3"
 
 [dev-dependencies.web-sys]
@@ -74,7 +88,9 @@ features = [
   "EventInit",
   "HtmlButtonElement",
   "KeyboardEventInit",
+  "MessageEventInit",
   "MouseEventInit",
   "NodeList",
   "PointerEventInit",
+  "ResponseInit",
 ]
