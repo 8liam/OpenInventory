@@ -1,7 +1,7 @@
 //! The Terminals page: what it lists, and activating one, which cannot be undone.
 
 use crate::harness::{Answers, MAIN, NARROW, Rule, Screen, Start};
-use gpui::{TestAppContext, point};
+use gpui::TestAppContext;
 use oi_core::accounts::config::ALL_ACCOUNTS;
 use oi_core::storage::types::{AppSnapshot, AuthState};
 use oi_ui::platform::{Request, RequestError};
@@ -10,6 +10,9 @@ use std::time::Duration;
 
 const ACTIVATE: &str = "/api/terminals/activate";
 const BUTTON: &str = "Activate…";
+/// The buttons by the id of their Terminal: another sealed Genesis is in a storage unit.
+const GENESIS_BUTTON: &str = "Activate… 41000000007";
+const DEAD_HAND_BUTTON: &str = "Activate… 41000000014";
 const TITLE: &str = "Activate Sealed Genesis Terminal on Parity Main?";
 const TICK: &str = "I understand this can't be undone";
 const CONFIRM: &str = "Activate permanently";
@@ -35,14 +38,8 @@ pub fn catch_up(screen: &mut Screen) {
     screen.wait(PUSH);
 }
 
-fn click_activate(screen: &mut Screen, terminal: &str) {
-    let row = screen.at(terminal).center().y;
-    let column = screen.at(BUTTON).center().x;
-    screen.click_at(point(column, row));
-}
-
 fn confirm_genesis(screen: &mut Screen) {
-    click_activate(screen, "Sealed Genesis Terminal");
+    screen.click(GENESIS_BUTTON);
     screen.shows(&[TITLE]);
     screen.click(TICK);
     screen.click(CONFIRM);
@@ -108,7 +105,7 @@ fn it_fits_a_phone(cx: &mut TestAppContext) {
 #[gpui::test]
 fn nothing_is_sent_before_the_box_is_ticked_and_the_red_button_pressed(cx: &mut TestAppContext) {
     let mut screen = open(cx);
-    click_activate(&mut screen, "Sealed Genesis Terminal");
+    screen.click(GENESIS_BUTTON);
     screen.shows(&[
         TITLE,
         "This is permanent and can't be undone.",
@@ -120,7 +117,7 @@ fn nothing_is_sent_before_the_box_is_ticked_and_the_red_button_pressed(cx: &mut 
     screen.click("Cancel");
     screen.hides(&[TITLE]);
     // The tick was for that question only.
-    click_activate(&mut screen, "Sealed Genesis Terminal");
+    screen.click(GENESIS_BUTTON);
     screen.click(CONFIRM);
     screen.press("escape");
     screen.hides(&[TITLE]);
@@ -135,14 +132,15 @@ fn it_activates_the_terminal_it_asked_about(cx: &mut TestAppContext) {
     let sent = screen.host.requests_to(ACTIVATE);
     assert_eq!(sent, [(ACTIVATE.to_owned(), GENESIS.to_owned())]);
     catch_up(&mut screen);
-    screen.shows(&["Expires in 7d 0h (Nov 25, 9:30 AM)"]);
+    screen.shows(&["Expires in 7d 0h (Nov 25, 9:30 AM)", DEAD_HAND_BUTTON]);
+    screen.hides(&[GENESIS_BUTTON]);
     assert_eq!(activations(&screen).len(), 1);
 }
 
 #[gpui::test]
 fn each_button_is_for_its_own_terminal(cx: &mut TestAppContext) {
     let mut screen = open(cx);
-    click_activate(&mut screen, "Sealed Dead Hand Terminal");
+    screen.click(DEAD_HAND_BUTTON);
     screen.shows(&["Activate Sealed Dead Hand Terminal on Parity Main?"]);
     screen.click(TICK);
     screen.click(CONFIRM);
@@ -163,7 +161,7 @@ fn an_impatient_user_activates_once(cx: &mut TestAppContext) {
     // Nor is there a way to another Terminal meanwhile.
     screen.click("Cancel");
     screen.press("escape");
-    click_activate(&mut screen, "Sealed Dead Hand Terminal");
+    screen.click(DEAD_HAND_BUTTON);
     screen.shows(&[TITLE, WORKING]);
     assert_eq!(activations(&screen), [GENESIS]);
     screen.host.script.let_go(ACTIVATE, Ok("{}".to_owned()));
@@ -182,10 +180,9 @@ fn only_the_inventory_says_that_a_terminal_is_active(cx: &mut TestAppContext) {
     confirm_genesis(&mut screen);
     screen.hides(&[TITLE]);
     catch_up(&mut screen);
-    let active = screen.at("Active Dead Hand Terminal").top();
-    assert!(screen.at("Sealed Genesis Terminal").top() > active);
+    screen.shows(&[GENESIS_BUTTON]);
     screen.hides(&["Expires in 7d 0h (Nov 25, 9:30 AM)"]);
-    click_activate(&mut screen, "Sealed Genesis Terminal");
+    screen.click(GENESIS_BUTTON);
     screen.shows(&[TITLE]);
 }
 
@@ -209,7 +206,7 @@ fn a_refusal_stays_until_the_user_tries_again(cx: &mut TestAppContext) {
 #[gpui::test]
 fn a_question_goes_when_its_terminal_does(cx: &mut TestAppContext) {
     let mut screen = open(cx);
-    click_activate(&mut screen, "Sealed Genesis Terminal");
+    screen.click(GENESIS_BUTTON);
     screen.click(TICK);
     activate_elsewhere(&screen);
     catch_up(&mut screen);
@@ -221,7 +218,7 @@ fn a_question_goes_when_its_terminal_does(cx: &mut TestAppContext) {
 #[gpui::test]
 fn a_question_stays_when_the_list_is_read_again(cx: &mut TestAppContext) {
     let mut screen = open(cx);
-    click_activate(&mut screen, "Sealed Genesis Terminal");
+    screen.click(GENESIS_BUTTON);
     screen.click(TICK);
     let mut state = screen.host.state();
     state.accounts[0].snapshot.revision += 1;
@@ -275,7 +272,7 @@ fn disconnected(screen: &Screen) -> AppSnapshot {
 #[gpui::test]
 fn a_question_goes_when_the_account_disconnects(cx: &mut TestAppContext) {
     let mut screen = open(cx);
-    click_activate(&mut screen, "Sealed Genesis Terminal");
+    screen.click(GENESIS_BUTTON);
     screen.click(TICK);
     let state = disconnected(&screen);
     screen.show(&state);
@@ -313,7 +310,7 @@ fn the_question_names_the_account_only_when_there_is_a_choice(cx: &mut TestAppCo
         .retain(|account| account.account.steam_id == MAIN);
     screen.show(&state);
     screen.wait(PUSH);
-    click_activate(&mut screen, "Sealed Genesis Terminal");
+    screen.click(GENESIS_BUTTON);
     screen.shows(&["Activate Sealed Genesis Terminal?"]);
 }
 

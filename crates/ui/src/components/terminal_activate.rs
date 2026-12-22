@@ -1,6 +1,6 @@
 use super::button::button;
 use super::dialog::{Confirmation, confirm_danger_for};
-use super::text::text;
+use super::text::{named, text};
 use crate::state::{AppState, activate_terminal};
 use gpui::{App, Context, Entity, IntoElement, Render, SharedString, Window, prelude::*};
 use oi_core::accounts::account_names::account_name;
@@ -59,11 +59,13 @@ impl TerminalActivate {
 
 impl Render for TerminalActivate {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        button("activate", terminal::ACTIVATE, false, cx)
+        let button = button("activate", terminal::ACTIVATE, false, cx)
             .child(text(terminal::ACTIVATE))
             .on_click(cx.listener(|this, _, window, cx| {
                 let request = this.request.clone();
                 confirm_activation(&this.app, &cx.entity(), request, &this.name, window, cx);
-            }))
+            }));
+        // Terminals share their names and the words of the button, so a test needs the id.
+        named(&format!("{} {}", terminal::ACTIVATE, self.request.id).into()).child(button)
     }
 }

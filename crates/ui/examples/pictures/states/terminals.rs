@@ -1,6 +1,5 @@
 use super::{ADDED, ALL_THEMES, BASE, ENDS, LIGHT, State};
 use crate::harness::{Answers, Rule, Screen};
-use gpui::point;
 use oi_core::storage::config::storage_api;
 use oi_ui::state::Route;
 
@@ -10,13 +9,6 @@ const TERMINALS: State = State {
     route: Route::Terminals,
     ..BASE
 };
-
-/// Asks about the first Terminal of the list. Every sealed one has the button.
-fn ask_to_activate(screen: &mut Screen) {
-    let row = screen.at("Sealed Genesis Terminal").center().y;
-    let column = screen.at("Activate…").center().x;
-    screen.click_at(point(column, row));
-}
 
 fn show_next_offer(screen: &mut Screen) {
     screen.click("Next offer…");
@@ -33,7 +25,7 @@ pub static STATES: [State; 7] = [
     State {
         name: "terminals-activate",
         widths: ENDS,
-        prepare: ask_to_activate,
+        prepare: |screen| screen.click("Activate… 41000000007"),
         ..TERMINALS
     },
     State {
