@@ -30,4 +30,5 @@ pub mod stale_banner;
 pub mod status_dot;
 pub mod sync_error;
 pub mod text;
+pub mod text_field;
 pub mod value_chart;

@@ -13,25 +13,16 @@ use crate::components::partial_notice::partial_notice;
 use crate::components::stale_banner::stale_banner;
 use crate::components::sync_error::sync_errors;
 use crate::components::text::paragraph;
+use crate::keys::{FocusNext, FocusPrevious};
 use crate::state::{AppState, Scope};
 use crate::theme::{TypeScale, colors, fonts};
 use crate::viewport::{SIDEBAR_WIDTH, Viewport};
 use gpui::{
-    App, Context, Div, Entity, IntoElement, KeyBinding, Render, Role, Subscription, Window,
-    WindowVisibility, actions, div, prelude::*, px,
+    App, Context, Div, Entity, IntoElement, Render, Role, Subscription, Window, WindowVisibility,
+    div, prelude::*, px,
 };
 use oi_core::copy::sign_in;
 use oi_core::storage::types::SnapshotConnection;
-
-actions!(openinventory, [FocusNext, FocusPrevious]);
-
-/// The keys the shell acts on. GPUI leaves moving the focus to the app.
-pub fn bind_keys(cx: &mut App) {
-    cx.bind_keys([
-        KeyBinding::new("tab", FocusNext, None),
-        KeyBinding::new("shift-tab", FocusPrevious, None),
-    ]);
-}
 
 /// What every page sits in: navigation, the account switcher, banners, and the gates that decide
 /// whether the page can be shown.

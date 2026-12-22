@@ -28,21 +28,27 @@ drawings! {
     DOWNLOAD = "icons/download.svg";
     EYE = "icons/eye-light.svg";
     IMAGE_OFF = "icons/image-off.svg";
+    GRID = "icons/layout-grid.svg";
     LAPTOP = "icons/laptop-light.svg";
+    LIST = "icons/list.svg";
     LOGO = "logo.svg";
     MINUS_BOLD = "icons/minus-bold.svg";
     PACKAGE = "icons/package-light.svg";
     PACKAGE_OPEN = "icons/package-open-light.svg";
     PLUS = "icons/plus.svg";
     REFRESH = "icons/refresh-cw.svg";
+    SEARCH = "icons/search.svg";
+    SEARCH_EMPTY = "icons/search-x.svg";
     SETTINGS = "icons/settings-light.svg";
     /// The contour lines behind an item's picture.
     TOPOGRAPHY = "item-thumb-topo.svg";
     TRADE = "icons/arrow-left-right-light.svg";
     UNPLUG = "icons/unplug.svg";
+    UNFOLD = "icons/chevrons-up-down.svg";
     UP = "icons/chevron-up-bold.svg";
     USER = "icons/user-round.svg";
     WARNING = "icons/triangle-alert.svg";
+    X = "icons/x.svg";
 }
 
 pub struct Assets;

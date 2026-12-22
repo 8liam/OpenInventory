@@ -187,8 +187,7 @@ impl AppState {
 
     fn apply_theme(&self, cx: &mut App) {
         let scheme = resolve_color_scheme(self.settings.color_scheme, self.prefers_dark);
-        cx.set_global(Theme::new(self.settings.palette, scheme));
-        cx.refresh_windows();
+        Theme::new(self.settings.palette, scheme).apply(cx);
     }
 
     /// Which account(s) are in view; `None` when there are none.

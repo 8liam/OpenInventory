@@ -1,7 +1,8 @@
 //! Starts the server and the window, and ends both together.
 
 use crate::assets::Assets;
-use crate::components::app_shell::{Shell, bind_keys};
+use crate::components::app_shell::Shell;
+use crate::keys;
 use crate::platform::{Host, NativeHost, RunningServer, StartError, set_host};
 use gpui::{
     App, AppContext, Bounds, TitlebarOptions, WindowBounds, WindowOptions, point, px, size,
@@ -77,7 +78,8 @@ pub fn prepare(host: Rc<dyn Host>, fonts: Fonts, cx: &mut App) {
         tracing::error!(%error, "the fonts could not be loaded");
     }
     set_host(host, cx);
-    bind_keys(cx);
+    gpui_base::init(cx);
+    keys::bind(cx);
 }
 
 fn open_window(cx: &mut App) {
