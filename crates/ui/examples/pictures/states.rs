@@ -6,6 +6,9 @@ use gpui::{point, px};
 use oi_core::accounts::config::ALL_ACCOUNTS;
 use oi_ui::state::Route;
 
+mod items;
+mod storage;
+
 const ADDED: &str = "76561198000000003";
 
 pub struct State {
@@ -64,6 +67,8 @@ const DARK: Theme = Theme {
     scheme: "dark",
     palette: "default",
 };
+/// A page that is only longer than the window.
+const ONLY_LIGHT: &[Theme] = &[LIGHT];
 const NORD_DARK: Theme = Theme {
     name: "nord-dark",
     scheme: "dark",
@@ -89,7 +94,15 @@ const BASE: State = State {
     prepare: |_| {},
 };
 
-pub const STATES: [State; 11] = [
+/// Every state there is.
+pub fn states() -> impl Iterator<Item = &'static State> {
+    DASHBOARD
+        .iter()
+        .chain(&items::STATES)
+        .chain(&storage::STATES)
+}
+
+const DASHBOARD: [State; 11] = [
     State {
         name: "dashboard",
         themes: &[LIGHT, DARK, NORD_DARK, SOLARIZED_LIGHT],
@@ -97,7 +110,7 @@ pub const STATES: [State; 11] = [
     },
     State {
         name: "dashboard-full",
-        themes: &[LIGHT],
+        themes: ONLY_LIGHT,
         full: true,
         ..BASE
     },
