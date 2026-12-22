@@ -198,6 +198,12 @@ The Rust test mounts the same case and calls `Golden::new(GOLDEN).assert("case n
 compares tags, order, text, attributes and parsed styles. It ignores comments, the order of
 attributes (the `view!` macro writes `class` and `style` first) and the numbers in generated ids.
 
+A page is a case too. `served(page(Route, "/path"), replies)` in `tools/goldens/page.tsx` renders it
+against samples from `pages.samples.json`, and `server` and `open_page` in `tests/browser/pages.rs`
+do the same for Rust. Use `becomes` in place of `assert` there, as it waits for the page to settle.
+Mount cases with images after `OutOfSight::new()`: the recorded images are still loading, and in a
+real browser they would have failed by then.
+
 Behaviour tests use `tests/browser/support`: `mount`, `find`, `click`, `press` and `settle`. If
 every test that waits for a frame, a resize or a dialog's `close` event fails at once, your
 headless Chrome is not drawing. It happens while the display sleeps.

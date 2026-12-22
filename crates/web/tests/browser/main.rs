@@ -14,11 +14,13 @@ mod opening_stats;
 mod pages;
 mod primitives;
 mod router;
+mod sample_pages;
 mod storage;
 mod stores;
 mod support;
 mod terminals;
 mod tradeup;
 mod virtual_list;
+mod watchlist;
 
 wasm_bindgen_test::wasm_bindgen_test_configure!(run_in_browser);

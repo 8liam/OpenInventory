@@ -107,3 +107,24 @@ pub fn deferred<T: Clone + PartialEq + Send + Sync + 'static>(value: Signal<T>) 
     });
     shown.into()
 }
+
+/// The data of a view that stays mounted while newer data loads. Such a view exists only while
+/// there is data, but it can be asked once more in the moment between the data going away and the
+/// view's removal; it then sees the last data there was. `None` when there is nothing to show yet.
+pub fn latest<T: Send + Sync + 'static>(
+    data: impl Into<Signal<Option<Arc<T>>>>,
+) -> Option<Signal<Arc<T>>> {
+    let data = data.into();
+    let first = data.get_untracked()?;
+    let latest = Memo::new_with_compare(
+        move |previous: Option<&Arc<T>>| {
+            let newest = data.get().or_else(|| previous.cloned());
+            newest.unwrap_or_else(|| Arc::clone(&first))
+        },
+        |before, now| match (before, now) {
+            (Some(before), Some(now)) => !Arc::ptr_eq(before, now),
+            _ => true,
+        },
+    );
+    Some(latest.into())
+}
