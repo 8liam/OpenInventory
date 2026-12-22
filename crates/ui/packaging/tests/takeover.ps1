@@ -79,8 +79,9 @@ Get-AuthenticodeSignature $Old, $installer | Format-Table Status, Path | Out-Hos
 
 Write-Host "--- The Electron version finds the update and installs it as it ends"
 Install $Old "/S"
-Check-Installed (Get-Item $app).VersionInfo.ProductVersion $true
-$oldVersion = (Get-Entries)[0].DisplayVersion
+# electron-builder puts a fourth number behind it in the program.
+$oldVersion = (Get-Item $app).VersionInfo.ProductVersion -replace '^(\d+\.\d+\.\d+).*', '$1'
+Check-Installed $oldVersion $true
 Set-Content "$folder\resources\app-update.yml" @"
 provider: generic
 url: http://127.0.0.1:$port
