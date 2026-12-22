@@ -200,7 +200,8 @@ try {
   await mkdir(PATHS.priceBooks, { recursive: true });
   const feedOf = async (url: string) =>
     readFile(join(PATHS.feeds, url.split("/").at(-1) ?? ""), "utf8");
-  globalThis.fetch = async (input) => new Response(await feedOf(String(input)));
+  globalThis.fetch = async (input) =>
+    new Response(await feedOf(input instanceof Request ? input.url : input.toString()));
   Date.now = () => CLOCK_MS;
   const db = openDatabase(work);
   for (const [currency, marketplace] of STORED_BOOKS) {
@@ -251,10 +252,10 @@ const seed = [
   ),
   ...insert("watchlist", watchlist),
   ...insert("value_snapshots", [
-    ...snapshots(main, "USD:buff163", 21_500),
+    ...snapshots(main, "USD:buff163", 236_000),
     // Skinport keeps the key that rows had before marketplaces existed.
-    ...snapshots(main, "USD", 22_140.5).slice(-60),
-    ...snapshots(trade, "USD:buff163", 3_100.75).slice(20),
+    ...snapshots(main, "USD", 53_640.5).slice(-60),
+    ...snapshots(trade, "USD:buff163", 6_400.75).slice(20),
   ]),
   ...insert(
     "history_events",
