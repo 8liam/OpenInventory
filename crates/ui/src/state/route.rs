@@ -53,20 +53,7 @@ impl Route {
         ALL_ACCOUNTS_ROUTES.contains(&self.path())
     }
 
-    pub const fn label(self) -> &'static str {
-        match self {
-            Self::Dashboard => nav::DASHBOARD,
-            Self::Items => nav::ITEMS,
-            Self::Storage => nav::STORAGE,
-            Self::Cases => nav::CASES,
-            Self::Terminals => nav::TERMINALS,
-            Self::TradeUp => nav::TRADEUP,
-            Self::Watchlist => nav::WATCHLIST,
-            Self::Settings => nav::SETTINGS,
-        }
-    }
-
-    /// The page's heading, which can be longer than its name in the navigation.
+    /// The page's heading, which says more than its name in the navigation.
     pub const fn title(self) -> &'static str {
         match self {
             Self::Dashboard => dashboard::TITLE,
@@ -77,6 +64,19 @@ impl Route {
             Self::TradeUp => tradeup::TITLE,
             Self::Watchlist => watchlist::PAGE_TITLE,
             Self::Settings => settings::TITLE,
+        }
+    }
+
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::Dashboard => nav::DASHBOARD,
+            Self::Items => nav::ITEMS,
+            Self::Storage => nav::STORAGE,
+            Self::Cases => nav::CASES,
+            Self::Terminals => nav::TERMINALS,
+            Self::TradeUp => nav::TRADEUP,
+            Self::Watchlist => nav::WATCHLIST,
+            Self::Settings => nav::SETTINGS,
         }
     }
 }

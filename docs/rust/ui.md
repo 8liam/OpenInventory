@@ -1,8 +1,9 @@
 # The GPUI app
 
 `crates/ui` (`oi-ui`) is the desktop app. So far it has the frame (sidebar, header and tabs of a
-narrow window, account switcher, banners, dialogs), the Dashboard, Cases, Terminals, the Watchlist, the
-Settings and the sign-in. The other pages have a place in the shell and say that they are not ported.
+narrow window, account switcher, banners, dialogs), the Dashboard, Items, Storage with its organiser,
+Cases, Terminals, the Watchlist, the Settings and the sign-in. The other pages have a place in the shell
+and say that they are not ported.
 
 ## Why plain GPUI, and one library
 
@@ -143,6 +144,11 @@ end with the page, because dropping a task cancels it. `detach` is for work that
 
 A view draws again only after `cx.notify()`. A change that does not show up is nearly always a missing `notify` or a missing
 `observe`.
+
+`post_json(path, &body, cx)` is `post` with a body of its own. A move, a note and a new name go through it.
+
+`open_link(link, cx)` hands a link to the system. The server's `steam://` links and the highlight reels go
+that way: GPUI cannot play a video, so a reel opens in the browser.
 
 ## Signing in
 
@@ -336,15 +342,26 @@ Written, in `src/components/`:
 | `page_header`: `page_title`, `page_header` | The top of a page, with its buttons |
 | `panel`: `card`, `panel`, `panel_title` | Cards |
 | `icon`: `icon`, `busy_icon` | Drawings, and one that turns |
-| `skeleton`: `Skeleton` | Placeholders that pulse together |
-| `load_error`: `load_error`, `band`, `retry_button`, `failure_note` | A page that failed, and any band with a way out. `failure_note` is one sentence next to what failed |
+| `skeleton`: `Skeleton`, `loading_region` | Placeholders that pulse together |
+| `item_table_skeleton`, `data_table::TableSkeleton` | The table before its rows are there |
+| `load_error`: `load_error`, `titled_error`, `band`, `retry_button`, `failure_note` | A page that failed, and any band with a way out. `failure_note` is one sentence next to what failed |
 | `item_thumb`, `item_label`, `holdings::item_link` | An item's picture, name, and link |
 | `bar_list`, `donut_chart`, `value_chart`, `change_line` | Charts. `donut_chart` takes a `Readout`: the words and the kind of number in its middle |
 | `item_collection`: `ItemCollection`, `ItemFilter`, `ItemsLook` | Items as a table or as cards, with filter, sort and selection |
 | `data_table`: `DataTable`, `Column`, `Track`, `Compact` | Any other long table |
 | `watchlist_search`: `WatchlistSearch`; `watchlist_table`: `WatchlistTable` | The two parts of the Watchlist |
 | `item_grid`: `ItemGrid`; `item_grid_card` | The cards alone, for a list without a table |
-| `transfer_bar`: `TransferBar`, `Move` | Rises for a selection, asks where to, and before it moves. The page sends the request and passes the result to `answer` |
+| `transfer_bar`: `TransferBar`, `Move`, `connect` | Rises for a selection, asks where to, and before it moves. `connect` sends the request and passes the result to `answer`. With one item ticked it has the editor of its note |
+| `transfer_status`: `TransferStatus` | The banner of a move that runs or just ended. The shell shows it under every page |
+| `pages/item_list`: `look`, `act`, `sync_bar` | What Items and Storage do the same way around an `ItemCollection` |
+| `unit_card`, `unit_strip` | Storage units, in a column or a row |
+| `organiser_panel`, `organiser_rule_form`, `plan_preview` | The rules that sort the units, and what they would move |
+| `item_inspect`: `open_inspect` | The dialog about one item |
+| `inline_editor`: `InlineEditor`; `note_editor` | A name or a note that is changed in its own place |
+| `suggest_field`: `SuggestField` | A field for any text that lists known ones, like an `input` with a `datalist` |
+| `popover`: `below` | Puts a panel under the button that opened it |
+| `icon_button`: `IconButton` | A small drawing that can be pressed, without a frame |
+| `view_toggle`, `tiers_help`, `export_items` | Controls of the item pages |
 | `item_cell`, `item_highlights`, `item_attachments`, `float_bar` | What an item's row and card are made of: name, tier, stickers, charms, note, wear |
 | `highlight_disclosure`: `HighlightDisclosure` | The badge that opens the reasons an item stands out |
 | `inspect_button` | Opens an item in the viewer. Emits `ItemAction::Inspect` |
@@ -358,10 +375,8 @@ The React app has no toasts, so none are missing: what went wrong stands next to
 
 Some parts differ from React on purpose. The view toggle (List and Grid) is a radio group like the other
 segmented controls, so it is one stop for Tab and the arrows choose; React has two buttons there. The
-tabs of the breakdown work the same way. The cards wrap their figures, where React lets a long price run
-into the next card. GPUI has no property for `aria-sort`, so a heading's name says it: "Price, descending".
-
-The bar for a selection has no note editor yet. React shows one when a single item is ticked.
+tabs of the breakdown work the same way. A card keeps its three figures on one line like React, and
+shortens the charms' value where React lets it run into the next card. GPUI has no property for `aria-sort`, so a heading's name says it: "Price, descending".
 
 ## GPUI traps
 
@@ -432,9 +447,9 @@ fn the_breakdown_changes_with_its_tab(cx: &mut TestAppContext) {
 - `screen.click` fails when the text lies outside the window. `screen.scroll_to` brings it into view.
 - `screen.press("tab")` only presses the key. `screen.strike("enter")` also lets it go, which is what presses
   a focused button. `screen.type_text("ak")` types.
-- `screen.host` holds what left the app (`posted`, `saved`) and decides what comes back: `answers` can be
-  `Failure` or `Never`, or `Held` until `fail_held`. `posted_to(path)` has the bodies sent to one path.
-  `drop_stream` ends the live connection.
+- `screen.host` holds what left the app (`posted`, `saved`, `opened`) and decides what comes back: `answers`
+  can be `Failure`, `Never` or `Held` until `pass_held` or `fail_held`; `replace` puts other data in place of
+  the server's; `posted_to(path)` has the bodies sent to one path; `drop_stream` ends the live connection.
 - A post changes the server and not the screen, because the test drives the live connection:
   `screen.show(&screen.host.state())` sends what the server has now.
 - `screen.host.answers` decides what a request gets: the server's answer, a failure, nothing, or the answer
@@ -476,8 +491,6 @@ artifact `ui-pictures`:
   Text is smoothed differently, so no page reaches zero.
 - `parts/` has the shared parts by themselves, from the gallery of the tests. React has no such page, so
   there is nothing to compare them with. `--only parts` makes only these.
-- `lists/` has the item lists. Their pages are not ported, so only the part of React's picture with the list
-  in it is compared. They are in `examples/pictures/lists.rs`; move a state to the list of its page once that exists.
 - `own-fonts/` has the Dashboard with the fonts the app ships.
 
 To add a state, add an entry to the list of its page in `examples/pictures/states/`, or to `DASHBOARD` in

@@ -1,5 +1,6 @@
 use super::config::{
-    DETAIL_SIZE, GAP, ICON_SIZE, LIST_PRIORITY, MAX_LIST_HEIGHT, NO_MATCHES, WINDOW_MARGIN,
+    DETAIL_SIZE, GAP, ICON_SIZE, LIST_BORDERS, LIST_PRIORITY, MAX_LIST_HEIGHT, NO_MATCHES,
+    SEARCH_HEIGHT, WINDOW_MARGIN,
 };
 use super::options::{SelectOption, Step};
 use super::state::{OpenList, Parts};
@@ -19,10 +20,11 @@ use gpui::{
 
 /// Below the trigger, unless there is more room above and the list needs it. `Anchored` does the
 /// same for the side; this says how high the list may be there.
-fn height(trigger: Bounds<Pixels>, window: &Window) -> Pixels {
+fn height(trigger: Bounds<Pixels>, is_searched: bool, window: &Window) -> Pixels {
     let below = window.viewport_size().height - trigger.bottom();
     let room = below.max(trigger.top()) - GAP - WINDOW_MARGIN;
-    MAX_LIST_HEIGHT.min(room)
+    let search = if is_searched { SEARCH_HEIGHT } else { px(0.0) };
+    (MAX_LIST_HEIGHT + search + LIST_BORDERS).min(room)
 }
 
 fn words<T>(option: &SelectOption<T>, is_chosen: bool, cx: &App) -> Div {
@@ -96,7 +98,7 @@ fn search_row(search: &Entity<TextField>, cx: &App) -> Div {
     div()
         .flex()
         .flex_none()
-        .h(px(36.0))
+        .h(SEARCH_HEIGHT)
         .items_center()
         .gap(px(8.0))
         .border_b_1()
@@ -183,7 +185,7 @@ pub fn list<T: Clone + PartialEq + 'static>(
         .flex_col()
         .overflow_hidden()
         .w(trigger.size.width.max(min_width).min(widest))
-        .max_h(height(trigger, window))
+        .max_h(height(trigger, is_searched, window))
         .rounded_md()
         .border_1()
         .border_color(colors.border_strong)

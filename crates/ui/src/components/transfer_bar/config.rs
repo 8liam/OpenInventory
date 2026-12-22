@@ -1,3 +1,7 @@
+use gpui::{Pixels, px};
+
+pub const CHOOSE_WIDTH: Pixels = px(240.0);
+
 pub const REGION_LABEL: &str = "Move items";
 pub const INVENTORY: &str = "Inventory";
 pub const CLEAR: &str = "Clear";

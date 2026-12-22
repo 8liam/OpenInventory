@@ -28,7 +28,7 @@ pub const INITIAL_SORT: Sort = Sort {
 
 /// The minimums keep prices and floats whole. When they do not all fit, Type goes first, then
 /// Location, then Account.
-mod tracks {
+pub mod tracks {
     use super::Track;
 
     pub const ITEM: Track = Track::share(4.0, 208.0);
@@ -41,6 +41,14 @@ mod tracks {
     pub const PRICE: Track = Track::share(0.9, 96.0);
     pub const COMPACT_PRICE: Track = Track::fixed(92.0);
     pub const INSPECT: Track = Track::fixed(24.0);
+}
+
+pub const fn compact_row_height(has_accounts: bool) -> f32 {
+    if has_accounts {
+        COMPACT_ACCOUNT_ROW_HEIGHT
+    } else {
+        COMPACT_ROW_HEIGHT
+    }
 }
 
 type ItemColumn = Column<ListedItem>;
@@ -72,11 +80,7 @@ pub fn item_columns(context: &ItemContext) -> Columns<ListedItem> {
             price(context, tracks::COMPACT_PRICE).hidden_header(),
             inspect(context),
         ],
-        row_height: if has_accounts {
-            COMPACT_ACCOUNT_ROW_HEIGHT
-        } else {
-            COMPACT_ROW_HEIGHT
-        },
+        row_height: compact_row_height(has_accounts),
         sort_options: sort_options(),
         sort_label: ITEM_SORT_LABEL,
     };

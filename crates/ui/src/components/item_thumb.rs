@@ -2,8 +2,10 @@ use super::icon::icon;
 use super::skeleton::Skeleton;
 use crate::assets::icons;
 use crate::platform::{Picture, PictureSource};
-use crate::theme::{Theme, colors};
-use gpui::{AnyElement, App, Pixels, SharedString, Size, Window, div, img, prelude::*, px, size};
+use crate::theme::{Theme, ThumbColors, colors};
+use gpui::{
+    AnyElement, App, Pixels, SharedString, Size, Svg, Window, div, img, prelude::*, px, size,
+};
 
 /// The pattern behind the picture is never drawn smaller than this.
 const PATTERN_SIDE: f32 = 72.0;
@@ -100,6 +102,15 @@ pub fn picture(
     }
 }
 
+/// The pattern behind a picture, over the whole of a box of this size.
+pub fn backdrop(tint: ThumbColors, width: f32, height: f32) -> Svg {
+    let side = width.max(height).max(PATTERN_SIDE);
+    icon(icons::TOPOGRAPHY, side, tint.lines.opacity(PATTERN_OPACITY))
+        .absolute()
+        .top(px((height - side) / 2.0))
+        .left(px((width - side) / 2.0))
+}
+
 impl RenderOnce for ItemThumb {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = cx.global::<Theme>();
@@ -107,7 +118,6 @@ impl RenderOnce for ItemThumb {
         let tint = theme.thumb_colors(self.rarity.as_deref());
         let (width, height) = self.size.outer();
         let (inner_width, inner_height) = (width - 2.0 * BORDER, height - 2.0 * BORDER);
-        let pattern = inner_width.max(inner_height).max(PATTERN_SIDE);
         let url = self.url.filter(|url| !url.is_empty());
         let art = self.size.art();
         let room = size(px(inner_width), px(inner_height));
@@ -125,16 +135,7 @@ impl RenderOnce for ItemThumb {
             .border(px(BORDER))
             .border_color(border)
             .bg(tint.base)
-            .child(
-                icon(
-                    icons::TOPOGRAPHY,
-                    pattern,
-                    tint.lines.opacity(PATTERN_OPACITY),
-                )
-                .absolute()
-                .top(px((inner_height - pattern) / 2.0))
-                .left(px((inner_width - pattern) / 2.0)),
-            )
+            .child(backdrop(tint, inner_width, inner_height))
             .when_some(tint.rarity, |thumb, rarity| {
                 let key = div().absolute().bottom_0().left_0().right_0();
                 thumb.child(key.h(RARITY_HEIGHT).bg(rarity))

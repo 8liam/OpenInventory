@@ -7,7 +7,7 @@ use super::sign_in::SignInOutcome;
 use crate::platform::{StreamEvent, host};
 use crate::theme::Theme;
 use futures::StreamExt;
-use gpui::{App, Context, EntityId, SharedString, Task, WindowAppearance};
+use gpui::{App, Context, EntityId, FocusHandle, SharedString, Task, WindowAppearance};
 use oi_core::accounts::config::SELECTED_ACCOUNT_STORAGE_KEY;
 use oi_core::items::view_mode::{DEFAULT_VIEW_MODE, ItemViewMode, VIEW_MODE_STORAGE_KEY};
 use oi_core::settings::config::SETTINGS_STORAGE_KEY;
@@ -51,6 +51,9 @@ pub struct AppState {
     items_search: SharedString,
     settings_tab: SettingsTab,
     visible: bool,
+    /// The banners about running moves. They take the focus when a move starts and what started it
+    /// goes away.
+    transfer_status: FocusHandle,
     pub(super) sign_in_outcome: Option<SignInOutcome>,
     pub(super) cache: Cache,
     pub(super) actions: HashMap<(AccountAction, String), ActionState>,
@@ -80,6 +83,7 @@ impl AppState {
             items_search: SharedString::default(),
             settings_tab: DEFAULT_SETTINGS_TAB,
             visible: true,
+            transfer_status: cx.focus_handle(),
             sign_in_outcome: None,
             cache: Cache::default(),
             actions: HashMap::new(),
@@ -171,6 +175,10 @@ impl AppState {
     /// it took.
     pub fn items_search(&self) -> &SharedString {
         &self.items_search
+    }
+
+    pub fn transfer_status_focus(&self) -> &FocusHandle {
+        &self.transfer_status
     }
 
     /// Opens Settings at one of its categories.

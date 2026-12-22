@@ -4,4 +4,4 @@ mod filter;
 mod view;
 
 pub use filter::{ItemFilter, Place};
-pub use view::{ItemCollection, ItemsLook};
+pub use view::{ItemCollection, ItemsLook, SealedTerminal};

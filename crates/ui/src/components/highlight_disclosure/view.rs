@@ -1,19 +1,19 @@
 use super::config::{
-    COUNT_SHARE, COUNT_TEXT_SHARE, GAP, MARKER_SIZE, NARROW_SIDE, PRIORITY, WIDTH, WINDOW_MARGIN,
-    trigger_label,
+    COUNT_SHARE, COUNT_TEXT_SHARE, MARKER_SIZE, NARROW_SIDE, WIDTH, trigger_label,
 };
 use super::panel::{details, heading, reasons};
 use crate::assets::icons;
 use crate::components::button::pressable;
 use crate::components::icon::icon;
 use crate::components::item_highlights::{tier_badge, tier_label};
+use crate::components::popover::{self, GAP, WINDOW_MARGIN};
 use crate::components::text::text;
 use crate::keys::{Dismiss, FocusNext, FocusPrevious};
 use crate::theme::{TypeScale, colors};
 use crate::viewport::Viewport;
 use gpui::{
-    Anchor, AnchoredPositionMode, App, Bounds, Context, Deferred, Entity, FocusHandle, IntoElement,
-    Pixels, Role, Subscription, Window, anchored, canvas, deferred, div, point, prelude::*, px,
+    App, Bounds, Context, Deferred, Entity, FocusHandle, IntoElement, Pixels, Role, Subscription,
+    Window, canvas, div, prelude::*, px,
 };
 use oi_core::items::listed_item::ListedItem;
 use oi_core::settings::config::FloatThresholdId;
@@ -232,18 +232,6 @@ impl HighlightDisclosure {
                     outside(window, cx);
                 }
             });
-        let button = Bounds {
-            origin: point(px(0.0), px(0.0)),
-            size: trigger.size,
-        };
-        let place = anchored()
-            .anchor(Anchor::TopRight)
-            // Beside the button in this frame, not where it was in the last one.
-            .position_mode(AnchoredPositionMode::Local)
-            .attach(button, Anchor::BottomRight)
-            .offset(point(px(0.0), GAP))
-            .snap_to_window_with_margin(WINDOW_MARGIN)
-            .child(card);
-        deferred(place).with_priority(PRIORITY)
+        popover::below(trigger.size, card)
     }
 }

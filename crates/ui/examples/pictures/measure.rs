@@ -1,5 +1,7 @@
 //! How long the work behind long lists takes, with the platform's own text.
 
+mod pages;
+
 use crate::harness::Stage;
 use crate::harness::lists::{Lists, look, numbered};
 use crate::studio::Studio;
@@ -51,6 +53,7 @@ fn report(what: &str, count: usize, times: &Times) {
 }
 
 pub fn run(studio: &Studio) {
+    pages::run(studio);
     println!("| Work | Items | Median ms | Longest ms |\n| --- | ---: | ---: | ---: |");
     for count in COUNTS {
         // Names in no order, so that sorting them is work.

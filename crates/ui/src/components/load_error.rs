@@ -60,12 +60,23 @@ pub fn load_error(
     on_retry: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
     cx: &App,
 ) -> Stateful<Div> {
+    titled_error(TITLE, message, retrying, on_retry, cx)
+}
+
+/// [`load_error`] for something other than the page.
+pub fn titled_error(
+    title: &'static str,
+    message: SharedString,
+    retrying: bool,
+    on_retry: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    cx: &App,
+) -> Stateful<Div> {
     band("load-error", cx)
         .aria_label(message.clone())
         .child(
             div()
                 .min_w(px(0.0))
-                .child(text(TITLE).font_weight(FontWeight::MEDIUM))
+                .child(text(title).font_weight(FontWeight::MEDIUM))
                 .child(
                     paragraph(message, None)
                         .mt(px(2.0))

@@ -1,6 +1,7 @@
 use super::config::{
-    ASCENDING, COLUMN_GAP, DESCENDING, EDGE_PADDING, GUTTER, HEADER_HEIGHT, HEADER_SIZE,
-    SELECT_ALL, SORT_ICON_SIZE, SORT_MENU_WIDTH, TALL_HEADER_HEIGHT, WIDE_SELECTION_WIDTH,
+    ASCENDING, COLUMN_GAP, DESCENDING, EDGE_PADDING, GUTTER, HEADER_HEIGHT, HEADER_LINE,
+    HEADER_SIZE, SELECT_ALL, SORT_ICON_SIZE, SORT_MENU_WIDTH, TALL_HEADER_HEIGHT,
+    WIDE_SELECTION_WIDTH,
 };
 use super::types::{Align, Column, Sort};
 use super::view::{DataTable, Layout};
@@ -44,13 +45,10 @@ impl<R: 'static> DataTable<R> {
                 .flex()
                 .flex_none()
                 .w(px(layout.selection_width))
-                .child(checkbox(
-                    "tick-all",
-                    self.all_ticked(),
-                    SELECT_ALL,
-                    toggle,
-                    cx,
-                ))
+                .child(
+                    checkbox("tick-all", self.all_ticked(), SELECT_ALL, toggle, cx)
+                        .debug_selector(|| format!("text:{SELECT_ALL}")),
+                )
         });
         let columns = layout.columns.iter().zip(&layout.widths);
         let headings: Vec<_> = columns
@@ -89,7 +87,8 @@ impl<R: 'static> DataTable<R> {
             .flex()
             .flex_none()
             .items_center()
-            .min_h(height)
+            // The line under it comes on top, as the tick box alone is as high as the header.
+            .min_h(height + HEADER_LINE)
             .gap(px(COLUMN_GAP))
             .pl(px(EDGE_PADDING))
             // The scrollbar is beside the rows and not beside the header.

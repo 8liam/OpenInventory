@@ -24,6 +24,7 @@ drawings! {
     BOXES = "icons/boxes-light.svg";
     CHECK = "icons/check.svg";
     CHECK_BOLD = "icons/check-bold.svg";
+    CIRCLE_HELP = "icons/circle-help.svg";
     CIRCLE_CHECK = "icons/circle-check.svg";
     CIRCLE_X = "icons/circle-x.svg";
     /// The triangle before what can be opened.
@@ -34,6 +35,7 @@ drawings! {
     DOWN = "icons/chevron-down-bold.svg";
     DOWNLOAD = "icons/download.svg";
     EYE = "icons/eye-light.svg";
+    EXTERNAL_LINK = "icons/external-link.svg";
     /// The rays of the flash behind the chosen theme's grenade.
     FLASH_RAYS_LONG = "flash-rays-long.svg";
     FLASH_RAYS_SHORT = "flash-rays-short.svg";
@@ -43,6 +45,7 @@ drawings! {
     GRID = "icons/layout-grid.svg";
     LAPTOP = "icons/laptop-light.svg";
     LIST = "icons/list.svg";
+    LIST_CHECKS = "icons/list-checks.svg";
     LOGO = "logo.svg";
     MONEY = "icons/banknote.svg";
     MINUS_BOLD = "icons/minus-bold.svg";
@@ -52,9 +55,11 @@ drawings! {
     PACKAGE = "icons/package-light.svg";
     PACKAGE_BOLD = "icons/package.svg";
     PACKAGE_OPEN = "icons/package-open-light.svg";
+    PENCIL = "icons/pencil.svg";
     PLAY = "icons/play.svg";
     PLUS = "icons/plus.svg";
     REFRESH = "icons/refresh-cw.svg";
+    RIGHT = "icons/chevron-right.svg";
     RULER = "icons/ruler.svg";
     SCAN = "icons/scan-search.svg";
     SEARCH = "icons/search.svg";
@@ -64,6 +69,7 @@ drawings! {
     STICKER = "icons/sticker.svg";
     /// The contour lines behind an item's picture.
     TOPOGRAPHY = "item-thumb-topo.svg";
+    TRASH = "icons/trash.svg";
     TRADE = "icons/arrow-left-right-light.svg";
     UNPLUG = "icons/unplug.svg";
     UNFOLD = "icons/chevrons-up-down.svg";
