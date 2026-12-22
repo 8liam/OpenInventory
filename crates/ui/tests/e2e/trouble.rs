@@ -19,11 +19,20 @@ fn a_server_that_dies_is_replaced_and_the_window_carries_on(cx: &mut TestAppCont
     app.crash_server();
     app.shows(&[MAIN_TOTAL, "Retry now"]);
     app.host.until_answered();
+    assert_eq!(app.host.streams_opened(), 1, "before the pause is over");
     app.wait(STREAM_RECONNECT_DELAYS[0]);
+    assert_eq!(app.host.streams_opened(), 2, "after the pause");
+    // Not `sync`, which waits for nothing here: the new server counts its revisions from the start,
+    // so the state on screen has the higher number.
+    let before = app.host.shown().map(|state| state.revision);
+    let now = app.host.pass_on().map(|state| state.revision);
+    assert!(
+        now.is_some() && now <= before,
+        "revisions {before:?}, {now:?}"
+    );
     app.sync();
     app.hides(&["Retry now"]);
     app.shows(&[MAIN_TOTAL]);
-    assert_eq!(app.host.streams_opened(), 2);
 }
 
 #[gpui::test]
