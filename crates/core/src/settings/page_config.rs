@@ -1,4 +1,4 @@
-//! Classes of the settings page. Its tab icons are components, so they live in `oi-web`.
+//! Classes of the settings page. Its tab icons are drawn by `oi-ui`.
 
 /// The page scrolls under the header like every other page's content; the container drives the
 /// rail/tab layout.

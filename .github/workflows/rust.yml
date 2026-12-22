@@ -15,7 +15,6 @@ on:
         "public/**",
         "licenses/**",
         "CREDITS.md",
-        "Dockerfile.rust*",
         "scripts/parity/**",
         ".github/workflows/rust.yml",
       ]
@@ -34,13 +33,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # rust-toolchain.toml picks the version, components and targets.
+      # rust-toolchain.toml picks the version and components.
       - run: rustup toolchain install
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --all --check
-      - run: cargo clippy --workspace --exclude oi-web --exclude oi-ui --all-targets --locked -- -D warnings
-      - run: cargo clippy -p oi-web --all-targets --target wasm32-unknown-unknown --locked -- -D warnings
-      - run: cargo test --workspace --exclude oi-web --exclude oi-ui --locked
+      - run: cargo clippy --workspace --exclude oi-ui --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --exclude oi-ui --locked
       # Made-up Steam accounts, and with them the replay of every recorded request.
       - run: cargo clippy -p oi-steam -p oi-server --all-targets --features oi-steam/fixture,oi-server/fixture --locked -- -D warnings
       - run: cargo test -p oi-steam --features fixture --locked
@@ -59,65 +57,6 @@ jobs:
           fetch /api/state | tee /dev/stderr | grep --quiet '"displayName":"Parity Main"'
           kill -TERM $!
           wait $!
-
-  # The web app: its tests in a real Chrome, then the release build and how big it is.
-  web-test:
-    runs-on: ubuntu-latest
-    env:
-      # The version of the wasm-bindgen crate in Cargo.lock; the two have to match exactly.
-      WASM_BINDGEN_VERSION: 0.2.130
-      WASM_BINDGEN_SHA256: 9687f3bb551b9f66f37ed32a40d7913a00f7962db653054e56857bc306c3227f
-      TRUNK_VERSION: 0.22.3
-      TRUNK_SHA256: 755255661b7742c87dcf7f966d71c5b0b36cc45ab937305f3a5d297c46f5e797
-    steps:
-      - uses: actions/checkout@v7
-      - run: rustup toolchain install
-      - uses: Swatinem/rust-cache@v2
-      - name: Install wasm-bindgen and Trunk
-        run: |
-          fetch() {
-            curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/$2" "$1/$2"
-            echo "$3  $RUNNER_TEMP/$2" | sha256sum --check
-            tar --extract --gzip --file "$RUNNER_TEMP/$2" --directory "$HOME/.cargo/bin" "${@:4}"
-          }
-          fetch "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/$WASM_BINDGEN_VERSION" \
-            "wasm-bindgen-$WASM_BINDGEN_VERSION-x86_64-unknown-linux-musl.tar.gz" \
-            "$WASM_BINDGEN_SHA256" --strip-components=1
-          fetch "https://github.com/trunk-rs/trunk/releases/download/v$TRUNK_VERSION" \
-            trunk-x86_64-unknown-linux-gnu.tar.gz "$TRUNK_SHA256"
-      - run: cargo test -p oi-web --lib --locked
-      - name: Test in Chrome
-        # From the crate's folder, where the test runner looks for webdriver.json.
-        working-directory: crates/web
-        env:
-          CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER: wasm-bindgen-test-runner
-          # Seconds for the whole run; some tests wait out real retry delays.
-          WASM_BINDGEN_TEST_TIMEOUT: 300
-          # The zone the DOM goldens are recorded in (UTC+10). Not UTC, so a lost offset shows up.
-          TZ: Etc/GMT-10
-        run: |
-          export CHROMEDRIVER="$CHROMEWEBDRIVER/chromedriver"
-          cargo test -p oi-web --test browser --target wasm32-unknown-unknown --locked
-      - name: Build for release
-        working-directory: crates/web
-        run: |
-          trunk build --release --locked
-          {
-            echo "| File | Bytes | Gzipped |"
-            echo "| --- | ---: | ---: |"
-            for file in dist/assets/*; do
-              echo "| $(basename "$file") | $(stat --format=%s "$file") | $(gzip --best --stdout "$file" | wc --bytes) |"
-            done
-          } | tee --append "$GITHUB_STEP_SUMMARY"
-      - name: Start the built app
-        run: |
-          python3 -m http.server 4173 --bind 127.0.0.1 --directory crates/web/dist &
-          sleep 2
-          google-chrome --headless --no-sandbox --virtual-time-budget=10000 --dump-dom \
-            http://127.0.0.1:4173/ > page.html
-          # The theme is on the root element, and the app has drawn its shell.
-          grep --quiet 'data-palette="default"' page.html
-          grep --quiet 'app-region:drag' page.html
 
   # The desktop app: its tests without a screen.
   ui-test:
@@ -267,63 +206,3 @@ jobs:
         with:
           name: ui-macos-window
           path: window
-
-  # The image people run: it has to start, serve the app and stop when asked.
-  docker:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-      - run: docker build --file Dockerfile.rust --tag openinventory .
-      - name: Start it
-        run: |
-          docker run --detach --name app --publish 127.0.0.1:3000:3000 openinventory
-          for _ in $(seq 60); do
-            health=$(docker inspect --format '{{.State.Health.Status}}' app)
-            [ "$health" = healthy ] && break
-            sleep 2
-          done
-          docker logs app
-          [ "$health" = healthy ]
-          [ "$(curl --fail --silent http://127.0.0.1:3000/healthz)" = ok ]
-      - name: The page and its WebAssembly
-        run: |
-          curl --fail --silent --dump-header page.headers --output page.html http://127.0.0.1:3000/
-          cat page.headers page.html
-          grep --ignore-case "^content-security-policy:.*'wasm-unsafe-eval' 'sha256-" page.headers
-          wasm=$(grep --only-matching --max-count=1 '/assets/[^"'"'"']*\.wasm' page.html | head -n 1)
-          curl --fail --silent --dump-header wasm.headers --output app.wasm "http://127.0.0.1:3000$wasm"
-          cat wasm.headers
-          grep --ignore-case '^content-type: application/wasm' wasm.headers
-          grep --ignore-case '^cache-control: public, max-age=31536000, immutable' wasm.headers
-          [ "$(head --bytes 4 app.wasm | xxd -plain)" = 0061736d ]
-      - name: The app in Chrome
-        # Through the driver: the event stream never ends, so Chrome's own --dump-dom would wait.
-        run: |
-          "$CHROMEWEBDRIVER/chromedriver" --port=9515 &
-          sleep 2
-          post() { curl --fail --silent --show-error --header 'content-type: application/json' --data "$2" "http://127.0.0.1:9515/session$1"; }
-          options='{"goog:chromeOptions":{"args":["--headless","--no-sandbox"]},"goog:loggingPrefs":{"browser":"ALL"}}'
-          session=$(post "" "{\"capabilities\":{\"alwaysMatch\":$options}}" | jq --raw-output .value.sessionId)
-          post "/$session/url" '{"url":"http://127.0.0.1:3000/"}'
-          for _ in $(seq 20); do
-            curl --fail --silent "http://127.0.0.1:9515/session/$session/source" | jq --raw-output .value > drawn.html
-            grep --quiet 'app-region:drag' drawn.html && break
-            sleep 1
-          done
-          post "/$session/se/log" '{"type":"browser"}' | jq .value | tee console.json
-          curl --silent --request DELETE "http://127.0.0.1:9515/session/$session"
-          # The theme is set, the shell is drawn, and the policy blocked nothing.
-          grep --quiet 'data-palette="default"' drawn.html
-          grep --quiet 'app-region:drag' drawn.html
-          ! grep --ignore-case 'content security policy' console.json
-      - name: What is in it
-        run: |
-          [ "$(docker inspect --format '{{.Config.User}}' app)" = 1000:1000 ]
-          docker cp app:/app/CREDITS.md - > /dev/null
-          docker cp app:/app/licenses/steam-user.txt - > /dev/null
-          docker image ls openinventory
-      - name: Stop it
-        run: |
-          docker stop --time 10 app
-          [ "$(docker inspect --format '{{.State.ExitCode}}' app)" = 0 ]

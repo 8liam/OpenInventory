@@ -15,18 +15,16 @@ the tree as the reference until the Rust app matches it, then it is deleted in o
    against the recorded pictures of the TypeScript app, in both themes and at all three widths.
 4. Comments that explain why travel with the code.
 5. When code replaces a specialist library, credit its authors: a line in the module's doc comment,
-   a row in `CREDITS.md` and the library's licence in `licenses/`. Installers and the Docker image
-   ship both.
+   a row in `CREDITS.md` and the library's licence in `licenses/`. Installers ship both.
 
 ## Crates
 
 | Crate       | Replaces                                              | Notes                                                             |
 | ----------- | ----------------------------------------------------- | ----------------------------------------------------------------- |
-| `oi-core`   | `src/lib/**` types, config and pure logic, `data/`    | Builds for native and wasm. No I/O, no clock, no browser.         |
+| `oi-core`   | `src/lib/**` types, config and pure logic, `data/`    | No I/O, no clock.                                                |
 | `oi-steam`  | `server/steam/`, `server/accounts/qr-login.ts`        | Own websocket client (`steam-vent` hides the raw EResult and has no QR sign-in), its protobuf types. Gateway trait plus real gateway. |
 | `oi-server` | the rest of `server/`                                 | axum, rusqlite (bundled). Library plus the `openinventory` binary.|
 | `oi-ui`     | `src/routes`, `src/components`, `electron/`           | GPUI. The desktop app. Runs `oi-server` in the same process.      |
-| `oi-web`    |                                                       | The first attempt, in Leptos. Deleted once `oi-ui` covers it.     |
 
 `oi-core` depends on no other crate here. `oi-steam` depends on `oi-core`. `oi-server` depends on
 both. `oi-ui` depends on `oi-core` and `oi-server`.
@@ -38,8 +36,9 @@ draws with GPUI and runs `oi-server` in the same process. The views talk to it o
 through the same HTTP and SSE API the TypeScript app has, so the recorded answers test both.
 [ui.md](ui.md) has the patterns.
 
-An earlier plan had Leptos in the browser. `docs/rust/web.md` describes that code. Its state logic
-is worth reading while porting a page; its components are not reused.
+An earlier plan had Leptos in the browser. That code is gone from the tree. The last version, with
+every page, is at commit `6239ed2` (branch `rust/13-web-items`) in `crates/web`. Its state logic is
+worth reading while porting a page; its components are not reused.
 
 ## Conventions
 
