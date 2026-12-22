@@ -49,9 +49,9 @@ impl Disclosure {
         let resize = cx.observe_window_bounds(window, |this, window, cx| this.hide(window, cx));
         Self {
             is_open: false,
-            trigger: cx.focus_handle(),
+            trigger: cx.focus_handle().tab_index(0).tab_stop(true),
             panel: cx.focus_handle(),
-            close: cx.focus_handle(),
+            close: cx.focus_handle().tab_index(0).tab_stop(true),
             place: Rc::default(),
             _resize: resize,
         }

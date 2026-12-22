@@ -67,8 +67,8 @@ impl TransferBar {
             submitting: false,
             error: None,
             reveal: Reveal::default(),
-            move_button: cx.focus_handle(),
-            confirm_button: cx.focus_handle(),
+            move_button: cx.focus_handle().tab_index(0).tab_stop(true),
+            confirm_button: cx.focus_handle().tab_index(0).tab_stop(true),
         }
     }
 
@@ -171,7 +171,7 @@ impl TransferBar {
         let place = div().when(is_wide, |place| place.w(SELECT_WIDTH));
         let label = is_wide.then(|| text(DESTINATION));
         let ask = primary_button("move", MOVE, cannot_move, cx)
-            .track_focus(&self.move_button)
+            .track_focus(&self.move_button.clone().tab_stop(!cannot_move))
             .child(text(MOVE))
             .when(!cannot_move, |button| {
                 button.on_click(cx.listener(|this, _, window, cx| this.ask(window, cx)))
@@ -213,7 +213,7 @@ impl TransferBar {
         );
         let passes_inventory = self.origin.passes_inventory(&self.destination);
         let submit = primary_button("confirm", CONFIRM_BUTTON, self.submitting, cx)
-            .track_focus(&self.confirm_button)
+            .track_focus(&self.confirm_button.clone().tab_stop(!self.submitting))
             .child(text(CONFIRM_BUTTON))
             .on_click(cx.listener(|this, _, _, cx| this.submit(cx)));
         let is_waiting = self.submitting;

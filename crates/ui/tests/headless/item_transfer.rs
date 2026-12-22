@@ -73,7 +73,10 @@ fn a_move_is_confirmed_before_it_is_asked_for(cx: &mut TestAppContext) {
     ask(&mut stage);
     stage.click("Back");
     stage.hides(&[QUESTION]);
-    stage.click("Move");
+    // The focus is on the button again, and Tab finds it.
+    stage.press("shift-tab tab");
+    stage.strike("enter");
+    stage.shows(&[QUESTION]);
     assert!(stage.log().is_empty());
     // The focus went from one button to the other.
     stage.strike("enter");

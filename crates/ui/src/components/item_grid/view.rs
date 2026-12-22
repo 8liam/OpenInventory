@@ -62,7 +62,7 @@ impl ItemGrid {
             selection,
             ticked: 0,
             active: 0,
-            focus: cx.focus_handle(),
+            focus: cx.focus_handle().tab_index(0).tab_stop(true),
             rows: ListState::new(0, ListAlignment::Top, OVERDRAW),
             columns: 1,
             grip: Grip::default(),
@@ -206,7 +206,8 @@ impl ItemGrid {
             .map(|(index, item)| self.card(index, item, card_width, window, cx))
             .collect();
         // Half the gap on either side, and the padding of the list at its two ends.
-        let is_last = row + 1 == self.rows.item_count();
+        // Not from `self.rows`, which is borrowed while it asks for a row.
+        let is_last = (row + 1) * self.columns >= self.order.ordered().len();
         let edge = |is_edge: bool| px(if is_edge { PADDING } else { GAP / 2.0 });
         div()
             .id(("row", row))
@@ -284,7 +285,6 @@ impl ItemGrid {
             .id("body")
             .role(Role::RowGroup)
             .track_focus(&self.focus)
-            .tab_index(0)
             .on_key_down(cx.listener(Self::on_key))
             .relative()
             .flex_1()

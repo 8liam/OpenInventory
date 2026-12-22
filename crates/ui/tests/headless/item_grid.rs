@@ -52,6 +52,9 @@ fn the_menu_sorts_the_cards(cx: &mut TestAppContext) {
     stage.click("Float \u{2191}");
     stage.click("Name: Z to A");
     assert_eq!(order(&mut stage, 9), [8, 7, 6, 5, 4, 3, 2, 1, 0]);
+    // The cards are one stop after the menu.
+    stage.press("tab right space");
+    assert_eq!(stage.selected(), "7");
 }
 
 #[gpui::test]

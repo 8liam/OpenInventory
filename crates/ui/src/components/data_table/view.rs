@@ -60,7 +60,7 @@ impl<R: 'static> DataTable<R> {
             selection: None,
             ticked: 0,
             active: 0,
-            focus: cx.focus_handle(),
+            focus: cx.focus_handle().tab_index(0).tab_stop(true),
             scroll: UniformListScrollHandle::new(),
             drawn_height: px(0.0),
             grip: Grip::default(),
@@ -230,7 +230,6 @@ impl<R: 'static> DataTable<R> {
             .id("body")
             .role(Role::RowGroup)
             .track_focus(&self.focus)
-            .tab_index(0)
             .on_key_down(cx.listener(Self::on_key))
             .flex()
             .flex_1()
