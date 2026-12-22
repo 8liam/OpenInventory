@@ -61,10 +61,4 @@ mod tests {
             script_sources("<script>a\nb</script>")
         );
     }
-
-    #[test]
-    fn the_pages_own_scripts_are_covered() {
-        let page = include_str!("../../../web/index.html");
-        assert_eq!(script_sources(page).matches("'sha256-").count(), 1);
-    }
 }

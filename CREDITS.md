@@ -10,7 +10,6 @@ work first.
 | [steam-user](https://github.com/DoctorMcKay/node-steam-user) | Alex Corn (DoctorMcKay) | Steam connection, logon and web cookies | [MIT](licenses/steam-user.txt) |
 | [globaloffensive](https://github.com/DoctorMcKay/node-globaloffensive) | Alex Corn (DoctorMcKay) | CS2 Game Coordinator, items and storage units | [MIT](licenses/globaloffensive.txt) |
 | [qrcode](https://github.com/soldair/node-qrcode) | Ryan Day, Vincenzo Greco, Linus Unnebäck | QR code layout and SVG output | [MIT](licenses/qrcode.txt) |
-| [tailwind-merge](https://github.com/dcastil/tailwind-merge) | Dany Castillo | Resolving conflicting Tailwind classes | [MIT](licenses/tailwind-merge.txt) |
 | [TanStack Virtual](https://github.com/TanStack/virtual) | Tanner Linsley | Rendering only the visible rows of long lists | [MIT](licenses/tanstack-virtual.txt) |
 | [Lucide](https://github.com/lucide-icons/lucide) | Lucide contributors, and Cole Bemis for Feather | The icons, used unchanged | [ISC and MIT](licenses/lucide.txt) |
 
@@ -30,4 +29,4 @@ version uses as a dependency.
 None of these authors are involved with OpenInventory or endorse it.
 
 The full licence of each library is in [`licenses/`](licenses). Keep that folder and this file with
-any copy of the app, including installers and Docker images.
+any copy of the app, including installers.

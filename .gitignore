@@ -29,4 +29,3 @@ perf-out
 
 # Rust
 /target
-crates/web/dist

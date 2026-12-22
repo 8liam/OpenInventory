@@ -1,5 +1,5 @@
 //! Numbers, money and dates as `Intl` writes them for en-US. The locale is fixed, so this needs
-//! no browser and gives the same text on the server and in wasm.
+//! no browser and gives the same text everywhere.
 
 mod config;
 mod date;
