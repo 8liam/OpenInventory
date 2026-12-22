@@ -15,6 +15,7 @@ use steam_vent_proto_csgo::gcsdk_gcmessages::{
 };
 use steam_vent_proto_csgo::gcsystemmsgs::{EGCBaseClientMsg, ESOMsg};
 use steam_vent_proto_steam::enums_clientserver::EMsg;
+use steam_vent_proto_steam::steammessages_auth_steamclient::CAuthentication_AccessToken_GenerateForApp_Response;
 use steam_vent_proto_steam::steammessages_clientserver::CMsgClientGamesPlayed;
 use steam_vent_proto_steam::steammessages_clientserver_2::{
     CMsgClientPlayingSessionState, CMsgGCClient,
@@ -25,7 +26,8 @@ use steam_vent_proto_steam::steammessages_clientserver_login::{
 use tokio::sync::mpsc;
 use tokio::time::sleep;
 
-use crate::fake_steam::{Accepting, Cm, FakeSteam, Frame, logon_response};
+use crate::fake_steam::{Accepting, Cm, FakeSteam, Frame, logon_response, session_header};
+use crate::goldens::RECORDED;
 use crate::items::{Item, encode};
 
 const CS2: u32 = 730;
@@ -34,6 +36,8 @@ pub const TOO_FULL: u32 = 1011;
 const ADDED: u32 = 1013;
 const REMOVED: u32 = 1014;
 const UNLOCKED: u32 = 1007;
+/// The service call that buys the token of the Steam Community cookies.
+const WEB_TOKEN_METHOD: &str = "Authentication.GenerateAccessTokenForApp#1";
 
 /// What becomes of one add or remove.
 #[derive(Clone, Copy)]
@@ -249,6 +253,19 @@ impl Coordinator {
             let playing: CMsgClientGamesPlayed = frame.decode();
             let is_playing = !playing.games_played.is_empty();
             self.note(if is_playing { "play" } else { "stop" });
+        } else if frame.is(EMsg::k_EMsgServiceMethodCallFromClient)
+            && frame.header.target_job_name() == WEB_TOKEN_METHOD
+        {
+            self.note("web token");
+            let mut header = session_header();
+            header.jobid_target = frame.header.jobid_source;
+            header.eresult = Some(1);
+            let body = CAuthentication_AccessToken_GenerateForApp_Response {
+                access_token: Some(RECORDED.access_token.clone()),
+                ..Default::default()
+            };
+            let kind = EMsg::k_EMsgServiceMethodResponse;
+            cm.send(&Frame::new(kind, header, &body));
         } else if frame.is(EMsg::k_EMsgClientToGC) {
             let message: CMsgGCClient = frame.decode();
             self.answer_gc(&Frame::parse(message.payload()));
