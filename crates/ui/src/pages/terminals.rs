@@ -1,13 +1,14 @@
 use crate::components::load_error::load_error;
 use crate::components::page_header::{page_header, page_title};
+use crate::components::scroll_region::{rest_of_page, scrollable};
 use crate::components::terminal_list::TerminalList;
 use crate::components::text::text;
 use crate::state::{AppState, Remote, RemoteData};
 use crate::theme::{TypeScale, colors};
 use crate::viewport::Viewport;
 use gpui::{
-    AnyElement, App, Context, Entity, IntoElement, Render, Subscription, Window, div, prelude::*,
-    px,
+    AnyElement, App, Context, Entity, IntoElement, Render, ScrollHandle, Subscription, Window, div,
+    prelude::*, px,
 };
 use oi_core::copy::common::LOADING;
 use oi_core::copy::terminal::{NO_TERMINALS, PAGE_DESCRIPTION, PAGE_TITLE};
@@ -22,6 +23,7 @@ pub struct TerminalsPage {
     /// The answer the list was last made of.
     shown: Option<Rc<InventoryResponse>>,
     list: Option<Entity<TerminalList>>,
+    scroll: ScrollHandle,
     _watches: [Subscription; 2],
 }
 
@@ -43,6 +45,7 @@ impl TerminalsPage {
             remote,
             shown: None,
             list: None,
+            scroll: ScrollHandle::new(),
             _watches: watches,
         };
         page.sync(cx);
@@ -117,7 +120,6 @@ impl Render for TerminalsPage {
         div()
             .flex()
             .flex_1()
-            .min_h(px(0.0))
             .flex_col()
             .gap(px(gap))
             .child(page_header(
@@ -127,13 +129,8 @@ impl Render for TerminalsPage {
                 window,
                 cx,
             ))
-            .child(
-                div()
-                    .id("terminals")
-                    .flex_1()
-                    .min_h(px(0.0))
-                    .overflow_y_scroll()
-                    .child(self.body(cx)),
-            )
+            .child(rest_of_page(
+                scrollable(div().id("terminals"), &self.scroll).child(self.body(cx)),
+            ))
     }
 }

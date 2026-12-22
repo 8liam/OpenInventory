@@ -75,6 +75,7 @@ Coordinator never answers takes the gateway's fifteen seconds.
 | C9 | Screen reader reads names, roles, live regions | | person |
 | C10 | External links open in the browser, not in the app (Electron `navigation`) | E2E `the_card_of_an_item_sends_that_item_to_the_game`, `a_reel_goes_to_the_browser_…`: the two links the app has go to the system with the address the server gave; UNIT `platform/links.rs` for what may be opened | e2e |
 | C11 | Auto update (Electron `updater`) | not ported | missing |
+| C12 | In a low window the wheel and the keyboard reach the end of every list | UI `page_scroll.rs`; PIC at 390 | partial |
 
 ## Dashboard
 
@@ -215,4 +216,4 @@ Coordinator never answers takes the gateway's fifteen seconds.
 
 ## Counts
 
-Kept in step with the tables by hand: 120 cases. 67 e2e, 41 partial, 1 missing, 11 person.
+Kept in step with the tables by hand: 121 cases. 67 e2e, 42 partial, 1 missing, 11 person.

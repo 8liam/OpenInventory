@@ -225,7 +225,6 @@ impl Render for ItemsPage {
         div()
             .flex()
             .flex_1()
-            .min_h(px(0.0))
             .flex_col()
             .gap(px(gap))
             .child(header)

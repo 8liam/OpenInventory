@@ -1,5 +1,6 @@
 use crate::components::accounts_panel::AccountsPanel;
 use crate::components::page_header::{page_header, page_title};
+use crate::components::scroll_region::{rest_of_page, scrollable};
 use crate::components::settings_appearance::SettingsAppearance;
 use crate::components::settings_data::SettingsData;
 use crate::components::settings_items::settings_items;
@@ -8,8 +9,8 @@ use crate::components::settings_pricing::settings_pricing;
 use crate::state::AppState;
 use crate::viewport::Viewport;
 use gpui::{
-    AnyElement, App, Context, Entity, IntoElement, Pixels, Render, Subscription, Window, div,
-    prelude::*, px,
+    AnyElement, App, Context, Entity, IntoElement, Pixels, Render, ScrollHandle, Subscription,
+    Window, div, prelude::*, px,
 };
 use oi_core::copy::settings::TITLE;
 use oi_core::settings::tabs_config::SettingsTab;
@@ -49,6 +50,8 @@ pub struct SettingsPage {
     app: Entity<AppState>,
     tab: SettingsTab,
     category: Category,
+    scroll: ScrollHandle,
+    nav_scroll: ScrollHandle,
     _watch: Subscription,
 }
 
@@ -61,6 +64,8 @@ impl SettingsPage {
                 cx.notify();
             }),
             category: Category::open(tab, &app, cx),
+            scroll: ScrollHandle::new(),
+            nav_scroll: ScrollHandle::new(),
             tab,
             app,
         }
@@ -111,7 +116,7 @@ impl Render for SettingsPage {
         } else {
             (NavLayout::Row, room)
         };
-        let nav = settings_nav(layout, &self.app, window, cx);
+        let nav = settings_nav(layout, &self.nav_scroll, &self.app, window, cx);
         let content = div()
             .flex()
             .flex_col()
@@ -119,34 +124,33 @@ impl Render for SettingsPage {
             .gap(px(20.0))
             .children(self.content(room, width, window, cx));
         // The rail does not scroll away, and the scroll area is as wide as what is left.
-        let settings = div()
-            .id("settings")
-            .flex_1()
-            .min_w(px(0.0))
-            .min_h(px(0.0))
-            .pb(px(16.0))
-            .overflow_y_scroll();
+        let settings = div().id("settings").pb(px(16.0));
+        let settings = scrollable(settings, &self.scroll);
         let title = page_title(TITLE, None, cx);
-        let page = div()
-            .flex()
-            .flex_1()
-            .flex_col()
-            .min_h(px(0.0))
-            .gap(gap)
-            .child(page_header(title, DESCRIPTION.to_owned(), [], window, cx));
-        let body = div().flex().flex_1().min_h(px(0.0));
+        let page = div().flex().flex_1().flex_col().gap(gap).child(page_header(
+            title,
+            DESCRIPTION.to_owned(),
+            [],
+            window,
+            cx,
+        ));
+        let body = div().flex().flex_1();
         if has_rail {
-            page.child(body.gap(RAIL_GAP).child(nav).child(settings.child(content)))
+            page.child(
+                body.gap(RAIL_GAP)
+                    .child(nav)
+                    .child(rest_of_page(settings.child(content))),
+            )
         } else {
             page.child(
-                body.child(
+                body.child(rest_of_page(
                     settings
                         .flex()
                         .flex_col()
                         .gap(ROW_GAP)
                         .child(nav)
                         .child(content.flex_none()),
-                ),
+                )),
             )
         }
     }

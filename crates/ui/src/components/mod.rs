@@ -10,6 +10,7 @@ pub mod app_shell;
 pub mod attachment_image;
 pub mod bar_list;
 pub mod breakdown_panel;
+pub mod bring_into_view;
 pub mod button;
 pub mod case_rarity_insights;
 pub mod case_summary;

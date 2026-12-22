@@ -9,7 +9,7 @@ use crate::components::cases_skeleton::{cases_body_skeleton, cases_skeleton};
 use crate::components::kind_pills::kind_pills;
 use crate::components::load_error::load_error;
 use crate::components::page_header::{page_header, page_title};
-use crate::components::scroll_region::scroll_region;
+use crate::components::scroll_region::{rest_of_page, scroll_region};
 use crate::components::skeleton::Skeleton;
 use crate::components::sync_banner::sync_banner;
 use crate::components::text::paragraph;
@@ -183,8 +183,7 @@ impl CasesPage {
             .child(banner)
             .child(pills)
             .children(body);
-        scroll_region("cases", TITLE, &self.scroll, cx)
-            .child(sections)
+        rest_of_page(scroll_region("cases", TITLE, &self.scroll, cx).child(sections))
             .into_any_element()
     }
 
@@ -217,7 +216,6 @@ impl Render for CasesPage {
         div()
             .flex()
             .flex_1()
-            .min_h(px(0.0))
             .flex_col()
             .gap(px(gap))
             .child(page_header(title, DESCRIPTION.to_owned(), [], window, cx))

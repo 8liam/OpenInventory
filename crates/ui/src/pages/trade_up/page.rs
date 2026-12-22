@@ -3,7 +3,7 @@ use super::finder::Finder;
 use crate::components::button::pill;
 use crate::components::page_header::{page_header, page_title};
 use crate::components::rarity_picker::rarity_picker;
-use crate::components::scroll_region::scroll_region;
+use crate::components::scroll_region::{rest_of_page, scroll_region};
 use crate::components::tradeup_finder_results::OpenContract;
 use crate::state::AppState;
 use crate::viewport::Viewport;
@@ -116,6 +116,6 @@ impl Render for TradeUpPage {
             .gap(px(gap))
             .child(self.header(window, cx))
             .child(self.views(cx))
-            .child(content.child(div().pb(px(8.0)).child(view)))
+            .child(rest_of_page(content.child(div().pb(px(8.0)).child(view))))
     }
 }

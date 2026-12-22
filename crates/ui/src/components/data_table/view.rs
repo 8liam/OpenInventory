@@ -2,15 +2,19 @@ use super::config::{EMPTY, GUTTER, MIN_HEIGHT, ROWS, keys, selection_width};
 use super::fit::{fit_layout, track_widths};
 use super::order::Order;
 use super::types::{Column, Columns, Sort};
+use crate::components::bring_into_view::{BringIntoView, bring_focus_into_view, offer};
 use crate::components::checkbox::Checked;
-use crate::components::long_list::{empty_list, list_footer, list_frame, whole_rows};
+use crate::components::long_list::{
+    empty_list, keyboard_place, list_body, list_footer, list_frame, place_of, whole_rows,
+};
 use crate::components::scrollbar::{Grip, ScrollArea, scrollbar};
 use crate::components::selection::Selection;
 use gpui::{
-    AnyElement, App, ClickEvent, Context, Div, Entity, FocusHandle, IntoElement, KeyDownEvent,
-    Pixels, Render, Role, ScrollStrategy, Subscription, UniformListScrollHandle, Window,
-    container_query, div, point, prelude::*, px, uniform_list,
+    AnyElement, App, Bounds, ClickEvent, Context, Div, Entity, FocusHandle, IntoElement,
+    KeyDownEvent, Pixels, Render, Role, Subscription, UniformListScrollHandle, Window,
+    container_query, div, point, prelude::*, px, size, uniform_list,
 };
+use std::cell::Cell;
 use std::ops::Range;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -36,6 +40,8 @@ pub struct DataTable<R: 'static> {
     scroll: UniformListScrollHandle,
     /// The height of a row in the last frame's layout.
     drawn_height: Pixels,
+    /// Where the whole table was then.
+    place: Rc<Cell<Bounds<Pixels>>>,
     grip: Grip,
     watch: Option<Subscription>,
 }
@@ -62,6 +68,7 @@ impl<R: 'static> DataTable<R> {
             focus: cx.focus_handle().tab_index(0).tab_stop(true),
             scroll: UniformListScrollHandle::new(),
             drawn_height: px(0.0),
+            place: Rc::default(),
             grip: Grip::default(),
             watch: None,
         }
@@ -95,9 +102,7 @@ impl<R: 'static> DataTable<R> {
 
     pub fn scroll_to_top(&mut self, cx: &mut Context<Self>) {
         self.active = 0;
-        let mut scroll = self.scroll.0.borrow_mut();
-        scroll.deferred_scroll_to_item = None;
-        scroll.base_handle.set_offset(point(px(0.0), px(0.0)));
+        self.area().scroll_to(px(0.0));
         cx.notify();
     }
 
@@ -182,13 +187,41 @@ impl<R: 'static> DataTable<R> {
         };
         cx.stop_propagation();
         self.active = next.min(last);
-        self.scroll
-            .scroll_to_item(self.active, ScrollStrategy::Nearest);
+        self.reveal_active();
+        bring_focus_into_view(window, cx);
         cx.notify();
     }
 
+    fn area(&self) -> ScrollArea {
+        ScrollArea::Handle(self.scroll.0.borrow().base_handle.clone())
+    }
+
+    /// Scrolls the rows as little as it takes to show the one the keyboard is on.
+    fn reveal_active(&self) {
+        let area = self.area();
+        let (scrolled, _) = area.position();
+        let top = self.drawn_height * self.active;
+        let lowest = top + self.drawn_height - area.viewport().size.height;
+        area.scroll_to(scrolled.max(lowest).min(top));
+    }
+
+    /// Where the row the keyboard is on shows in the window.
+    fn active_place(&self) -> Bounds<Pixels> {
+        let area = self.area();
+        let view = area.viewport();
+        let (scrolled, _) = area.position();
+        let top = view.top() - scrolled + self.drawn_height * self.active;
+        let row = Bounds {
+            origin: point(view.left(), top),
+            size: size(view.size.width, self.drawn_height),
+        };
+        let is_last = self.active + 1 >= self.order.ordered().len();
+        let footer_end = is_last.then(|| self.place.get().bottom());
+        keyboard_place(Some(row), self.drawn_height, view, footer_end)
+    }
+
     fn rows_per_page(&self) -> usize {
-        let viewport = self.scroll.0.borrow().base_handle.bounds().size.height;
+        let viewport = self.area().viewport().size.height;
         whole_rows(viewport, self.drawn_height)
     }
 
@@ -219,19 +252,21 @@ impl<R: 'static> DataTable<R> {
                 .collect::<Vec<_>>()
         });
         let list = uniform_list("rows", self.order.ordered().len(), draw);
-        let handle = self.scroll.0.borrow().base_handle.clone();
-        let bar = scrollbar(ScrollArea::Handle(handle), self.grip.clone());
-        div()
+        let bar = scrollbar(self.area(), self.grip.clone());
+        let body = div()
             .id("body")
             .role(Role::RowGroup)
             .track_focus(&self.focus)
             .on_key_down(cx.listener(Self::on_key))
+            .on_action(cx.listener(|this, _: &BringIntoView, _, cx| {
+                offer(this.active_place(), cx);
+            }))
             .flex()
             .flex_1()
             .min_h(px(0.0))
             .child(list.track_scroll(&self.scroll).flex_1().h_full())
-            .child(bar)
-            .into_any_element()
+            .child(bar);
+        list_body(body, self.area()).into_any_element()
     }
 
     fn frame(&mut self, width: Pixels, window: &Window, cx: &mut Context<Self>) -> Div {
@@ -272,5 +307,6 @@ impl<R: 'static> Render for DataTable<R> {
             // The header is a row too.
             .aria_row_count(self.order.rows().len() + 1)
             .child(content)
+            .child(place_of(&self.place))
     }
 }
