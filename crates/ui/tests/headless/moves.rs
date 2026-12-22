@@ -409,6 +409,73 @@ fn a_move_that_failed_half_way_says_what_stayed(cx: &mut TestAppContext) {
     screen.hides(&["Moved 10 of 12 to Nearly full", "Dismiss"]);
 }
 
+/// The items of the last request, whatever order the list had them in.
+fn last_asked(screen: &Screen) -> Vec<String> {
+    let asked = posted(screen, TRANSFER).pop().unwrap();
+    assert_eq!(asked["accountId"], MAIN);
+    assert_eq!(asked["from"], PLAY_SKINS);
+    assert_eq!(asked["to"], "inventory");
+    let mut ids: Vec<String> = serde_json::from_value(asked["itemIds"].clone()).unwrap();
+    ids.sort();
+    ids
+}
+
+/// Steam refuses the second of three items, and the server then leaves the third alone.
+#[gpui::test]
+fn a_full_inventory_ends_the_move_and_leaves_the_rest_to_choose(cx: &mut TestAppContext) {
+    const ASIIMOV: &str = "Asiimov (Well-Worn)";
+    const ROYAL_BLUE: &str = "Royal Blue (Field-Tested)";
+    const WORN_REDLINE: &str = "Redline (Battle-Scarred)";
+    let mut screen = storage("Play skins", cx);
+    for name in [ASIIMOV, ROYAL_BLUE, WORN_REDLINE] {
+        screen.click(name);
+    }
+    choose(&mut screen, "Inventory");
+    screen.click("Confirm move");
+    let all = ["41000000637", "41000000644", "41000000651"];
+    assert_eq!(last_asked(&screen), all);
+    screen.hides(&["3 selected"]);
+    // Another item is ticked while the move runs. It is no part of it.
+    let state = screen.host.state();
+    screen.show(&state);
+    screen.click("Redline (Minimal Wear)");
+    screen.shows(&["1 selected"]);
+    take_away(&screen, &["41000000651"]);
+    tell(&mut screen, |state| {
+        let snapshot = &mut state.accounts[0].snapshot;
+        snapshot.units[0].item_count = 12;
+        snapshot.transfer = TransferState::Finished {
+            total: 3,
+            done: 1,
+            from_name: "Play skins".to_owned(),
+            to_name: "Inventory".to_owned(),
+            cancelled: false,
+            failures: vec![TransferFailure {
+                item_id: "41000000644".to_owned(),
+                name: "USP-S | Royal Blue (Field-Tested)".to_owned(),
+                reason: "Your inventory is full".to_owned(),
+            }],
+            plan: None,
+        };
+    });
+    screen.shows(&[
+        "Moved 1 of 3 to Inventory",
+        "USP-S | Royal Blue (Field-Tested): Your inventory is full",
+        "1 selected",
+        ROYAL_BLUE,
+        WORN_REDLINE,
+    ]);
+    screen.hides(&[ASIIMOV]);
+    // Nothing goes again by itself, and what stayed can be asked for again.
+    assert_eq!(posted(&screen, TRANSFER).len(), 1);
+    screen.click(ROYAL_BLUE);
+    screen.shows(&["2 selected"]);
+    choose(&mut screen, "Inventory");
+    screen.click("Confirm move");
+    assert_eq!(posted(&screen, TRANSFER).len(), 2);
+    assert_eq!(last_asked(&screen), ["41000000630", "41000000644"]);
+}
+
 #[gpui::test]
 fn an_account_that_loses_steam_takes_its_items_off_the_screen(cx: &mut TestAppContext) {
     let mut screen = ask(cx);
