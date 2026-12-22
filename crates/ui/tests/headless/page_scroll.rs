@@ -7,8 +7,9 @@ use oi_core::copy::{cases, items, storage, terminal, watchlist};
 use oi_core::items::listed_inventory::ListedInventory;
 use oi_core::items::view_mode::ItemViewMode;
 use oi_core::storage::config::storage_api::ITEMS;
-use oi_core::storage::types::TransferState;
+use oi_core::storage::types::{StorageUnit, TransferState};
 use oi_ui::state::Route;
+use std::time::Duration;
 
 const NARROW: (f32, f32) = (390.0, 560.0);
 const LOW: (f32, f32) = (1024.0, 600.0);
@@ -205,6 +206,83 @@ fn the_keyboard_reaches_the_last_card(cx: &mut TestAppContext) {
 #[gpui::test]
 fn the_keyboard_reaches_a_last_card_that_was_never_drawn(cx: &mut TestAppContext) {
     keys_reach_the_end(Route::Items, ItemViewMode::Grid, cx);
+}
+
+/// One End in a list of which the last lines are below the end of the page.
+fn end_brings_the_footer(view: ItemViewMode, cx: &mut TestAppContext) {
+    let mut screen = open(Route::Items, NARROW, cx);
+    let mut list = List::of(&mut screen, NARROW);
+    if view == ItemViewMode::Grid {
+        list.footer = list.footer.replace("rows", "items");
+    }
+    screen.app(|app, cx| app.set_item_view(view, cx));
+    let hidden = page_end(&mut screen) + px(30.0);
+    let down = screen.at(&list.footer).top() - hidden;
+    let description = screen.at(items::DESCRIPTION).center();
+    wheel(&mut screen, description, down.into());
+    // Two presses put the keyboard there and leave nothing ticked.
+    for _ in 0..2 {
+        let first = match view {
+            ItemViewMode::List => screen.at(&list.first).center(),
+            // Inside the first card.
+            ItemViewMode::Grid => screen.at("Select all").center() + point(px(0.0), px(100.0)),
+        };
+        assert!(first.y < page_end(&mut screen), "the list is out of view");
+        screen.click_at(first);
+        screen.wait(Duration::from_secs(1));
+    }
+    let footer = screen.at(&list.footer).top();
+    assert!(footer > page_end(&mut screen), "the footer is in view");
+    // Not `press`, which draws the window once more by itself.
+    screen.cx.simulate_keystrokes("end");
+    end_in_view(&mut screen, &list);
+}
+
+#[gpui::test]
+fn end_brings_the_footer_of_the_rows(cx: &mut TestAppContext) {
+    end_brings_the_footer(ItemViewMode::List, cx);
+}
+
+#[gpui::test]
+fn end_brings_the_footer_of_cards_that_were_never_drawn(cx: &mut TestAppContext) {
+    end_brings_the_footer(ItemViewMode::Grid, cx);
+}
+
+/// The units scroll beside their contents, and the page around both.
+#[gpui::test]
+fn a_unit_the_column_brings_into_view_leaves_the_page_still(cx: &mut TestAppContext) {
+    const UNIT: &str = "Extra 05";
+    let mut screen = open(Route::Storage, LOW_AND_SPLIT, cx);
+    let mut state = screen.host.state();
+    let snapshot = &mut state.accounts[0].snapshot;
+    snapshot.revision += 100;
+    let unit = snapshot.units[0].clone();
+    snapshot.units.extend((0..12).map(|number| StorageUnit {
+        id: format!("extra-{number}"),
+        name: format!("Extra {number:02}"),
+        ..unit.clone()
+    }));
+    screen.show(&state);
+    let page = screen.at(storage::DESCRIPTION);
+    let end = page_end(&mut screen);
+    assert!(screen.at(UNIT).top() > end, "it is in view to begin with");
+    for _ in 0..60 {
+        screen.press("tab");
+        if screen.at(UNIT).bottom() <= end {
+            break;
+        }
+    }
+    in_view(&mut screen, &[UNIT]);
+    // The wheel takes the unit away again, and Tab goes on from there.
+    let column = point(page.left() + px(60.0), px(300.0));
+    for _ in 0..3 {
+        wheel(&mut screen, column, -5000.0);
+    }
+    assert_eq!(screen.at(storage::DESCRIPTION), page);
+    assert!(screen.at(UNIT).top() > end, "the wheel left it in view");
+    screen.press("tab");
+    in_view(&mut screen, &[UNIT]);
+    assert_eq!(screen.at(storage::DESCRIPTION), page, "the page moved");
 }
 
 #[gpui::test]
