@@ -87,8 +87,10 @@ provider: generic
 url: http://127.0.0.1:$port
 updaterCacheDirName: openinventory-updater
 "@
-$feed = Start-Process python -ArgumentList "-m http.server $port --bind 127.0.0.1 --directory `"$New`"" -PassThru -NoNewWindow
-Start-Process $startMenu
+$feed = Start-Process python -ArgumentList "-m http.server $port --bind 127.0.0.1 --directory `"$New`"" -PassThru `
+    -RedirectStandardOutput "$Pictures\feed-out.log" -RedirectStandardError "$Pictures\feed.log"
+Wait-Until "the feed answers" 60 { Test-Connection 127.0.0.1 -TcpPort $port -Quiet }
+Start-Process $app -RedirectStandardOutput "$Pictures\electron.log" -RedirectStandardError "$Pictures\electron-errors.log"
 Wait-Until "it has downloaded the update" 180 { Test-Path "$cache\pending\update-info.json" }
 Check (Test-Path "$userData\data") "it has data"
 Set-Content "$userData\data\made-up.txt" "kept"

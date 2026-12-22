@@ -44,6 +44,7 @@ updaterCacheDirName: openinventory-updater
 YML
 python3 -m http.server "$port" --bind 127.0.0.1 --directory "$new" &
 feed=$!
+wait_until "the feed answers" 60 curl --fail "http://127.0.0.1:$port/latest-linux.yml"
 APPIMAGE=$running "$work/squashfs-root/openinventory" --no-sandbox &
 app=$!
 wait_until "it has downloaded the update" 180 test -f "$XDG_CACHE_HOME/openinventory-updater/pending/update-info.json"
