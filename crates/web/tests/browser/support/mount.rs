@@ -33,10 +33,26 @@ impl<M: Mountable> Drop for Mounted<M> {
     }
 }
 
+/// The page has no stylesheet here. A list that opens over the page must not take part in its
+/// layout even so: scrolling an option into view would scroll the page, and that closes the list.
+const OVERLAY_CSS: &str = ".fixed { position: fixed; }";
+const OVERLAY_ID: &str = "overlay-css";
+
+fn style_overlays() {
+    if document().get_element_by_id(OVERLAY_ID).is_some() {
+        return;
+    }
+    let style = document().create_element("style").unwrap();
+    style.set_id(OVERLAY_ID);
+    style.set_text_content(Some(OVERLAY_CSS));
+    document().head().unwrap().append_child(&style).unwrap();
+}
+
 /// Mounts what `render` returns and waits until its effects have run.
 pub async fn mount<V: IntoView + 'static>(
     render: impl FnOnce() -> V + 'static,
 ) -> Mounted<<View<V> as leptos::tachys::view::Render>::State> {
+    style_overlays();
     let host: HtmlElement = document().create_element("div").unwrap().unchecked_into();
     document().body().unwrap().append_child(&host).unwrap();
     let handle = mount_to(host.clone(), move || render().into_view());
