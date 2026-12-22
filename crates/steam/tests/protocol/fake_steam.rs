@@ -1,5 +1,9 @@
 //! The other side of the wire. It packs and reads frames with its own code, so a mistake in the
 //! crate's framing cannot cancel itself out.
+#![allow(
+    dead_code,
+    reason = "two test programs share this, and each uses a part of it"
+)]
 
 use std::collections::VecDeque;
 use std::io::Write;
@@ -218,6 +222,11 @@ impl Accepting {
             .await
             .expect("nobody connected")
             .unwrap()
+    }
+
+    /// Waits as long as it takes; `None` when nobody can connect any more.
+    pub async fn next_ever(&mut self) -> Option<Cm> {
+        self.0.recv().await
     }
 
     pub fn is_idle(&self) -> bool {
