@@ -207,11 +207,6 @@ html.lenis body {
   border-color: var(--c-line-strong);
   color: var(--c-fg);
 }
-.btn--soft {
-  background: var(--c-accent-soft);
-  border-color: rgb(var(--c-accent-rgb) / 0.28);
-  color: var(--c-accent);
-}
 .btn__label,
 .btn__label > span {
   display: block;
@@ -239,11 +234,6 @@ html.lenis body {
   .btn--ghost:hover {
     background: rgb(var(--c-ink) / 0.06);
     border-color: rgb(var(--c-ink) / 0.3);
-  }
-  .btn--soft:hover {
-    background: rgb(var(--c-accent-rgb) / 0.16);
-    border-color: rgb(var(--c-accent-rgb) / 0.5);
-    box-shadow: 0 8px 30px -10px rgb(var(--c-accent-rgb) / 0.4);
   }
 }
 .btn:active {

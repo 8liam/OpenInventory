@@ -3,7 +3,7 @@ import { formatCount } from "../../utils/plural.ts";
 import { OPENING_NOUN } from "./copy-nouns.config.ts";
 
 export const COPY = {
-  brand: { name: "OpenInventory", tagline: "Self-hosted CS2 inventory and storage unit tracker" },
+  brand: { name: "OpenInventory", tagline: "CS2 inventory and storage unit tracker" },
   common: {
     loading: "Loading…",
     empty: "—",
@@ -120,7 +120,7 @@ export const COPY = {
     removeTitle: (name: string) => `Remove ${name}?`,
     removeWarning: "This signs the account out of OpenInventory.",
     removeEffects: [
-      "Its saved Steam login and cached storage unit contents are deleted from this server.",
+      "Its saved Steam login and cached storage unit contents are deleted from this computer.",
       "Its value and case history stay in the database and come back if you add the account again.",
       "Nothing changes in Steam or in the game.",
     ],
@@ -355,7 +355,7 @@ export const COPY = {
   },
   settings: {
     title: "Settings",
-    description: "Stored in this browser.",
+    description: "Stored on this computer.",
     navLabel: "Settings categories",
     tabs: {
       appearance: "Appearance",
@@ -413,7 +413,7 @@ export const COPY = {
       resetBody: "Puts every setting on this page back to its default.",
       resetButton: "Reset",
       resetDialogTitle: "Reset all preferences?",
-      resetWarning: "This restores the defaults for this browser.",
+      resetWarning: "This restores the defaults for this computer.",
       resetEffects: [
         "Currency, marketplace, colour scheme, theme, default view, default sort and float highlights go back to their defaults.",
         "Accounts, prices and history are not touched.",

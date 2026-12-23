@@ -19,6 +19,13 @@ export type BentoPlatform = {
   readonly file: string;
 };
 
+/** One entry of the app's data folder. */
+export type BentoFile = {
+  readonly icon: BentoIconName;
+  readonly name: string;
+  readonly note: string;
+};
+
 /** One marketplace as the Settings select lists it, with the sample price it would show for the sample item. */
 export type BentoMarketPrice = {
   readonly id: string;
@@ -65,8 +72,7 @@ export type BentoIconName =
   | "lock"
   | "pointer"
   | "database"
-  | "monitor"
-  | "globe";
+  | "sliders";
 
 /** One Steam account as the switcher lists it. Names, labels and values are sample stand-ins. */
 export type BentoAccount = {
