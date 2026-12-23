@@ -169,7 +169,7 @@ async fn an_offer_can_be_asked_for_again_in_the_next_session() {
     let message = "Steam didn't send the offer";
     assert_eq!(refused(first.await), (409, message.into()));
     let waited = ended.elapsed();
-    assert!(waited < Duration::from_secs(1), "waited {waited:?}");
+    assert!(waited < AT_ONCE, "waited {waited:?}");
     world.gc.rules(|rules| rules.offers = true);
     let offered = world.gateway.terminal_offer("70").await.unwrap();
     assert_eq!(offered[0].id.0, 9_001);
