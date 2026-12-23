@@ -7,7 +7,7 @@ export const LOGO_PATH =
 export const LOGO_VIEWBOX = "0 0 500 500";
 
 export const footerConfig = {
-  tagline: "Your inventory. Your history. Your server.",
+  tagline: "Your inventory. Your history. Your computer.",
   homeLabel: `${site.name}, home`,
   navigationLabel: "Footer",
   columns: [

@@ -1,0 +1,44 @@
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/steam", "crates/server", "crates/ui"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.100"
+license-file = "LICENSE"
+repository = "https://github.com/8liam/OpenInventory"
+publish = false
+
+[workspace.dependencies]
+oi-core = { path = "crates/core" }
+oi-steam = { path = "crates/steam" }
+oi-server = { path = "crates/server" }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip", "preserve_order", "raw_value"] }
+thiserror = "2"
+tokio = { version = "1.47", features = ["macros", "rt-multi-thread", "net", "time", "sync", "signal", "fs"] }
+tracing = "0.1"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+dbg_macro = "deny"
+
+# Dependencies are built once and optimised a little; workspace code stays quick to rebuild.
+[profile.dev]
+debug = "line-tables-only"
+
+# docs/rust/desktop.md has the measurements.
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = "symbols"

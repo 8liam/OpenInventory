@@ -1,15 +1,17 @@
 name: site
 
-# The landing site imports the real app UI from `src/`, so app changes must keep it building too.
+# The landing site builds from `site/` alone, so only changes there need this check.
 on:
+  workflow_dispatch:
   pull_request:
-    paths: ["site/**", "src/**", ".github/workflows/site.yml"]
+    paths: ["site/**", ".github/workflows/site.yml"]
   push:
     branches: [main]
-    paths: ["site/**", "src/**", ".github/workflows/site.yml"]
+    paths: ["site/**", ".github/workflows/site.yml"]
 
 jobs:
-  build:
+  # The name `main` asks for before it takes a pull request.
+  check:
     runs-on: ubuntu-latest
     defaults:
       run:

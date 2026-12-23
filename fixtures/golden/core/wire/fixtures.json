@@ -1,0 +1,3453 @@
+{
+  "items": [
+    {
+      "id": "item-1",
+      "name": "AK-47 | Redline",
+      "marketHashName": "AK-47 | Redline (Field-Tested)",
+      "imageUrl": null,
+      "rarityColor": "#eb4b4b",
+      "rarityName": "Classified",
+      "category": "Rifle",
+      "customName": null,
+      "wear": 0.2,
+      "wearName": "Field-Tested",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "videoUrl": null,
+      "terminal": null,
+      "tradableAfter": null,
+      "price": 12.5,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000001",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-c0",
+      "name": "★ Butterfly Knife | Vanilla",
+      "marketHashName": "★ Butterfly Knife | Vanilla",
+      "imageUrl": "/demo/butterfly-knife-vanilla.b2c7d282aabd.webp",
+      "rarityColor": "#eb4b4b",
+      "rarityName": null,
+      "category": "Knives",
+      "customName": null,
+      "wear": null,
+      "wearName": null,
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 1062.86,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-c1",
+      "name": "★ Karambit | Slaughter (Factory New)",
+      "marketHashName": "★ Karambit | Slaughter (Factory New)",
+      "imageUrl": "/demo/karambit-slaughter-factory-new.829156b6eba4.webp",
+      "rarityColor": "#eb4b4b",
+      "rarityName": null,
+      "category": "Knives",
+      "customName": null,
+      "wear": 0.0452,
+      "wearName": "Factory New",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 977.66,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-c2",
+      "name": "★ Sport Gloves | Nocts (Field-Tested)",
+      "marketHashName": "★ Sport Gloves | Nocts (Field-Tested)",
+      "imageUrl": "/demo/sport-gloves-nocts-field-tested.26ce229252b4.webp",
+      "rarityColor": "#eb4b4b",
+      "rarityName": null,
+      "category": "Gloves",
+      "customName": null,
+      "wear": 0.1963,
+      "wearName": "Field-Tested",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 489.39,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-c3",
+      "name": "Tec-9 | Whiteout (Factory New)",
+      "marketHashName": "Tec-9 | Whiteout (Factory New)",
+      "imageUrl": "/demo/tec-9-whiteout-factory-new.eb7dd58ec096.webp",
+      "rarityColor": "#8847ff",
+      "rarityName": null,
+      "category": "Pistols",
+      "customName": null,
+      "wear": 0.0681,
+      "wearName": "Factory New",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 173.23,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-c4",
+      "name": "M4A1-S | Control Panel (Factory New)",
+      "marketHashName": "M4A1-S | Control Panel (Factory New)",
+      "imageUrl": "/demo/m4a1-s-control-panel-factory-new.6219c4886591.webp",
+      "rarityColor": "#d32ce6",
+      "rarityName": null,
+      "category": "Rifles",
+      "customName": null,
+      "wear": 0.0501,
+      "wearName": "Factory New",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 123.95,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-c5",
+      "name": "AK-47 | Inheritance (Factory New)",
+      "marketHashName": "AK-47 | Inheritance (Factory New)",
+      "imageUrl": "/demo/ak-47-inheritance-factory-new.09cb4cbb1c85.webp",
+      "rarityColor": "#eb4b4b",
+      "rarityName": null,
+      "category": "Rifles",
+      "customName": null,
+      "wear": 0.0653,
+      "wearName": "Factory New",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [
+        {
+          "name": "Sticker | Aerial | Katowice 2019",
+          "imageUrl": "/demo/sticker-aerial-katowice-2019.7bc27a83c4ef.webp",
+          "marketHashName": "Sticker | Aerial | Katowice 2019",
+          "price": 0.5
+        },
+        {
+          "name": "Sticker | ableJ | Katowice 2019",
+          "imageUrl": "/demo/sticker-ablej-katowice-2019.b3803fd3d8b6.webp",
+          "marketHashName": "Sticker | ableJ | Katowice 2019",
+          "price": 0.31
+        },
+        {
+          "name": "Sticker | Aerial | Katowice 2019",
+          "imageUrl": "/demo/sticker-aerial-katowice-2019.7bc27a83c4ef.webp",
+          "marketHashName": "Sticker | Aerial | Katowice 2019",
+          "price": 0.5
+        },
+        {
+          "name": "Sticker | ableJ | Katowice 2019",
+          "imageUrl": "/demo/sticker-ablej-katowice-2019.b3803fd3d8b6.webp",
+          "marketHashName": "Sticker | ableJ | Katowice 2019",
+          "price": 0.31
+        },
+        {
+          "name": "Sticker | Aerial | Katowice 2019",
+          "imageUrl": "/demo/sticker-aerial-katowice-2019.7bc27a83c4ef.webp",
+          "marketHashName": "Sticker | Aerial | Katowice 2019",
+          "price": 0.5
+        }
+      ],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 88.93,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-c6",
+      "name": "Glock-18 | Gamma Doppler (Factory New)",
+      "marketHashName": "Glock-18 | Gamma Doppler (Factory New)",
+      "imageUrl": "/demo/glock-18-gamma-doppler-factory-new.98ea8bb07d7a.webp",
+      "rarityColor": "#eb4b4b",
+      "rarityName": null,
+      "category": "Pistols",
+      "customName": null,
+      "wear": 0.0342,
+      "wearName": "Factory New",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 85.12,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-c7",
+      "name": "MP9 | Starlight Protector (Factory New)",
+      "marketHashName": "MP9 | Starlight Protector (Factory New)",
+      "imageUrl": "/demo/mp9-starlight-protector-factory-new.1b24fda64f26.webp",
+      "rarityColor": "#eb4b4b",
+      "rarityName": null,
+      "category": "SMGs",
+      "customName": null,
+      "wear": 0.0668,
+      "wearName": "Factory New",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 83.56,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-c8",
+      "name": "Desert Eagle | Cobalt Disruption (Factory New)",
+      "marketHashName": "Desert Eagle | Cobalt Disruption (Factory New)",
+      "imageUrl": "/demo/desert-eagle-cobalt-disruption-factory-new.fe858e426952.webp",
+      "rarityColor": "#d32ce6",
+      "rarityName": null,
+      "category": "Pistols",
+      "customName": null,
+      "wear": 0.0385,
+      "wearName": "Factory New",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 76.98,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-c9",
+      "name": "M4A4 | Temukau (Factory New)",
+      "marketHashName": "M4A4 | Temukau (Factory New)",
+      "imageUrl": "/demo/m4a4-temukau-factory-new.cc79aadbb888.webp",
+      "rarityColor": "#eb4b4b",
+      "rarityName": null,
+      "category": "Rifles",
+      "customName": null,
+      "wear": 0.0687,
+      "wearName": "Factory New",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 76.16,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-c10",
+      "name": "AWP | Asiimov (Field-Tested)",
+      "marketHashName": "AWP | Asiimov (Field-Tested)",
+      "imageUrl": "/demo/awp-asiimov-field-tested.6a49fe3d70b6.webp",
+      "rarityColor": "#eb4b4b",
+      "rarityName": null,
+      "category": "Sniper Rifles",
+      "customName": null,
+      "wear": 0.2511,
+      "wearName": "Field-Tested",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 58.2,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-c11",
+      "name": "MP9 | Starlight Protector (Battle-Scarred)",
+      "marketHashName": "MP9 | Starlight Protector (Battle-Scarred)",
+      "imageUrl": "/demo/mp9-starlight-protector-battle-scarred.917f52c15290.webp",
+      "rarityColor": "#eb4b4b",
+      "rarityName": null,
+      "category": "SMGs",
+      "customName": null,
+      "wear": 0.6796,
+      "wearName": "Battle-Scarred",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 49.28,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-c12",
+      "name": "AK-47 | Nightwish (Battle-Scarred)",
+      "marketHashName": "AK-47 | Nightwish (Battle-Scarred)",
+      "imageUrl": "/demo/ak-47-nightwish-battle-scarred.d9fcbc1975bd.webp",
+      "rarityColor": "#eb4b4b",
+      "rarityName": null,
+      "category": "Rifles",
+      "customName": null,
+      "wear": 0.6782,
+      "wearName": "Battle-Scarred",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 48.68,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-c13",
+      "name": "FAMAS | Bad Trip (Field-Tested)",
+      "marketHashName": "FAMAS | Bad Trip (Field-Tested)",
+      "imageUrl": "/demo/famas-bad-trip-field-tested.842838dbbc25.webp",
+      "rarityColor": "#eb4b4b",
+      "rarityName": null,
+      "category": "Rifles",
+      "customName": null,
+      "wear": 0.3165,
+      "wearName": "Field-Tested",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 37.59,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-c14",
+      "name": "AK-47 | Aquamarine Revenge (Field-Tested)",
+      "marketHashName": "AK-47 | Aquamarine Revenge (Field-Tested)",
+      "imageUrl": "/demo/ak-47-aquamarine-revenge-field-tested.0e7dd16a84c8.webp",
+      "rarityColor": "#eb4b4b",
+      "rarityName": null,
+      "category": "Rifles",
+      "customName": null,
+      "wear": 0.2981,
+      "wearName": "Field-Tested",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 31.94,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-c15",
+      "name": "Desert Eagle | Printstream (Well-Worn)",
+      "marketHashName": "Desert Eagle | Printstream (Well-Worn)",
+      "imageUrl": "/demo/desert-eagle-printstream-well-worn.e8203698ebaa.webp",
+      "rarityColor": "#eb4b4b",
+      "rarityName": null,
+      "category": "Pistols",
+      "customName": null,
+      "wear": 0.4334,
+      "wearName": "Well-Worn",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 30.47,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-g0",
+      "name": "USP-S | The Traitor (Field-Tested)",
+      "marketHashName": "USP-S | The Traitor (Field-Tested)",
+      "imageUrl": "/demo/usp-s-the-traitor-field-tested.64aa57fd6178.webp",
+      "rarityColor": "#eb4b4b",
+      "rarityName": null,
+      "category": "Pistols",
+      "customName": null,
+      "wear": 0.5174,
+      "wearName": "Battle-Scarred",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 1.83,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-g1",
+      "name": "M4A1-S | Decimator (Field-Tested)",
+      "marketHashName": "M4A1-S | Decimator (Field-Tested)",
+      "imageUrl": "/demo/m4a1-s-decimator-field-tested.0cf6ed5f627c.webp",
+      "rarityColor": "#d32ce6",
+      "rarityName": null,
+      "category": "Rifles",
+      "customName": null,
+      "wear": 0.8108,
+      "wearName": "Battle-Scarred",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 0.15,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-g2",
+      "name": "P90 | Trigon (Field-Tested)",
+      "marketHashName": "P90 | Trigon (Field-Tested)",
+      "imageUrl": "/demo/p90-trigon-field-tested.e8fdb5d8dc13.webp",
+      "rarityColor": "#d32ce6",
+      "rarityName": null,
+      "category": "SMGs",
+      "customName": null,
+      "wear": 0.4281,
+      "wearName": "Well-Worn",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 0.99,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-g3",
+      "name": "M4A4 | Poly Mag (Minimal Wear)",
+      "marketHashName": "M4A4 | Poly Mag (Minimal Wear)",
+      "imageUrl": "/demo/m4a4-poly-mag-minimal-wear.b6836afd6360.webp",
+      "rarityColor": "#4b69ff",
+      "rarityName": null,
+      "category": "Rifles",
+      "customName": null,
+      "wear": 0.8939,
+      "wearName": "Battle-Scarred",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 0.87,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-g4",
+      "name": "P90 | Trigon (Field-Tested)",
+      "marketHashName": "P90 | Trigon (Field-Tested)",
+      "imageUrl": "/demo/p90-trigon-field-tested.e8fdb5d8dc13.webp",
+      "rarityColor": "#d32ce6",
+      "rarityName": null,
+      "category": "SMGs",
+      "customName": null,
+      "wear": 0.5268,
+      "wearName": "Battle-Scarred",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 1.03,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-g5",
+      "name": "M4A1-S | Decimator (Field-Tested)",
+      "marketHashName": "M4A1-S | Decimator (Field-Tested)",
+      "imageUrl": "/demo/m4a1-s-decimator-field-tested.0cf6ed5f627c.webp",
+      "rarityColor": "#d32ce6",
+      "rarityName": null,
+      "category": "Rifles",
+      "customName": null,
+      "wear": 0.1002,
+      "wearName": "Minimal Wear",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 0.13,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-g6",
+      "name": "M4A4 | Poly Mag (Minimal Wear)",
+      "marketHashName": "M4A4 | Poly Mag (Minimal Wear)",
+      "imageUrl": "/demo/m4a4-poly-mag-minimal-wear.b6836afd6360.webp",
+      "rarityColor": "#4b69ff",
+      "rarityName": null,
+      "category": "Rifles",
+      "customName": null,
+      "wear": 0.267,
+      "wearName": "Field-Tested",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 0.22,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-g7",
+      "name": "P90 | Trigon (Field-Tested)",
+      "marketHashName": "P90 | Trigon (Field-Tested)",
+      "imageUrl": "/demo/p90-trigon-field-tested.e8fdb5d8dc13.webp",
+      "rarityColor": "#d32ce6",
+      "rarityName": null,
+      "category": "SMGs",
+      "customName": null,
+      "wear": 0.8689,
+      "wearName": "Battle-Scarred",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 0.15,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-g8",
+      "name": "MP7 | Abyssal Apparition (Factory New)",
+      "marketHashName": "MP7 | Abyssal Apparition (Factory New)",
+      "imageUrl": "/demo/mp7-abyssal-apparition-factory-new.36c0d1c3be9a.webp",
+      "rarityColor": "#d32ce6",
+      "rarityName": null,
+      "category": "SMGs",
+      "customName": null,
+      "wear": 0.2426,
+      "wearName": "Field-Tested",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 0.67,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-g9",
+      "name": "MP7 | Abyssal Apparition (Factory New)",
+      "marketHashName": "MP7 | Abyssal Apparition (Factory New)",
+      "imageUrl": "/demo/mp7-abyssal-apparition-factory-new.36c0d1c3be9a.webp",
+      "rarityColor": "#d32ce6",
+      "rarityName": null,
+      "category": "SMGs",
+      "customName": null,
+      "wear": 0.8009,
+      "wearName": "Battle-Scarred",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 1.43,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-g10",
+      "name": "M4A4 | Poly Mag (Minimal Wear)",
+      "marketHashName": "M4A4 | Poly Mag (Minimal Wear)",
+      "imageUrl": "/demo/m4a4-poly-mag-minimal-wear.b6836afd6360.webp",
+      "rarityColor": "#4b69ff",
+      "rarityName": null,
+      "category": "Rifles",
+      "customName": null,
+      "wear": 0.2066,
+      "wearName": "Field-Tested",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 1.33,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-g11",
+      "name": "AWP | Asiimov (Field-Tested)",
+      "marketHashName": "AWP | Asiimov (Field-Tested)",
+      "imageUrl": "/demo/awp-asiimov-field-tested.6a49fe3d70b6.webp",
+      "rarityColor": "#eb4b4b",
+      "rarityName": null,
+      "category": "Sniper Rifles",
+      "customName": null,
+      "wear": 0.6397,
+      "wearName": "Battle-Scarred",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 1.38,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-g12",
+      "name": "MP9 | Starlight Protector (Battle-Scarred)",
+      "marketHashName": "MP9 | Starlight Protector (Battle-Scarred)",
+      "imageUrl": "/demo/mp9-starlight-protector-battle-scarred.917f52c15290.webp",
+      "rarityColor": "#eb4b4b",
+      "rarityName": null,
+      "category": "SMGs",
+      "customName": null,
+      "wear": 0.8733,
+      "wearName": "Battle-Scarred",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 1.67,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-g13",
+      "name": "AWP | Asiimov (Field-Tested)",
+      "marketHashName": "AWP | Asiimov (Field-Tested)",
+      "imageUrl": "/demo/awp-asiimov-field-tested.6a49fe3d70b6.webp",
+      "rarityColor": "#eb4b4b",
+      "rarityName": null,
+      "category": "Sniper Rifles",
+      "customName": null,
+      "wear": 0.0954,
+      "wearName": "Minimal Wear",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 0.14,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-g14",
+      "name": "MP7 | Abyssal Apparition (Factory New)",
+      "marketHashName": "MP7 | Abyssal Apparition (Factory New)",
+      "imageUrl": "/demo/mp7-abyssal-apparition-factory-new.36c0d1c3be9a.webp",
+      "rarityColor": "#d32ce6",
+      "rarityName": null,
+      "category": "SMGs",
+      "customName": null,
+      "wear": 0.6309,
+      "wearName": "Battle-Scarred",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 0.36,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-g15",
+      "name": "AWP | Asiimov (Field-Tested)",
+      "marketHashName": "AWP | Asiimov (Field-Tested)",
+      "imageUrl": "/demo/awp-asiimov-field-tested.6a49fe3d70b6.webp",
+      "rarityColor": "#eb4b4b",
+      "rarityName": null,
+      "category": "Sniper Rifles",
+      "customName": null,
+      "wear": 0.2024,
+      "wearName": "Field-Tested",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 0.16,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-g16",
+      "name": "AWP | Asiimov (Field-Tested)",
+      "marketHashName": "AWP | Asiimov (Field-Tested)",
+      "imageUrl": "/demo/awp-asiimov-field-tested.6a49fe3d70b6.webp",
+      "rarityColor": "#eb4b4b",
+      "rarityName": null,
+      "category": "Sniper Rifles",
+      "customName": null,
+      "wear": 0.1155,
+      "wearName": "Minimal Wear",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 0.16,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-g17",
+      "name": "FAMAS | Meow 36 (Battle-Scarred)",
+      "marketHashName": "FAMAS | Meow 36 (Battle-Scarred)",
+      "imageUrl": "/demo/famas-meow-36-battle-scarred.08ebdd758f54.webp",
+      "rarityColor": "#4b69ff",
+      "rarityName": null,
+      "category": "Rifles",
+      "customName": null,
+      "wear": 0.523,
+      "wearName": "Battle-Scarred",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 1.26,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-g18",
+      "name": "P90 | Trigon (Field-Tested)",
+      "marketHashName": "P90 | Trigon (Field-Tested)",
+      "imageUrl": "/demo/p90-trigon-field-tested.e8fdb5d8dc13.webp",
+      "rarityColor": "#d32ce6",
+      "rarityName": null,
+      "category": "SMGs",
+      "customName": null,
+      "wear": 0.8243,
+      "wearName": "Battle-Scarred",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 0.46,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-g19",
+      "name": "MP7 | Abyssal Apparition (Factory New)",
+      "marketHashName": "MP7 | Abyssal Apparition (Factory New)",
+      "imageUrl": "/demo/mp7-abyssal-apparition-factory-new.36c0d1c3be9a.webp",
+      "rarityColor": "#d32ce6",
+      "rarityName": null,
+      "category": "SMGs",
+      "customName": null,
+      "wear": 0.4385,
+      "wearName": "Well-Worn",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 0.13,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-g20",
+      "name": "Glock-18 | Shinobu (Factory New)",
+      "marketHashName": "Glock-18 | Shinobu (Factory New)",
+      "imageUrl": "/demo/glock-18-shinobu-factory-new.3c6c4e231820.webp",
+      "rarityColor": "#d32ce6",
+      "rarityName": null,
+      "category": "Pistols",
+      "customName": null,
+      "wear": 0.3679,
+      "wearName": "Field-Tested",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 0.13,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-g21",
+      "name": "Glock-18 | Shinobu (Factory New)",
+      "marketHashName": "Glock-18 | Shinobu (Factory New)",
+      "imageUrl": "/demo/glock-18-shinobu-factory-new.3c6c4e231820.webp",
+      "rarityColor": "#d32ce6",
+      "rarityName": null,
+      "category": "Pistols",
+      "customName": null,
+      "wear": 0.489,
+      "wearName": "Battle-Scarred",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 0.18,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-g22",
+      "name": "Tec-9 | Whiteout (Factory New)",
+      "marketHashName": "Tec-9 | Whiteout (Factory New)",
+      "imageUrl": "/demo/tec-9-whiteout-factory-new.eb7dd58ec096.webp",
+      "rarityColor": "#8847ff",
+      "rarityName": null,
+      "category": "Pistols",
+      "customName": null,
+      "wear": 0.6894,
+      "wearName": "Battle-Scarred",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 0.13,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    },
+    {
+      "id": "inventory-g23",
+      "name": "M4A4 | Poly Mag (Minimal Wear)",
+      "marketHashName": "M4A4 | Poly Mag (Minimal Wear)",
+      "imageUrl": "/demo/m4a4-poly-mag-minimal-wear.b6836afd6360.webp",
+      "rarityColor": "#4b69ff",
+      "rarityName": null,
+      "category": "Rifles",
+      "customName": null,
+      "wear": 0.853,
+      "wearName": "Battle-Scarred",
+      "isStatTrak": false,
+      "isSouvenir": false,
+      "stickers": [],
+      "charms": [],
+      "pattern": null,
+      "tradableAfter": null,
+      "videoUrl": null,
+      "terminal": null,
+      "price": 0.24,
+      "locationId": "inventory",
+      "locationName": "Inventory",
+      "collections": [],
+      "accountId": "76561198000000000",
+      "note": null,
+      "inspectLink": null
+    }
+  ],
+  "units": [
+    {
+      "id": "random",
+      "name": "Miscellaneous",
+      "itemCount": 74,
+      "loaded": true
+    },
+    {
+      "id": "investments",
+      "name": "Long-term holds",
+      "itemCount": 181,
+      "loaded": true
+    },
+    {
+      "id": "skins",
+      "name": "Trade stock",
+      "itemCount": 279,
+      "loaded": true
+    },
+    {
+      "id": "stickers",
+      "name": "Sticker collection",
+      "itemCount": 863,
+      "loaded": true
+    }
+  ],
+  "dashboards": [
+    {
+      "currency": "USD",
+      "priceUpdatedAt": null,
+      "totals": {
+        "value": 1234.56,
+        "itemCount": 42,
+        "inventoryValue": 800,
+        "storageValue": 434.56,
+        "charmsValue": 0,
+        "unitsLoaded": 2,
+        "unitsTotal": 3
+      },
+      "change": {
+        "day": 5,
+        "week": null,
+        "month": null
+      },
+      "history": [],
+      "byCategory": [
+        {
+          "label": "Rifles",
+          "value": 600,
+          "count": 10
+        },
+        {
+          "label": "Pistols",
+          "value": 300,
+          "count": 5
+        },
+        {
+          "label": "Knives",
+          "value": 100,
+          "count": 1
+        }
+      ],
+      "byRarity": [
+        {
+          "label": "Covert",
+          "value": 700,
+          "count": 3
+        },
+        {
+          "label": "Classified",
+          "value": 200,
+          "count": 4
+        }
+      ],
+      "byWear": [
+        {
+          "label": "Factory New",
+          "value": 500,
+          "count": 2
+        },
+        {
+          "label": "Field-Tested",
+          "value": 400,
+          "count": 8
+        }
+      ],
+      "byLocation": [
+        {
+          "id": "inventory",
+          "label": "Inventory",
+          "value": 800,
+          "count": 30
+        },
+        {
+          "id": "unit-1",
+          "label": "Unit A",
+          "value": 434.56,
+          "count": 12
+        }
+      ],
+      "topHoldings": [
+        {
+          "name": "Dreams & Nightmares Case",
+          "imageUrl": null,
+          "rarityColor": null,
+          "count": 3,
+          "unitPrice": 1.5,
+          "totalValue": 4.5
+        }
+      ],
+      "insights": {
+        "lowestFloats": [],
+        "highestFloats": [],
+        "stacks": []
+      }
+    },
+    {
+      "currency": "USD",
+      "priceUpdatedAt": 1792435108000,
+      "totals": {
+        "value": 4045.19,
+        "itemCount": 1675,
+        "inventoryValue": 3681.03,
+        "storageValue": 364.16,
+        "charmsValue": 184.3,
+        "unitsLoaded": 4,
+        "unitsTotal": 4
+      },
+      "change": {
+        "day": 31.52,
+        "week": 88.1,
+        "month": -142.6
+      },
+      "history": [
+        {
+          "takenAt": 1779475108000,
+          "totalValue": 3331.49,
+          "storageValue": 299.91,
+          "inventoryValue": 3031.58
+        },
+        {
+          "takenAt": 1779561508000,
+          "totalValue": 3342.05,
+          "storageValue": 300.86,
+          "inventoryValue": 3041.19
+        },
+        {
+          "takenAt": 1779647908000,
+          "totalValue": 3362.87,
+          "storageValue": 302.74,
+          "inventoryValue": 3060.13
+        },
+        {
+          "takenAt": 1779734308000,
+          "totalValue": 3385.78,
+          "storageValue": 304.8,
+          "inventoryValue": 3080.98
+        },
+        {
+          "takenAt": 1779820708000,
+          "totalValue": 3422.14,
+          "storageValue": 308.07,
+          "inventoryValue": 3114.07
+        },
+        {
+          "takenAt": 1779907108000,
+          "totalValue": 3430.16,
+          "storageValue": 308.79,
+          "inventoryValue": 3121.37
+        },
+        {
+          "takenAt": 1779993508000,
+          "totalValue": 3410.01,
+          "storageValue": 306.98,
+          "inventoryValue": 3103.03
+        },
+        {
+          "takenAt": 1780079908000,
+          "totalValue": 3416.79,
+          "storageValue": 307.59,
+          "inventoryValue": 3109.2
+        },
+        {
+          "takenAt": 1780166308000,
+          "totalValue": 3451.03,
+          "storageValue": 310.67,
+          "inventoryValue": 3140.36
+        },
+        {
+          "takenAt": 1780252708000,
+          "totalValue": 3463.29,
+          "storageValue": 311.78,
+          "inventoryValue": 3151.51
+        },
+        {
+          "takenAt": 1780339108000,
+          "totalValue": 3443.93,
+          "storageValue": 310.03,
+          "inventoryValue": 3133.9
+        },
+        {
+          "takenAt": 1780425508000,
+          "totalValue": 3464.37,
+          "storageValue": 311.87,
+          "inventoryValue": 3152.5
+        },
+        {
+          "takenAt": 1780511908000,
+          "totalValue": 3489.34,
+          "storageValue": 314.12,
+          "inventoryValue": 3175.22
+        },
+        {
+          "takenAt": 1780598308000,
+          "totalValue": 3513.65,
+          "storageValue": 316.31,
+          "inventoryValue": 3197.34
+        },
+        {
+          "takenAt": 1780684708000,
+          "totalValue": 3536.25,
+          "storageValue": 318.34,
+          "inventoryValue": 3217.91
+        },
+        {
+          "takenAt": 1780771108000,
+          "totalValue": 3563.83,
+          "storageValue": 320.83,
+          "inventoryValue": 3243
+        },
+        {
+          "takenAt": 1780857508000,
+          "totalValue": 3575.34,
+          "storageValue": 321.86,
+          "inventoryValue": 3253.48
+        },
+        {
+          "takenAt": 1780943908000,
+          "totalValue": 3580.33,
+          "storageValue": 322.31,
+          "inventoryValue": 3258.02
+        },
+        {
+          "takenAt": 1781030308000,
+          "totalValue": 3581.63,
+          "storageValue": 322.43,
+          "inventoryValue": 3259.2
+        },
+        {
+          "takenAt": 1781116708000,
+          "totalValue": 3623.67,
+          "storageValue": 326.21,
+          "inventoryValue": 3297.46
+        },
+        {
+          "takenAt": 1781203108000,
+          "totalValue": 3603.78,
+          "storageValue": 324.42,
+          "inventoryValue": 3279.36
+        },
+        {
+          "takenAt": 1781289508000,
+          "totalValue": 3608.44,
+          "storageValue": 324.84,
+          "inventoryValue": 3283.6
+        },
+        {
+          "takenAt": 1781375908000,
+          "totalValue": 3629.77,
+          "storageValue": 326.76,
+          "inventoryValue": 3303.01
+        },
+        {
+          "takenAt": 1781462308000,
+          "totalValue": 3646.26,
+          "storageValue": 328.25,
+          "inventoryValue": 3318.01
+        },
+        {
+          "takenAt": 1781548708000,
+          "totalValue": 3670.19,
+          "storageValue": 330.4,
+          "inventoryValue": 3339.79
+        },
+        {
+          "takenAt": 1781635108000,
+          "totalValue": 3698.84,
+          "storageValue": 332.98,
+          "inventoryValue": 3365.86
+        },
+        {
+          "takenAt": 1781721508000,
+          "totalValue": 3708.6,
+          "storageValue": 333.86,
+          "inventoryValue": 3374.74
+        },
+        {
+          "takenAt": 1781807908000,
+          "totalValue": 3723.7,
+          "storageValue": 335.22,
+          "inventoryValue": 3388.48
+        },
+        {
+          "takenAt": 1781894308000,
+          "totalValue": 3743.11,
+          "storageValue": 336.97,
+          "inventoryValue": 3406.14
+        },
+        {
+          "takenAt": 1781980708000,
+          "totalValue": 3770.49,
+          "storageValue": 339.43,
+          "inventoryValue": 3431.06
+        },
+        {
+          "takenAt": 1782067108000,
+          "totalValue": 3767.22,
+          "storageValue": 339.14,
+          "inventoryValue": 3428.08
+        },
+        {
+          "takenAt": 1782153508000,
+          "totalValue": 3761.75,
+          "storageValue": 338.64,
+          "inventoryValue": 3423.11
+        },
+        {
+          "takenAt": 1782239908000,
+          "totalValue": 3777.16,
+          "storageValue": 340.03,
+          "inventoryValue": 3437.13
+        },
+        {
+          "takenAt": 1782326308000,
+          "totalValue": 3757.44,
+          "storageValue": 338.26,
+          "inventoryValue": 3419.18
+        },
+        {
+          "takenAt": 1782412708000,
+          "totalValue": 3739.55,
+          "storageValue": 336.65,
+          "inventoryValue": 3402.9
+        },
+        {
+          "takenAt": 1782499108000,
+          "totalValue": 3731.66,
+          "storageValue": 335.94,
+          "inventoryValue": 3395.72
+        },
+        {
+          "takenAt": 1782585508000,
+          "totalValue": 3767.19,
+          "storageValue": 339.13,
+          "inventoryValue": 3428.06
+        },
+        {
+          "takenAt": 1782671908000,
+          "totalValue": 3759.13,
+          "storageValue": 338.41,
+          "inventoryValue": 3420.72
+        },
+        {
+          "takenAt": 1782758308000,
+          "totalValue": 3790.24,
+          "storageValue": 341.21,
+          "inventoryValue": 3449.03
+        },
+        {
+          "takenAt": 1782844708000,
+          "totalValue": 3800.59,
+          "storageValue": 342.14,
+          "inventoryValue": 3458.45
+        },
+        {
+          "takenAt": 1782931108000,
+          "totalValue": 3838.54,
+          "storageValue": 345.56,
+          "inventoryValue": 3492.98
+        },
+        {
+          "takenAt": 1783017508000,
+          "totalValue": 3848.13,
+          "storageValue": 346.42,
+          "inventoryValue": 3501.71
+        },
+        {
+          "takenAt": 1783103908000,
+          "totalValue": 3830.26,
+          "storageValue": 344.81,
+          "inventoryValue": 3485.45
+        },
+        {
+          "takenAt": 1783190308000,
+          "totalValue": 3813.44,
+          "storageValue": 343.3,
+          "inventoryValue": 3470.14
+        },
+        {
+          "takenAt": 1783276708000,
+          "totalValue": 3851.05,
+          "storageValue": 346.68,
+          "inventoryValue": 3504.37
+        },
+        {
+          "takenAt": 1783363108000,
+          "totalValue": 3860.08,
+          "storageValue": 347.5,
+          "inventoryValue": 3512.58
+        },
+        {
+          "takenAt": 1783449508000,
+          "totalValue": 3893.92,
+          "storageValue": 350.54,
+          "inventoryValue": 3543.38
+        },
+        {
+          "takenAt": 1783535908000,
+          "totalValue": 3872.74,
+          "storageValue": 348.64,
+          "inventoryValue": 3524.1
+        },
+        {
+          "takenAt": 1783622308000,
+          "totalValue": 3895.88,
+          "storageValue": 350.72,
+          "inventoryValue": 3545.16
+        },
+        {
+          "takenAt": 1783708708000,
+          "totalValue": 3870.98,
+          "storageValue": 348.48,
+          "inventoryValue": 3522.5
+        },
+        {
+          "takenAt": 1783795108000,
+          "totalValue": 3880.49,
+          "storageValue": 349.33,
+          "inventoryValue": 3531.16
+        },
+        {
+          "takenAt": 1783881508000,
+          "totalValue": 3909.48,
+          "storageValue": 351.94,
+          "inventoryValue": 3557.54
+        },
+        {
+          "takenAt": 1783967908000,
+          "totalValue": 3931.1,
+          "storageValue": 353.89,
+          "inventoryValue": 3577.21
+        },
+        {
+          "takenAt": 1784054308000,
+          "totalValue": 3908.31,
+          "storageValue": 351.84,
+          "inventoryValue": 3556.47
+        },
+        {
+          "takenAt": 1784140708000,
+          "totalValue": 3930.91,
+          "storageValue": 353.87,
+          "inventoryValue": 3577.04
+        },
+        {
+          "takenAt": 1784227108000,
+          "totalValue": 3954.06,
+          "storageValue": 355.96,
+          "inventoryValue": 3598.1
+        },
+        {
+          "takenAt": 1784313508000,
+          "totalValue": 3993.01,
+          "storageValue": 359.46,
+          "inventoryValue": 3633.55
+        },
+        {
+          "takenAt": 1784399908000,
+          "totalValue": 4005.57,
+          "storageValue": 360.59,
+          "inventoryValue": 3644.98
+        },
+        {
+          "takenAt": 1784486308000,
+          "totalValue": 3982.93,
+          "storageValue": 358.56,
+          "inventoryValue": 3624.37
+        },
+        {
+          "takenAt": 1784572708000,
+          "totalValue": 3985.5,
+          "storageValue": 358.79,
+          "inventoryValue": 3626.71
+        },
+        {
+          "takenAt": 1784659108000,
+          "totalValue": 3989.7,
+          "storageValue": 359.16,
+          "inventoryValue": 3630.54
+        },
+        {
+          "takenAt": 1784745508000,
+          "totalValue": 4008.4,
+          "storageValue": 360.85,
+          "inventoryValue": 3647.55
+        },
+        {
+          "takenAt": 1784831908000,
+          "totalValue": 4035.69,
+          "storageValue": 363.3,
+          "inventoryValue": 3672.39
+        },
+        {
+          "takenAt": 1784918308000,
+          "totalValue": 4064.63,
+          "storageValue": 365.91,
+          "inventoryValue": 3698.72
+        },
+        {
+          "takenAt": 1785004708000,
+          "totalValue": 4065.33,
+          "storageValue": 365.97,
+          "inventoryValue": 3699.36
+        },
+        {
+          "takenAt": 1785091108000,
+          "totalValue": 4090.15,
+          "storageValue": 368.21,
+          "inventoryValue": 3721.94
+        },
+        {
+          "takenAt": 1785177508000,
+          "totalValue": 4113.32,
+          "storageValue": 370.29,
+          "inventoryValue": 3743.03
+        },
+        {
+          "takenAt": 1785263908000,
+          "totalValue": 4098.84,
+          "storageValue": 368.99,
+          "inventoryValue": 3729.85
+        },
+        {
+          "takenAt": 1785350308000,
+          "totalValue": 4127.62,
+          "storageValue": 371.58,
+          "inventoryValue": 3756.04
+        },
+        {
+          "takenAt": 1785436708000,
+          "totalValue": 4153.35,
+          "storageValue": 373.9,
+          "inventoryValue": 3779.45
+        },
+        {
+          "takenAt": 1785523108000,
+          "totalValue": 4145.97,
+          "storageValue": 373.23,
+          "inventoryValue": 3772.74
+        },
+        {
+          "takenAt": 1785609508000,
+          "totalValue": 4175.35,
+          "storageValue": 375.88,
+          "inventoryValue": 3799.47
+        },
+        {
+          "takenAt": 1785695908000,
+          "totalValue": 4181.04,
+          "storageValue": 376.39,
+          "inventoryValue": 3804.65
+        },
+        {
+          "takenAt": 1785782308000,
+          "totalValue": 4217.47,
+          "storageValue": 379.67,
+          "inventoryValue": 3837.8
+        },
+        {
+          "takenAt": 1785868708000,
+          "totalValue": 4189.07,
+          "storageValue": 377.11,
+          "inventoryValue": 3811.96
+        },
+        {
+          "takenAt": 1785955108000,
+          "totalValue": 4170.4,
+          "storageValue": 375.43,
+          "inventoryValue": 3794.97
+        },
+        {
+          "takenAt": 1786041508000,
+          "totalValue": 4179.2,
+          "storageValue": 376.22,
+          "inventoryValue": 3802.98
+        },
+        {
+          "takenAt": 1786127908000,
+          "totalValue": 4188.94,
+          "storageValue": 377.1,
+          "inventoryValue": 3811.84
+        },
+        {
+          "takenAt": 1786214308000,
+          "totalValue": 4204.53,
+          "storageValue": 378.5,
+          "inventoryValue": 3826.03
+        },
+        {
+          "takenAt": 1786300708000,
+          "totalValue": 4197.37,
+          "storageValue": 377.86,
+          "inventoryValue": 3819.51
+        },
+        {
+          "takenAt": 1786387108000,
+          "totalValue": 4180.03,
+          "storageValue": 376.3,
+          "inventoryValue": 3803.73
+        },
+        {
+          "takenAt": 1786473508000,
+          "totalValue": 4160.37,
+          "storageValue": 374.53,
+          "inventoryValue": 3785.84
+        },
+        {
+          "takenAt": 1786559908000,
+          "totalValue": 4146.46,
+          "storageValue": 373.28,
+          "inventoryValue": 3773.18
+        },
+        {
+          "takenAt": 1786646308000,
+          "totalValue": 4153.08,
+          "storageValue": 373.87,
+          "inventoryValue": 3779.21
+        },
+        {
+          "takenAt": 1786732708000,
+          "totalValue": 4159.25,
+          "storageValue": 374.43,
+          "inventoryValue": 3784.82
+        },
+        {
+          "takenAt": 1786819108000,
+          "totalValue": 4175.51,
+          "storageValue": 375.89,
+          "inventoryValue": 3799.62
+        },
+        {
+          "takenAt": 1786905508000,
+          "totalValue": 4166.83,
+          "storageValue": 375.11,
+          "inventoryValue": 3791.72
+        },
+        {
+          "takenAt": 1786991908000,
+          "totalValue": 4159.86,
+          "storageValue": 374.48,
+          "inventoryValue": 3785.38
+        },
+        {
+          "takenAt": 1787078308000,
+          "totalValue": 4131.79,
+          "storageValue": 371.96,
+          "inventoryValue": 3759.83
+        },
+        {
+          "takenAt": 1787164708000,
+          "totalValue": 4102.01,
+          "storageValue": 369.28,
+          "inventoryValue": 3732.73
+        },
+        {
+          "takenAt": 1787251108000,
+          "totalValue": 4070.82,
+          "storageValue": 366.47,
+          "inventoryValue": 3704.35
+        },
+        {
+          "takenAt": 1787337508000,
+          "totalValue": 4041.56,
+          "storageValue": 363.83,
+          "inventoryValue": 3677.73
+        },
+        {
+          "takenAt": 1787423908000,
+          "totalValue": 4059.09,
+          "storageValue": 365.41,
+          "inventoryValue": 3693.68
+        },
+        {
+          "takenAt": 1787510308000,
+          "totalValue": 4048.01,
+          "storageValue": 364.41,
+          "inventoryValue": 3683.6
+        },
+        {
+          "takenAt": 1787596708000,
+          "totalValue": 4041.74,
+          "storageValue": 363.85,
+          "inventoryValue": 3677.89
+        },
+        {
+          "takenAt": 1787683108000,
+          "totalValue": 4075.72,
+          "storageValue": 366.91,
+          "inventoryValue": 3708.81
+        },
+        {
+          "takenAt": 1787769508000,
+          "totalValue": 4055.33,
+          "storageValue": 365.07,
+          "inventoryValue": 3690.26
+        },
+        {
+          "takenAt": 1787855908000,
+          "totalValue": 4047.92,
+          "storageValue": 364.41,
+          "inventoryValue": 3683.51
+        },
+        {
+          "takenAt": 1787942308000,
+          "totalValue": 4075.65,
+          "storageValue": 366.9,
+          "inventoryValue": 3708.75
+        },
+        {
+          "takenAt": 1788028708000,
+          "totalValue": 4090.23,
+          "storageValue": 368.21,
+          "inventoryValue": 3722.02
+        },
+        {
+          "takenAt": 1788115108000,
+          "totalValue": 4084.83,
+          "storageValue": 367.73,
+          "inventoryValue": 3717.1
+        },
+        {
+          "takenAt": 1788201508000,
+          "totalValue": 4075.56,
+          "storageValue": 366.89,
+          "inventoryValue": 3708.67
+        },
+        {
+          "takenAt": 1788287908000,
+          "totalValue": 4069.73,
+          "storageValue": 366.37,
+          "inventoryValue": 3703.36
+        },
+        {
+          "takenAt": 1788374308000,
+          "totalValue": 4061.42,
+          "storageValue": 365.62,
+          "inventoryValue": 3695.8
+        },
+        {
+          "takenAt": 1788460708000,
+          "totalValue": 4062.6,
+          "storageValue": 365.73,
+          "inventoryValue": 3696.87
+        },
+        {
+          "takenAt": 1788547108000,
+          "totalValue": 4081.24,
+          "storageValue": 367.41,
+          "inventoryValue": 3713.83
+        },
+        {
+          "takenAt": 1788633508000,
+          "totalValue": 4089.55,
+          "storageValue": 368.15,
+          "inventoryValue": 3721.4
+        },
+        {
+          "takenAt": 1788719908000,
+          "totalValue": 4116.24,
+          "storageValue": 370.56,
+          "inventoryValue": 3745.68
+        },
+        {
+          "takenAt": 1788806308000,
+          "totalValue": 4088.37,
+          "storageValue": 368.05,
+          "inventoryValue": 3720.32
+        },
+        {
+          "takenAt": 1788892708000,
+          "totalValue": 4062.54,
+          "storageValue": 365.72,
+          "inventoryValue": 3696.82
+        },
+        {
+          "takenAt": 1788979108000,
+          "totalValue": 4046.61,
+          "storageValue": 364.29,
+          "inventoryValue": 3682.32
+        },
+        {
+          "takenAt": 1789065508000,
+          "totalValue": 4068.7,
+          "storageValue": 366.28,
+          "inventoryValue": 3702.42
+        },
+        {
+          "takenAt": 1789151908000,
+          "totalValue": 4084.35,
+          "storageValue": 367.69,
+          "inventoryValue": 3716.66
+        },
+        {
+          "takenAt": 1789238308000,
+          "totalValue": 4088.5,
+          "storageValue": 368.06,
+          "inventoryValue": 3720.44
+        },
+        {
+          "takenAt": 1789324708000,
+          "totalValue": 4064.96,
+          "storageValue": 365.94,
+          "inventoryValue": 3699.02
+        },
+        {
+          "takenAt": 1789411108000,
+          "totalValue": 4090.25,
+          "storageValue": 368.22,
+          "inventoryValue": 3722.03
+        },
+        {
+          "takenAt": 1789497508000,
+          "totalValue": 4123.83,
+          "storageValue": 371.24,
+          "inventoryValue": 3752.59
+        },
+        {
+          "takenAt": 1789583908000,
+          "totalValue": 4103.68,
+          "storageValue": 369.43,
+          "inventoryValue": 3734.25
+        },
+        {
+          "takenAt": 1789670308000,
+          "totalValue": 4073.59,
+          "storageValue": 366.72,
+          "inventoryValue": 3706.87
+        },
+        {
+          "takenAt": 1789756708000,
+          "totalValue": 4076.66,
+          "storageValue": 366.99,
+          "inventoryValue": 3709.67
+        },
+        {
+          "takenAt": 1789843108000,
+          "totalValue": 4095.55,
+          "storageValue": 368.69,
+          "inventoryValue": 3726.86
+        },
+        {
+          "takenAt": 1789929508000,
+          "totalValue": 4076.67,
+          "storageValue": 366.99,
+          "inventoryValue": 3709.68
+        },
+        {
+          "takenAt": 1790015908000,
+          "totalValue": 4107.71,
+          "storageValue": 369.79,
+          "inventoryValue": 3737.92
+        },
+        {
+          "takenAt": 1790102308000,
+          "totalValue": 4094.06,
+          "storageValue": 368.56,
+          "inventoryValue": 3725.5
+        },
+        {
+          "takenAt": 1790188708000,
+          "totalValue": 4059.56,
+          "storageValue": 365.45,
+          "inventoryValue": 3694.11
+        },
+        {
+          "takenAt": 1790275108000,
+          "totalValue": 4075.17,
+          "storageValue": 366.86,
+          "inventoryValue": 3708.31
+        },
+        {
+          "takenAt": 1790361508000,
+          "totalValue": 4046.58,
+          "storageValue": 364.29,
+          "inventoryValue": 3682.29
+        },
+        {
+          "takenAt": 1790447908000,
+          "totalValue": 4033.25,
+          "storageValue": 363.09,
+          "inventoryValue": 3670.16
+        },
+        {
+          "takenAt": 1790534308000,
+          "totalValue": 4060.9,
+          "storageValue": 365.57,
+          "inventoryValue": 3695.33
+        },
+        {
+          "takenAt": 1790620708000,
+          "totalValue": 4025.73,
+          "storageValue": 362.41,
+          "inventoryValue": 3663.32
+        },
+        {
+          "takenAt": 1790707108000,
+          "totalValue": 3997.88,
+          "storageValue": 359.9,
+          "inventoryValue": 3637.98
+        },
+        {
+          "takenAt": 1790793508000,
+          "totalValue": 3999.09,
+          "storageValue": 360.01,
+          "inventoryValue": 3639.08
+        },
+        {
+          "takenAt": 1790879908000,
+          "totalValue": 3988.57,
+          "storageValue": 359.06,
+          "inventoryValue": 3629.51
+        },
+        {
+          "takenAt": 1790966308000,
+          "totalValue": 4012.09,
+          "storageValue": 361.18,
+          "inventoryValue": 3650.91
+        },
+        {
+          "takenAt": 1791052708000,
+          "totalValue": 4036.57,
+          "storageValue": 363.38,
+          "inventoryValue": 3673.19
+        },
+        {
+          "takenAt": 1791139108000,
+          "totalValue": 4061.46,
+          "storageValue": 365.62,
+          "inventoryValue": 3695.84
+        },
+        {
+          "takenAt": 1791225508000,
+          "totalValue": 4044.12,
+          "storageValue": 364.06,
+          "inventoryValue": 3680.06
+        },
+        {
+          "takenAt": 1791311908000,
+          "totalValue": 4064.19,
+          "storageValue": 365.87,
+          "inventoryValue": 3698.32
+        },
+        {
+          "takenAt": 1791398308000,
+          "totalValue": 4082.8,
+          "storageValue": 367.55,
+          "inventoryValue": 3715.25
+        },
+        {
+          "takenAt": 1791484708000,
+          "totalValue": 4087.94,
+          "storageValue": 368.01,
+          "inventoryValue": 3719.93
+        },
+        {
+          "takenAt": 1791571108000,
+          "totalValue": 4098.44,
+          "storageValue": 368.95,
+          "inventoryValue": 3729.49
+        },
+        {
+          "takenAt": 1791657508000,
+          "totalValue": 4107.02,
+          "storageValue": 369.73,
+          "inventoryValue": 3737.29
+        },
+        {
+          "takenAt": 1791743908000,
+          "totalValue": 4083.29,
+          "storageValue": 367.59,
+          "inventoryValue": 3715.7
+        },
+        {
+          "takenAt": 1791830308000,
+          "totalValue": 4057.51,
+          "storageValue": 365.27,
+          "inventoryValue": 3692.24
+        },
+        {
+          "takenAt": 1791916708000,
+          "totalValue": 4028.15,
+          "storageValue": 362.63,
+          "inventoryValue": 3665.52
+        },
+        {
+          "takenAt": 1792003108000,
+          "totalValue": 4025.43,
+          "storageValue": 362.38,
+          "inventoryValue": 3663.05
+        },
+        {
+          "takenAt": 1792089508000,
+          "totalValue": 4021.83,
+          "storageValue": 362.06,
+          "inventoryValue": 3659.77
+        },
+        {
+          "takenAt": 1792175908000,
+          "totalValue": 3998.87,
+          "storageValue": 359.99,
+          "inventoryValue": 3638.88
+        },
+        {
+          "takenAt": 1792262308000,
+          "totalValue": 4009.86,
+          "storageValue": 360.98,
+          "inventoryValue": 3648.88
+        },
+        {
+          "takenAt": 1792265908000,
+          "totalValue": 3990.8,
+          "storageValue": 359.26,
+          "inventoryValue": 3631.54
+        },
+        {
+          "takenAt": 1792269508000,
+          "totalValue": 3979.02,
+          "storageValue": 358.2,
+          "inventoryValue": 3620.82
+        },
+        {
+          "takenAt": 1792273108000,
+          "totalValue": 3971.06,
+          "storageValue": 357.49,
+          "inventoryValue": 3613.57
+        },
+        {
+          "takenAt": 1792276708000,
+          "totalValue": 3967.75,
+          "storageValue": 357.19,
+          "inventoryValue": 3610.56
+        },
+        {
+          "takenAt": 1792280308000,
+          "totalValue": 3962.53,
+          "storageValue": 356.72,
+          "inventoryValue": 3605.81
+        },
+        {
+          "takenAt": 1792283908000,
+          "totalValue": 3963.22,
+          "storageValue": 356.78,
+          "inventoryValue": 3606.44
+        },
+        {
+          "takenAt": 1792287508000,
+          "totalValue": 3956.17,
+          "storageValue": 356.15,
+          "inventoryValue": 3600.02
+        },
+        {
+          "takenAt": 1792291108000,
+          "totalValue": 3958.32,
+          "storageValue": 356.34,
+          "inventoryValue": 3601.98
+        },
+        {
+          "takenAt": 1792294708000,
+          "totalValue": 3949.74,
+          "storageValue": 355.57,
+          "inventoryValue": 3594.17
+        },
+        {
+          "takenAt": 1792298308000,
+          "totalValue": 3939.43,
+          "storageValue": 354.64,
+          "inventoryValue": 3584.79
+        },
+        {
+          "takenAt": 1792301908000,
+          "totalValue": 3974.93,
+          "storageValue": 357.83,
+          "inventoryValue": 3617.1
+        },
+        {
+          "takenAt": 1792305508000,
+          "totalValue": 3977.91,
+          "storageValue": 358.1,
+          "inventoryValue": 3619.81
+        },
+        {
+          "takenAt": 1792309108000,
+          "totalValue": 3977.44,
+          "storageValue": 358.06,
+          "inventoryValue": 3619.38
+        },
+        {
+          "takenAt": 1792312708000,
+          "totalValue": 3986.49,
+          "storageValue": 358.88,
+          "inventoryValue": 3627.61
+        },
+        {
+          "takenAt": 1792316308000,
+          "totalValue": 3965.11,
+          "storageValue": 356.95,
+          "inventoryValue": 3608.16
+        },
+        {
+          "takenAt": 1792319908000,
+          "totalValue": 3976.99,
+          "storageValue": 358.02,
+          "inventoryValue": 3618.97
+        },
+        {
+          "takenAt": 1792323508000,
+          "totalValue": 3949.73,
+          "storageValue": 355.57,
+          "inventoryValue": 3594.16
+        },
+        {
+          "takenAt": 1792327108000,
+          "totalValue": 3928.33,
+          "storageValue": 353.64,
+          "inventoryValue": 3574.69
+        },
+        {
+          "takenAt": 1792330708000,
+          "totalValue": 3903.9,
+          "storageValue": 351.44,
+          "inventoryValue": 3552.46
+        },
+        {
+          "takenAt": 1792334308000,
+          "totalValue": 3904.75,
+          "storageValue": 351.52,
+          "inventoryValue": 3553.23
+        },
+        {
+          "takenAt": 1792337908000,
+          "totalValue": 3874.38,
+          "storageValue": 348.78,
+          "inventoryValue": 3525.6
+        },
+        {
+          "takenAt": 1792341508000,
+          "totalValue": 3864.93,
+          "storageValue": 347.93,
+          "inventoryValue": 3517
+        },
+        {
+          "takenAt": 1792345108000,
+          "totalValue": 3883.67,
+          "storageValue": 349.62,
+          "inventoryValue": 3534.05
+        },
+        {
+          "takenAt": 1792348708000,
+          "totalValue": 3852.54,
+          "storageValue": 346.82,
+          "inventoryValue": 3505.72
+        },
+        {
+          "takenAt": 1792352308000,
+          "totalValue": 3886.14,
+          "storageValue": 349.84,
+          "inventoryValue": 3536.3
+        },
+        {
+          "takenAt": 1792355908000,
+          "totalValue": 3862.53,
+          "storageValue": 347.72,
+          "inventoryValue": 3514.81
+        },
+        {
+          "takenAt": 1792359508000,
+          "totalValue": 3856.79,
+          "storageValue": 347.2,
+          "inventoryValue": 3509.59
+        },
+        {
+          "takenAt": 1792363108000,
+          "totalValue": 3888.54,
+          "storageValue": 350.06,
+          "inventoryValue": 3538.48
+        },
+        {
+          "takenAt": 1792366708000,
+          "totalValue": 3905.34,
+          "storageValue": 351.57,
+          "inventoryValue": 3553.77
+        },
+        {
+          "takenAt": 1792370308000,
+          "totalValue": 3930.13,
+          "storageValue": 353.8,
+          "inventoryValue": 3576.33
+        },
+        {
+          "takenAt": 1792373908000,
+          "totalValue": 3939.16,
+          "storageValue": 354.61,
+          "inventoryValue": 3584.55
+        },
+        {
+          "takenAt": 1792377508000,
+          "totalValue": 3927.72,
+          "storageValue": 353.59,
+          "inventoryValue": 3574.13
+        },
+        {
+          "takenAt": 1792381108000,
+          "totalValue": 3911.51,
+          "storageValue": 352.13,
+          "inventoryValue": 3559.38
+        },
+        {
+          "takenAt": 1792384708000,
+          "totalValue": 3897.3,
+          "storageValue": 350.85,
+          "inventoryValue": 3546.45
+        },
+        {
+          "takenAt": 1792388308000,
+          "totalValue": 3929.01,
+          "storageValue": 353.7,
+          "inventoryValue": 3575.31
+        },
+        {
+          "takenAt": 1792391908000,
+          "totalValue": 3949.33,
+          "storageValue": 355.53,
+          "inventoryValue": 3593.8
+        },
+        {
+          "takenAt": 1792395508000,
+          "totalValue": 3980.52,
+          "storageValue": 358.34,
+          "inventoryValue": 3622.18
+        },
+        {
+          "takenAt": 1792399108000,
+          "totalValue": 3968.93,
+          "storageValue": 357.29,
+          "inventoryValue": 3611.64
+        },
+        {
+          "takenAt": 1792402708000,
+          "totalValue": 3982.6,
+          "storageValue": 358.53,
+          "inventoryValue": 3624.07
+        },
+        {
+          "takenAt": 1792406308000,
+          "totalValue": 3958.22,
+          "storageValue": 356.33,
+          "inventoryValue": 3601.89
+        },
+        {
+          "takenAt": 1792409908000,
+          "totalValue": 3997.62,
+          "storageValue": 359.88,
+          "inventoryValue": 3637.74
+        },
+        {
+          "takenAt": 1792413508000,
+          "totalValue": 4022.07,
+          "storageValue": 362.08,
+          "inventoryValue": 3659.99
+        },
+        {
+          "takenAt": 1792417108000,
+          "totalValue": 4029.75,
+          "storageValue": 362.77,
+          "inventoryValue": 3666.98
+        },
+        {
+          "takenAt": 1792420708000,
+          "totalValue": 4062.05,
+          "storageValue": 365.68,
+          "inventoryValue": 3696.37
+        },
+        {
+          "takenAt": 1792424308000,
+          "totalValue": 4041.6,
+          "storageValue": 363.84,
+          "inventoryValue": 3677.76
+        },
+        {
+          "takenAt": 1792427908000,
+          "totalValue": 4015.38,
+          "storageValue": 361.48,
+          "inventoryValue": 3653.9
+        },
+        {
+          "takenAt": 1792431508000,
+          "totalValue": 4048.47,
+          "storageValue": 364.46,
+          "inventoryValue": 3684.01
+        },
+        {
+          "takenAt": 1792435108000,
+          "totalValue": 4045.19,
+          "inventoryValue": 3681.03,
+          "storageValue": 364.16
+        }
+      ],
+      "byCategory": [
+        {
+          "label": "Knives",
+          "value": 2040.52,
+          "count": 2
+        },
+        {
+          "label": "Rifles",
+          "value": 551.81,
+          "count": 147
+        },
+        {
+          "label": "Pistols",
+          "value": 544.65,
+          "count": 150
+        },
+        {
+          "label": "Gloves",
+          "value": 489.39,
+          "count": 1
+        },
+        {
+          "label": "Stickers",
+          "value": 168.9,
+          "count": 1010
+        },
+        {
+          "label": "SMGs",
+          "value": 156.4,
+          "count": 96
+        },
+        {
+          "label": "Other",
+          "value": 93.52,
+          "count": 269
+        }
+      ],
+      "byRarity": [
+        {
+          "label": "Covert",
+          "value": 2530.4,
+          "count": 4,
+          "color": "#eb4b4b"
+        },
+        {
+          "label": "Classified",
+          "value": 702.18,
+          "count": 38,
+          "color": "#d32ce6"
+        },
+        {
+          "label": "Restricted",
+          "value": 410.33,
+          "count": 164,
+          "color": "#8847ff"
+        },
+        {
+          "label": "Mil-Spec",
+          "value": 318.9,
+          "count": 612,
+          "color": "#4b69ff"
+        },
+        {
+          "label": "Industrial",
+          "value": 52.1,
+          "count": 90,
+          "color": "#5e98d9"
+        },
+        {
+          "label": "Consumer",
+          "value": 31.28,
+          "count": 767,
+          "color": "#b0c3d9"
+        }
+      ],
+      "byWear": [
+        {
+          "label": "Factory New",
+          "value": 1950.21,
+          "count": 212
+        },
+        {
+          "label": "Field-Tested",
+          "value": 1120.64,
+          "count": 301
+        },
+        {
+          "label": "Minimal Wear",
+          "value": 540.12,
+          "count": 188
+        },
+        {
+          "label": "Battle-Scarred",
+          "value": 301.7,
+          "count": 140
+        },
+        {
+          "label": "Well-Worn",
+          "value": 132.52,
+          "count": 94
+        }
+      ],
+      "byLocation": [
+        {
+          "id": "inventory",
+          "label": "Inventory",
+          "value": 3681.03,
+          "count": 278
+        },
+        {
+          "id": "investments",
+          "label": "Long-term holds",
+          "value": 179.24,
+          "count": 181
+        },
+        {
+          "id": "skins",
+          "label": "Trade stock",
+          "value": 147.29,
+          "count": 279
+        },
+        {
+          "id": "stickers",
+          "label": "Sticker collection",
+          "value": 33.61,
+          "count": 863
+        },
+        {
+          "id": "random",
+          "label": "Miscellaneous",
+          "value": 4.02,
+          "count": 74
+        }
+      ],
+      "topHoldings": [
+        {
+          "name": "★ Butterfly Knife | Vanilla",
+          "imageUrl": "/demo/butterfly-knife-vanilla.b2c7d282aabd.webp",
+          "rarityColor": "#eb4b4b",
+          "count": 1,
+          "unitPrice": 1062.86,
+          "totalValue": 1062.86
+        },
+        {
+          "name": "★ Karambit | Slaughter (Factory New)",
+          "imageUrl": "/demo/karambit-slaughter-factory-new.829156b6eba4.webp",
+          "rarityColor": "#eb4b4b",
+          "count": 1,
+          "unitPrice": 977.66,
+          "totalValue": 977.66
+        },
+        {
+          "name": "★ Sport Gloves | Nocts (Field-Tested)",
+          "imageUrl": "/demo/sport-gloves-nocts-field-tested.26ce229252b4.webp",
+          "rarityColor": "#eb4b4b",
+          "count": 1,
+          "unitPrice": 489.39,
+          "totalValue": 489.39
+        },
+        {
+          "name": "Tec-9 | Whiteout (Factory New)",
+          "imageUrl": "/demo/tec-9-whiteout-factory-new.eb7dd58ec096.webp",
+          "rarityColor": "#8847ff",
+          "count": 1,
+          "unitPrice": 173.23,
+          "totalValue": 173.23
+        },
+        {
+          "name": "M4A1-S | Control Panel (Factory New)",
+          "imageUrl": "/demo/m4a1-s-control-panel-factory-new.6219c4886591.webp",
+          "rarityColor": "#d32ce6",
+          "count": 1,
+          "unitPrice": 123.95,
+          "totalValue": 123.95
+        }
+      ],
+      "insights": {
+        "lowestFloats": [
+          {
+            "id": "f1",
+            "name": "Glock-18 | Gamma Doppler (Factory New)",
+            "wear": 0.0342,
+            "imageUrl": "/demo/glock-18-gamma-doppler-factory-new.98ea8bb07d7a.webp",
+            "rarityColor": "#eb4b4b",
+            "price": 85.12
+          },
+          {
+            "id": "f2",
+            "name": "Desert Eagle | Cobalt Disruption (Factory New)",
+            "wear": 0.0385,
+            "imageUrl": "/demo/desert-eagle-cobalt-disruption-factory-new.fe858e426952.webp",
+            "rarityColor": "#d32ce6",
+            "price": 76.98
+          },
+          {
+            "id": "f3",
+            "name": "★ Karambit | Slaughter (Factory New)",
+            "wear": 0.0452,
+            "imageUrl": "/demo/karambit-slaughter-factory-new.829156b6eba4.webp",
+            "rarityColor": "#eb4b4b",
+            "price": 977.66
+          }
+        ],
+        "highestFloats": [
+          {
+            "id": "f4",
+            "name": "MP9 | Starlight Protector (Battle-Scarred)",
+            "wear": 0.6796,
+            "imageUrl": "/demo/mp9-starlight-protector-battle-scarred.917f52c15290.webp",
+            "rarityColor": "#eb4b4b",
+            "price": 49.28
+          },
+          {
+            "id": "f5",
+            "name": "AK-47 | Nightwish (Battle-Scarred)",
+            "wear": 0.6782,
+            "imageUrl": "/demo/ak-47-nightwish-battle-scarred.d9fcbc1975bd.webp",
+            "rarityColor": "#eb4b4b",
+            "price": 48.68
+          },
+          {
+            "id": "f6",
+            "name": "FAMAS | Meow 36 (Battle-Scarred)",
+            "wear": 0.8082,
+            "imageUrl": "/demo/famas-meow-36-battle-scarred.08ebdd758f54.webp",
+            "rarityColor": "#4b69ff",
+            "price": 0.04
+          }
+        ],
+        "stacks": [
+          {
+            "name": "Sticker | Red Cyclawps",
+            "imageUrl": "/demo/sticker-red-cyclawps.f7442b07616c.webp",
+            "rarityColor": "#4b69ff",
+            "count": 18,
+            "unitPrice": 0.25,
+            "totalValue": 4.5
+          },
+          {
+            "name": "Sticker | Aerial | Katowice 2019",
+            "imageUrl": "/demo/sticker-aerial-katowice-2019.7bc27a83c4ef.webp",
+            "rarityColor": "#4b69ff",
+            "count": 12,
+            "unitPrice": 0.5,
+            "totalValue": 6
+          },
+          {
+            "name": "Sticker | Blue Lethal",
+            "imageUrl": "/demo/sticker-blue-lethal.be518ded8be2.webp",
+            "rarityColor": "#4b69ff",
+            "count": 9,
+            "unitPrice": 0.44,
+            "totalValue": 3.96
+          }
+        ]
+      }
+    }
+  ],
+  "caseStats": [
+    {
+      "kind": "case",
+      "kindCounts": {
+        "case": 100,
+        "souvenir": 0,
+        "capsule": 0,
+        "tradeUp": 0,
+        "drop": 0
+      },
+      "total": 100,
+      "gold": 2,
+      "statTrak": 10,
+      "firstOpenedAt": 1577836800000,
+      "lastOpenedAt": 1767225600000,
+      "casesSinceGold": 5,
+      "casesToFirstGold": 40,
+      "rarity": [],
+      "caseRarities": [
+        {
+          "key": "milSpec",
+          "label": "Mil-spec",
+          "color": "4b69ff",
+          "count": 80,
+          "sinceLast": 0,
+          "hasDrop": true,
+          "uncertain": false
+        },
+        {
+          "key": "restricted",
+          "label": "Restricted",
+          "color": "8847ff",
+          "count": 16,
+          "sinceLast": 3,
+          "hasDrop": true,
+          "uncertain": false
+        },
+        {
+          "key": "classified",
+          "label": "Classified",
+          "color": "d32ce6",
+          "count": 3,
+          "sinceLast": 12,
+          "hasDrop": true,
+          "uncertain": false
+        },
+        {
+          "key": "covert",
+          "label": "Covert",
+          "color": "eb4b4b",
+          "count": 1,
+          "sinceLast": 40,
+          "hasDrop": true,
+          "uncertain": false
+        }
+      ],
+      "rarest": [],
+      "topItems": [],
+      "topCases": [],
+      "perMonth": [],
+      "recent": [
+        {
+          "itemName": "AK-47 | Redline",
+          "imageUrl": null,
+          "color": "eb4b4b",
+          "isStatTrak": false,
+          "isGold": false,
+          "caseName": "Prisma Case",
+          "openedAt": 1748736000000
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "stats": {
+        "kind": "case",
+        "kindCounts": {
+          "case": 412,
+          "souvenir": 31,
+          "capsule": 997,
+          "tradeUp": 16,
+          "drop": 466
+        },
+        "total": 412,
+        "gold": 1,
+        "statTrak": 39,
+        "firstOpenedAt": 1494700708000,
+        "lastOpenedAt": 1792175908000,
+        "casesSinceGold": 297,
+        "casesToFirstGold": 115,
+        "rarity": [
+          {
+            "label": "Gold",
+            "color": "e4ae39",
+            "count": 1
+          },
+          {
+            "label": "Covert",
+            "color": "eb4b4b",
+            "count": 2
+          },
+          {
+            "label": "Classified",
+            "color": "d32ce6",
+            "count": 8
+          },
+          {
+            "label": "Restricted",
+            "color": "8847ff",
+            "count": 63
+          },
+          {
+            "label": "Mil-Spec",
+            "color": "4b69ff",
+            "count": 336
+          },
+          {
+            "label": "Other",
+            "color": "b0c3d9",
+            "count": 2
+          }
+        ],
+        "caseRarities": [
+          {
+            "key": "gold",
+            "label": "Gold",
+            "color": "d4af37",
+            "count": 1,
+            "sinceLast": 297,
+            "hasDrop": true,
+            "uncertain": false
+          },
+          {
+            "key": "covert",
+            "label": "Covert",
+            "color": "eb4b4b",
+            "count": 2,
+            "sinceLast": 54,
+            "hasDrop": true,
+            "uncertain": false
+          },
+          {
+            "key": "classified",
+            "label": "Classified",
+            "color": "d32ce6",
+            "count": 8,
+            "sinceLast": 16,
+            "hasDrop": true,
+            "uncertain": false
+          },
+          {
+            "key": "restricted",
+            "label": "Restricted",
+            "color": "8847ff",
+            "count": 63,
+            "sinceLast": 6,
+            "hasDrop": true,
+            "uncertain": false
+          },
+          {
+            "key": "milSpec",
+            "label": "Mil-Spec",
+            "color": "4b69ff",
+            "count": 336,
+            "sinceLast": 0,
+            "hasDrop": true,
+            "uncertain": false
+          }
+        ],
+        "rarest": [
+          {
+            "itemName": "★ Bowie Knife | Tiger Tooth",
+            "imageUrl": "/demo/bowie-knife-tiger-tooth-factory-new.67bcf0935692.webp",
+            "color": "#eb4b4b",
+            "isStatTrak": false,
+            "isGold": true,
+            "caseName": "Spectrum 2 Case",
+            "openedAt": 1530988708000
+          },
+          {
+            "itemName": "R8 Revolver | Fade",
+            "imageUrl": "/demo/r8-revolver-fade-factory-new.88dcdf84e99d.webp",
+            "color": "#eb4b4b",
+            "isStatTrak": false,
+            "isGold": false,
+            "caseName": "Revolver Case",
+            "openedAt": 1713983908000
+          },
+          {
+            "itemName": "USP-S | The Traitor",
+            "imageUrl": "/demo/usp-s-the-traitor-field-tested.64aa57fd6178.webp",
+            "color": "#eb4b4b",
+            "isStatTrak": false,
+            "isGold": false,
+            "caseName": "Snakebite Case",
+            "openedAt": 1652467108000
+          },
+          {
+            "itemName": "Glock-18 | Shinobu",
+            "imageUrl": "/demo/glock-18-shinobu-factory-new.3c6c4e231820.webp",
+            "color": "#d32ce6",
+            "isStatTrak": false,
+            "isGold": false,
+            "caseName": "Fever Case",
+            "openedAt": 1761158308000
+          },
+          {
+            "itemName": "MP7 | Abyssal Apparition",
+            "imageUrl": "/demo/mp7-abyssal-apparition-factory-new.36c0d1c3be9a.webp",
+            "color": "#d32ce6",
+            "isStatTrak": false,
+            "isGold": false,
+            "caseName": "Dreams & Nightmares Case",
+            "openedAt": 1699468708000
+          },
+          {
+            "itemName": "StatTrak™ Five-SeveN | Fowl Play",
+            "imageUrl": "/demo/stattrak-five-seven-fowl-play-factory-new.0d9723631a10.webp",
+            "color": "#d32ce6",
+            "isStatTrak": true,
+            "isGold": false,
+            "caseName": "Operation Breakout Weapon Case",
+            "openedAt": 1661107108000
+          },
+          {
+            "itemName": "M4A1-S | Decimator",
+            "imageUrl": "/demo/m4a1-s-decimator-field-tested.0cf6ed5f627c.webp",
+            "color": "#d32ce6",
+            "isStatTrak": false,
+            "isGold": false,
+            "caseName": "Spectrum Case",
+            "openedAt": 1495219108000
+          },
+          {
+            "itemName": "P90 | Trigon",
+            "imageUrl": "/demo/p90-trigon-field-tested.e8fdb5d8dc13.webp",
+            "color": "#d32ce6",
+            "isStatTrak": false,
+            "isGold": false,
+            "caseName": "Operation Phoenix Weapon Case",
+            "openedAt": 1494700708000
+          }
+        ],
+        "topItems": [
+          {
+            "name": "AK-47 | Redline",
+            "imageUrl": "/demo/ak-47-redline-field-tested.b4bd895d600e.webp",
+            "color": "#d32ce6",
+            "count": 7
+          },
+          {
+            "name": "M4A4 | Poly Mag",
+            "imageUrl": "/demo/m4a4-poly-mag-minimal-wear.b6836afd6360.webp",
+            "color": "#4b69ff",
+            "count": 6
+          },
+          {
+            "name": "Negev | Drop Me",
+            "imageUrl": "/demo/negev-drop-me-field-tested.fd0fcaf43505.webp",
+            "color": "#4b69ff",
+            "count": 5
+          }
+        ],
+        "topCases": [
+          {
+            "name": "Spectrum 2 Case",
+            "imageUrl": "/demo/ak-47-redline-field-tested.b4bd895d600e.webp",
+            "color": "#d32ce6",
+            "count": 41
+          },
+          {
+            "name": "Revolver Case",
+            "imageUrl": "/demo/m4a4-poly-mag-minimal-wear.b6836afd6360.webp",
+            "color": "#4b69ff",
+            "count": 33
+          }
+        ],
+        "perMonth": [
+          {
+            "month": "2024-10",
+            "count": 3
+          },
+          {
+            "month": "2024-11",
+            "count": 22
+          },
+          {
+            "month": "2024-12",
+            "count": 4
+          },
+          {
+            "month": "2025-01",
+            "count": 31
+          },
+          {
+            "month": "2025-02",
+            "count": 14
+          },
+          {
+            "month": "2025-03",
+            "count": 10
+          },
+          {
+            "month": "2025-04",
+            "count": 26
+          },
+          {
+            "month": "2025-05",
+            "count": 49
+          },
+          {
+            "month": "2025-06",
+            "count": 0
+          },
+          {
+            "month": "2025-07",
+            "count": 0
+          },
+          {
+            "month": "2025-08",
+            "count": 7
+          },
+          {
+            "month": "2025-09",
+            "count": 20
+          },
+          {
+            "month": "2025-10",
+            "count": 110
+          },
+          {
+            "month": "2025-11",
+            "count": 12
+          },
+          {
+            "month": "2025-12",
+            "count": 0
+          },
+          {
+            "month": "2026-01",
+            "count": 3
+          },
+          {
+            "month": "2026-02",
+            "count": 3
+          },
+          {
+            "month": "2026-03",
+            "count": 5
+          },
+          {
+            "month": "2026-04",
+            "count": 36
+          },
+          {
+            "month": "2026-05",
+            "count": 0
+          },
+          {
+            "month": "2026-06",
+            "count": 9
+          },
+          {
+            "month": "2026-07",
+            "count": 9
+          },
+          {
+            "month": "2026-08",
+            "count": 12
+          },
+          {
+            "month": "2026-09",
+            "count": 27
+          }
+        ],
+        "recent": [
+          {
+            "itemName": "USP-S | The Traitor",
+            "imageUrl": "/demo/usp-s-the-traitor-field-tested.64aa57fd6178.webp",
+            "color": "#eb4b4b",
+            "isStatTrak": false,
+            "isGold": false,
+            "caseName": "Snakebite Case",
+            "openedAt": 1652467108000
+          },
+          {
+            "itemName": "Glock-18 | Shinobu",
+            "imageUrl": "/demo/glock-18-shinobu-factory-new.3c6c4e231820.webp",
+            "color": "#d32ce6",
+            "isStatTrak": false,
+            "isGold": false,
+            "caseName": "Fever Case",
+            "openedAt": 1761158308000
+          },
+          {
+            "itemName": "MP7 | Abyssal Apparition",
+            "imageUrl": "/demo/mp7-abyssal-apparition-factory-new.36c0d1c3be9a.webp",
+            "color": "#d32ce6",
+            "isStatTrak": false,
+            "isGold": false,
+            "caseName": "Dreams & Nightmares Case",
+            "openedAt": 1699468708000
+          },
+          {
+            "itemName": "StatTrak™ Five-SeveN | Fowl Play",
+            "imageUrl": "/demo/stattrak-five-seven-fowl-play-factory-new.0d9723631a10.webp",
+            "color": "#d32ce6",
+            "isStatTrak": true,
+            "isGold": false,
+            "caseName": "Operation Breakout Weapon Case",
+            "openedAt": 1661107108000
+          },
+          {
+            "itemName": "M4A1-S | Decimator",
+            "imageUrl": "/demo/m4a1-s-decimator-field-tested.0cf6ed5f627c.webp",
+            "color": "#d32ce6",
+            "isStatTrak": false,
+            "isGold": false,
+            "caseName": "Spectrum Case",
+            "openedAt": 1495219108000
+          }
+        ]
+      },
+      "sync": {
+        "state": "idle",
+        "pages": 71,
+        "events": 1922,
+        "complete": true,
+        "message": null,
+        "lastSyncAt": 1792431508000
+      }
+    },
+    {
+      "stats": {
+        "kind": "capsule",
+        "kindCounts": {
+          "case": 412,
+          "souvenir": 31,
+          "capsule": 997,
+          "tradeUp": 16,
+          "drop": 466
+        },
+        "total": 997,
+        "gold": 0,
+        "statTrak": 0,
+        "firstOpenedAt": 1494700708000,
+        "lastOpenedAt": 1792175908000,
+        "casesSinceGold": null,
+        "casesToFirstGold": null,
+        "rarity": [
+          {
+            "label": "High Grade",
+            "color": "4b69ff",
+            "count": 800
+          },
+          {
+            "label": "Remarkable",
+            "color": "8847ff",
+            "count": 160
+          },
+          {
+            "label": "Exotic",
+            "color": "d32ce6",
+            "count": 32
+          },
+          {
+            "label": "Extraordinary",
+            "color": "eb4b4b",
+            "count": 5
+          }
+        ],
+        "caseRarities": [],
+        "rarest": [
+          {
+            "itemName": "Sticker | Miami Stabbyfish",
+            "imageUrl": "/demo/sticker-miami-stabbyfish.90b9be623ed9.webp",
+            "color": "#4b69ff",
+            "isStatTrak": false,
+            "isGold": false,
+            "caseName": "Sticker Capsule",
+            "openedAt": 1791398308000
+          },
+          {
+            "itemName": "Sticker | Blue Lethal",
+            "imageUrl": "/demo/sticker-blue-lethal.be518ded8be2.webp",
+            "color": "#4b69ff",
+            "isStatTrak": false,
+            "isGold": false,
+            "caseName": "Sticker Capsule",
+            "openedAt": 1790966308000
+          }
+        ],
+        "topItems": [
+          {
+            "name": "Sticker | Miami Stabbyfish",
+            "imageUrl": "/demo/sticker-miami-stabbyfish.90b9be623ed9.webp",
+            "color": "#4b69ff",
+            "count": 1
+          },
+          {
+            "name": "Sticker | Blue Lethal",
+            "imageUrl": "/demo/sticker-blue-lethal.be518ded8be2.webp",
+            "color": "#4b69ff",
+            "count": 1
+          }
+        ],
+        "topCases": [],
+        "perMonth": [
+          {
+            "month": "2024-10",
+            "count": 7
+          },
+          {
+            "month": "2024-11",
+            "count": 53
+          },
+          {
+            "month": "2024-12",
+            "count": 10
+          },
+          {
+            "month": "2025-01",
+            "count": 75
+          },
+          {
+            "month": "2025-02",
+            "count": 34
+          },
+          {
+            "month": "2025-03",
+            "count": 24
+          },
+          {
+            "month": "2025-04",
+            "count": 63
+          },
+          {
+            "month": "2025-05",
+            "count": 119
+          },
+          {
+            "month": "2025-06",
+            "count": 0
+          },
+          {
+            "month": "2025-07",
+            "count": 0
+          },
+          {
+            "month": "2025-08",
+            "count": 17
+          },
+          {
+            "month": "2025-09",
+            "count": 48
+          },
+          {
+            "month": "2025-10",
+            "count": 266
+          },
+          {
+            "month": "2025-11",
+            "count": 29
+          },
+          {
+            "month": "2025-12",
+            "count": 0
+          },
+          {
+            "month": "2026-01",
+            "count": 7
+          },
+          {
+            "month": "2026-02",
+            "count": 7
+          },
+          {
+            "month": "2026-03",
+            "count": 12
+          },
+          {
+            "month": "2026-04",
+            "count": 87
+          },
+          {
+            "month": "2026-05",
+            "count": 0
+          },
+          {
+            "month": "2026-06",
+            "count": 22
+          },
+          {
+            "month": "2026-07",
+            "count": 22
+          },
+          {
+            "month": "2026-08",
+            "count": 29
+          },
+          {
+            "month": "2026-09",
+            "count": 65
+          }
+        ],
+        "recent": [
+          {
+            "itemName": "USP-S | The Traitor",
+            "imageUrl": "/demo/usp-s-the-traitor-field-tested.64aa57fd6178.webp",
+            "color": "#eb4b4b",
+            "isStatTrak": false,
+            "isGold": false,
+            "caseName": "Snakebite Case",
+            "openedAt": 1652467108000
+          },
+          {
+            "itemName": "Glock-18 | Shinobu",
+            "imageUrl": "/demo/glock-18-shinobu-factory-new.3c6c4e231820.webp",
+            "color": "#d32ce6",
+            "isStatTrak": false,
+            "isGold": false,
+            "caseName": "Fever Case",
+            "openedAt": 1761158308000
+          },
+          {
+            "itemName": "MP7 | Abyssal Apparition",
+            "imageUrl": "/demo/mp7-abyssal-apparition-factory-new.36c0d1c3be9a.webp",
+            "color": "#d32ce6",
+            "isStatTrak": false,
+            "isGold": false,
+            "caseName": "Dreams & Nightmares Case",
+            "openedAt": 1699468708000
+          },
+          {
+            "itemName": "StatTrak™ Five-SeveN | Fowl Play",
+            "imageUrl": "/demo/stattrak-five-seven-fowl-play-factory-new.0d9723631a10.webp",
+            "color": "#d32ce6",
+            "isStatTrak": true,
+            "isGold": false,
+            "caseName": "Operation Breakout Weapon Case",
+            "openedAt": 1661107108000
+          },
+          {
+            "itemName": "M4A1-S | Decimator",
+            "imageUrl": "/demo/m4a1-s-decimator-field-tested.0cf6ed5f627c.webp",
+            "color": "#d32ce6",
+            "isStatTrak": false,
+            "isGold": false,
+            "caseName": "Spectrum Case",
+            "openedAt": 1495219108000
+          }
+        ]
+      },
+      "sync": {
+        "state": "idle",
+        "pages": 71,
+        "events": 1922,
+        "complete": true,
+        "message": null,
+        "lastSyncAt": 1792431508000
+      }
+    }
+  ],
+  "odds": [
+    {
+      "ok": false,
+      "reason": "Pick at least one skin."
+    },
+    {
+      "ok": true,
+      "inputCount": 5,
+      "selected": 11,
+      "averageFloat": 0.2675727272727273,
+      "inputCost": 803.5500000000001,
+      "expectedValue": 165.066608,
+      "chanceToProfit": 0,
+      "outcomes": [
+        {
+          "name": "★ Bowie Knife | Tiger Tooth",
+          "imageUrl": "/demo/bowie-knife-tiger-tooth-factory-new.67bcf0935692.webp",
+          "rarityColor": "#eb4b4b",
+          "probability": 0.1369,
+          "float": 0.021405818181818186,
+          "wearName": "Factory New",
+          "price": 438.87
+        },
+        {
+          "name": "★ Falchion Knife | Slaughter",
+          "imageUrl": "/demo/falchion-knife-slaughter-minimal-wear.ced67f94c9cf.webp",
+          "rarityColor": "#eb4b4b",
+          "probability": 0.2,
+          "float": 0.05351454545454546,
+          "wearName": "Factory New",
+          "price": 156.61
+        },
+        {
+          "name": "★ Falchion Knife | Fade",
+          "imageUrl": "/demo/falchion-knife-fade-factory-new.9713a8287423.webp",
+          "rarityColor": "#eb4b4b",
+          "probability": 0.2,
+          "float": 0.021405818181818186,
+          "wearName": "Factory New",
+          "price": 145.87
+        },
+        {
+          "name": "★ Falchion Knife | Case Hardened",
+          "imageUrl": "/demo/falchion-knife-case-hardened-battle-scarred.74d2a4d756cd.webp",
+          "rarityColor": "#eb4b4b",
+          "probability": 0.2,
+          "float": 0.2675727272727273,
+          "wearName": "Field-Tested",
+          "price": 115.11
+        },
+        {
+          "name": "★ Falchion Knife | Crimson Web",
+          "imageUrl": "/demo/falchion-knife-crimson-web-well-worn.ee01b932a3c9.webp",
+          "rarityColor": "#eb4b4b",
+          "probability": 0.15,
+          "float": 0.2675727272727273,
+          "wearName": "Field-Tested",
+          "price": 102.5
+        },
+        {
+          "name": "★ Falchion Knife | Night",
+          "imageUrl": "/demo/falchion-knife-night-well-worn.e08826b775eb.webp",
+          "rarityColor": "#eb4b4b",
+          "probability": 0.0631,
+          "float": 0.2675727272727273,
+          "wearName": "Field-Tested",
+          "price": 96.55
+        }
+      ],
+      "currency": "USD"
+    }
+  ]
+}

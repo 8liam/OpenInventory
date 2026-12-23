@@ -1,0 +1,39 @@
+{
+  "name": "watchlist-full",
+  "scenario": "main",
+  "sql": "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 192)\n    INSERT INTO watchlist SELECT 'Filler ' || i, 1780000000000 + i, NULL, NULL, NULL FROM n",
+  "servesStaticSite": false,
+  "exchanges": [
+    {
+      "name": "The watchlist is full",
+      "request": {"path":"/api/watchlist/add","body":{"marketHashName":"AK-47 | Redline (Minimal Wear)","currency":"USD","marketplace":"buff163"}},
+      "response": {
+        "status": 409,
+        "headers": {
+          "content-length": "33",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"The watchlist is full"}
+      }
+    },
+    {
+      "name": "A listed item is still fine",
+      "request": {"path":"/api/watchlist/add","body":{"marketHashName":"M4A4 | Howl (Factory New)","currency":"USD","marketplace":"buff163"}},
+      "response": {"status":204,"headers":{"referrer-policy":"no-referrer","x-content-type-options":"nosniff","x-frame-options":"DENY"},"body":null}
+    },
+    {
+      "name": "Make room",
+      "request": {"path":"/api/watchlist/remove","body":{"marketHashName":"Filler 1"}},
+      "response": {"status":204,"headers":{"referrer-policy":"no-referrer","x-content-type-options":"nosniff","x-frame-options":"DENY"},"body":null}
+    },
+    {
+      "name": "And add it",
+      "request": {"path":"/api/watchlist/add","body":{"marketHashName":"AK-47 | Redline (Minimal Wear)","currency":"USD","marketplace":"buff163"}},
+      "response": {"status":204,"headers":{"referrer-policy":"no-referrer","x-content-type-options":"nosniff","x-frame-options":"DENY"},"body":null}
+    }
+  ]
+}

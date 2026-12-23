@@ -1,0 +1,101 @@
+[package]
+name = "oi-ui"
+description = "The OpenInventory desktop app, in GPUI."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# `openinventory-app --fixture` and the headless tests: made-up accounts in place of Steam.
+fixture = ["oi-server/fixture"]
+
+[lib]
+name = "oi_ui"
+
+# Everything lives in the library.
+[[bin]]
+name = "openinventory-app"
+path = "src/main.rs"
+test = false
+doc = false
+
+[[test]]
+name = "headless"
+path = "tests/headless/main.rs"
+required-features = ["fixture"]
+
+# The app as pictures: see docs/rust/ui.md.
+[[example]]
+name = "pictures"
+path = "examples/pictures/main.rs"
+required-features = ["fixture"]
+
+[dependencies]
+# What a release's files are checked against comes in base64.
+base64 = "0.22"
+futures = "0.3"
+# The password of the server in this process.
+getrandom = "0.4"
+gpui = { version = "=0.3.0", default-features = false }
+gpui_platform = { version = "=0.3.0", default-features = false }
+# The editing behind the text fields. It pins the same GPUI.
+gpui-base = { version = "=1.1.0", default-features = false, features = ["gpui-pre"] }
+# The client's side of the server in this process, so there is no TLS.
+http-body-util = "0.1"
+hyper = { version = "1", features = ["client", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+# Orders names the way `Intl.Collator` does in the React app.
+icu_collator = "2.4"
+# The major version GPUI takes its pictures in.
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+jiff = { version = "1", features = ["tzdb-bundle-always"] }
+oi-core.workspace = true
+oi-server.workspace = true
+# Reads the settings of the Electron version, which Chromium keeps in a LevelDB.
+rusty-leveldb = "4"
+semver = "1"
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.10"
+tempfile = "3"
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber = { version = "0.3", default-features = false, features = ["ansi", "fmt"] }
+url = "2"
+
+# The name of the computer, which Chromium's lock has in it.
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1.1", features = ["system"] }
+
+# The shaders are compiled when the app starts, so a build needs no Metal toolchain.
+[target.'cfg(target_os = "macos")'.dependencies]
+gpui_platform = { version = "=0.3.0", default-features = false, features = ["font-kit", "runtime_shaders"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gpui_platform = { version = "=0.3.0", default-features = false, features = ["wayland", "x11"] }
+
+# The icon and the version inside the program.
+[target.'cfg(windows)'.build-dependencies]
+embed-resource = "3"
+
+[dev-dependencies]
+gpui = { version = "=0.3.0", default-features = false, features = ["test-support"] }
+gpui_platform = { version = "=0.3.0", default-features = false, features = ["test-support"] }
+# The end-to-end tests put their own Steam in front of the fixture's, and read the database.
+oi-steam = { workspace = true, features = ["fixture"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
+sha1 = "0.11"
+# What the fake Steam of `crates/steam/tests` is written with. The end-to-end tests share it.
+flate2 = "1"
+steam-vent-proto-common = "0.5.1"
+steam-vent-proto-csgo = "0.5.2"
+steam-vent-proto-steam = "0.5.2"
+# Moves the clock over the pauses between two starts of the server.
+tokio = { workspace = true, features = ["test-util"] }

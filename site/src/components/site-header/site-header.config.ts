@@ -20,7 +20,6 @@ export const headerStates = {
 export const headerConfig = {
   links: [...nav, { label: "FAQ", href: `#${faq.id}` }],
   github: "GitHub",
-  selfHost: { label: "Self-host", href: "#selfhost" },
   download: { label: COPY.fallbackLabel, href: RELEASES_PAGE },
   menu: { open: "Open menu", close: "Close menu" },
   navigation: "Primary",

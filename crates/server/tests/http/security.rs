@@ -1,0 +1,181 @@
+//! What a hostile page, network or client may try.
+
+use crate::client::{Call, basic, open, send};
+use crate::test_server::{Setup, TestServer};
+
+const LABEL: &str = "/api/accounts/label";
+/// In the state once [`rename_to`] has gone through with `alt`, and not before.
+const ALT: &str = r#""label":"alt""#;
+const TOO_LARGE: &str = r#"{"error":"Request too large"}"#;
+const NOT_ALLOWED_HOST: &str = "Host not allowed";
+
+fn rename_to(label: &str) -> Call {
+    let body = format!(r#"{{"accountId":"76561198000000002","label":"{label}"}}"#);
+    Call::post(LABEL, &body)
+}
+
+async fn state(server: &TestServer) -> String {
+    let answer = send(server.address, &Call::get("/api/state")).await;
+    answer.text().to_owned()
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_name_an_attacker_can_point_here_is_refused_everywhere() {
+    let server = TestServer::start(Setup::default()).await;
+    for host in [
+        "evil.example",
+        "evil.example:4174",
+        "localhost.evil.example",
+        "127.0.0.1.nip.io",
+    ] {
+        for path in ["/", "/api/state", "/api/events", "/assets/index-parity.js"] {
+            let answer = send(server.address, &Call::get(path).header("host", host)).await;
+            assert_eq!(answer.status, 403, "{host}{path}");
+            assert!(
+                answer.text().contains(NOT_ALLOWED_HOST),
+                "{}",
+                answer.text()
+            );
+        }
+        let write = rename_to("alt").header("host", host);
+        assert_eq!(send(server.address, &write).await.status, 403, "{host}");
+    }
+    assert!(!state(&server).await.contains(ALT));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_write_from_another_site_is_refused_and_changes_nothing() {
+    let server = TestServer::start(Setup::default()).await;
+    for origin in [
+        "https://evil.example",
+        "null",
+        "http://localhost:1",
+        "https://{host}.evil.example",
+    ] {
+        let write = rename_to("alt").header("origin", origin);
+        let answer = send(server.address, &write).await;
+        assert_eq!(answer.status, 403, "{origin}");
+    }
+    // What a form can send without asking first.
+    let mut form = rename_to("alt");
+    form.headers = vec![("content-type".to_owned(), "text/plain".to_owned())];
+    assert_eq!(send(server.address, &form).await.status, 415);
+    assert!(!state(&server).await.contains(ALT));
+
+    let own = rename_to("alt").header("origin", "http://{host}");
+    assert_eq!(send(server.address, &own).await.status, 204);
+    assert!(state(&server).await.contains(ALT));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn nothing_but_health_answers_without_the_password() {
+    let server = TestServer::start(Setup::default()).await;
+    let refused = [
+        String::new(),
+        "Basic".to_owned(),
+        "Basic !!!".to_owned(),
+        "Bearer hunter2".to_owned(),
+        basic("hunter2"),
+        basic("user:"),
+        basic("user:hunter"),
+        basic("user:hunter22"),
+        basic("user:Hunter2"),
+    ];
+    for path in [
+        "/",
+        "/api/state",
+        "/api/events",
+        "/assets/index-parity.js",
+        "/nope.js",
+    ] {
+        let answer = send(server.address, &Call::get(path).anonymous()).await;
+        assert_eq!((answer.status, answer.text()), (401, ""), "{path}");
+        for value in &refused {
+            let call = Call::get(path).header("authorization", value);
+            assert_eq!(
+                send(server.address, &call).await.status,
+                401,
+                "{path} {value}"
+            );
+        }
+    }
+    let write = rename_to("alt").anonymous();
+    assert_eq!(send(server.address, &write).await.status, 401);
+    let health = Call::get("/healthz").anonymous();
+    assert_eq!(send(server.address, &health).await.status, 200);
+    assert!(!state(&server).await.contains(ALT));
+    let known = Call::get("/api/state").header("authorization", &basic("anyone:hunter2"));
+    assert_eq!(send(server.address, &known).await.status, 200);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_body_over_the_limit_is_refused_with_or_without_a_length() {
+    let server = TestServer::start(Setup::default()).await;
+    let mut big = Call::post(LABEL, "{}");
+    big.body.resize(8 * 1024 * 1024, b' ');
+    let answer = send(server.address, &big).await;
+    assert_eq!((answer.status, answer.text()), (400, TOO_LARGE));
+
+    // Chunked, so only counting the bytes as they arrive can tell.
+    let size = big.body.len();
+    let mut chunked = format!("{size:x}\r\n").into_bytes();
+    chunked.append(&mut big.body);
+    chunked.extend_from_slice(b"\r\n0\r\n\r\n");
+    big.body = chunked;
+    big = big.header("transfer-encoding", "chunked");
+    let answer = send(server.address, &big).await;
+    assert_eq!((answer.status, answer.text()), (400, TOO_LARGE));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_page_that_stops_reading_gets_the_latest_state_and_not_every_one_before_it() {
+    // More than the system's own buffers hold: a state is about 1.5 kB.
+    const CHANGES: usize = 6_000;
+    let server = TestServer::start(Setup::default()).await;
+    let mut slow = open(server.address, &Call::get("/api/events")).await;
+    for change in 0..CHANGES {
+        let label = if change % 2 == 0 { "alt" } else { "trade" };
+        let answer = send(server.address, &rename_to(label)).await;
+        assert_eq!(answer.status, 204);
+    }
+    // The other pages are served as before.
+    let mut other = open(server.address, &Call::get("/api/events")).await;
+    let latest = other.next_frame().await.unwrap();
+
+    let mut frames = 1;
+    while slow.next_frame().await.unwrap() != latest {
+        frames += 1;
+    }
+    assert!(frames < CHANGES, "{frames} frames were kept for it");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn malformed_request_targets_are_refused() {
+    let server = TestServer::start(Setup::default()).await;
+    for target in [
+        "//",
+        "///",
+        "//[",
+        "//:0/",
+        "//evil.example/api/state",
+        "/\\",
+        "/\\evil.example",
+        "*",
+        "?",
+        "items",
+        "http://",
+        "http://[/",
+        "/api/state HTTP/1.1 /",
+    ] {
+        for method in ["GET", "POST", "OPTIONS"] {
+            let mut call = Call::get(target);
+            call.method = Some(method.to_owned());
+            for call in [call.clone(), call.anonymous()] {
+                let answer = send(server.address, &call).await;
+                assert_eq!(answer.status, 400, "{method} {target}");
+            }
+        }
+    }
+    let health = send(server.address, &Call::get("/healthz")).await;
+    assert_eq!((health.status, health.text()), (200, "ok"));
+}

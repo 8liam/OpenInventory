@@ -1,0 +1,52 @@
+[package]
+name = "oi-server"
+description = "The OpenInventory HTTP API, SQLite store, catalog and prices."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# For the recorded requests and `openinventory-app --fixture`: made-up accounts in place of Steam. Debug builds
+# only; a release build with it does not compile (see `oi_steam::gateway::fixture`).
+fixture = ["oi-steam/fixture"]
+
+[[test]]
+name = "http"
+required-features = ["fixture"]
+
+[dependencies]
+axum = { version = "0.8", default-features = false }
+base64 = "0.22"
+bytes = "1"
+flate2 = "1"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+hyper = { version = "1", features = ["http1", "server"] }
+hyper-util = { version = "0.1", features = ["service", "tokio"] }
+indexmap = { version = "2", features = ["serde"] }
+# The time zone data is bundled because not every system has it.
+jiff = { version = "1", features = ["tzdb-bundle-always"] }
+oi-core.workspace = true
+oi-steam.workspace = true
+# TLS is configured in `http::tls`, so reqwest brings no provider or roots of its own.
+reqwest = { version = "0.13", default-features = false, features = ["gzip", "http2", "rustls-no-provider"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+scraper = { version = "0.29", default-features = false }
+serde = { workspace = true, features = ["rc"] }
+serde_json.workspace = true
+subtle = "2"
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+url = "2"
+webpki-roots = "1"
+
+[dev-dependencies]
+tempfile = "3"
+tokio = { workspace = true, features = ["test-util"] }

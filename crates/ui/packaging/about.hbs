@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Rust crates in OpenInventory</title>
+<h1>Rust crates in OpenInventory</h1>
+<p>The crates this app is built from, under the licence each of them comes with.</p>
+<ul>
+{{#each overview}}<li><a href="#{{id}}">{{name}}</a> ({{count}})</li>
+{{/each}}</ul>
+{{#each licenses}}
+<h2 id="{{id}}">{{name}}</h2>
+<ul>
+{{#each used_by}}<li>{{crate.name}} {{crate.version}}{{#if crate.repository}}, <a href="{{crate.repository}}">{{crate.repository}}</a>{{/if}}</li>
+{{/each}}</ul>
+<pre>{{text}}</pre>
+{{/each}}
+</html>

@@ -1,0 +1,7 @@
+[
+{"id":"music_kit-1","name":"Valve, Counter-Strike 2","def_index":"1","rarity":{"id":"rarity_rare","name":"High Grade","color":"#4b69ff"},"market_hash_name":null,"image":"https://cdn.steamstatic.com/apps/730/icons/econ/music_kits/valve_cs2_01.6958879a95853a86e8fbaebc9efe4518712cb3f9.png"},
+{"id":"music_kit-3","name":"Music Kit | Daniel Sadowski, Crimson Assault","def_index":"3","rarity":{"id":"rarity_rare","name":"High Grade","color":"#4b69ff"},"market_hash_name":"Music Kit | Daniel Sadowski, Crimson Assault","image":"https://community.akamai.steamstatic.com/economy/image/0231f0f6a5829b76340b"},
+{"id":"music_kit-3_st","name":"StatTrak\u2122 Music Kit | Daniel Sadowski, Crimson Assault","def_index":"3","rarity":{"id":"rarity_rare","name":"High Grade","color":"#4b69ff"},"market_hash_name":"StatTrak\u2122 Music Kit | Daniel Sadowski, Crimson Assault","image":"https://community.akamai.steamstatic.com/economy/image/0231f0f6a5829b76340b"},
+{"id":"music_kit-4","name":"Music Kit | Noisia, Sharpened","def_index":"4","rarity":{"id":"rarity_rare","name":"High Grade","color":"#4b69ff"},"market_hash_name":"Music Kit | Noisia, Sharpened","image":"https://community.akamai.steamstatic.com/economy/image/7a29cd83fba6a5c63e7e"},
+{"id":"music_kit-4_st","name":"StatTrak\u2122 Music Kit | Noisia, Sharpened","def_index":"4","rarity":{"id":"rarity_rare","name":"High Grade","color":"#4b69ff"},"market_hash_name":"StatTrak\u2122 Music Kit | Noisia, Sharpened","image":"https://community.akamai.steamstatic.com/economy/image/7a29cd83fba6a5c63e7e"}
+]

@@ -81,7 +81,7 @@
     background-color 0.2s;
 }
 
-/* ── Actions: GitHub link + pills ── */
+/* ── Actions: GitHub link + download pill ── */
 .site-header__actions {
   display: flex;
   flex-wrap: wrap;
@@ -105,10 +105,6 @@
     background-color 0.2s,
     border-color 0.2s,
     box-shadow 0.25s var(--ease-out);
-}
-.site-header__pill--ghost {
-  background: transparent;
-  color: var(--c-fg);
 }
 .site-header__pill--solid {
   background: var(--c-accent);
@@ -161,10 +157,6 @@
   }
   .site-header__pill:hover {
     translate: 0 -1px;
-  }
-  .site-header__pill--ghost:hover {
-    border-color: rgb(var(--c-fg-rgb) / 0.4);
-    background: rgb(var(--c-fg-rgb) / 0.06);
   }
   .site-header__pill--solid:hover {
     background: var(--c-accent-hi);

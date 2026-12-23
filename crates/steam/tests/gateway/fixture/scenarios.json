@@ -1,0 +1,48 @@
+{
+  "main": {
+    "description": "One account, and a second that approves any sign-in.",
+    "accounts": [{ "steamId": "76561198000000001" }],
+    "login": { "status": "signed-out" },
+    "loginStart": { "status": "qr-pending", "qrSvg": "<svg/>" },
+    "loginAdds": "76561198000000002"
+  },
+  "troubled": {
+    "description": "Every way a scenario can change an account.",
+    "accounts": [
+      { "steamId": "76561198000000002", "lazy": true },
+      {
+        "steamId": "76561198000000001",
+        "unloadedUnits": ["10"],
+        "reconnectError": "Sign in again with the QR code.",
+        "snapshot": {
+          "loadingUnits": true,
+          "syncError": "CS2 is busy",
+          "transfer": {
+            "status": "running",
+            "total": 12,
+            "done": 5,
+            "fromName": "Inventory",
+            "toName": "Skins",
+            "plan": null
+          }
+        }
+      }
+    ],
+    "login": { "status": "error", "message": "No luck" }
+  },
+  "offline": {
+    "description": "An account that can't connect, and one that owns nothing.",
+    "accounts": [
+      {
+        "steamId": "76561198000000001",
+        "snapshot": {
+          "syncError": "hidden",
+          "loadingUnits": true,
+          "auth": { "status": "connecting", "detail": "Waiting" }
+        }
+      },
+      { "steamId": "76561198000000002", "empty": true }
+    ],
+    "login": { "status": "signed-out" }
+  }
+}

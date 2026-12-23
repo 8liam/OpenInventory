@@ -1,0 +1,17 @@
+version: 0.11.0
+files:
+  - url: OpenInventory-0.11.0-mac-x64.zip
+    sha512: gEpUvmDP5xYcW4BArWe/wMaCIm0cWfG2Qll6zFQzrAnC+jnG5c389t671HIIuMNt5USAsuvcVUuXfINTO6ze9g==
+    size: 131135371
+  - url: OpenInventory-0.11.0-mac-arm64.zip
+    sha512: KBi9LqpO7mihMiuy4xOPsJGPI43NkuGKhut+0L/YiJbX3IZWH9l5crandG8l+SMebY5j0NHcAZDpnC5HLYtZ9g==
+    size: 123798682
+  - url: OpenInventory-0.11.0-mac-x64.dmg
+    sha512: odIia7ZVNQXtNyOuLD9c4SWGc9ZjfVgpUeJKTYyW+1A2BFOY+jEvyklRU4BoalFzMGuV4kDMG4pxUlHH+QoYuQ==
+    size: 133520530
+  - url: OpenInventory-0.11.0-mac-arm64.dmg
+    sha512: bISKzGWP/ivS6s1E0eWPjwezIq4u6tEp5D+HhC8bljnYEVOffSpNTzcQS2ypU0TQJ9kEolAe/OLMd+7eSphXpA==
+    size: 126175331
+path: OpenInventory-0.11.0-mac-x64.zip
+sha512: gEpUvmDP5xYcW4BArWe/wMaCIm0cWfG2Qll6zFQzrAnC+jnG5c389t671HIIuMNt5USAsuvcVUuXfINTO6ze9g==
+releaseDate: '2026-12-20T04:22:13.116Z'

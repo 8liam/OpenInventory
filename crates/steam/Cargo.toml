@@ -1,0 +1,45 @@
+[package]
+name = "oi-steam"
+description = "Steam connection, QR sign-in and the CS2 Game Coordinator."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# Replaces Steam with the made-up accounts of `fixtures/parity`. Debug builds only: a release build
+# with it does not compile (see `gateway::fixture`).
+fixture = []
+
+[dependencies]
+base64 = "0.22"
+flate2 = "1"
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+gethostname = "1"
+getrandom = "0.4"
+oi-core.workspace = true
+qrcodegen = "1.8"
+# rustls is configured in `net::tls`, so neither client brings its own provider or roots.
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+serde.workspace = true
+serde_json.workspace = true
+sha1 = "0.10"
+steam-vent-proto-common = "0.5.1"
+steam-vent-proto-csgo = "0.5.2"
+steam-vent-proto-steam = "0.5.2"
+thiserror.workspace = true
+time = { version = "0.3", features = ["formatting", "macros", "parsing"] }
+tokio.workspace = true
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["connect", "__rustls-tls"] }
+tracing.workspace = true
+webpki-roots = "1"
+
+[dev-dependencies]
+tempfile = "3"
+tokio = { workspace = true, features = ["test-util"] }

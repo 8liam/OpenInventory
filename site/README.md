@@ -1,6 +1,6 @@
 # OpenInventory site
 
-The landing page at <https://openinventory.unsurf.sh>. Astro, with the **real app UI** running on sample data.
+The landing page at <https://openinventory.unsurf.sh>. Astro, with copies of the app's views running on sample data.
 
 ```sh
 cd site
@@ -12,18 +12,18 @@ pnpm build
 
 ## How the demos work
 
-Nothing from the app is copied. `~` points at the repo's `src/`, so the demos import the same components the app ships (`~/components/item-table/...`) and a UI change shows up on the site on the next build.
+The app is written in Rust and has no web version. The demos are React: `src/app-ui/` is a copy of the UI the app had before the rewrite, in its old layout (`src/app-ui/src/`, `src/app-ui/data/`). `~` points at `src/app-ui/src/`. Nothing is imported from outside `site/`, so an app change does not show up here until someone makes it here too.
 
-- `plugins/app-source.ts` makes that work: it resolves the app's bare imports against this package's `node_modules` (one copy of React), and applies the landing-only patches listed in `plugins/app-source.config.ts` at build time. If the app changes so that a patch no longer matches, the build fails and names the patch.
-- `src/mock/data/` is the sample account, typed with the app's own types, so a breaking type change fails `pnpm typecheck`.
-- `src/mock/data/storage-client.mock.ts` replaces the app's `storage.client` (it would call the local server) and `src/mock/stubs/` replaces the router.
-- `src/mock/demo/` composes the app's components into the five views.
+- `plugins/app-source.ts` applies the landing-only patches listed in `plugins/app-source.config.ts` at build time. If a patch no longer matches the copy, the build fails and names the patch.
+- `src/mock/data/` is the sample account, typed with the types in `src/app-ui/`, so a breaking type change fails `pnpm typecheck`.
+- `src/mock/data/storage-client.mock.ts` replaces the copied `storage.client` (it would call the app's server) and `src/mock/stubs/` replaces the router.
+- `src/mock/demo/` composes the copied components into the five views.
 
-The site is its own pnpm workspace (`pnpm-workspace.yaml`) and does not install the app's dependencies. A new library imported by a component the demos use must also be added to `package.json` here, or the build says it cannot resolve it.
+The site is its own pnpm workspace (`pnpm-workspace.yaml`) and has its own dependencies. A new library imported by a copied component must be added to `package.json` here.
 
 ## Deploy
 
-Vercel project settings: Root Directory `site`, and **Include source files outside of the Root Directory** on. `vercel.json` skips builds that touch neither `site/` nor the app's `src/`.
+Vercel project settings: Root Directory `site`. `vercel.json` skips builds that do not touch `site/`.
 
 ### Static asset caching
 

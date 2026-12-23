@@ -1,0 +1,9 @@
+version: 0.11.0
+files:
+  - url: OpenInventory-0.11.0-linux-x86_64.AppImage
+    sha512: eEg3WAKy9zRNYSRSngpXg11JZqeJYJbi3sE41oge4xHFIG9LuZOclktqr9Yp9f3kiYtOqWhtGH0lI8DXpA53sQ==
+    size: 133192100
+    blockMapSize: 137656
+path: OpenInventory-0.11.0-linux-x86_64.AppImage
+sha512: eEg3WAKy9zRNYSRSngpXg11JZqeJYJbi3sE41oge4xHFIG9LuZOclktqr9Yp9f3kiYtOqWhtGH0lI8DXpA53sQ==
+releaseDate: '2026-12-20T04:20:00.952Z'

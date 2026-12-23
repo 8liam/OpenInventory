@@ -3,7 +3,8 @@
   "framework": "astro",
   "installCommand": "pnpm install --frozen-lockfile",
   "buildCommand": "pnpm build",
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ../src ../package.json",
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- .",
+  "git": { "deploymentEnabled": { "rust/*": false, "feature/rust-rewrite": false } },
   "headers": [
     {
       "source": "/_astro/:path*",

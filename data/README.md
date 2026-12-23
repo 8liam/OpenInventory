@@ -8,14 +8,13 @@ data/
   patterns/<weapon>/<finish>.json   seed tiers and/or phases for one weapon + finish
   attachments.json                  stickers and charms that make an item notable
   schema/                           JSON Schemas (editors use them for validation and hints)
-  index.generated.ts                generated list of the files above — don't edit
 ```
 
 ## Add or fix a pattern
 
 1. Create or edit `data/patterns/<weapon>/<finish>.json`. Lowercase, dashes, no accents:
    `data/patterns/karambit/fade.json`, `data/patterns/ak-47/case-hardened.json`.
-2. Run `pnpm data:build` (only needed when you **add or remove** a file) and `pnpm test`.
+2. Run `cargo test -p oi-core`. The build finds new files by itself.
 
 ```jsonc
 {
@@ -51,9 +50,11 @@ Add an entry to `data/attachments.json`. `name` matches any attachment whose nam
 
 ## What checks run
 
-`pnpm test` validates every file against the schema (unknown fields, bad seeds, duplicate seeds,
-phases above `tierCount`, a file in the wrong folder) and fails if `index.generated.ts` is out of
-date. The app validates the data again on startup and names the bad file in the error.
+The build reads every file, compiles it into the app and stops with the name of a bad one: unknown fields, bad
+or duplicate seeds, phases above `tierCount`, a file in the wrong folder. `cargo test -p oi-core` tests the result.
+
+The files in `schema/` are for editors only and are kept by hand. When a field changes in
+`crates/core/data_files`, change it there too.
 
 ## Sourcing rules
 

@@ -1,0 +1,15 @@
+//! Tests of the whole server over a real connection, on the fixture in `fixtures/parity`.
+
+#![expect(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    reason = "a helper that fails should fail its test"
+)]
+
+mod client;
+mod golden;
+mod replay;
+mod security;
+mod shutdown;
+mod terminals;
+mod test_server;

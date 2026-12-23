@@ -1,0 +1,207 @@
+{
+  "name": "accounts-add",
+  "scenario": "add-account",
+  "servesStaticSite": false,
+  "exchanges": [
+    {
+      "name": "A sign-in that is approved at once",
+      "request": {"path":"/api/accounts/login","body":{}},
+      "response": {"status":204,"headers":{"referrer-policy":"no-referrer","x-content-type-options":"nosniff","x-frame-options":"DENY"},"body":null}
+    },
+    {
+      "name": "State after a new account signed in",
+      "request": {"path":"/api/state"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "1295",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "accounts": [
+            {
+              "steamId": "76561198000000001",
+              "label": "main",
+              "addedAt": 1760434200000,
+              "displayName": "Parity Main",
+              "snapshot": {
+                "auth": {"status":"ready","displayName":"Parity Main"},
+                "units": [
+                  {"id":"40000000001","name":"Play skins","itemCount":13,"loaded":true},
+                  {"id":"40000000002","name":"Cases & capsules","itemCount":9,"loaded":true},
+                  {"id":"40000000003","name":"Nearly full","itemCount":999,"loaded":true},
+                  {"id":"40000000004","name":"Empty unit","itemCount":0,"loaded":true}
+                ],
+                "loadingUnits": false,
+                "transfer": {"status":"idle"},
+                "syncError": null,
+                "revision": 1
+              }
+            },
+            {
+              "steamId": "76561198000000002",
+              "label": "trade",
+              "addedAt": 1777714200000,
+              "displayName": "A very long Steam persona name",
+              "snapshot": {
+                "auth": {"status":"ready","displayName":"A very long Steam persona name"},
+                "units": [{"id":"40000000011","name":"Trade stock","itemCount":3,"loaded":true}],
+                "loadingUnits": false,
+                "transfer": {"status":"idle"},
+                "syncError": null,
+                "revision": 1
+              }
+            },
+            {
+              "steamId": "76561198000000003",
+              "label": null,
+              "addedAt": 1794994200000,
+              "displayName": "Freshly added",
+              "snapshot": {
+                "auth": {"status":"ready","displayName":"Freshly added"},
+                "units": [],
+                "loadingUnits": false,
+                "transfer": {"status":"idle"},
+                "syncError": null,
+                "revision": 1
+              }
+            }
+          ],
+          "login": {"status":"signed-out"},
+          "lastLogin": {"sequence":1,"steamId":"76561198000000003","added":true},
+          "revision": 3
+        }
+      }
+    },
+    {
+      "name": "/api/items?account=76561198000000003",
+      "request": {"path":"/api/items?account=76561198000000003"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "885",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "items": [
+            {
+              "id": "41000000847",
+              "name": "AK-47 | Redline (Field-Tested)",
+              "marketHashName": "AK-47 | Redline (Field-Tested)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/12203327492be91475de/128fx128f",
+              "rarityColor": "#d32ce6",
+              "rarityName": "Classified",
+              "category": "Rifles",
+              "customName": null,
+              "wear": 0.25119999051094055,
+              "paintSeed": 900,
+              "paintIndex": 282,
+              "minWear": 0.1,
+              "maxWear": 0.7,
+              "wearName": "Field-Tested",
+              "isStatTrak": false,
+              "isSouvenir": false,
+              "stickers": [],
+              "charms": [],
+              "pattern": null,
+              "terminal": null,
+              "videoUrl": null,
+              "tradableAfter": null,
+              "price": 23.4,
+              "locationId": "inventory",
+              "locationName": "Inventory",
+              "collections": ["The Phoenix Collection"],
+              "accountId": "76561198000000003",
+              "note": null,
+              "inspectLink": "steam://run/730//+csgo_econ_action_preview%2000088398F91210CFBAA9DE98011807209A022805300438C9BA82F403408407B79DACD9"
+            }
+          ],
+          "currency": "USD",
+          "priceUpdatedAt": 1794994200000
+        }
+      }
+    },
+    {
+      "name": "The same account signs in again",
+      "request": {"path":"/api/accounts/login","body":{}},
+      "response": {"status":204,"headers":{"referrer-policy":"no-referrer","x-content-type-options":"nosniff","x-frame-options":"DENY"},"body":null}
+    },
+    {
+      "name": "State after a known account signed in",
+      "request": {"path":"/api/state"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "1296",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "accounts": [
+            {
+              "steamId": "76561198000000001",
+              "label": "main",
+              "addedAt": 1760434200000,
+              "displayName": "Parity Main",
+              "snapshot": {
+                "auth": {"status":"ready","displayName":"Parity Main"},
+                "units": [
+                  {"id":"40000000001","name":"Play skins","itemCount":13,"loaded":true},
+                  {"id":"40000000002","name":"Cases & capsules","itemCount":9,"loaded":true},
+                  {"id":"40000000003","name":"Nearly full","itemCount":999,"loaded":true},
+                  {"id":"40000000004","name":"Empty unit","itemCount":0,"loaded":true}
+                ],
+                "loadingUnits": false,
+                "transfer": {"status":"idle"},
+                "syncError": null,
+                "revision": 1
+              }
+            },
+            {
+              "steamId": "76561198000000002",
+              "label": "trade",
+              "addedAt": 1777714200000,
+              "displayName": "A very long Steam persona name",
+              "snapshot": {
+                "auth": {"status":"ready","displayName":"A very long Steam persona name"},
+                "units": [{"id":"40000000011","name":"Trade stock","itemCount":3,"loaded":true}],
+                "loadingUnits": false,
+                "transfer": {"status":"idle"},
+                "syncError": null,
+                "revision": 1
+              }
+            },
+            {
+              "steamId": "76561198000000003",
+              "label": null,
+              "addedAt": 1794994200000,
+              "displayName": "Freshly added",
+              "snapshot": {
+                "auth": {"status":"ready","displayName":"Freshly added"},
+                "units": [],
+                "loadingUnits": false,
+                "transfer": {"status":"idle"},
+                "syncError": null,
+                "revision": 1
+              }
+            }
+          ],
+          "login": {"status":"signed-out"},
+          "lastLogin": {"sequence":2,"steamId":"76561198000000003","added":false},
+          "revision": 7
+        }
+      }
+    }
+  ]
+}

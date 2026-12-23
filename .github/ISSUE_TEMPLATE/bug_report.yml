@@ -6,14 +6,14 @@ body:
     id: version
     attributes:
       label: Version
-      description: Shown on the Releases page, or the Docker image tag
+      description: Shown on the Releases page
     validations:
       required: true
   - type: dropdown
     id: install
     attributes:
       label: How are you running it?
-      options: [Windows app, macOS app, Linux AppImage, Docker, From source]
+      options: [Windows app, macOS app, Linux AppImage, From source]
     validations:
       required: true
   - type: textarea
@@ -26,5 +26,5 @@ body:
     id: logs
     attributes:
       label: Logs
-      description: Remove anything sensitive (never paste `session.json`).
+      description: Remove anything sensitive (never paste a file from `sessions/`).
       render: shell

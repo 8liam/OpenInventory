@@ -1,0 +1,23 @@
+{
+  "name": "state-no-accounts",
+  "scenario": "no-accounts",
+  "servesStaticSite": false,
+  "exchanges": [
+    {
+      "name": "/api/state",
+      "request": {"path":"/api/state"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "77",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"accounts":[],"login":{"status":"signed-out"},"lastLogin":null,"revision":0}
+      }
+    }
+  ]
+}

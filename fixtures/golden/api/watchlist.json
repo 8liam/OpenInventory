@@ -1,0 +1,871 @@
+{
+  "name": "watchlist",
+  "scenario": "main",
+  "servesStaticSite": false,
+  "exchanges": [
+    {
+      "name": "/api/watchlist",
+      "request": {"path":"/api/watchlist"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "2332",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "entries": [
+            {
+              "marketHashName": "AK-47 | Redline (Field-Tested)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/12203327492be91475de/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 23.4,
+              "addedAt": 1787218200000,
+              "addedPrice": {"price":19.5,"currency":"USD","marketplace":"buff163"},
+              "ownedCount": 0
+            },
+            {
+              "marketHashName": "★ Karambit | Doppler (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/60b5c37b166aa5be45ec/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": 1056.68,
+              "addedAt": 1789810200000,
+              "addedPrice": {"price":1500,"currency":"USD","marketplace":"buff163"},
+              "ownedCount": 2
+            },
+            {
+              "marketHashName": "AWP | Asiimov (Field-Tested)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/4387e9ff486e958fb3b6/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": 94.27,
+              "addedAt": 1792402200000,
+              "addedPrice": {"price":101.25,"currency":"EUR","marketplace":"csfloat"},
+              "ownedCount": 1
+            },
+            {
+              "marketHashName": "M4A4 | Howl (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/37a01c9b8d21e94835c1/128fx128f",
+              "rarityColor": "#e4ae39",
+              "price": 5438.38,
+              "addedAt": 1793266200000,
+              "addedPrice": null,
+              "ownedCount": 1
+            },
+            {
+              "marketHashName": "Sticker | Headhunter (Foil)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/3438e933cd89737da563/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": null,
+              "addedAt": 1794130200000,
+              "addedPrice": {"price":3.1,"currency":"USD","marketplace":"buff163"},
+              "ownedCount": 1
+            },
+            {
+              "marketHashName": "★ Specialist Gloves | Chocolate Chesterfield (Battle-Scarred)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/1e82d7dd9e2092777116/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": 61.87,
+              "addedAt": 1794562200000,
+              "addedPrice": {"price":80,"currency":"USD","marketplace":"buff163"},
+              "ownedCount": 1
+            },
+            {
+              "marketHashName": "Sticker | Removed From The Game",
+              "imageUrl": null,
+              "rarityColor": null,
+              "price": null,
+              "addedAt": 1794648600000,
+              "addedPrice": {"price":1,"currency":"USD","marketplace":"buff163"},
+              "ownedCount": 0
+            },
+            {
+              "marketHashName": "Chroma 2 Case",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/2f924db430c17b9bbd13/128fx128f",
+              "rarityColor": "#b0c3d9",
+              "price": 2.82,
+              "addedAt": 1794907800000,
+              "addedPrice": {"price":2.5,"currency":"USD","marketplace":"skinport"},
+              "ownedCount": 10
+            }
+          ],
+          "currency": "USD",
+          "marketplace": "buff163",
+          "priceUpdatedAt": 1794994200000
+        }
+      }
+    },
+    {
+      "name": "/api/watchlist?currency=EUR&marketplace=csfloat",
+      "request": {"path":"/api/watchlist?currency=EUR&marketplace=csfloat"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "2402",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "entries": [
+            {
+              "marketHashName": "AK-47 | Redline (Field-Tested)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/12203327492be91475de/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 21.393537205195468,
+              "addedAt": 1787218200000,
+              "addedPrice": {"price":19.5,"currency":"USD","marketplace":"buff163"},
+              "ownedCount": 0
+            },
+            {
+              "marketHashName": "★ Karambit | Doppler (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/60b5c37b166aa5be45ec/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": 992.0012877299736,
+              "addedAt": 1789810200000,
+              "addedPrice": {"price":1500,"currency":"USD","marketplace":"buff163"},
+              "ownedCount": 2
+            },
+            {
+              "marketHashName": "AWP | Asiimov (Field-Tested)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/4387e9ff486e958fb3b6/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": 84.36690197061992,
+              "addedAt": 1792402200000,
+              "addedPrice": {"price":101.25,"currency":"EUR","marketplace":"csfloat"},
+              "ownedCount": 1
+            },
+            {
+              "marketHashName": "M4A4 | Howl (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/37a01c9b8d21e94835c1/128fx128f",
+              "rarityColor": "#e4ae39",
+              "price": 5193.969006510711,
+              "addedAt": 1793266200000,
+              "addedPrice": null,
+              "ownedCount": 1
+            },
+            {
+              "marketHashName": "Sticker | Headhunter (Foil)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/3438e933cd89737da563/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": null,
+              "addedAt": 1794130200000,
+              "addedPrice": {"price":3.1,"currency":"USD","marketplace":"buff163"},
+              "ownedCount": 1
+            },
+            {
+              "marketHashName": "★ Specialist Gloves | Chocolate Chesterfield (Battle-Scarred)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/1e82d7dd9e2092777116/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": 55.12158098801457,
+              "addedAt": 1794562200000,
+              "addedPrice": {"price":80,"currency":"USD","marketplace":"buff163"},
+              "ownedCount": 1
+            },
+            {
+              "marketHashName": "Sticker | Removed From The Game",
+              "imageUrl": null,
+              "rarityColor": null,
+              "price": null,
+              "addedAt": 1794648600000,
+              "addedPrice": {"price":1,"currency":"USD","marketplace":"buff163"},
+              "ownedCount": 0
+            },
+            {
+              "marketHashName": "Chroma 2 Case",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/2f924db430c17b9bbd13/128fx128f",
+              "rarityColor": "#b0c3d9",
+              "price": 2.54551273832597,
+              "addedAt": 1794907800000,
+              "addedPrice": {"price":2.5,"currency":"USD","marketplace":"skinport"},
+              "ownedCount": 10
+            }
+          ],
+          "currency": "EUR",
+          "marketplace": "csfloat",
+          "priceUpdatedAt": 1794994200000
+        }
+      }
+    },
+    {
+      "name": "/api/watchlist?currency=usd",
+      "request": {"path":"/api/watchlist?currency=usd"},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "28",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Invalid currency"}
+      }
+    },
+    {
+      "name": "/api/watchlist?currency=DOLLAR",
+      "request": {"path":"/api/watchlist?currency=DOLLAR"},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "28",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Invalid currency"}
+      }
+    },
+    {
+      "name": "/api/watchlist?currency=XXX (well formed, but there is no rate for it)",
+      "request": {"path":"/api/watchlist?currency=XXX"},
+      "response": {
+        "status": 502,
+        "headers": {
+          "content-length": "62",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Price source unavailable: No exchange rate for XXX"}
+      }
+    },
+    {
+      "name": "/api/watchlist?marketplace=nowhere",
+      "request": {"path":"/api/watchlist?marketplace=nowhere"},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "31",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Invalid marketplace"}
+      }
+    },
+    {
+      "name": "/api/watchlist/search",
+      "request": {"path":"/api/watchlist/search"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "31",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"results":[],"currency":"USD"}
+      }
+    },
+    {
+      "name": "/api/watchlist/search?q=a",
+      "request": {"path":"/api/watchlist/search?q=a"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "31",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"results":[],"currency":"USD"}
+      }
+    },
+    {
+      "name": "/api/watchlist/search?q=redline",
+      "request": {"path":"/api/watchlist/search?q=redline"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "2378",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "results": [
+            {
+              "marketHashName": "AK-47 | Redline (Well-Worn)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/12203327492be91475de/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 20.12
+            },
+            {
+              "marketHashName": "AK-47 | Redline (Field-Tested)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/12203327492be91475de/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 23.4
+            },
+            {
+              "marketHashName": "AK-47 | Redline (Minimal Wear)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/9d6c01edfc3789d2b354/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 117.07
+            },
+            {
+              "marketHashName": "AK-47 | Redline (Battle-Scarred)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/6041798a13de851c8569/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 18.48
+            },
+            {
+              "marketHashName": "Souvenir AK-47 | Redline (Well-Worn)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/12203327492be91475de/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": null
+            },
+            {
+              "marketHashName": "StatTrak™ AK-47 | Redline (Well-Worn)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/12203327492be91475de/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 41.58
+            },
+            {
+              "marketHashName": "Souvenir AK-47 | Redline (Field-Tested)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/12203327492be91475de/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 74.52
+            },
+            {
+              "marketHashName": "Souvenir AK-47 | Redline (Minimal Wear)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/9d6c01edfc3789d2b354/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 216.1
+            },
+            {
+              "marketHashName": "StatTrak™ AK-47 | Redline (Field-Tested)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/12203327492be91475de/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 51.94
+            },
+            {
+              "marketHashName": "StatTrak™ AK-47 | Redline (Minimal Wear)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/9d6c01edfc3789d2b354/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 257.83
+            },
+            {
+              "marketHashName": "Souvenir AK-47 | Redline (Battle-Scarred)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/6041798a13de851c8569/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": null
+            },
+            {
+              "marketHashName": "StatTrak™ AK-47 | Redline (Battle-Scarred)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/6041798a13de851c8569/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 36.29
+            }
+          ],
+          "currency": "USD"
+        }
+      }
+    },
+    {
+      "name": "/api/watchlist/search?q=%20AK%20%20redline%20",
+      "request": {"path":"/api/watchlist/search?q=%20AK%20%20redline%20"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "2378",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "results": [
+            {
+              "marketHashName": "AK-47 | Redline (Well-Worn)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/12203327492be91475de/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 20.12
+            },
+            {
+              "marketHashName": "AK-47 | Redline (Field-Tested)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/12203327492be91475de/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 23.4
+            },
+            {
+              "marketHashName": "AK-47 | Redline (Minimal Wear)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/9d6c01edfc3789d2b354/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 117.07
+            },
+            {
+              "marketHashName": "AK-47 | Redline (Battle-Scarred)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/6041798a13de851c8569/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 18.48
+            },
+            {
+              "marketHashName": "Souvenir AK-47 | Redline (Well-Worn)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/12203327492be91475de/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": null
+            },
+            {
+              "marketHashName": "StatTrak™ AK-47 | Redline (Well-Worn)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/12203327492be91475de/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 41.58
+            },
+            {
+              "marketHashName": "Souvenir AK-47 | Redline (Field-Tested)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/12203327492be91475de/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 74.52
+            },
+            {
+              "marketHashName": "Souvenir AK-47 | Redline (Minimal Wear)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/9d6c01edfc3789d2b354/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 216.1
+            },
+            {
+              "marketHashName": "StatTrak™ AK-47 | Redline (Field-Tested)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/12203327492be91475de/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 51.94
+            },
+            {
+              "marketHashName": "StatTrak™ AK-47 | Redline (Minimal Wear)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/9d6c01edfc3789d2b354/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 257.83
+            },
+            {
+              "marketHashName": "Souvenir AK-47 | Redline (Battle-Scarred)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/6041798a13de851c8569/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": null
+            },
+            {
+              "marketHashName": "StatTrak™ AK-47 | Redline (Battle-Scarred)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/6041798a13de851c8569/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 36.29
+            }
+          ],
+          "currency": "USD"
+        }
+      }
+    },
+    {
+      "name": "/api/watchlist/search?q=sticker&currency=EUR&marketplace=csfloat",
+      "request": {"path":"/api/watchlist/search?q=sticker&currency=EUR&marketplace=csfloat"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "2504",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "results": [
+            {
+              "marketHashName": "Sticker | Crown (Foil)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/436ca4ded3c5c4e9e4bb/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 284.4984825187849
+            },
+            {
+              "marketHashName": "Sticker | Howling Dawn",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/91b70859c55f173e7847/128fx128f",
+              "rarityColor": "#e4ae39",
+              "price": 748.6802171546971
+            },
+            {
+              "marketHashName": "Sticker | Flammable (Foil)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/07a7297b3c53bc842d5c/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 58.02271682948902
+            },
+            {
+              "marketHashName": "Sticker | Headhunter (Foil)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/3438e933cd89737da563/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": null
+            },
+            {
+              "marketHashName": "Sticker | Titan | Katowice 2014",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/810b6a1d6e1de42d3f9b/128fx128f",
+              "rarityColor": "#4b69ff",
+              "price": 2807.550814330114
+            },
+            {
+              "marketHashName": "Sticker | Welcome to the Clutch",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/ab8486f8810989919b05/128fx128f",
+              "rarityColor": "#4b69ff",
+              "price": 0.5240761520082879
+            },
+            {
+              "marketHashName": "Sticker | Titan (Holo) | Katowice 2014",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/eb00d9611dc31df87ea3/128fx128f",
+              "rarityColor": "#8847ff",
+              "price": 63637.818458149246
+            },
+            {
+              "marketHashName": "Sticker | Fnatic (Holo) | Katowice 2014",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/3f0543356d3487cdb84d/128fx128f",
+              "rarityColor": "#8847ff",
+              "price": 1067.3746685920228
+            },
+            {
+              "marketHashName": "Sticker | Natus Vincere | Katowice 2014",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/96370912327aac4cb0aa/128fx128f",
+              "rarityColor": "#4b69ff",
+              "price": 571.6734968138978
+            },
+            {
+              "marketHashName": "Sticker | iBUYPOWER (Holo) | Katowice 2014",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/da515eaa1584842a3be5/128fx128f",
+              "rarityColor": "#8847ff",
+              "price": 60819.97329083326
+            },
+            {
+              "marketHashName": "Sticker | Gaimin Gladiators (Gold, Ranked) | Cologne 2026",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/f5fccde66cb3381866bc/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": 37.41529385230598
+            },
+            {
+              "marketHashName": "Sticker | Gaimin Gladiators (Holo, Ranked) | Cologne 2026",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/998fdf3eaf97554fc25b/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 2.4706447166105003
+            }
+          ],
+          "currency": "EUR"
+        }
+      }
+    },
+    {
+      "name": "/api/watchlist/search?q=stattrak%20awp",
+      "request": {"path":"/api/watchlist/search?q=stattrak%20awp"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "2840",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "results": [
+            {
+              "marketHashName": "StatTrak™ AWP | Asiimov (Well-Worn)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/4387e9ff486e958fb3b6/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": 132.64
+            },
+            {
+              "marketHashName": "StatTrak™ AWP | Worm God (Well-Worn)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/f75408ea9ebeaefc47b9/128fx128f",
+              "rarityColor": "#8847ff",
+              "price": 5.2
+            },
+            {
+              "marketHashName": "StatTrak™ AWP | Asiimov (Field-Tested)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/4387e9ff486e958fb3b6/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": 196.73
+            },
+            {
+              "marketHashName": "StatTrak™ AWP | Ice Coaled (Well-Worn)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/2b5fb9f1b7297f0d8439/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 10.25
+            },
+            {
+              "marketHashName": "StatTrak™ AWP | Worm God (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/b5668dce90ac75ecb05d/128fx128f",
+              "rarityColor": "#8847ff",
+              "price": 6.41
+            },
+            {
+              "marketHashName": "StatTrak™ AWP | Worm God (Field-Tested)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/f75408ea9ebeaefc47b9/128fx128f",
+              "rarityColor": "#8847ff",
+              "price": 4.17
+            },
+            {
+              "marketHashName": "StatTrak™ AWP | Worm God (Minimal Wear)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/b5668dce90ac75ecb05d/128fx128f",
+              "rarityColor": "#8847ff",
+              "price": 4.77
+            },
+            {
+              "marketHashName": "StatTrak™ AWP | Asiimov (Battle-Scarred)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/3514cb78ae716b9f6959/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": 117.89
+            },
+            {
+              "marketHashName": "StatTrak™ AWP | Ice Coaled (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/46d0e714e36b76746675/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 54.4
+            },
+            {
+              "marketHashName": "StatTrak™ AWP | Ice Coaled (Field-Tested)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/2b5fb9f1b7297f0d8439/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 13.65
+            },
+            {
+              "marketHashName": "StatTrak™ AWP | Ice Coaled (Minimal Wear)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/46d0e714e36b76746675/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 27.65
+            },
+            {
+              "marketHashName": "StatTrak™ AWP | Ice Coaled (Battle-Scarred)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/28d48a5685e8357658a6/128fx128f",
+              "rarityColor": "#d32ce6",
+              "price": 8.2
+            },
+            {
+              "marketHashName": "StatTrak™ AWP | Lightning Strike (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/913134936b24adaa4b6d/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": 745.04
+            },
+            {
+              "marketHashName": "StatTrak™ AWP | Lightning Strike (Minimal Wear)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/913134936b24adaa4b6d/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": null
+            }
+          ],
+          "currency": "USD"
+        }
+      }
+    },
+    {
+      "name": "/api/watchlist/search?q=%E2%98%85%20karambit",
+      "request": {"path":"/api/watchlist/search?q=%E2%98%85%20karambit"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "2819",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {
+          "results": [
+            {
+              "marketHashName": "★ Karambit",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/4307202f0a56828e77a1/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": 847.73
+            },
+            {
+              "marketHashName": "★ Karambit | Fade (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/6947e1d0a9c6af54fd36/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": 1533.3
+            },
+            {
+              "marketHashName": "★ Karambit | Fade (Minimal Wear)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/6947e1d0a9c6af54fd36/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": 1639.41
+            },
+            {
+              "marketHashName": "★ Karambit | Doppler (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/60b5c37b166aa5be45ec/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": 1056.68
+            },
+            {
+              "marketHashName": "★ Karambit | Doppler (Minimal Wear)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/60b5c37b166aa5be45ec/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": 1058.09
+            },
+            {
+              "marketHashName": "★ Karambit | Tiger Tooth (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/9fa7ed2d26c9b24984c7/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": 737.74
+            },
+            {
+              "marketHashName": "★ Karambit | Tiger Tooth (Minimal Wear)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/9fa7ed2d26c9b24984c7/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": 827.9
+            },
+            {
+              "marketHashName": "★ StatTrak™ Karambit",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/4307202f0a56828e77a1/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": 812.25
+            },
+            {
+              "marketHashName": "★ StatTrak™ Karambit | Fade (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/6947e1d0a9c6af54fd36/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": 1621.53
+            },
+            {
+              "marketHashName": "★ StatTrak™ Karambit | Fade (Minimal Wear)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/6947e1d0a9c6af54fd36/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": null
+            },
+            {
+              "marketHashName": "★ StatTrak™ Karambit | Doppler (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/60b5c37b166aa5be45ec/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": 1087.9
+            },
+            {
+              "marketHashName": "★ StatTrak™ Karambit | Doppler (Minimal Wear)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/60b5c37b166aa5be45ec/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": 1192.3
+            },
+            {
+              "marketHashName": "★ StatTrak™ Karambit | Tiger Tooth (Factory New)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/9fa7ed2d26c9b24984c7/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": 827.75
+            },
+            {
+              "marketHashName": "★ StatTrak™ Karambit | Tiger Tooth (Minimal Wear)",
+              "imageUrl": "https://community.akamai.steamstatic.com/economy/image/9fa7ed2d26c9b24984c7/128fx128f",
+              "rarityColor": "#eb4b4b",
+              "price": null
+            }
+          ],
+          "currency": "USD"
+        }
+      }
+    },
+    {
+      "name": "/api/watchlist/search?q=no-such-item",
+      "request": {"path":"/api/watchlist/search?q=no-such-item"},
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "31",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"results":[],"currency":"USD"}
+      }
+    },
+    {
+      "name": "/api/watchlist/search?q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "request": {"path":"/api/watchlist/search?q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "36",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Search query is too long"}
+      }
+    },
+    {
+      "name": "/api/watchlist/search?q=redline&currency=usd",
+      "request": {"path":"/api/watchlist/search?q=redline&currency=usd"},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "28",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Invalid currency"}
+      }
+    },
+    {
+      "name": "/api/watchlist/search?q=redline&currency=DOLLAR",
+      "request": {"path":"/api/watchlist/search?q=redline&currency=DOLLAR"},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "28",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Invalid currency"}
+      }
+    },
+    {
+      "name": "/api/watchlist/search?q=redline&currency=XXX (well formed, but there is no rate for it)",
+      "request": {"path":"/api/watchlist/search?q=redline&currency=XXX"},
+      "response": {
+        "status": 502,
+        "headers": {
+          "content-length": "62",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Price source unavailable: No exchange rate for XXX"}
+      }
+    },
+    {
+      "name": "/api/watchlist/search?q=redline&marketplace=nowhere",
+      "request": {"path":"/api/watchlist/search?q=redline&marketplace=nowhere"},
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "31",
+          "content-type": "application/json",
+          "referrer-policy": "no-referrer",
+          "vary": "accept-encoding",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY"
+        },
+        "body": {"error":"Invalid marketplace"}
+      }
+    }
+  ]
+}

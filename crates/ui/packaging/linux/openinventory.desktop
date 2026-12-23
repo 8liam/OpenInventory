@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=OpenInventory
+Comment=CS2 inventory and storage unit tracker
+Exec=AppRun
+Icon=openinventory
+Terminal=false
+Categories=Utility;
+StartupWMClass=openinventory
