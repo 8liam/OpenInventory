@@ -150,7 +150,7 @@ impl Actor {
         match step {
             Step::Event(event) => connection.handle(&self.context, event),
             Step::Finished(result) => connection.finish(&self.context, result),
-            Step::SyncDue => connection.start_initial_sync(),
+            Step::SyncDue => connection.start_own_sync(),
             Step::ReleaseDue => connection.release_gc(),
         }
     }
