@@ -2,9 +2,8 @@
 pub const LEGACY_SESSION_FILE: &str = "session.json";
 pub const SESSIONS_DIR: &str = "sessions";
 pub(super) const SESSION_EXTENSION: &str = ".json";
-pub(super) const TEMP_SUFFIX: &str = ".tmp";
 
-pub(super) const FILE_MODE: u32 = 0o600;
+#[cfg(unix)]
 pub(super) const DIR_MODE: u32 = 0o700;
 
 pub(super) const UNKNOWN_ACCOUNT: &str = "Unknown account";
