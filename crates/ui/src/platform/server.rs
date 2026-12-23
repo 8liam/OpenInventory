@@ -93,9 +93,8 @@ impl RunningServer {
         upstreams: Upstreams,
         on_give_up: impl FnOnce() + Send + 'static,
     ) -> Result<Self, StartError> {
-        // Nothing but this window uses it, whatever the environment says for the web server.
+        // Nothing but this window uses it, whatever the environment says for the standalone server.
         settings.password = None;
-        settings.web_dir = None;
         settings.compress = false;
         let settings_file = settings_file(&settings.data_dir);
         let http = Arc::clone(&upstreams.http);
@@ -150,5 +149,28 @@ impl RunningServer {
         if let Err(error) = self.runtime.block_on(self.serving) {
             tracing::error!(%error, "the server did not stop cleanly");
         }
+    }
+}
+
+#[cfg(all(test, feature = "fixture"))]
+mod tests {
+    use super::*;
+    use oi_server::config::env;
+    use oi_server::fixture::{CLOCK_MS, upstreams, write_data_dir};
+
+    #[test]
+    fn only_this_machine_can_reach_the_server_whatever_the_environment_says() {
+        let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/parity");
+        let data_dir = tempfile::tempdir().unwrap();
+        write_data_dir(&fixture, "main", data_dir.path(), "").unwrap();
+        let settings = ServerSettings::read(|name| match name {
+            env::HOST => Some("0.0.0.0".to_owned()),
+            env::DATA_DIR => data_dir.path().to_str().map(str::to_owned),
+            _ => None,
+        });
+        let upstreams = upstreams(&fixture, "main", CLOCK_MS).unwrap();
+        let server = RunningServer::start(settings.unwrap(), upstreams, || {}).unwrap();
+        assert!(server.address.ip().is_loopback(), "{}", server.address);
+        server.stop();
     }
 }
