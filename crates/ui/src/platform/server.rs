@@ -134,7 +134,7 @@ impl RunningServer {
         })
     }
 
-    pub(super) fn handle(&self) -> Handle {
+    pub(crate) fn handle(&self) -> Handle {
         self.runtime.handle().clone()
     }
 

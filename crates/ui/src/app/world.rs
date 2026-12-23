@@ -3,9 +3,11 @@
 use super::launch::Launch;
 use crate::electron;
 use crate::platform::StartError;
+use crate::updates::github::GitHub;
 use oi_server::Upstreams;
 use oi_server::config::{ServerSettings, SettingsError, env};
 use std::path::PathBuf;
+use std::rc::Rc;
 
 #[derive(Debug, thiserror::Error)]
 pub enum WorldError {
@@ -57,6 +59,7 @@ pub fn from_environment() -> Result<Launch, WorldError> {
             settings,
             electron: None,
             upstreams,
+            updates: Box::new(|_| None),
         });
     }
     if !arguments.is_empty() {
@@ -66,6 +69,7 @@ pub fn from_environment() -> Result<Launch, WorldError> {
         settings,
         electron,
         upstreams: Upstreams::real().map_err(StartError::from)?,
+        updates: Box::new(|server| Some(Rc::new(GitHub::for_this_package(server)?))),
     })
 }
 

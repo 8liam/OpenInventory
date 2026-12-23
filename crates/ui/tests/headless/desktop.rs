@@ -15,6 +15,8 @@ use std::sync::mpsc::channel;
 use std::time::{Duration, Instant};
 use tempfile::TempDir;
 
+mod updates;
+
 const NOT_STARTED: &str = "OpenInventory could not start its local server.";
 const STOPPED: &str =
     "The local server stopped and could not be restarted. OpenInventory will close.";
@@ -77,6 +79,7 @@ fn launch(data_dir: &Path, electron: Option<PathBuf>) -> Launch {
         settings: settings.unwrap(),
         electron,
         upstreams: upstreams(&fixture(), "main", CLOCK_MS).unwrap(),
+        updates: Box::new(|_| None),
     }
 }
 

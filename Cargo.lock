@@ -4480,6 +4480,8 @@ dependencies = [
 name = "oi-ui"
 version = "0.0.0"
 dependencies = [
+ "base64 0.22.1",
+ "embed-resource",
  "flate2",
  "futures",
  "gpui",
@@ -4497,9 +4499,11 @@ dependencies = [
  "rusqlite",
  "rustix",
  "rusty-leveldb",
+ "semver",
  "serde",
  "serde_json",
  "sha1 0.11.0",
+ "sha2 0.10.9",
  "steam-vent-proto-common",
  "steam-vent-proto-csgo",
  "steam-vent-proto-steam",

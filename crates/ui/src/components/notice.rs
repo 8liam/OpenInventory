@@ -46,7 +46,7 @@ impl NoticeView {
             notice,
             scroll: ScrollHandle::new(),
             focus,
-            dialogs: cx.new(|cx| DialogLayer::new(window, cx)),
+            dialogs: cx.new(|cx| DialogLayer::for_message(window, cx)),
         }
     }
 }

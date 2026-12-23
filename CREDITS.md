@@ -23,6 +23,11 @@ The app itself is made with these:
 | [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) | The JetBrains Mono Project Authors | Numbers, cut down in the same way | [OFL 1.1](licenses/jetbrains-mono.txt) |
 | [Newsreader](https://github.com/productiontype/Newsreader) | The Newsreader Project Authors | The total value, cut down in the same way | [OFL 1.1](licenses/newsreader.txt) |
 
+The AppImage for Linux starts with the [AppImage runtime](https://github.com/AppImage/type2-runtime)
+(MIT) and brings three libraries of [xkbcommon](https://github.com/xkbcommon/libxkbcommon) and
+[xcb](https://xcb.freedesktop.org) (MIT). Their licences are in the AppImage. Every package has the
+licences of the Rust crates in `licenses/rust-crates.html`.
+
 The Steam message definitions come from
 [steam-vent](https://codeberg.org/steam-vent/steam-vent) by Robin Appelman (MIT), which the Rust
 version uses as a dependency.

@@ -4,7 +4,8 @@ use crate::assets::Assets;
 use crate::keys;
 use crate::platform::{Host, set_host};
 use crate::theme::Theme;
-use gpui::App;
+use crate::updates;
+use gpui::{AnyWindowHandle, App};
 use std::borrow::Cow;
 use std::io::IsTerminal;
 use std::rc::Rc;
@@ -19,7 +20,7 @@ mod outside;
 mod window;
 mod world;
 
-pub use launch::{Launch, is_quitting, start};
+pub use launch::{Launch, UpdatesFrom, is_quitting, quit, start};
 pub use outside::{Outside, react};
 pub use world::WorldError;
 
@@ -63,9 +64,12 @@ pub fn prepare(host: Rc<dyn Host>, fonts: Fonts, cx: &mut App) {
     set_host(host, cx);
 }
 
-/// Once per start, when the server answers and the window shows the app. An updater starts here.
-fn on_serving(_: &mut App) {
+/// Once per start, when the server answers and `window` shows the app.
+fn on_serving(updates: Option<Rc<dyn updates::Outside>>, window: AnyWindowHandle, cx: &mut App) {
     tracing::info!("[desktop] the app is open");
+    if let Some(updates) = updates {
+        updates::start(updates, window, cx);
+    }
 }
 
 /// Runs the app until the user quits.

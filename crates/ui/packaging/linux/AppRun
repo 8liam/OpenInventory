@@ -1,0 +1,21 @@
+#!/bin/sh
+# An Electron version that installs this file as it quits starts it once, only so that it can finish its
+# installation, and waits for it. There is nothing to finish.
+[ "${APPIMAGE_EXIT_AFTER_INSTALL:-}" = "true" ] && exit 0
+
+here=$(dirname "$(readlink -f "$0")")
+app=$here/usr/bin/openinventory-app
+
+# After an update the old version starts this one, and its own libraries are still in the path. They are
+# in an image that is about to go.
+LD_LIBRARY_PATH=$(printf %s "${LD_LIBRARY_PATH:-}" | tr ':' '\n' | grep -v '/\.mount_' | paste -s -d : -)
+export LD_LIBRARY_PATH
+
+# The libraries in here are for a system that has none. Its own ones come first, because they know the
+# keyboard files that belong to it.
+if LD_TRACE_LOADED_OBJECTS=1 "$app" | grep -q "not found"; then
+  export LD_LIBRARY_PATH="$here/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+fi
+
+# Started from a menu entry of the Electron version it gets that app's arguments, such as --no-sandbox.
+exec "$app"

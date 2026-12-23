@@ -12,11 +12,18 @@ use crate::platform::{
     Claim, Instance, NativeHost, RunningServer, StartError, StoredSettings, claim, set_host,
     settings_file,
 };
+use crate::updates;
 use futures::channel::mpsc::UnboundedSender;
 use gpui::{App, AsyncApp, Global, WindowHandle};
 use oi_server::Upstreams;
 use oi_server::config::ServerSettings;
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
+use tokio::runtime::Handle;
+
+/// Where new versions come from, asked on the server's threads. Nowhere for an app that is not a
+/// package.
+pub type UpdatesFrom = Box<dyn FnOnce(Handle) -> Option<Rc<dyn updates::Outside>>>;
 
 /// What a start needs to know.
 pub struct Launch {
@@ -24,6 +31,7 @@ pub struct Launch {
     /// The Electron app's folder, when it is that app's data which gets opened.
     pub electron: Option<PathBuf>,
     pub upstreams: Upstreams,
+    pub updates: UpdatesFrom,
 }
 
 /// What the app holds on to until it ends. Dropped in this order: the server lets go of the data
@@ -122,6 +130,7 @@ async fn open(
         settings,
         electron,
         upstreams,
+        updates,
     } = launch;
     let background = cx.background_executor().clone();
     let claimed = {
@@ -166,10 +175,11 @@ async fn open(
             return;
         }
         set_host(NativeHost::shared(&server), cx);
+        let updates = updates(server.handle());
         cx.global_mut::<Running>().server = Some(server);
         if let Some(window) = window {
             window::show_app(window, cx);
-            on_serving(cx);
+            on_serving(updates, window, cx);
         }
     });
     Ok(())

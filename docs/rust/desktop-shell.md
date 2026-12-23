@@ -79,8 +79,8 @@ The log goes to stderr, like the Electron app's. It never holds a token.
 
 `app/launch.rs` has the order: own lock, old app's lock, window, old settings, server, pages. The window is
 1360 by 900, or as large as the first display has room for beside its taskbar. It is dark until the server
-answers. An updater can start in `on_serving` in `src/app.rs`, which is
-called once, when the pages are up.
+answers. The updater starts in `on_serving` in `src/app.rs`, which is
+called once, when the pages are up. [desktop.md](desktop.md) has the updates and the packages.
 
 The app quits when its last window is closed, on a Mac too, as the Electron app does. So there is never an app in
 the Dock without a window. It also quits on SIGTERM and SIGINT, and stops the server first each time.
@@ -110,6 +110,7 @@ Electron's default menu had more, which is left out:
 ## Check it against the real Electron app
 
 `crates/ui/tests/app/handover.mjs` downloads nothing itself. It gets the released Electron app and the new
-one, and goes through all of the above: settings in Chromium's own store, a database with something in it,
-both orders of starting, quitting, and going back. `rust.yml` runs it on the three systems and uploads pictures
-of the windows. It uses the real folder of whoever runs it, so it refuses to run outside CI.
+one, and goes through all of the above: settings in Chromium's own store, a login that is made up, a database
+with something in it, both orders of starting, quitting, and going back. `rust.yml` runs it on the three
+systems and uploads pictures of the windows. `release-rust.yml` runs it with the packaged Mac app. The login is
+of no use: the script points the address of Steam's directory at the machine itself first. It uses the real folder of whoever runs it, so it refuses to run outside CI.

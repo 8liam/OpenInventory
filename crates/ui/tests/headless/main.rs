@@ -57,5 +57,6 @@ mod table;
 mod terminal_offers;
 mod terminals;
 mod trade_up;
+mod updates;
 mod watchlist;
 mod watchlist_search;
