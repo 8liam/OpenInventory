@@ -1,95 +1,267 @@
 name: Release
 
-# Releases are cut by hand: push a tag like v1.2.3 to publish that version.
+# Releases are cut by hand: push a tag like v1.2.3 to publish that version. Everything is built and tried
+# first. The last job makes the release, so a build that fails leaves nothing behind.
 on:
   push:
     tags: ["v[0-9]+.[0-9]+.[0-9]+"]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release
   cancel-in-progress: false
 
+env:
+  CARGO_TERM_COLOR: always
+  PACKAGING: crates/ui/packaging
+  # The last release with Electron, which the packages have to replace.
+  ELECTRON_RELEASE: v0.11.0
+
+defaults:
+  run:
+    shell: bash
+
 jobs:
-  verify:
+  tests:
+    uses: ./.github/workflows/test.yml
+
+  # What does not depend on a system, and fails first when something is wrong.
+  notices:
+    needs: tests
     runs-on: ubuntu-latest
+    env:
+      CARGO_ABOUT: https://github.com/EmbarkStudios/cargo-about/releases/download/0.9.3/cargo-about-0.9.3-x86_64-unknown-linux-musl.tar.gz
+      CARGO_ABOUT_SHA256: 3ad1e94ea1e63d69d1961f4fb15ccbbe9575d906111f96d2cb4dce6df48f71b4
+    steps:
+      # The build writes it into the app, which looks for updates only when it has one.
+      - &version
+        run: echo "OPENINVENTORY_VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+      - name: Check the version
+        run: '[[ "$OPENINVENTORY_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]'
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Read the update manifests with electron-updater
+        run: |
+          npm install --prefix "$RUNNER_TEMP/updater" --no-audit --no-fund --ignore-scripts electron-updater@6.8.11
+          ELECTRON_UPDATER="$RUNNER_TEMP/updater/node_modules/electron-updater" node --test $PACKAGING/tests/update-manifests.test.mjs
+      - run: rustup toolchain install
+      - name: Collect the licences of the crates
+        run: |
+          curl --fail --silent --show-error --location --output about.tar.gz "$CARGO_ABOUT"
+          echo "$CARGO_ABOUT_SHA256  about.tar.gz" | sha256sum --check
+          tar --extract --gzip --strip-components 1 --directory "$RUNNER_TEMP" --file about.tar.gz
+          "$RUNNER_TEMP/cargo-about" generate --fail --locked --config $PACKAGING/about.toml \
+            --manifest-path crates/ui/Cargo.toml --output-file rust-crates.html $PACKAGING/about.hbs
+          grep --count '<h2' rust-crates.html
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rust-crates
+          path: rust-crates.html
+
+  linux:
+    needs: notices
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - *version
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> target/linux"
+      - run: $PACKAGING/linux/build.sh built
+      - uses: actions/download-artifact@v8
+        with:
+          name: rust-crates
+      - run: |
+          sudo apt-get install --yes --no-install-recommends squashfs-tools
+          $PACKAGING/linux/package.sh "$OPENINVENTORY_VERSION" built rust-crates.html packages
+          {
+            ls -l built/openinventory-app packages
+            echo "C library: $(objdump -T built/openinventory-app | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -n 1)"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-linux
+          path: packages
+
+  windows:
+    needs: notices
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - *version
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release -p oi-ui --bin openinventory-app --locked
+      - uses: actions/upload-artifact@v7
+        with:
+          name: program-windows
+          path: target/release/openinventory-app.exe
+
+  # On Linux, because Ubuntu has NSIS as a package and the Windows machines no longer do.
+  windows-installer:
+    needs: windows
+    runs-on: ubuntu-latest
+    steps:
+      - *version
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends nsis
+      - uses: actions/download-artifact@v8
+        with:
+          name: program-windows
+      - uses: actions/download-artifact@v8
+        with:
+          name: rust-crates
+      - run: |
+          mkdir packages
+          $PACKAGING/notices.sh rust-crates.html notices
+          makensis -V3 -WX "-DVERSION=$OPENINVENTORY_VERSION" "-DPROGRAM=$PWD/openinventory-app.exe" \
+            "-DNOTICES=$PWD/notices" "-DOUTPUT=$PWD/packages/OpenInventory-$OPENINVENTORY_VERSION-win-x64.exe" \
+            $PACKAGING/windows/installer.nsi
+          ls -l openinventory-app.exe packages | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-windows
+          path: packages
+
+  # Runners are scarce, so only the last job waits for this one.
+  macos:
+    needs: notices
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - *version
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install && rustup target add x86_64-apple-darwin aarch64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/download-artifact@v8
+        with:
+          name: rust-crates
+      - name: Build and pack both kinds
+        run: |
+          for kind in arm64:aarch64 x64:x86_64; do
+            target=${kind#*:}-apple-darwin
+            cargo build --release -p oi-ui --bin openinventory-app --locked --target "$target"
+            $PACKAGING/macos/package.sh "$OPENINVENTORY_VERSION" "${kind%:*}" \
+              "target/$target/release/openinventory-app" rust-crates.html packages
+          done
+          ls -l target/*-apple-darwin/release/openinventory-app packages | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-macos
+          path: packages
+      # The old app does not install anything on a Mac, so the user does what this does.
+      - name: Move over from the Electron version with the app from the image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PICTURES: pictures
+        run: |
+          hdiutil attach -nobrowse -mountpoint "$RUNNER_TEMP/image" "packages/OpenInventory-$OPENINVENTORY_VERSION-mac-arm64.dmg"
+          cp -R "$RUNNER_TEMP/image/OpenInventory.app" "$RUNNER_TEMP/"
+          hdiutil detach "$RUNNER_TEMP/image"
+          app="$RUNNER_TEMP/OpenInventory.app"
+          codesign --verify --strict --verbose "$app"
+          test -f "$app/Contents/Resources/CREDITS.md"
+          test -f "$app/Contents/Resources/licenses/rust-crates.html"
+          gh release download "$ELECTRON_RELEASE" --pattern '*-mac-arm64.zip' --dir old
+          ditto -x -k old/*.zip old
+          node crates/ui/tests/app/handover.mjs \
+            old/OpenInventory.app/Contents/MacOS/OpenInventory "$app/Contents/MacOS/OpenInventory"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: pictures-macos
+          path: pictures
+
+  takeover-linux:
+    needs: linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - *version
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: package-linux
+          path: new
+      - name: Install a screen and a graphics driver
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends \
+            xvfb openbox xdotool imagemagick libvulkan1 mesa-vulkan-drivers libxkbcommon-x11-0 libgtk-3-0t64 libnss3 libasound2t64
+      - name: Update the released Electron version to this one
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node $PACKAGING/update-manifests.mjs new "$OPENINVENTORY_VERSION" latest-linux.yml
+          gh release download "$ELECTRON_RELEASE" --pattern '*.AppImage' --dir old
+          xvfb-run --auto-servernum --server-args '-screen 0 1440x900x24' \
+            $PACKAGING/tests/takeover.sh old/*.AppImage new "$OPENINVENTORY_VERSION" pictures
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: pictures-linux
+          path: pictures
+
+  takeover-windows:
+    needs: windows-installer
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - *version
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: package-windows
+          path: new
+      - name: Update the released Electron version to this one
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node $env:PACKAGING/update-manifests.mjs new $env:OPENINVENTORY_VERSION latest.yml
+          gh release download $env:ELECTRON_RELEASE --pattern '*-win-x64.exe' --dir old
+          $old = (Get-Item old/*.exe).FullName
+          & "$env:PACKAGING/tests/takeover.ps1" -Old $old -New "$PWD\new" -Version $env:OPENINVENTORY_VERSION -Pictures "$PWD\pictures"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: pictures-windows
+          path: pictures
+
+  # Only once every package is there and was tried.
+  release-files:
+    needs: [linux, windows-installer, macos, takeover-linux, takeover-windows]
     permissions:
-      contents: read
+      contents: write
+    runs-on: ubuntu-latest
     steps:
+      - *version
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
+      - uses: actions/download-artifact@v8
         with:
-          version: 12.14.0
-      - uses: actions/setup-node@v7
+          pattern: package-*
+          path: release
+          merge-multiple: true
+      - run: |
+          node $PACKAGING/update-manifests.mjs release "$OPENINVENTORY_VERSION"
+          ls -l release | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
         with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm exec tsc -b
-      - run: pnpm exec vp check
-      - run: pnpm test
-
-  prepare:
-    needs: verify
-    runs-on: ubuntu-latest
-    outputs:
-      version: ${{ steps.version.outputs.version }}
-    steps:
-      - id: version
-        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
-      # Draft until every platform has uploaded, so a failed build never leaves a public release.
-      - name: Create draft release
+          name: release
+          path: release
+      - name: Publish the release
+        # Whatever else this workflow is ever started by, only a version tag publishes.
+        if: github.event_name == 'push' && github.ref_type == 'tag'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release create "v${{ steps.version.outputs.version }}" --draft --generate-notes --verify-tag --title "v${{ steps.version.outputs.version }}"
-
-  build:
-    needs: prepare
-    strategy:
-      fail-fast: true
-      matrix:
-        os: [macos-latest, windows-latest, ubuntu-latest]
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-        with:
-          version: 12.14.0
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm test
-      - run: pnpm exec vp build
-      - run: pnpm desktop:bundle
-      - name: Package and upload
-        shell: bash
-        run: pnpm exec electron-builder --publish always -c.extraMetadata.version="${{ needs.prepare.outputs.version }}"
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-  publish:
-    needs: [prepare, build]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Publish release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-        run: gh release edit "v${{ needs.prepare.outputs.version }}" --draft=false --latest
-
-  discard-draft:
-    needs: [prepare, build]
-    # Only when the draft was actually created; a failed verify/prepare leaves nothing to delete.
-    if: failure() && needs.prepare.result == 'success'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Delete the unfinished draft
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-        run: gh release delete "v${{ needs.prepare.outputs.version }}" --yes || true
+        run: |
+          gh release create "$GITHUB_REF_NAME" --draft --generate-notes --verify-tag --title "$GITHUB_REF_NAME" release/*
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest
