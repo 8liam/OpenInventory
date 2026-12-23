@@ -9,9 +9,8 @@ use crate::state::AppState;
 use crate::theme::{TypeScale, colors};
 use gpui::{App, Div, Entity, FontWeight, Pixels, SharedString, div, prelude::*, px};
 
-const TITLE: &str = "Can't reach the OpenInventory server";
-const BODY: &str =
-    "The page couldn't open its live connection. Check that the server is running, then try again.";
+const TITLE: &str = "Can't reach the local server";
+const BODY: &str = "The window couldn't open its live connection. Try again, or quit OpenInventory and open it again.";
 const RETRY: &str = "Try again";
 const ICON_SIZE: f32 = 14.0;
 const CARD_WIDTH: Pixels = px(384.0);

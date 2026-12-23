@@ -32,7 +32,7 @@ strings! {
 }
 
 pub const REMOVE_EFFECTS: [&str; 3] = [
-    "Its saved Steam login and cached storage unit contents are deleted from this server.",
+    "Its saved Steam login and cached storage unit contents are deleted from this computer.",
     "Its value and case history stay in the database and come back if you add the account again.",
     "Nothing changes in Steam or in the game.",
 ];

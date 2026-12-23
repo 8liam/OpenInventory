@@ -115,7 +115,7 @@ async fn write(
     guard::check_write(request.headers())?;
     let body = body::read(request.into_body()).await?;
     let (app, url, encoding) = (Arc::clone(app), url.clone(), encoding.clone());
-    // On its own, because this future is dropped when the browser goes away, and what a write
+    // On its own, because this future is dropped when the caller goes away, and what a write
     // has started must not stop halfway.
     let written = tokio::spawn(async move { writes::answer(&app, &url, &body, &encoding).await });
     written.await.map_err(BlockingError::from)?

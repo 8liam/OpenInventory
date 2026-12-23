@@ -14,8 +14,6 @@ use gpui::{
 use oi_core::copy::{common, refresh, settings::data as copy};
 
 const ICON_SIZE: f32 = 14.0;
-/// The React app speaks of the browser here, and this one has none.
-const RESET_WARNING: &str = "This restores the defaults for this app.";
 
 /// Settings > Data: reads everything from the server again, and puts the settings back.
 pub struct SettingsData {
@@ -97,7 +95,7 @@ impl SettingsData {
 fn reset_words() -> Confirmation {
     Confirmation {
         title: copy::RESET_DIALOG_TITLE.into(),
-        warning: RESET_WARNING.into(),
+        warning: copy::RESET_WARNING.into(),
         effects: copy::RESET_EFFECTS.map(Into::into).to_vec(),
         acknowledgement: copy::RESET_CHECKBOX.into(),
         confirm: copy::RESET_CONFIRM.into(),

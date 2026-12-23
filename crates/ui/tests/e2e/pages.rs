@@ -11,7 +11,7 @@ use oi_core::storage::config::storage_api::REFRESH;
 use std::time::Duration;
 
 const EVERYONE: &str = "2 accounts · All connected";
-const RECONNECTING: &str = "Lost the live connection to the server. Reconnecting… Showing data from Nov 18, 9:30 AM (just now).";
+const RECONNECTING: &str = "Lost the live connection to the local server. Reconnecting… Showing data from Nov 18, 9:30 AM (just now).";
 
 /// The button beside the name in the sidebar, which opens the list of accounts.
 fn switcher(app: &mut Running) -> Point<Pixels> {

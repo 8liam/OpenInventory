@@ -9,7 +9,7 @@ use gpui::{App, Div, Entity, Role, Stateful, div, prelude::*, px};
 use oi_core::utils::format::format_relative_time;
 
 const ICON_SIZE: f32 = 14.0;
-const RECONNECTING: &str = "Lost the live connection to the server. Reconnecting…";
+const RECONNECTING: &str = "Lost the live connection to the local server. Reconnecting…";
 const REFRESH_FAILED: &str = "Couldn't refresh this page.";
 const RETRY: &str = "Retry now";
 

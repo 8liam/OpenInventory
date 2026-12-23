@@ -12,11 +12,9 @@ use gpui::{
     AnyElement, App, Context, Entity, IntoElement, Pixels, Render, ScrollHandle, Subscription,
     Window, div, prelude::*, px,
 };
-use oi_core::copy::settings::TITLE;
+use oi_core::copy::settings::{DESCRIPTION, TITLE};
 use oi_core::settings::tabs_config::SettingsTab;
 
-/// The React app says "in this browser", and this one has none.
-const DESCRIPTION: &str = "Stored on this computer.";
 /// From this width on, the categories stand beside the settings.
 const RAIL_FROM: Pixels = px(672.0);
 const RAIL_GAP: Pixels = px(24.0);

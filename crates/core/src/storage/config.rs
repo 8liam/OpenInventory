@@ -45,7 +45,7 @@ pub const STREAM_RECONNECT_DELAYS: [Duration; 4] = [
     Duration::from_secs(30),
 ];
 
-/// Loading pages' data in the browser.
+/// Loading pages' data.
 pub mod remote_data {
     use std::time::Duration;
 

@@ -26,9 +26,7 @@ pub const fn resolve_color_scheme(
     }
 }
 
-/// Everything a theme writes to the root element's style, in order. The browser side also sets
-/// `data-theme` to the resolved scheme, because Tailwind's `dark:` variant keys off it, and
-/// `data-palette` to the palette id.
+/// Everything a theme writes to the root element's style, in order.
 pub fn theme_properties(
     palette: PaletteId,
     scheme: ResolvedScheme,

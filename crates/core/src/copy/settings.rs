@@ -1,6 +1,6 @@
 strings! {
     TITLE = "Settings";
-    DESCRIPTION = "Stored in this browser.";
+    DESCRIPTION = "Stored on this computer.";
     NAV_LABEL = "Settings categories";
 }
 
@@ -107,7 +107,7 @@ pub mod data {
         RESET_BODY = "Puts every setting on this page back to its default.";
         RESET_BUTTON = "Reset";
         RESET_DIALOG_TITLE = "Reset all preferences?";
-        RESET_WARNING = "This restores the defaults for this browser.";
+        RESET_WARNING = "This restores the defaults for this app.";
         RESET_CHECKBOX = "I understand my preferences will be reset";
         RESET_CONFIRM = "Reset preferences";
         RESET_WORKING = "Resetting…";

@@ -12,7 +12,7 @@ pub const REMOVE: &str = "Remove rule";
 pub const ITEMS_UNAVAILABLE: &str =
     "Waiting for your items to load before a plan can be previewed.";
 pub const STORED_LOCALLY: &str =
-    "Rules are saved in this browser only, separately for each account.";
+    "Rules are saved on this computer only, separately for each account.";
 pub const RUN: &str = "Run plan…";
 
 /// Why the plan cannot run. Short, since the dry run above has the details.

@@ -35,7 +35,7 @@ pub enum AuthState {
     },
     Ready {
         /// Steam persona name; `None` until Steam reports it. The login name is never sent to
-        /// the browser.
+        /// the window.
         display_name: Option<String>,
     },
     Error {
@@ -209,7 +209,7 @@ pub struct LoginResult {
     pub added: bool,
 }
 
-/// Everything the browser needs to render: all accounts, plus the add-account login in progress.
+/// Everything the window needs to render: all accounts, plus the add-account login in progress.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AppSnapshot {
