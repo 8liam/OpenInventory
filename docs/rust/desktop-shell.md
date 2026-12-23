@@ -19,6 +19,9 @@ logins keep their format, so somebody can go back to the old app.
 Electron app: it takes no settings from it and may run beside it. The other variables of the web server
 that set its address and its password have no effect here.
 
+The window signs in to its own server. Each start of the app makes a new random password for it, which only
+the app's memory holds, and a server that is started again keeps it. The server checks the host as well.
+
 `src/electron/mod.rs` finds the folder and `src/app/world.rs` decides.
 
 ## Old settings
@@ -42,6 +45,9 @@ first start copies them into `app-settings.json` in the data folder, under the s
 - A value that `app-settings.json` has already stays. Only missing keys are filled in.
 - Without a store nothing is marked. When the store is locked or damaged, or the port is not known, the app
   starts without the old settings, logs why, and tries again at the next start.
+- `app-settings.json` is written to a temporary file first and then renamed. A file that cannot be read is
+  logged and kept as `app-settings.json.damaged`, and the app starts with the defaults. The old settings are
+  not brought over again then, because the lost ones were newer.
 
 `src/electron/storage.rs` reads the store and `StoredSettings::bring_over` keeps what it finds.
 
@@ -58,6 +64,10 @@ Chromium has a lock for this in the Electron app's folder, and the GPUI app take
   old one still quits.
 - The new app runs first: the old one quits by itself, as at any second start of it. On macOS and Linux the new
   app's window then comes forward. On Windows the old app tells nobody, so nothing is seen.
+
+On macOS and Linux the lock names a process, and a socket answers for it. When nobody answers, the lock still
+counts if that process runs on this computer and its program is called OpenInventory. Otherwise it was left by
+a crash and goes away.
 
 The new app has a lock of its own too, `app.lock` in the data folder. The system lets go of it when the process
 ends, however it ends. A second start finds the first in `app.port`, asks it to come forward, and ends.

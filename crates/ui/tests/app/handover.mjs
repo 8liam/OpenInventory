@@ -11,7 +11,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 import { check, exitOf, killAll, picture, quit, says, start, until, USER_DATA, windowPlace, windowTitle } from "./app.mjs";
 import { close, originOf } from "./browser.mjs";
-import { APP_SETTINGS, checkData, checkOldSettings, checkSettingsCameOver, fill, saveLogin } from "./data.mjs";
+import { APP_SETTINGS, checkClosedServer, checkData, checkOldSettings, checkSettingsCameOver, fill, saveLogin } from "./data.mjs";
 
 const DEBUG_PORT = 9333;
 const DATABASE = join(USER_DATA, "Local Storage", "leveldb");
@@ -61,7 +61,7 @@ async function handOver() {
 
   await says(app, "the app is open");
   checkSettingsCameOver();
-  await checkData(originIn(app));
+  await checkClosedServer(originIn(app));
   if (process.platform !== "darwin") {
     const title = windowTitle(app);
     check(title === "OpenInventory", `its window is called OpenInventory: ${title}`);
@@ -87,7 +87,7 @@ async function startEverythingAgain(app) {
   check((await exitOf(second, 30)) === 0, "a second start of the new app ends");
   await says(app, "started a second time", told + 1);
   check((await exitOf(app, 1)) === "still running", "the first one stays");
-  await checkData(originIn(app));
+  await checkClosedServer(originIn(app));
 }
 
 async function quitInOrder(app, before) {

@@ -4484,6 +4484,7 @@ dependencies = [
  "embed-resource",
  "flate2",
  "futures",
+ "getrandom 0.4.4",
  "gpui",
  "gpui-base",
  "gpui_platform",

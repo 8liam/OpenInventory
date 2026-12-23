@@ -83,7 +83,7 @@ async fn answer(
         return Ok(healthy());
     }
     guard::check_host(&app.settings, request.headers())?;
-    if !guard::is_authorized(app.settings.password.as_deref(), request.headers()) {
+    if !guard::is_authorized(app.settings.password.as_ref(), request.headers()) {
         return Ok(password_challenge());
     }
     let method = request.method().clone();

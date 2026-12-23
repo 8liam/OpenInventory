@@ -13,6 +13,10 @@ pub(super) const DIRECTORY_TIMEOUT: Duration = Duration::from_secs(10);
 pub(super) const DIRECTORY_TTL: Duration = Duration::from_secs(5 * 60);
 pub(super) const DIRECTORY_USER_AGENT: &str = "Valve/Steam HTTP Client 1.0";
 
+/// The most a zipped frame may unzip to: what the websocket takes for one that is not zipped. The
+/// inventory is by far the largest thing Steam sends, and with its 1000 items it is about 1 MB.
+pub(super) const UNZIPPED_MAX: u32 = 64 * 1024 * 1024;
+
 /// We pick at random among this many of the least loaded CMs.
 pub(super) const CM_CHOICES: usize = 5;
 /// How long a CM that dropped us before the logon is left alone.

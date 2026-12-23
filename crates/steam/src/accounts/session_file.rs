@@ -1,11 +1,13 @@
 use std::fmt;
-use std::fs::{self, DirBuilder, File, OpenOptions};
-use std::io::{self, Write};
+use std::fs::{self, DirBuilder};
+use std::io;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-use super::config::{DIR_MODE, FILE_MODE, TEMP_SUFFIX};
+#[cfg(unix)]
+use super::config::DIR_MODE;
+use crate::whole_file;
 
 /// One account's login as it is kept on disk. `Debug` hides the token.
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -41,46 +43,20 @@ fn remove_if_present(path: &Path) -> io::Result<()> {
     }
 }
 
-/// Windows has no POSIX permission bits, so there the user's profile folder protects the file.
-#[cfg(unix)]
-mod private {
-    use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt, PermissionsExt};
-
-    use super::{DIR_MODE, DirBuilder, FILE_MODE, File, OpenOptions, fs, io};
-
-    pub(super) fn dir(builder: &mut DirBuilder) {
-        builder.mode(DIR_MODE);
-    }
-
-    pub(super) fn open(options: &mut OpenOptions) {
-        options.mode(FILE_MODE);
-    }
-
-    /// The mode above only counts for a new file, not for one an interrupted save left behind.
-    pub(super) fn restrict(file: &File) -> io::Result<()> {
-        file.set_permissions(fs::Permissions::from_mode(FILE_MODE))
-    }
-}
-
-#[cfg(not(unix))]
-mod private {
-    use super::{DirBuilder, File, OpenOptions, io};
-
-    pub(super) fn dir(_: &mut DirBuilder) {}
-    pub(super) fn open(_: &mut OpenOptions) {}
-    pub(super) fn restrict(_: &File) -> io::Result<()> {
-        Ok(())
-    }
+fn private_dir(builder: &mut DirBuilder) {
+    #[cfg(unix)]
+    std::os::unix::fs::DirBuilderExt::mode(builder, DIR_MODE);
+    // Windows has no POSIX permission bits, so there the user's profile folder protects it.
+    #[cfg(not(unix))]
+    let _ = builder;
 }
 
 impl SessionFile {
     #[must_use]
     pub fn new(path: PathBuf) -> Self {
-        let mut temp = path.clone().into_os_string();
-        temp.push(TEMP_SUFFIX);
         Self {
+            temp: whole_file::temp_of(&path),
             path,
-            temp: temp.into(),
         }
     }
 
@@ -94,20 +70,10 @@ impl SessionFile {
         if let Some(parent) = self.path.parent() {
             let mut builder = DirBuilder::new();
             builder.recursive(true);
-            private::dir(&mut builder);
+            private_dir(&mut builder);
             builder.create(parent)?;
         }
-        // Write, flush, then rename, so neither a crash nor a power cut can truncate the only
-        // copy of the token.
-        let mut options = OpenOptions::new();
-        options.write(true).create(true).truncate(true);
-        private::open(&mut options);
-        let mut file = options.open(&self.temp)?;
-        private::restrict(&file)?;
-        file.write_all(&serde_json::to_vec(session)?)?;
-        file.sync_all()?;
-        drop(file);
-        fs::rename(&self.temp, &self.path)
+        whole_file::replace(&self.path, &serde_json::to_vec(session)?)
     }
 
     pub fn clear(&self) -> io::Result<()> {
@@ -192,18 +158,14 @@ mod tests {
         assert!(names(dir.path()).is_empty());
     }
 
-    #[cfg(unix)]
     #[test]
-    fn a_leftover_temp_file_does_not_pass_on_its_permissions() {
-        use std::os::unix::fs::PermissionsExt;
+    fn a_save_that_fails_leaves_no_token_behind() {
         let dir = tempfile::tempdir().unwrap();
-        let temp = dir.path().join("session.json.tmp");
-        fs::write(&temp, "old").unwrap();
-        fs::set_permissions(&temp, fs::Permissions::from_mode(0o644)).unwrap();
         let path = dir.path().join("session.json");
-        SessionFile::new(path.clone()).save(&session()).unwrap();
-        let mode = fs::metadata(path).unwrap().permissions().mode();
-        assert_eq!(mode & 0o777, 0o600);
+        // Nothing can be renamed onto a folder.
+        fs::create_dir(&path).unwrap();
+        SessionFile::new(path).save(&session()).unwrap_err();
+        assert_eq!(names(dir.path()), ["session.json"]);
     }
 
     #[test]

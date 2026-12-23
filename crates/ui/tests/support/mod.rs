@@ -26,6 +26,7 @@ use oi_ui::app::prepare;
 use oi_ui::components::app_shell::Shell;
 use oi_ui::platform::{Host, NativeHost, RunningServer};
 use oi_ui::state::{AppState, Route};
+use std::net::SocketAddr;
 use std::ops::{Deref, DerefMut};
 use std::path::Path;
 use std::rc::Rc;
@@ -56,6 +57,10 @@ impl Fixture {
             server,
             _data_dir: data_dir,
         }
+    }
+
+    pub fn address(&self) -> SocketAddr {
+        self.server.address()
     }
 
     /// The host the desktop app uses, with its settings in this test's folder.

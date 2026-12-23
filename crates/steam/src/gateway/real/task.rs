@@ -48,6 +48,11 @@ impl Task {
         }
     }
 
+    /// Whether it leaves units unread when it loses its session.
+    pub(super) fn reads_units(&self) -> bool {
+        matches!(self, Self::Sync { .. } | Self::Move(_))
+    }
+
     /// Tidies up after a task that never got a session.
     pub(super) fn refuse(&self, context: &Context, error: &UserFacingError) {
         if let Self::Move(moves) = self {

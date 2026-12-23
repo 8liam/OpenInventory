@@ -20,6 +20,8 @@ const LOCK: &str = "SingletonLock";
 const SOCKET: &str = "SingletonSocket";
 /// The same text in the app's folder and beside the socket, or Chromium takes it for another's.
 const COOKIE: &str = "SingletonCookie";
+/// What the Electron version's program is called on Linux, and with capitals on a Mac.
+const ELECTRON_PROGRAM: &str = "openinventory";
 const LINKS: [&str; 3] = [SOCKET, COOKIE, LOCK];
 
 const START: &[u8] = b"START";
@@ -66,6 +68,11 @@ pub fn hold(
             return Ok(None);
         }
         if attempts == 0 {
+            // The socket is a temporary file, and the system may have cleared it away under an app
+            // that has been open for days.
+            if is_held_by_electron(&lock, &computer) {
+                return Ok(None);
+            }
             // Whoever made it crashed.
             fs::remove_file(&lock)?;
             continue;
@@ -76,6 +83,39 @@ pub fn hold(
     serve(user_data, started_again)
         .map(Some)
         .inspect_err(|_| drop(fs::remove_file(&lock)))
+}
+
+/// Whether the process that made the lock runs on this computer and is the Electron app. After a
+/// crash its number may have gone to any other program, and that one has nothing to do with the
+/// folder.
+fn is_held_by_electron(lock: &Path, computer: &str) -> bool {
+    let Ok(holder) = fs::read_link(lock) else {
+        return false;
+    };
+    let holder = holder.to_string_lossy();
+    let Some((host, pid)) = holder.rsplit_once('-') else {
+        return false;
+    };
+    let Ok(pid) = pid.parse::<u32>() else {
+        return false;
+    };
+    let program = (host == computer).then(|| program_of(pid)).flatten();
+    program.is_some_and(|name| name.trim().eq_ignore_ascii_case(ELECTRON_PROGRAM))
+}
+
+/// The file name of the program that runs as `pid`, or its first 15 letters.
+#[cfg(target_os = "linux")]
+fn program_of(pid: u32) -> Option<String> {
+    fs::read_to_string(format!("/proc/{pid}/comm")).ok()
+}
+
+#[cfg(not(target_os = "linux"))]
+fn program_of(pid: u32) -> Option<String> {
+    let pid = pid.to_string();
+    let listed = process::Command::new("/bin/ps")
+        .args(["-o", "ucomm=", "-p", &pid])
+        .output();
+    listed.ok().and_then(|ps| String::from_utf8(ps.stdout).ok())
 }
 
 fn is_answered(user_data: &Path) -> bool {
@@ -188,6 +228,83 @@ mod tests {
         symlink(&dead, folder.path().join("SingletonSocket")).unwrap();
         let _held = hold(folder.path(), quiet).unwrap().unwrap();
         assert_eq!(start_electron(folder.path()), "ACK");
+    }
+
+    /// This test program under another name. It runs until it is killed.
+    struct Program {
+        process: process::Child,
+        _folder: TempDir,
+    }
+
+    impl Program {
+        fn start(name: &str) -> Self {
+            let own = std::env::current_exe().unwrap();
+            // Beside it, because a file can only have a second name on the same disk.
+            let folder = tempfile::tempdir_in(own.parent().unwrap()).unwrap();
+            let program = folder.path().join(name);
+            fs::hard_link(own, &program).unwrap();
+            let process = process::Command::new(program)
+                .args(["--exact", "--ignored"])
+                .arg("electron::lock::tests::waits_to_be_killed")
+                .stdout(process::Stdio::null())
+                .spawn();
+            Self {
+                process: process.unwrap(),
+                _folder: folder,
+            }
+        }
+
+        fn kill(&mut self) {
+            self.process.kill().unwrap();
+            self.process.wait().unwrap();
+        }
+    }
+
+    impl Drop for Program {
+        fn drop(&mut self) {
+            let _ = self.process.kill();
+            let _ = self.process.wait();
+        }
+    }
+
+    #[test]
+    #[ignore = "started by the tests below as a program of its own"]
+    fn waits_to_be_killed() {
+        sleep(Duration::from_secs(60));
+    }
+
+    fn this_computer() -> String {
+        let computer = rustix::system::uname();
+        computer.nodename().to_string_lossy().into_owned()
+    }
+
+    /// Whether a folder that `pid` on `host` has locked, without a socket, can be had.
+    fn is_free(host: &str, pid: u32) -> bool {
+        let folder = tempfile::tempdir().unwrap();
+        symlink(format!("{host}-{pid}"), folder.path().join(LOCK)).unwrap();
+        symlink("/tmp/cleared-away", folder.path().join(SOCKET)).unwrap();
+        hold(folder.path(), quiet).unwrap().is_some()
+    }
+
+    #[test]
+    fn an_electron_app_whose_socket_is_gone_still_has_its_folder() {
+        for name in ["OpenInventory", "openinventory"] {
+            let mut electron = Program::start(name);
+            let pid = electron.process.id();
+            assert!(!is_free(&this_computer(), pid), "{name}");
+            assert!(is_free("another-computer", pid), "{name} elsewhere");
+            electron.kill();
+            assert!(is_free(&this_computer(), pid), "{name} has ended");
+        }
+    }
+
+    #[test]
+    fn a_process_number_that_went_to_another_program_holds_nothing() {
+        for name in ["something-else", "openinventory-app"] {
+            let other = Program::start(name);
+            assert!(is_free(&this_computer(), other.process.id()), "{name}");
+        }
+        assert!(is_free(&this_computer(), process::id()));
     }
 
     #[test]

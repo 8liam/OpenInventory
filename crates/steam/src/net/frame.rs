@@ -7,6 +7,8 @@ use steam_vent_proto_common::protobuf::{self, Enum, Message};
 use steam_vent_proto_steam::enums_clientserver::EMsg;
 use steam_vent_proto_steam::steammessages_base::{CMsgMulti, CMsgProtoBufHeader};
 
+use super::config::UNZIPPED_MAX;
+
 /// Set on the message number of frames that have a protobuf header.
 pub(crate) const PROTO_MASK: u32 = 0x8000_0000;
 /// The job id of messages that neither start nor answer a job.
@@ -107,10 +109,18 @@ impl NetMessage {
         let multi: CMsgMulti = self.decode()?;
         let mut unzipped = Vec::new();
         let mut rest = multi.message_body();
-        if multi.size_unzipped() > 0 {
-            GzDecoder::new(rest)
-                .read_to_end(&mut unzipped)
-                .map_err(|_| FrameError::Gzip)?;
+        let size = multi.size_unzipped();
+        if size > UNZIPPED_MAX {
+            return Err(FrameError::Gzip);
+        }
+        if size > 0 {
+            // One more than there should be is enough to see that it is too much.
+            let read = GzDecoder::new(rest)
+                .take(u64::from(size) + 1)
+                .read_to_end(&mut unzipped);
+            if read.map_err(|_| FrameError::Gzip)? > size as usize {
+                return Err(FrameError::Gzip);
+            }
             rest = &unzipped;
         }
         let mut messages = Vec::new();
@@ -140,6 +150,11 @@ pub(crate) fn encode_frame(
 
 #[cfg(test)]
 mod tests {
+    use std::io::Write;
+
+    use flate2::Compression;
+    use flate2::write::GzEncoder;
+
     use super::*;
 
     #[test]
@@ -159,6 +174,34 @@ mod tests {
         assert_eq!(message.header.steamid(), 76_561_198_000_000_001);
         assert_eq!(message.header.client_sessionid(), 99);
         assert_eq!(message.body, b"body");
+    }
+
+    /// A `Multi` with two messages in it that says it unzips to `size`.
+    fn zipped(size: impl Fn(u32) -> u32) -> Result<usize, FrameError> {
+        let part = encode_frame(5, &CMsgProtoBufHeader::new(), b"body").unwrap();
+        let length = u32::try_from(part.len()).unwrap();
+        let packed = [&length.to_le_bytes()[..], &part].concat().repeat(2);
+        let mut zip = GzEncoder::new(Vec::new(), Compression::default());
+        zip.write_all(&packed).unwrap();
+        let multi = CMsgMulti {
+            size_unzipped: Some(size(u32::try_from(packed.len()).unwrap())),
+            message_body: Some(zip.finish().unwrap()),
+            ..Default::default()
+        };
+        let body = multi.write_to_bytes().unwrap();
+        let frame = encode_frame(1, &CMsgProtoBufHeader::new(), &body).unwrap();
+        let parts = NetMessage::parse(&frame).unwrap().unpack()?;
+        Ok(parts.len())
+    }
+
+    #[test]
+    fn no_more_is_unzipped_than_the_frame_says_and_we_allow() {
+        assert_eq!(zipped(|size| size), Ok(2));
+        // Half of it is one whole message, so only the size gives it away.
+        assert_eq!(zipped(|size| size / 2), Err(FrameError::Gzip));
+        assert_eq!(zipped(|size| size - 1), Err(FrameError::Gzip));
+        assert_eq!(zipped(|_| UNZIPPED_MAX), Ok(2));
+        assert_eq!(zipped(|_| UNZIPPED_MAX + 1), Err(FrameError::Gzip));
     }
 
     #[test]

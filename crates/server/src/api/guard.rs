@@ -9,7 +9,7 @@ use url::{Position, Url};
 
 use super::config::message;
 use super::failure::ApiFailure;
-use crate::config::{JSON_CONTENT_TYPE, ServerSettings, env};
+use crate::config::{JSON_CONTENT_TYPE, Password, ServerSettings, env};
 use crate::host_guard::is_allowed_host;
 
 const BASIC_SCHEME: &str = "Basic ";
@@ -34,10 +34,11 @@ pub(super) fn header_text(headers: &HeaderMap, name: HeaderName) -> Option<Strin
 }
 
 /// A password already stops rebinding (the attacker's origin has no credentials), so the host
-/// only matters without one.
+/// only matters without one, or where it is asked for.
 pub(super) fn check_host(settings: &ServerSettings, headers: &HeaderMap) -> Result<(), ApiFailure> {
     let host = header_text(headers, header::HOST);
-    if settings.password.is_some() || is_allowed_host(host.as_deref(), &settings.allowed_hosts) {
+    let is_password_enough = settings.password.is_some() && !settings.always_check_host;
+    if is_password_enough || is_allowed_host(host.as_deref(), &settings.allowed_hosts) {
         return Ok(());
     }
     Err(ApiFailure::new(
@@ -51,7 +52,7 @@ pub(super) fn check_host(settings: &ServerSettings, headers: &HeaderMap) -> Resu
 }
 
 /// Whether the request carries the password, if there is one. The user name does not matter.
-pub(super) fn is_authorized(password: Option<&str>, headers: &HeaderMap) -> bool {
+pub(super) fn is_authorized(password: Option<&Password>, headers: &HeaderMap) -> bool {
     let Some(expected) = password else {
         return true;
     };
@@ -61,7 +62,7 @@ pub(super) fn is_authorized(password: Option<&str>, headers: &HeaderMap) -> bool
         Some(credentials[split + 1..].to_vec())
     });
     // Without a colon there is no password, which is never the right one.
-    given.is_some_and(|given| given.ct_eq(expected.as_bytes()).into())
+    given.is_some_and(|given| given.ct_eq(expected.expose().as_bytes()).into())
 }
 
 /// State-changing requests must come from this site. A cross-site page can send a "simple" POST
@@ -103,9 +104,13 @@ mod tests {
             .collect()
     }
 
+    fn password(text: &str) -> Password {
+        Password::new(text.to_owned())
+    }
+
     fn is_let_in(header: &str) -> bool {
         is_authorized(
-            Some("p:ass wörd"),
+            Some(&password("p:ass wörd")),
             &headers(&[(header::AUTHORIZATION, header)]),
         )
     }
@@ -132,7 +137,7 @@ mod tests {
         for malformed in ["Basic", "Basic ???", "Bearer p:ass", ""] {
             assert!(!is_let_in(malformed), "{malformed}");
         }
-        assert!(!is_authorized(Some("x"), &HeaderMap::new()));
+        assert!(!is_authorized(Some(&password("x")), &HeaderMap::new()));
         assert!(is_authorized(None, &HeaderMap::new()));
     }
 
@@ -142,7 +147,24 @@ mod tests {
         for credentials in ["me:right", "me:right"] {
             twice.append(header::AUTHORIZATION, basic(credentials).parse().unwrap());
         }
-        assert!(!is_authorized(Some("right"), &twice));
+        assert!(!is_authorized(Some(&password("right")), &twice));
+    }
+
+    #[test]
+    fn a_password_makes_up_for_an_unknown_host_unless_it_is_checked_always() {
+        let is_let_by = |password: Option<Password>, always_check_host, host| {
+            let settings = ServerSettings {
+                password,
+                always_check_host,
+                ..ServerSettings::read(|_| None).unwrap()
+            };
+            check_host(&settings, &headers(&[(header::HOST, host)])).is_ok()
+        };
+        let set = || Some(password("x"));
+        assert!(is_let_by(set(), false, "home.example"));
+        assert!(!is_let_by(set(), true, "home.example"));
+        assert!(!is_let_by(None, false, "home.example"));
+        assert!(is_let_by(set(), true, "127.0.0.1:4174"));
     }
 
     fn status_of(pairs: &[(HeaderName, &str)]) -> u16 {

@@ -28,6 +28,7 @@ pub mod terminal;
 #[cfg(test)]
 mod testing;
 mod token;
+pub mod whole_file;
 
 pub use auth::{AuthError, QrEvent, QrLogin, SignedIn};
 pub use client::{EndReason, LogOnOptions, SteamClient, SteamError, SteamEvent, WebCookies};

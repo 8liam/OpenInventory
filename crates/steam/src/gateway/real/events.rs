@@ -1,4 +1,4 @@
-//! How a task waits for Steam: every wait ends when the connection does.
+//! How a task waits for Steam: every wait ends when the connection or the GC session does.
 
 use std::time::Duration;
 
@@ -9,14 +9,16 @@ use tokio::time::timeout;
 use super::super::config::message;
 use crate::{GcEvent, SteamError, SteamEvent};
 
-/// The GC session is over and won't come back by itself. The text says why.
+/// The GC session the task had is over. Another one may open while the task still runs, but not for
+/// it: nobody knows what became of its last message. The text says why.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) struct Lost(pub &'static str);
 
 /// Why a message got no answer. After the last two nobody knows whether the GC acted on it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Unanswered {
-    NotSent,
+    /// The text says why.
+    NotSent(&'static str),
     TimedOut,
     Lost,
 }
@@ -41,8 +43,16 @@ impl TaskEvents {
         self.receiver.is_closed()
     }
 
-    pub(super) fn lost(&self) -> Option<Lost> {
+    pub(super) fn lost(&mut self) -> Option<Lost> {
+        self.catch_up();
         self.lost
+    }
+
+    /// Reads what has come in already.
+    fn catch_up(&mut self) {
+        while let Ok(event) = self.receiver.try_recv() {
+            self.read(event);
+        }
     }
 
     /// Every event, before anything has been lost.
@@ -53,6 +63,11 @@ impl TaskEvents {
     /// Notes what a lost session looks like, and passes on what the GC said.
     fn read(&mut self, event: SteamEvent) -> Option<GcEvent> {
         match event {
+            // The client asks for a new session by itself. When Steam itself is gone, that is said
+            // in the next event.
+            SteamEvent::Gc(GcEvent::Disconnected(_)) => {
+                self.lost.get_or_insert(Lost(message::NO_GC));
+            }
             SteamEvent::Gc(event) => return Some(event),
             SteamEvent::Disconnected { .. } | SteamEvent::Ended(_) => {
                 self.lost = Some(Lost(message::DISCONNECTED));
@@ -109,11 +124,12 @@ impl TaskEvents {
         answer: impl Fn(&GcEvent) -> Option<T>,
     ) -> Result<T, Unanswered> {
         // Only what comes after the message can be its answer.
-        while let Ok(event) = self.receiver.try_recv() {
-            self.read(event);
+        self.catch_up();
+        if self.lost == Some(Lost(message::NO_GC)) {
+            return Err(Unanswered::NotSent(message::NO_GC));
         }
         if self.lost.is_some() || self.is_closed() || send().is_err() {
-            return Err(Unanswered::NotSent);
+            return Err(Unanswered::NotSent(message::NOT_CONNECTED));
         }
         let answered = async {
             loop {

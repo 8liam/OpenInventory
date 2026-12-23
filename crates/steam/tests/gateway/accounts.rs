@@ -15,7 +15,7 @@ use tokio::time::{sleep, timeout};
 use crate::coordinator::Coordinator;
 use crate::items::{loose, stored, unit};
 use crate::memory_store::MemoryStore;
-use crate::world::{clock, gateway, is_ready, refused, session, settle};
+use crate::world::{block_deletion, clock, gateway, is_ready, refused, session, settle};
 
 const ONE: &str = "76561190000000001";
 const TWO: &str = "76561190000000002";
@@ -60,7 +60,7 @@ struct App {
     gc: Coordinator,
     store: Arc<MemoryStore>,
     sessions: SessionStore,
-    _dir: TempDir,
+    dir: TempDir,
 }
 
 fn app(saved: &[&str]) -> App {
@@ -111,7 +111,7 @@ fn app(saved: &[&str]) -> App {
         gc,
         store,
         sessions,
-        _dir: dir,
+        dir,
     }
 }
 
@@ -281,6 +281,24 @@ async fn removing_an_account_deletes_its_login_and_units_and_nobody_elses() {
     let tracked = app.store.list_accounts().unwrap();
     let tracked: Vec<_> = tracked.iter().map(|account| &account.steam_id).collect();
     assert_eq!(tracked, ["76561190000000009", TWO]);
+}
+
+#[tokio::test(start_paused = true)]
+async fn an_account_whose_login_cannot_be_deleted_is_still_there_to_be_removed() {
+    let app = app(&[ONE, TWO]);
+    assert_eq!(app.manager.all().len(), 2);
+    app.until_ready(2).await;
+    let put_back = block_deletion(&app.dir.path().join("sessions"), ONE);
+    let (status, message) = refused(app.manager.remove(ONE).await);
+    assert_eq!(status, 500);
+    assert!(message.contains("could not be removed"), "{message}");
+    assert_eq!(app.manager.ids(), [ONE, TWO]);
+    app.until_ready(2).await;
+
+    put_back();
+    app.manager.remove(ONE).await.unwrap();
+    assert_eq!(app.manager.ids(), [TWO]);
+    assert_eq!(app.sessions.for_account(ONE).unwrap().load(), None);
 }
 
 /// A data directory as the single-account version left it.

@@ -1,7 +1,7 @@
 // The made-up data of somebody who used the released Electron app, and whether another app has it.
 
 import { spawnSync } from "node:child_process";
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { lookup } from "node:dns/promises";
 import { join } from "node:path";
 
@@ -10,6 +10,7 @@ import { evaluate, originOf } from "./browser.mjs";
 
 const IS_WINDOWS = process.platform === "win32";
 export const APP_SETTINGS = join(USER_DATA, "data", "app-settings.json");
+const DATABASE = join(USER_DATA, "data", "openinventory.db");
 const SESSIONS = join(USER_DATA, "data", "sessions");
 const WATCHED = "AK-47 | Redline (Field-Tested)";
 const PRICES = { currency: "AUD", marketplace: "buff163" };
@@ -86,7 +87,26 @@ export async function checkOldSettings(debugPort) {
   check(stored === JSON.stringify(SETTINGS), "the old app has the settings");
 }
 
-/** What is in the database and in the saved logins, from the app that runs. */
+/** The new app's server is there for its own window only. What it has made of the data shows in the
+ * database, and in what the old app finds when somebody goes back to it. */
+export async function checkClosedServer(origin) {
+  for (const path of ["/api/state", `/api/watchlist?${new URLSearchParams(PRICES)}`]) {
+    const { status } = await fetch(origin + path, { signal: AbortSignal.timeout(5000) });
+    check(status === 401, `${path} answers its own window only: ${status}`);
+  }
+  const { DatabaseSync } = await import("node:sqlite");
+  const database = new DatabaseSync(DATABASE, { readOnly: true });
+  const watched = database.prepare("SELECT market_hash_name AS name FROM watchlist").all();
+  const accounts = database.prepare("SELECT steam_id AS steamId, label FROM accounts").all();
+  database.close();
+  const names = watched.map(({ name }) => name).join();
+  check(names === WATCHED, `the watchlist is "${names}"`);
+  const known = accounts.map(({ steamId, label }) => `${steamId} ${label}`).join();
+  check(known === `${ACCOUNT.steamId} ${ACCOUNT.label}`, `the accounts are "${known}"`);
+  check(existsSync(join(SESSIONS, `${ACCOUNT.steamId}.json`)), "the login is still there");
+}
+
+/** What is in the database and in the saved logins, from the old app while it runs. */
 export async function checkData(origin) {
   const watched = await fetch(`${origin}/api/watchlist?${new URLSearchParams(PRICES)}`);
   const { entries } = await watched.json();

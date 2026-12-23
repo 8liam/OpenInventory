@@ -1,5 +1,6 @@
 //! Server settings from the environment, and the constants of the HTTP layer.
 
+use std::fmt;
 use std::path::PathBuf;
 use std::time::Duration;
 
@@ -23,13 +24,36 @@ pub mod env {
 /// loopback).
 pub const COMPRESSION_OFF: &str = "off";
 
+/// What a request has to present. `Debug` hides it.
+#[derive(Clone, PartialEq, Eq)]
+pub struct Password(String);
+
+impl Password {
+    pub const fn new(password: String) -> Self {
+        Self(password)
+    }
+
+    pub fn expose(&self) -> &str {
+        &self.0
+    }
+}
+
+impl fmt::Debug for Password {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("[redacted]")
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ServerSettings {
     pub host: String,
     pub port: u16,
     pub data_dir: PathBuf,
     /// When set, every request must present it via HTTP basic auth.
-    pub password: Option<String>,
+    pub password: Option<Password>,
+    /// Checks the host too when there is a password. A web server's own name need not be listed then,
+    /// but the desktop app has only the one address.
+    pub always_check_host: bool,
     /// Directory of the built web app to serve; `None` in dev (Vite serves it).
     pub web_dir: Option<PathBuf>,
     /// Extra hostnames accepted without a password; a leading dot matches subdomains.
@@ -61,7 +85,8 @@ impl ServerSettings {
             host: variable(env::HOST).unwrap_or_else(|| DEFAULT_HOST.to_owned()),
             port: parse_port(&port).ok_or(SettingsError::Port)?,
             data_dir,
-            password: filled(env::PASSWORD),
+            password: filled(env::PASSWORD).map(Password::new),
+            always_check_host: false,
             web_dir: filled(env::WEB_DIR).map(PathBuf::from),
             compress: variable(env::COMPRESSION).as_deref() != Some(COMPRESSION_OFF),
             allowed_hosts: parse_hosts(&variable(env::ALLOWED_HOSTS).unwrap_or_default()),
@@ -238,7 +263,8 @@ mod tests {
     fn an_empty_password_is_no_password() {
         assert_eq!(with(env::PASSWORD, "").unwrap().password, None);
         let set = with(env::PASSWORD, "hunter2").unwrap();
-        assert_eq!(set.password.as_deref(), Some("hunter2"));
+        assert!(!format!("{set:?}").contains("hunter2"));
+        assert_eq!(set.password, Some(Password::new("hunter2".to_owned())));
     }
 
     #[test]

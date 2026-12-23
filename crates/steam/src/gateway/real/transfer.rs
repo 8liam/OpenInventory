@@ -50,14 +50,14 @@ enum MoveError {
     /// The item may or may not have moved.
     #[error("{}", message::MOVE_UNCONFIRMED)]
     Unconfirmed,
-    #[error("{}", message::NOT_CONNECTED)]
-    NotSent,
+    #[error("{0}")]
+    NotSent(&'static str),
 }
 
 impl From<Unanswered> for MoveError {
     fn from(unanswered: Unanswered) -> Self {
         match unanswered {
-            Unanswered::NotSent => Self::NotSent,
+            Unanswered::NotSent(reason) => Self::NotSent(reason),
             Unanswered::TimedOut | Unanswered::Lost => Self::Unconfirmed,
         }
     }
@@ -139,7 +139,7 @@ impl<G: CasketGc> TransferJob<'_, G> {
                 });
                 // A full inventory/unit will fail every remaining item the same way, and so will
                 // a lost session.
-                if matches!(error, MoveError::Full(_) | MoveError::NotSent)
+                if matches!(error, MoveError::Full(_) | MoveError::NotSent(_))
                     || events.lost().is_some()
                 {
                     break;

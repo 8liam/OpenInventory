@@ -8,12 +8,12 @@ use oi_core::storage::types::TransferRequest;
 use tokio::sync::{mpsc, oneshot};
 use tokio::time::{Instant, sleep_until};
 
-use super::super::config::message;
+use super::super::config::{message, status};
 use super::connection::{Connection, Step};
 use super::context::Context;
 use super::moves::Moves;
 use super::task::Task;
-use crate::accounts::{SavedSession, StoreError};
+use crate::accounts::SavedSession;
 use crate::gateway::UserFacingError;
 use crate::{GcItem, SteamEvent, blocking};
 
@@ -119,8 +119,7 @@ impl Actor {
                 answer(reply, Ok(()));
             }
             Command::Logout(reply) => {
-                let done = self.log_out().await;
-                answer(reply, done.map_err(UserFacingError::internal));
+                answer(reply, self.log_out().await);
             }
             Command::Run(task, reply) => match self.connection_for(&task) {
                 Ok(connection) => connection.submit(task, Some(reply)),
@@ -150,7 +149,7 @@ impl Actor {
         match step {
             Step::Event(event) => connection.handle(&self.context, event),
             Step::Finished(result) => connection.finish(&self.context, result),
-            Step::SyncDue => connection.start_initial_sync(),
+            Step::SyncDue => connection.start_own_sync(),
             Step::ReleaseDue => connection.release_gc(),
         }
     }
@@ -237,15 +236,18 @@ impl Actor {
         self.context.snapshot.reset();
     }
 
-    async fn log_out(&mut self) -> Result<(), StoreError> {
+    /// The login goes first. While it is on the disk the next start signs in with it, so the account
+    /// must not look signed out before it is gone.
+    async fn log_out(&mut self) -> Result<(), UserFacingError> {
+        self.context.clear_session().await.map_err(|error| {
+            tracing::error!(%error, "could not delete a login");
+            UserFacingError::new(message::NOT_SIGNED_OUT, status::INTERNAL)
+        })?;
         self.disconnect().await;
         self.phase = Phase::SignedOut;
         self.context
-            .clear_session()
-            .await
-            .map_err(StoreError::new)?;
-        self.context
             .require(|store, steam_id| store.clear_units(steam_id))
             .await
+            .map_err(UserFacingError::internal)
     }
 }
