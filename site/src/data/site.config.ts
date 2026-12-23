@@ -3,9 +3,9 @@ import type { Chapter, Faq, Lens, Step } from "./site.types";
 export const site = {
   name: "OpenInventory",
   url: "https://openinventory.unsurf.sh",
-  title: "OpenInventory | Self-hosted CS2 inventory and storage unit tracker",
+  title: "OpenInventory | CS2 inventory and storage unit tracker",
   description:
-    "Track every CS2 skin, sticker and storage unit you own, with live value history. Self-hosted, one SQLite file, signed in with the Steam mobile app.",
+    "Track every CS2 skin, sticker and storage unit you own, with value history. A desktop app for Windows, macOS and Linux that keeps its data on your computer.",
   repo: "https://github.com/8liam/OpenInventory",
   themeColor: "#0a0a0a",
   themeColorLight: "#0a0a0a",
@@ -21,8 +21,7 @@ export const nav = [
 
 export const hero = {
   headline: "Your inventory. Open.",
-  lede: "OpenInventory is a self-hosted tracker for your CS2 inventory and storage units. Sign in once with the Steam mobile app and it keeps the history for you.",
-  ledeLead: "OpenInventory is a self-hosted tracker",
+  lede: "OpenInventory is a desktop app that tracks your CS2 inventory and storage units. Sign in once with the Steam mobile app and it keeps the history for you.",
   ledeBadge: { after: "CS2", src: "/cs2.webp" },
   secondary: { label: "View on GitHub", href: site.repo },
   stat: { label: "Tracked across inventory and storage", value: 4045.19 },
@@ -33,8 +32,8 @@ export const hero = {
 /** The hero segmented control. Each lens swaps the framed live view below it. */
 export const lenses = {
   id: "lenses",
-  heading: "The app, running right here.",
-  note: "Not screenshots. Pick a view; each one is the real OpenInventory running on a sample account in your browser. Click, sort, search and move things around. Nothing leaves the page.",
+  heading: "Try the views right here.",
+  note: "Not screenshots. Pick a view of the app and try it on a sample account. Click, sort, search and move things around. Nothing leaves the page.",
   items: [
     {
       id: "dashboard",
@@ -94,11 +93,11 @@ export const faq = {
     },
     {
       q: "Where does my Steam login live?",
-      a: "In a session.json file on your own server, written with mode 0600 and deleted when you press Sign out. It is never sent to us, because there is no us to send it to.",
+      a: "In a file on your own computer, one per account. It is deleted when you remove the account in Settings. It is never sent to us, because there is no us to send it to.",
     },
     {
-      q: "Do I have to self-host?",
-      a: "That is the only way it runs. One Docker command starts it on your machine or a box you control. There is no hosted cloud version to sign up for.",
+      q: "What does it run on?",
+      a: "64-bit Windows, macOS 13 or newer on Apple Silicon and Intel, and 64-bit x86 Linux with Vulkan. The apps are not code-signed, so Windows and macOS warn you the first time you open one.",
     },
     {
       q: "What if CS2 is already running?",
@@ -114,7 +113,7 @@ export const faq = {
 export const story = {
   id: "features",
   heading: "Five views of one ledger.",
-  note: "Not screenshots. This is the app itself, running on a sample account in your browser. Click, sort, search and move things around; nothing leaves the page.",
+  note: "Not screenshots. These are working copies of the app’s views with a sample account. Click, sort, search and move things around. Nothing leaves the page.",
   chapters: [
     {
       id: "dashboard",

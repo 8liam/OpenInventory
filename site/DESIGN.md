@@ -29,8 +29,7 @@ Screenshot:  The hero: giant headline, the five-way pill, and the live dashboard
 3. **Alternating feature rows**: copy on one side, a framed live product view on the other,
    flipping sides each row. (Already present; tightened to Cap's proportions.)
 4. A **hairline feature grid** ("Why Cap" / "Small on purpose") — 6 or 4 cells, top-ruled.
-5. A **terminal / CLI** section (`self-host`) — kept and promoted.
-6. FAQ / trust row, then a **giant footer wordmark**. (Wordmark kept.)
+5. FAQ / trust row, then a **giant footer wordmark**. (Wordmark kept.)
 
 ## What this pass actually changes
 
@@ -42,10 +41,10 @@ Screenshot:  The hero: giant headline, the five-way pill, and the live dashboard
   idle-rotating until the visitor touches it, paused off screen and off under reduced motion.
 - **New "How it works" 3-step band** (Sign in once → It reads and keeps history → Move, never
   sell) using Cap's numbered-step layout.
-- Numbers grid stays (it _is_ Cap's hairline grid). Move stays as a feature row. Self-host and
-  footer stay.
+- Numbers grid stays (it _is_ Cap's hairline grid). Move stays as a feature row. The
+  footer stays.
 - Palette is deliberately **not** Cap's near-white: a screen-recording SaaS wants a light
-  showroom, but a self-hosted _inventory ledger_ wants a dark statement surface where the
+  showroom, but an _inventory ledger_ wants a dark statement surface where the
   emerald value line and tabular figures read like a terminal. That divergence is the
   genericness fix — the layout is Cap, the art direction is OpenInventory's own.
 
@@ -84,4 +83,3 @@ Screenshot:  The hero: giant headline, the five-way pill, and the live dashboard
      ratios 10.3–17.7:1 vs 4.5 needed.
   5. _404 URL audit_ → missing path serves real HTTP 404 with unique description and
      og:image 200 (`scripts/nav404-test.mjs` + curl evidence).
-  6. _Dead left column on self-host_ → security cards span the full grid row at ≥960px.
