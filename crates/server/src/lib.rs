@@ -29,6 +29,7 @@ mod upstreams;
 pub mod watchlist;
 
 pub use api::{Server, StartError};
+pub use oi_steam::whole_file;
 pub use upstreams::{GatewayParts, SteamSource, Upstreams, UpstreamsError};
 
 #[cfg(test)]
