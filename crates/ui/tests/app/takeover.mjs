@@ -5,7 +5,7 @@
 //   node takeover.mjs check <port>...       while the new app runs, with the ports it listens on
 
 import { check, until } from "./app.mjs";
-import { checkData, checkSettingsCameOver, fill, saveLogin } from "./data.mjs";
+import { checkClosedServer, checkSettingsCameOver, fill, saveLogin } from "./data.mjs";
 
 /** The app listens on another port too, for a second start of it. */
 function originAmong(ports) {
@@ -13,7 +13,7 @@ function originAmong(ports) {
     for (const port of ports) {
       const origin = `http://127.0.0.1:${port}`;
       const signal = AbortSignal.timeout(2000);
-      const isServer = await fetch(`${origin}/api/state`, { signal }).then(({ ok }) => ok, () => false);
+      const isServer = await fetch(`${origin}/healthz`, { signal }).then(({ ok }) => ok, () => false);
       if (isServer) return origin;
     }
   });
@@ -25,5 +25,5 @@ else if (step === "fill") await fill(ports[0]);
 else {
   check(step === "check", "the step is one of the three");
   checkSettingsCameOver();
-  await checkData(await originAmong(ports));
+  await checkClosedServer(await originAmong(ports));
 }
