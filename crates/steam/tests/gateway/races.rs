@@ -6,8 +6,9 @@ use oi_core::storage::types::{AuthState, TransferState};
 use oi_steam::gateway::StorageGateway;
 use tokio::time::sleep;
 
+use crate::goldens::RECORDED;
 use crate::items::{loose, stored, terminal, unit};
-use crate::world::{World, refused, settle};
+use crate::world::{World, block_deletion, is_ready, refused, settle};
 
 fn assert_signed_out(world: &World) {
     let snapshot = world.gateway.snapshot();
@@ -51,6 +52,27 @@ async fn a_logged_out_gateway_leaves_the_next_login_alone() {
     settle().await;
     assert_eq!(world.gc.count("logon"), 0);
     assert!(world.file.load().is_some());
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_login_that_cannot_be_deleted_stays_signed_in_and_can_be_tried_again() {
+    let world = World::ready(vec![unit(10, "One"), stored(11, 10)]).await;
+    let sessions = world.dir.path().join("sessions");
+    let put_back = block_deletion(&sessions, &RECORDED.steam_id);
+    let message = "The saved sign-in could not be removed from this computer, so this account is \
+        still signed in. Try signing out again.";
+    assert_eq!(refused(world.gateway.logout().await), (500, message.into()));
+    settle().await;
+    assert!(is_ready(&world.gateway.snapshot()));
+    assert_eq!(world.contents(), [("One".into(), vec![11])]);
+    assert_eq!(world.store.unit_ids(), ["10"]);
+    assert_eq!(world.gc.take_log(), [""; 0], "it did not log off");
+
+    put_back();
+    world.gateway.refresh_units(false).await.unwrap();
+    world.gateway.logout().await.unwrap();
+    assert_signed_out(&world);
+    assert_eq!(world.file.load(), None);
 }
 
 #[tokio::test(start_paused = true)]

@@ -17,6 +17,8 @@ pub(crate) mod message {
     pub const NO_GC: &str = "Not connected to the CS2 Game Coordinator";
     pub const NO_WEB_SESSION: &str = "Steam did not provide a web session in time.";
     pub const SIGN_IN_AGAIN: &str = "Sign in again with the QR code.";
+    pub const NOT_SIGNED_OUT: &str = "The saved sign-in could not be removed from this computer, so \
+        this account is still signed in. Try signing out again.";
     pub const CONNECTING_TO_STEAM: &str = "Connecting to Steam…";
     pub const CONNECTING_TO_CS2: &str = "Connecting to CS2…";
 
