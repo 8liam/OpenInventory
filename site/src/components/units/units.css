@@ -1,0 +1,50 @@
+@layer sections {
+  .units {
+    isolation: isolate;
+    padding: clamp(110px, 12vw, 230px) 0 clamp(80px, 9vw, 170px);
+  }
+  .units .scene {
+    top: 0;
+  }
+  .units .scene img {
+    mask-image: linear-gradient(#0000, #000 16% 80%, #0000);
+  }
+  .units__head {
+    min-height: 33vw;
+  }
+  /* Wide enough for "Move items without", so that no line holds "without" alone. */
+  .units__head h2 {
+    max-width: 8.7em;
+  }
+  .units__head .lede {
+    max-width: 37ch;
+    text-shadow: var(--halo);
+  }
+  .units__note {
+    margin-top: 28px;
+    color: var(--soft);
+    font-size: clamp(14px, 1.05vw, 17px);
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+  }
+  @media (max-width: 680px) {
+    .units {
+      padding-top: 90px;
+    }
+    .units .scene {
+      top: 262px;
+    }
+    .units .scene img {
+      width: 900px;
+      margin-left: calc(100vw - 850px);
+    }
+    .units__head {
+      min-height: 600px;
+    }
+  }
+  @media (max-width: 359px) {
+    .units__head h2 {
+      font-size: 10.6vw;
+    }
+  }
+}

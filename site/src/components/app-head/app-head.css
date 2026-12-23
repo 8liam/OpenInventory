@@ -1,0 +1,26 @@
+@layer parts {
+  .app-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+    margin-bottom: 1.1em;
+  }
+  .app-head__title {
+    font-size: 1.35em;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .app-head__text {
+    margin-top: 0.15em;
+    color: #929692;
+  }
+  @container (max-width: 460px) {
+    .app-head__text {
+      font-size: 0.95em;
+    }
+    .app-head .app-button {
+      display: none;
+    }
+  }
+}

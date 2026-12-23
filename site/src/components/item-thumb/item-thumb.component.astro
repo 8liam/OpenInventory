@@ -1,0 +1,11 @@
+---
+import { RARITIES } from "../../data/sample/sample.config";
+import "./item-thumb.css";
+import type { ItemThumbProps } from "./item-thumb.types";
+
+type Props = ItemThumbProps;
+const { rarity, picture } = Astro.props.item;
+const [column, row] = picture;
+---
+
+<i class="item-thumb" style={`--column:${column};--row:${row};--rarity:${RARITIES[rarity].color}`}></i>

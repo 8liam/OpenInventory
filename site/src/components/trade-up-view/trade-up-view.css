@@ -1,0 +1,84 @@
+@layer parts {
+  .trade-up-view__rarity {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    color: #929692;
+  }
+  .trade-up-view__rarity i {
+    width: 1.5em;
+    height: 1.5em;
+    border-radius: 50%;
+  }
+  .trade-up-view__rarity i:last-child {
+    box-shadow:
+      0 0 0 2px #0a0a0a,
+      0 0 0 3.5px #eb4b4b;
+  }
+  .trade-up-view__stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 0.9em 0 1em;
+    border-block: 1px solid #ffffff14;
+    color: #929692;
+  }
+  .trade-up-view__stats b {
+    display: block;
+    margin-top: 0.1em;
+    color: #f5f5f5;
+    font:
+      400 1.9em/1.15 ui-serif,
+      "New York",
+      Charter,
+      Georgia,
+      serif;
+    font-variant-numeric: lining-nums;
+  }
+  .trade-up-view__cards {
+    --columns: 1fr 1.25fr;
+  }
+  .trade-up-view__inputs {
+    display: grid;
+    gap: 2px;
+    margin: 0 -0.5em;
+  }
+  .trade-up-view__inputs button {
+    display: flex;
+    align-items: center;
+    padding: 0.42em 0.5em;
+    border-radius: 0.5em;
+    text-align: left;
+  }
+  .trade-up-view__inputs button:hover {
+    background: #ffffff0d;
+  }
+  .trade-up-view__inputs [aria-pressed="true"] {
+    background: #a0ff6924;
+    box-shadow: inset 2px 0 var(--lime);
+  }
+  .trade-up-view__inputs .item-thumb {
+    flex: none;
+    width: 2.7em;
+    height: 2.7em;
+  }
+  .trade-up-view__inputs .item-name {
+    flex: 1;
+    min-width: 0;
+  }
+  .trade-up-view__inputs .number {
+    font-size: 0.95em;
+  }
+  .app .trade-up-view__outcomes tbody td {
+    height: 3.75em;
+  }
+  .trade-up-view__outcomes .item-thumb {
+    width: 2.7em;
+    height: 2.7em;
+  }
+  @container (max-width: 700px) {
+    .trade-up-view__stats {
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8em;
+    }
+  }
+}

@@ -1,0 +1,19 @@
+---
+import { ICON_ID_PREFIX, ICONS } from "../icon/icon.config";
+import { LOGO } from "../logo/logo.config";
+
+// Every icon and the logo once per page. The components only point at these.
+---
+
+<svg class="icon-sprite" width="0" height="0" aria-hidden="true">
+  <defs>
+    <path id={LOGO.id} fill="var(--lime)" d={LOGO.path}></path>
+    {
+      Object.entries(ICONS).map(([name, { solid, path }]) => (
+        <symbol id={`${ICON_ID_PREFIX}${name}`} viewBox="0 0 24 24">
+          <path d={path} fill={solid ? "currentColor" : undefined} stroke={solid ? "none" : undefined} />
+        </symbol>
+      ))
+    }
+  </defs>
+</svg>
