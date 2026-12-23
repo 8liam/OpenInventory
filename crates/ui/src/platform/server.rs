@@ -186,11 +186,12 @@ impl RunningServer {
 mod tests {
     use super::super::{Request, RequestError};
     use super::*;
-    use oi_core::storage::config::storage_api::STATE;
+    use oi_core::storage::config::storage_api::{EVENTS, STATE};
     use oi_server::fixture::{CLOCK_MS, upstreams, write_data_dir};
     use std::fs;
     use std::time::Instant;
     use tempfile::TempDir;
+    use tokio::sync::Notify;
 
     const PATIENCE: Duration = Duration::from_secs(20);
 
@@ -244,16 +245,22 @@ mod tests {
     #[test]
     fn a_server_started_again_has_the_same_password() {
         let (server, _data) = start();
-        server.crash();
+        let cut_off = server.runtime.block_on(async {
+            let first = Notify::new();
+            let following = server
+                .client
+                .follow(EVENTS.to_owned(), |_| first.notify_one());
+            let crashing = async {
+                first.notified().await;
+                server.crash();
+            };
+            // A refused connection would not do: Windows tries again until the server is back.
+            timeout(PATIENCE, async { tokio::join!(following, crashing) }).await
+        });
+        assert!(cut_off.is_ok(), "never went down");
         let crashed = Instant::now();
-        let mut was_down = false;
-        loop {
-            match ask(&server, &server.client) {
-                Ok(_) if was_down => break,
-                Ok(_) => {}
-                Err(RequestError::Unreachable(_)) => was_down = true,
-                Err(error) => panic!("{error:?}"),
-            }
+        while let Err(error) = ask(&server, &server.client) {
+            assert!(matches!(error, RequestError::Unreachable(_)), "{error:?}");
             assert!(crashed.elapsed() < PATIENCE, "never came back");
             std::thread::sleep(Duration::from_millis(20));
         }
