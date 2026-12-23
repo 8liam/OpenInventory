@@ -2,5 +2,5 @@
 
 ## How I verified it
 
-- [ ] `pnpm exec tsc -b && vp check && pnpm test` pass
+- [ ] The checks in [CONTRIBUTING.md](https://github.com/8liam/OpenInventory/blob/develop/CONTRIBUTING.md#setup) pass
 - [ ] Targets `develop`

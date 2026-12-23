@@ -20,7 +20,6 @@ use gpui::{Context, TestAppContext, WindowHandle, px, size};
 use oi_core::accounts::config::SELECTED_ACCOUNT_STORAGE_KEY;
 use oi_core::settings::config::SETTINGS_STORAGE_KEY;
 use oi_core::storage::types::AppSnapshot;
-use oi_server::config::{ServerSettings, env};
 use oi_server::fixture::{CLOCK_MS, upstreams, write_data_dir};
 use oi_ui::app::prepare;
 use oi_ui::components::app_shell::Shell;
@@ -48,11 +47,8 @@ impl Fixture {
         let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/parity");
         let data_dir = tempfile::tempdir().unwrap();
         write_data_dir(&directory, scenario, data_dir.path(), "").unwrap();
-        let own = data_dir.path().to_str().unwrap();
-        let settings =
-            ServerSettings::read(|name| (name == env::DATA_DIR).then(|| own.to_owned())).unwrap();
         let upstreams = upstreams(&directory, scenario, CLOCK_MS).unwrap();
-        let server = RunningServer::start(settings, upstreams, || {}).unwrap();
+        let server = RunningServer::start(data_dir.path().to_owned(), upstreams, || {}).unwrap();
         Self {
             server,
             _data_dir: data_dir,

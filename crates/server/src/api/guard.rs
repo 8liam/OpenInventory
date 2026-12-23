@@ -9,7 +9,7 @@ use url::{Position, Url};
 
 use super::config::message;
 use super::failure::ApiFailure;
-use crate::config::{JSON_CONTENT_TYPE, Password, ServerSettings, env};
+use crate::config::{JSON_CONTENT_TYPE, Password};
 use crate::host_guard::is_allowed_host;
 
 const BASIC_SCHEME: &str = "Basic ";
@@ -33,29 +33,20 @@ pub(super) fn header_text(headers: &HeaderMap, name: HeaderName) -> Option<Strin
     (!values.is_empty()).then(|| values.join(", "))
 }
 
-/// A password already stops rebinding (the attacker's origin has no credentials), so the host
-/// only matters without one, or where it is asked for.
-pub(super) fn check_host(settings: &ServerSettings, headers: &HeaderMap) -> Result<(), ApiFailure> {
-    let host = header_text(headers, header::HOST);
-    let is_password_enough = settings.password.is_some() && !settings.always_check_host;
-    if is_password_enough || is_allowed_host(host.as_deref(), &settings.allowed_hosts) {
+/// The first of two locks: a page that rebinds its own name to this machine is refused here, and
+/// would not know the password either.
+pub(super) fn check_host(headers: &HeaderMap) -> Result<(), ApiFailure> {
+    if is_allowed_host(header_text(headers, header::HOST).as_deref()) {
         return Ok(());
     }
     Err(ApiFailure::new(
         StatusCode::FORBIDDEN,
-        format!(
-            "Host not allowed. Add it to {} or set {}.",
-            env::ALLOWED_HOSTS,
-            env::PASSWORD
-        ),
+        message::HOST_NOT_ALLOWED,
     ))
 }
 
-/// Whether the request carries the password, if there is one. The user name does not matter.
-pub(super) fn is_authorized(password: Option<&Password>, headers: &HeaderMap) -> bool {
-    let Some(expected) = password else {
-        return true;
-    };
+/// Whether the request carries the password. The user name does not matter.
+pub(super) fn is_authorized(expected: &Password, headers: &HeaderMap) -> bool {
     let given = header_text(headers, header::AUTHORIZATION).and_then(|header| {
         let credentials = BASE64.decode(header.strip_prefix(BASIC_SCHEME)?).ok()?;
         let split = credentials.iter().position(|byte| *byte == b':')?;
@@ -110,7 +101,7 @@ mod tests {
 
     fn is_let_in(header: &str) -> bool {
         is_authorized(
-            Some(&password("p:ass wörd")),
+            &password("p:ass wörd"),
             &headers(&[(header::AUTHORIZATION, header)]),
         )
     }
@@ -137,8 +128,7 @@ mod tests {
         for malformed in ["Basic", "Basic ???", "Bearer p:ass", ""] {
             assert!(!is_let_in(malformed), "{malformed}");
         }
-        assert!(!is_authorized(Some(&password("x")), &HeaderMap::new()));
-        assert!(is_authorized(None, &HeaderMap::new()));
+        assert!(!is_authorized(&password("x"), &HeaderMap::new()));
     }
 
     #[test]
@@ -147,24 +137,7 @@ mod tests {
         for credentials in ["me:right", "me:right"] {
             twice.append(header::AUTHORIZATION, basic(credentials).parse().unwrap());
         }
-        assert!(!is_authorized(Some(&password("right")), &twice));
-    }
-
-    #[test]
-    fn a_password_makes_up_for_an_unknown_host_unless_it_is_checked_always() {
-        let is_let_by = |password: Option<Password>, always_check_host, host| {
-            let settings = ServerSettings {
-                password,
-                always_check_host,
-                ..ServerSettings::read(|_| None).unwrap()
-            };
-            check_host(&settings, &headers(&[(header::HOST, host)])).is_ok()
-        };
-        let set = || Some(password("x"));
-        assert!(is_let_by(set(), false, "home.example"));
-        assert!(!is_let_by(set(), true, "home.example"));
-        assert!(!is_let_by(None, false, "home.example"));
-        assert!(is_let_by(set(), true, "127.0.0.1:4174"));
+        assert!(!is_authorized(&password("right"), &twice));
     }
 
     fn status_of(pairs: &[(HeaderName, &str)]) -> u16 {

@@ -1,4 +1,4 @@
-//! Finds and installs new versions. The behaviour is that of `electron/updater.ts`: a check at the
+//! Finds and installs new versions. The behaviour is that of the Electron app: a check at the
 //! start and every six hours, only in a packaged app. Windows and Linux download the new version and
 //! ask when to install it; when the answer is later, it is installed as the app ends. macOS shows the
 //! download page. A check that fails says nothing and is made again.

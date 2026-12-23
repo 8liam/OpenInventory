@@ -12,14 +12,18 @@ on:
         "rust-toolchain.toml",
         "clippy.toml",
         "rustfmt.toml",
-        "public/**",
         "licenses/**",
         "CREDITS.md",
-        "scripts/parity/**",
+        "LICENSE",
+        "NOTICE",
         ".github/workflows/rust.yml",
+        ".github/workflows/test.yml",
       ]
   push:
-    branches: [feature/rust-rewrite]
+    branches: [develop, feature/rust-rewrite]
+
+permissions:
+  contents: read
 
 concurrency:
   group: rust-${{ github.ref }}
@@ -31,146 +35,31 @@ env:
   ELECTRON_VERSION: 0.11.0
 
 jobs:
-  check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      # rust-toolchain.toml picks the version and components.
-      - run: rustup toolchain install
-      - uses: Swatinem/rust-cache@v2
-      - run: cargo fmt --all --check
-      - run: cargo clippy --workspace --exclude oi-ui --all-targets --locked -- -D warnings
-      - run: cargo test --workspace --exclude oi-ui --locked
-      # Made-up Steam accounts, and with them the replay of every recorded request.
-      - run: cargo clippy -p oi-steam -p oi-server --all-targets --features oi-steam/fixture,oi-server/fixture --locked -- -D warnings
-      - run: cargo test -p oi-steam --features fixture --locked
-      - run: cargo test -p oi-server --features fixture --no-fail-fast --locked -- --nocapture
-      - name: Run the binary on the fixture
-        env:
-          OPENINVENTORY_DATA_DIR: ${{ runner.temp }}/data
-          OPENINVENTORY_WEB_DIR: fixtures/parity/static-site
-        run: |
-          cargo build -p oi-server --features fixture --locked
-          target/debug/openinventory --fixture fixtures/parity --scenario main &
-          for _ in $(seq 60); do target/debug/openinventory healthcheck && break; sleep 1; done
-          fetch() { curl --fail --silent --show-error --include --max-time 10 "http://127.0.0.1:4174$1"; echo; }
-          fetch /healthz | tee /dev/stderr | grep --quiet '^ok$'
-          fetch / | tee /dev/stderr | grep --quiet 'Parity shell'
-          fetch /api/state | tee /dev/stderr | grep --quiet '"displayName":"Parity Main"'
-          kill -TERM $!
-          wait $!
+  tests:
+    uses: ./.github/workflows/test.yml
 
-  # The desktop app: its tests without a screen.
-  ui-test:
+  # Every state of the app as a picture, for whoever reviews a change. Mesa draws them on the processor.
+  ui-pictures:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    env:
-      # As a package has it. The builds with made-up accounts must not look for updates all the same.
-      OPENINVENTORY_VERSION: 0.0.1
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - run: rustup toolchain install
       - uses: Swatinem/rust-cache@v2
-      - &ui-libraries
-        name: Install what GPUI links to
+      - name: Install what GPUI links to, and Mesa
         run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends \
-            libfontconfig-dev libwayland-dev libxkbcommon-x11-dev libx11-xcb-dev
-      - run: cargo clippy -p oi-ui --all-targets --features fixture --locked -- -D warnings
-      # Without the made-up accounts, as people get it.
-      - run: cargo clippy -p oi-ui --locked -- -D warnings
-      - run: cargo test -p oi-ui --features fixture --no-fail-fast --locked
-      - name: Move over from the Electron app
-        if: ${{ !cancelled() }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          XDG_CONFIG_HOME: ${{ runner.temp }}/config
-        run: |
-          sudo apt-get install --yes --no-install-recommends \
-            libvulkan1 mesa-vulkan-drivers xvfb dbus-x11 imagemagick xdotool
-          cargo build -p oi-ui --features fixture --locked
-          gh release download "v$ELECTRON_VERSION" --pattern "*-linux-x86_64.AppImage" --dir electron-app
-          cd electron-app
-          chmod +x ./*.AppImage
-          ./*.AppImage --appimage-extract > /dev/null
-          cd ..
-          mkdir -p "$XDG_CONFIG_HOME"
-          dbus-run-session -- xvfb-run --auto-servernum --server-args "-screen 0 1600x1000x24" \
-            node crates/ui/tests/app/handover.mjs "$PWD/electron-app/squashfs-root/AppRun" \
-            target/debug/openinventory-app
-      - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() }}
-        with:
-          name: ui-linux-window
-          path: window
-          if-no-files-found: ignore
-
-  # Every state of the app beside the React app's. Mesa draws them on the processor.
-  ui-pictures:
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    env:
-      REFERENCES: .cache/pictures/react
-      # What the reference depends on besides the code: which states are wanted.
-      STATES: .cache/pictures/states.txt
-    defaults:
-      run:
-        # Named, so that a failure in front of a pipe counts.
-        shell: bash
-    steps:
-      - uses: actions/checkout@v7
-      - run: rustup toolchain install
-      - uses: Swatinem/rust-cache@v2
-      - *ui-libraries
-      - name: Install Mesa and the reference's fonts
-        run: |
-          sudo apt-get install --yes --no-install-recommends \
-            libvulkan1 mesa-vulkan-drivers fonts-dejavu-core fonts-liberation
-          pip install --quiet --break-system-packages fonttools
-          python3 crates/ui/tools/stand-in-fonts.py .cache/pictures/fonts
+            libfontconfig-dev libwayland-dev libxkbcommon-x11-dev libx11-xcb-dev \
+            libvulkan1 mesa-vulkan-drivers
       - run: cargo build -p oi-ui --features fixture --example pictures --locked
-      - run: target/debug/examples/pictures --names | tee "$STATES"
-      - uses: actions/cache/restore@v4
-        id: references
-        with:
-          path: ${{ env.REFERENCES }}
-          key: react-pictures-${{ hashFiles(env.STATES, 'src/**', 'server/**', 'data/**', 'fixtures/parity/**', 'scripts/parity/**', 'pnpm-lock.yaml') }}
-      - uses: pnpm/action-setup@v6
-        if: steps.references.outputs.cache-hit != 'true'
-        with:
-          version: 12.14.0
-      - uses: actions/setup-node@v7
-        if: steps.references.outputs.cache-hit != 'true'
-        with:
-          node-version: 24
-          cache: pnpm
-      - name: Take React's pictures
-        if: steps.references.outputs.cache-hit != 'true'
-        run: |
-          pnpm install --frozen-lockfile
-          (cd site && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps --no-shell chromium)
-          pnpm exec vp build
-          node scripts/parity/shots.ts --out "$REFERENCES" --workers 2 --only "$(cat "$STATES")"
-      # Now and not at the end, so that a failure below does not lose them.
-      - uses: actions/cache/save@v4
-        if: steps.references.outputs.cache-hit != 'true'
-        with:
-          path: ${{ env.REFERENCES }}
-          key: ${{ steps.references.outputs.cache-primary-key }}
-      - name: Take the app's
-        id: pictures
-        run: |
-          target/debug/examples/pictures --out pictures --references "$REFERENCES" --fonts .cache/pictures/fonts
-          cat pictures/report.md >> "$GITHUB_STEP_SUMMARY"
-      - name: Once more with the app's own fonts
-        if: ${{ !cancelled() && steps.references.conclusion == 'success' }}
-        run: target/debug/examples/pictures --out pictures/own-fonts --only dashboard,dashboard-full
+      - run: target/debug/examples/pictures --out pictures
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
           name: ui-pictures
           path: pictures
+          if-no-files-found: error
 
   ui-windows:
     runs-on: windows-latest

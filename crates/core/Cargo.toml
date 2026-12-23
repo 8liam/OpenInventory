@@ -1,6 +1,6 @@
 [package]
 name = "oi-core"
-description = "Domain types, configuration and pure logic shared by the server and the web app."
+description = "Domain types, configuration and pure logic shared by the server and the app."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

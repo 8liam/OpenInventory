@@ -1,4 +1,4 @@
-//! Trade-up responses (the second half of `item.types.ts`).
+//! Trade-up responses.
 
 use serde::de::{DeserializeOwned, Error as _};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};

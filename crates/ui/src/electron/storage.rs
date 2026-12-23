@@ -1,7 +1,7 @@
 //! Reads what the React app kept in `localStorage` out of the Electron app's folder.
 //!
 //! Chromium has it in a LevelDB, one record for each key. It belongs to an address with a port in
-//! it, which `electron/server-port.ts` saved. Nothing here writes to that folder.
+//! it, which the Electron app saved. Nothing here writes to that folder.
 
 use std::path::Path;
 use std::{fs, io, thread};
@@ -20,7 +20,7 @@ const DATABASE: [&str; 2] = ["Local Storage", "leveldb"];
 /// Locked while the Electron app runs, and of no use to a copy.
 const LOCK_FILE: &str = "LOCK";
 const PORT_FILE: &str = "server-port.json";
-/// `SERVER_PORT.min` in `electron.config.ts`. The Electron app ignores a lower one too.
+/// The Electron app ignores a lower one too.
 const LOWEST_PORT: u16 = 1024;
 
 /// Chromium writes a value's key as `_<origin>\0<key>`.

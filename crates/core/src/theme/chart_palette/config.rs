@@ -1,6 +1,6 @@
 //! Data-visualisation colours. UI chrome stays monotone plus lime; charts get their own palette.
-//! Values are mirrored as CSS tokens (`--chart-n`, `--wear-n`) in `src/index.css`, and the tests
-//! check the two match and that every colour holds the rules below.
+//! They are named as the React app's CSS tokens (`--chart-n`, `--wear-n`) were, and the tests check
+//! the two match and that every colour holds the rules below.
 
 use super::super::types::ResolvedScheme;
 use crate::utils::color_distance::Deficiency;

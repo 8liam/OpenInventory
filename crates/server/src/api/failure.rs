@@ -1,5 +1,3 @@
-use std::io;
-
 use axum::http::StatusCode;
 use oi_steam::gateway::UserFacingError;
 
@@ -22,8 +20,6 @@ pub(super) enum ApiFailure {
     Blocking(#[from] BlockingError),
     #[error("a response could not be written as JSON: {0}")]
     Json(#[from] serde_json::Error),
-    #[error(transparent)]
-    File(#[from] io::Error),
 }
 
 impl ApiFailure {

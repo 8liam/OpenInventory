@@ -1,4 +1,4 @@
-//! The shared parts by themselves. React has no page of them, so these have no reference.
+//! The shared parts by themselves.
 
 use crate::harness::Stage;
 use crate::harness::gallery::Gallery;

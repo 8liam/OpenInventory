@@ -1,26 +1,23 @@
-# Rust rewrite
+# Architecture
 
-OpenInventory is moving from TypeScript (React, Node, Electron) to Rust. The TypeScript stays in
-the tree as the reference until the Rust app matches it, then it is deleted in one PR.
+OpenInventory is a desktop app for macOS, Windows and Linux, written in Rust. It was a TypeScript app before
+(React, Node, Electron). The last commit with that code is `0e82d69`, and version 0.11.0 is the last release made from
+it. Paths like `src/lib/...` or `server/...` in older pull requests are from there.
 
 ## Rules
 
-1. The TypeScript is the spec. Port what it does, including error strings, limits and ordering.
-   If you find a bug in it, port the behaviour and list the bug in the PR. The few that are
-   [fixed on purpose](#fixed-on-purpose) are listed below.
-2. Nothing on the user's disk or in their browser changes shape. The SQLite schema, the session
-   files, the environment variables, the localStorage keys and the HTTP and SSE JSON stay
-   byte-compatible. A user swaps the binary and keeps their data.
-3. The app looks and behaves the same: layout, spacing, colours, text, keyboard and focus order.
-   The UI draws itself, so there is no DOM to compare and text is not pixel-identical. Judge it
-   against the recorded pictures of the TypeScript app, in both themes and at all three widths.
-4. Comments that explain why travel with the code.
-5. When code replaces a specialist library, credit its authors: a line in the module's doc comment,
-   a row in `CREDITS.md` and the library's licence in `licenses/`. Installers ship both.
+1. Nothing on the user's disk changes shape without a way over: the SQLite schema, the session files, the keys
+   in `app-settings.json`, and the store of the Electron app that they are taken from. The recorded JSON of
+   the server's HTTP and SSE answers holds the types that both sides share.
+2. The app looks and behaves as the TypeScript one did, unless somebody decides otherwise. What the two do
+   differently on purpose is listed below and in [ui.md](ui.md).
+3. Comments say why.
+4. When code replaces a specialist library, credit its authors: a line in the module's doc comment, a row in
+   `CREDITS.md` and the library's licence in `licenses/`. The packages have both.
 
 ## Fixed on purpose
 
-Where the Rust app does something else than the TypeScript, because the original could lose the user
+Where the app does something else than the TypeScript one did, because the original could lose the user
 an item:
 
 - **The next offer names the offer it gives up.** The app sends the id of the offer on the screen as
@@ -51,36 +48,39 @@ Two more differ to keep a login or a computer safe:
 
 ## Crates
 
-| Crate       | Replaces                                              | Notes                                                             |
-| ----------- | ----------------------------------------------------- | ----------------------------------------------------------------- |
-| `oi-core`   | `src/lib/**` types, config and pure logic, `data/`    | No I/O, no clock.                                                |
-| `oi-steam`  | `server/steam/`, `server/accounts/qr-login.ts`        | Own websocket client (`steam-vent` hides the raw EResult and has no QR sign-in), its protobuf types. Gateway trait plus real gateway. |
-| `oi-server` | the rest of `server/`                                 | axum, rusqlite (bundled). Library plus the `openinventory` binary.|
-| `oi-ui`     | `src/routes`, `src/components`, `electron/`           | GPUI. The desktop app. Runs `oi-server` in the same process.      |
+| Crate       | What it has                                              | Notes                                                             |
+| ----------- | -------------------------------------------------------- | ----------------------------------------------------------------- |
+| `oi-core`   | Types, configuration and calculations, and `data/`       | No I/O, no clock.                                                 |
+| `oi-steam`  | Signing in, the connection to Steam, the Game Coordinator | Own websocket client (`steam-vent` hides the raw EResult and has no QR sign-in), its protobuf types. Gateway trait plus real gateway. |
+| `oi-server` | The API, the database, prices and history                | axum, rusqlite (bundled). A library: the app and the tests run it in their own process. |
+| `oi-ui`     | The app: window, pages, updates                          | GPUI. Runs `oi-server` in the same process.                       |
 
 `oi-core` depends on no other crate here. `oi-steam` depends on `oi-core`. `oi-server` depends on
 both. `oi-ui` depends on `oi-core` and `oi-server`.
 
-## The UI
+## The app and its server
 
-The Rust app is a desktop app only: macOS, Windows and Linux. There is no browser version. `oi-ui`
-draws with GPUI and runs `oi-server` in the same process. The views talk to it over loopback,
-through the same HTTP and SSE API the TypeScript app has, so the recorded answers test both.
-[ui.md](ui.md) has the patterns, and [desktop-shell.md](desktop-shell.md) how the app starts and what it takes over from
-the Electron one.
+There is no browser version. The views talk to the server over loopback, through the HTTP and SSE API the
+TypeScript app had, so the recorded answers still test it. [ui.md](ui.md) has the patterns of the views,
+[desktop-shell.md](desktop-shell.md) how the app starts and what it takes over from the Electron one, and
+[desktop.md](desktop.md) the packages, updates and releases.
 
-An earlier plan had Leptos in the browser. That code is gone from the tree. The last version, with
-every page, is at commit `6239ed2` (branch `rust/13-web-items`) in `crates/web`. Its state logic is
-worth reading while porting a page; its components are not reused.
+The server listens on `127.0.0.1` only. Any program and any website on the machine can still send it requests,
+so it checks each one:
+
+- Without the password it answers 401. The app makes a new random one at each start and keeps it in memory.
+- `host_guard.rs` refuses a `Host` that is not the machine itself or a local name, against DNS rebinding.
+- A change has to be JSON, and a browser that names an `Origin` has to name this server.
+- A request target that is not a plain path is refused before any route sees it.
+
+They are not left over from the web version. Keep them, and keep `crates/server/tests/http/security.rs` red without them.
 
 ## Conventions
 
-- Module paths mirror the TypeScript: `src/lib/items/export-csv.ts` becomes
-  `crates/core/src/items/export_csv.rs`. Rust needs snake_case file names.
 - One folder per component: `components/button/{mod,component,config}.rs`. Props live in the
-  component signature. Constants, labels and class strings live in `config.rs`.
-- Wire types use `#[serde(rename_all = "camelCase")]`. A field that is `null` in TypeScript is an
-  `Option` that serialises as `null`. A field that is optional (`?`) is skipped when absent.
+  function's signature. Constants and labels live in `config.rs`.
+- Wire types use `#[serde(rename_all = "camelCase")]`. A value that may be missing is an
+  `Option` that serialises as `null`, or is skipped where the recorded JSON leaves it out.
   String unions become enums with explicit serde names, never bare strings.
 - Errors are `thiserror` enums. No `unwrap`, `expect` or `panic` outside tests (clippy denies them).
 - No magic values in logic. They go in the module's `config.rs`.
@@ -88,53 +88,34 @@ worth reading while porting a page; its components are not reused.
 
 ## Tests
 
-- Port every existing TypeScript test that covers behaviour, with its literal expected values.
-- `fixtures/golden/` holds output recorded from the TypeScript implementation. Rust must
-  reproduce it. Goldens are recorded by running the old code and are never written by hand or
-  regenerated from Rust.
+[test-cases.md](test-cases.md) lists what a user can do and what tests it.
+
+- `fixtures/golden/` has what the TypeScript app gave out, and the Rust code has to give the same.
+  [fixtures/README.md](../../fixtures/README.md) says what is there. It cannot be recorded again, so do not change
+  it to make a test pass. When the behaviour changes on purpose, write the new expectation in a test.
 - A test has to be able to fail. Break the code once and watch it go red before you trust it.
 - No tests that only assert a constant equals itself, that a mock returns what it was told to, or
   that something renders without checking what.
 
-## Parity checks
+## The made-up accounts
 
-`scripts/parity/` runs a server on a fixed fixture and compares its answers and its pages with
-those recorded from the TypeScript app. Only `scripts/parity/node/` and `fixture-*.ts` import the
-app; everything else keeps working once the TypeScript is gone.
+With the `fixture` feature the app runs without Steam and the web:
 
 ```sh
-node scripts/parity/api.ts --check --server "<command>"
-cargo run -p oi-ui --features fixture --example pictures -- --out <dir> --references <reference>
+OPENINVENTORY_DATA_DIR=$(mktemp -d) \
+  cargo run -p oi-ui --features fixture -- --fixture fixtures/parity --scenario main
 ```
 
-The first compares the server's answers. The second draws every ported state of the desktop app and
-puts it next to the React app's picture; [ui.md](ui.md#pictures) says how to add a state. CI runs both.
+The time is always 1794994200000, which is 2026-11-18T09:30:00Z, while timers run. Prices and the item catalog
+come from files. The database is made from `schema.sql` and `seed.sql`. A package never has this feature.
 
-The reference pictures are too big for git. `node scripts/parity/shots.ts --out <reference>` takes
-them after a `vp build`, from any commit that still has the TypeScript. The `ui-pictures` job in
-`rust.yml` does that for the states it needs and caches them until the React app or the fixture
-changes. The parity workflow keeps a set of every state as the artifacts `shots-a` and `shots-b`, and
-`scripts/parity/compare.ts` compares two such sets, DOM included.
+The fixture gateway replaces Steam. `gateway.json` has each account's items, units and Terminal
+offers, and `scenarios.json` says how each account starts:
 
-**What the server under test has to do.** Besides the usual `OPENINVENTORY_*` it gets:
-
-| Variable             | Meaning                                                                     |
-| -------------------- | --------------------------------------------------------------------------- |
-| `PARITY_CLOCK_MS`    | The time, always. 1794994200000, which is 2026-11-18T09:30:00Z. Timers run. |
-| `PARITY_FIXTURE_DIR` | `fixtures/parity`. Feeds and catalog files are read from it, not fetched.   |
-| `PARITY_SCENARIO`    | A key of `scenarios.json`. Picks the accounts and their state.              |
-
-The data directory is ready when the server starts: `node scripts/parity/fixture.ts <scenario>
-<dir>` builds one from `schema.sql`, `seed.sql`, `catalog/` and `price-books/`.
-
-**The fixture gateway** replaces Steam. `gateway.json` has each account's items, units and Terminal
-offers, and `scenarios.json` says how each account starts; its fields are described in
-`fixture.types.ts`, and `node/gateway.ts` is the reference implementation:
-
-- An account starts connected at revision 1. A `lazy` one is idle until `ensureConnected`.
+- An account starts connected at revision 1. A `lazy` one is idle until `ensure_connected`.
 - Every change adds one to the revision and notifies once, before the call returns.
 - A transfer is checked like the real one (against the unit's `itemCount`), then stays running at 0.
   Cancelling finishes it, dismissing makes it idle.
 - Activating a Terminal sets its expiry to seven days from now. The next offer advances the list
   and sets the points remaining. Reconnecting fails with `reconnectError` when there is one.
-- `getWebCookies` always fails, so a history sync ends in an error.
+- Web cookies always fail, so a history sync ends in an error.

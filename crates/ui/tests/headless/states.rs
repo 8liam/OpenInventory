@@ -8,13 +8,13 @@ use oi_ui::state::Route;
 use std::time::Duration;
 
 const TOTAL: &str = "$244,190.08";
-const RECONNECTING: &str = "Lost the live connection to the server. Reconnecting… Showing data from Nov 18, 9:30 AM (just now).";
+const RECONNECTING: &str = "Lost the live connection to the local server. Reconnecting… Showing data from Nov 18, 9:30 AM (just now).";
 
 #[gpui::test]
 fn the_frame_waits_for_the_server(cx: &mut TestAppContext) {
     let mut screen = Screen::waiting(&Start::default(), cx);
     screen.shows(&["OpenInventory", "Dashboard", "Watchlist"]);
-    screen.hides(&["Refresh", "Can't reach the OpenInventory server"]);
+    screen.hides(&["Refresh", "Can't reach the local server"]);
 }
 
 #[gpui::test]
@@ -123,13 +123,13 @@ fn a_server_that_is_down_or_makes_no_sense_is_not_waited_for(cx: &mut TestAppCon
     let mut screen = Screen::waiting(&Start::default(), cx);
     screen.host.drop_stream();
     screen.settle();
-    screen.shows(&["Can't reach the OpenInventory server"]);
+    screen.shows(&["Can't reach the local server"]);
     screen.click("Try again");
-    screen.hides(&["Can't reach the OpenInventory server"]);
+    screen.hides(&["Can't reach the local server"]);
     assert_eq!(screen.host.streams_opened(), 2);
     screen.host.send_text(r#"{"accounts":"none"}"#);
     screen.settle();
-    screen.shows(&["Can't reach the OpenInventory server"]);
+    screen.shows(&["Can't reach the local server"]);
 }
 
 #[gpui::test]

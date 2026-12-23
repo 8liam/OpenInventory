@@ -83,7 +83,7 @@ fn mix_srgb(first: &str, second: &str, weight: f64) -> String {
 
 #[test]
 fn rarity_dots_stand_out_against_their_tinted_tile() {
-    let css = repo_file("src/index.css");
+    let css = repo_file(super::REACT_STYLES);
     each_variant(|variant: &ThemeVariant, scheme, label| {
         let base_tint = thumbnail_tint(&css, scheme, "base");
         let dot_tint = thumbnail_tint(&css, scheme, "dot");

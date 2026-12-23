@@ -3,7 +3,6 @@
 pub mod brand {
     strings! {
         NAME = "OpenInventory";
-        TAGLINE = "Self-hosted CS2 inventory and storage unit tracker";
     }
 }
 

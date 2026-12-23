@@ -2,11 +2,7 @@ pub(super) const HEALTH_PATH: &str = "/healthz";
 pub(super) const HEALTH_BODY: &str = "ok";
 pub(super) const API_PREFIX: &str = "/api/";
 
-pub(super) const INDEX_FILE: &str = "index.html";
-/// Trunk and Vite both put a hash in the name of every file in here.
-pub(super) const ASSETS_FOLDER: &str = "assets";
-
-/// Pages are asked for by path alone, so any origin does for reading a URL.
+/// Requests name a path alone, so any origin does for reading a URL.
 pub(super) const URL_BASE: &str = "http://localhost";
 
 /// The most digits a Game Coordinator item id has.
@@ -25,6 +21,7 @@ pub(super) const ACCEPT_RETRY: std::time::Duration = std::time::Duration::from_s
 
 pub(super) mod message {
     pub const INTERNAL: &str = "Internal error";
+    pub const HOST_NOT_ALLOWED: &str = "Host not allowed";
     pub const MALFORMED_TARGET: &str = "Malformed request target";
     pub const NOT_FOUND: &str = "Not found";
     pub const METHOD_NOT_ALLOWED: &str = "Method not allowed";

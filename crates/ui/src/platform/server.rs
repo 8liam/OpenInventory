@@ -3,7 +3,7 @@ use super::supervisor::{Ended, SERVER_RESTART, keep_alive, stopped};
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
 use hyper::header::InvalidHeaderValue;
-use oi_server::config::{Password, ServerSettings, SettingsError};
+use oi_server::config::{Password, ServerSettings};
 use oi_server::http::Fetch;
 use oi_server::{Server, Upstreams, UpstreamsError};
 use std::net::{Ipv4Addr, SocketAddr};
@@ -22,8 +22,6 @@ const PASSWORD_BYTES: usize = 32;
 
 #[derive(Debug, thiserror::Error)]
 pub enum StartError {
-    #[error(transparent)]
-    Settings(#[from] SettingsError),
     #[error(transparent)]
     Upstreams(#[from] UpstreamsError),
     #[error(transparent)]
@@ -107,18 +105,18 @@ impl RunningServer {
     /// Returns once the server answers. When it dies later it is started again, and `on_give_up`
     /// is called when that does not help.
     pub fn start(
-        mut settings: ServerSettings,
+        data_dir: PathBuf,
         upstreams: Upstreams,
         on_give_up: impl FnOnce() + Send + 'static,
     ) -> Result<Self, StartError> {
-        // Only this window uses it, whatever the environment says for the web server. Every server the
-        // launcher starts has the same password, so the window stays signed in.
+        // Every server the launcher starts has the same password, so the window stays signed in.
         let password = random_password()?;
-        settings.password = Some(password.clone());
-        settings.always_check_host = true;
-        settings.web_dir = None;
-        settings.compress = false;
-        let settings_file = settings_file(&settings.data_dir);
+        let settings_file = settings_file(&data_dir);
+        let settings = ServerSettings {
+            data_dir,
+            password: password.clone(),
+            compress: false,
+        };
         let http = Arc::clone(&upstreams.http);
         let runtime = Runtime::new()?;
         let (stop, stopping) = watch::channel(false);
@@ -131,7 +129,7 @@ impl RunningServer {
             #[cfg(feature = "fixture")]
             crash: Arc::clone(&crash),
         };
-        // Any free port: a server the user runs beside this one keeps its own.
+        // Any free port, on this machine only.
         let any_port = SocketAddr::from((Ipv4Addr::LOCALHOST, 0));
         let (address, first) = runtime.block_on(launcher.launch(any_port))?;
         let client = Client::new(address, &password)?;
@@ -189,7 +187,6 @@ mod tests {
     use super::super::{Request, RequestError};
     use super::*;
     use oi_core::storage::config::storage_api::{EVENTS, STATE};
-    use oi_server::config::env;
     use oi_server::fixture::{CLOCK_MS, upstreams, write_data_dir};
     use std::fs;
     use std::time::Instant;
@@ -202,11 +199,8 @@ mod tests {
         let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/parity");
         let data = tempfile::tempdir().unwrap();
         write_data_dir(&fixture, "main", data.path(), "").unwrap();
-        let folder = data.path().to_str().unwrap();
-        let settings =
-            ServerSettings::read(|name| (name == env::DATA_DIR).then(|| folder.to_owned()));
         let upstreams = upstreams(&fixture, "main", CLOCK_MS).unwrap();
-        let server = RunningServer::start(settings.unwrap(), upstreams, || {}).unwrap();
+        let server = RunningServer::start(data.path().to_owned(), upstreams, || {}).unwrap();
         (server, data)
     }
 
@@ -216,6 +210,12 @@ mod tests {
             body: None,
         };
         server.runtime.block_on(client.text(request))
+    }
+
+    #[test]
+    fn only_this_machine_can_reach_the_server() {
+        let (server, _data) = start();
+        assert!(server.address.ip().is_loopback(), "{}", server.address);
     }
 
     #[test]

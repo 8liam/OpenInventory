@@ -1,4 +1,4 @@
-//! The gateway of the parity harness, on a small world of its own.
+//! The stand-in for Steam, on a small world of its own.
 
 use std::path::Path;
 use std::sync::Arc;

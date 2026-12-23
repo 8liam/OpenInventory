@@ -14,7 +14,6 @@ pub use wire::Wire;
 
 use oi_core::accounts::config::SELECTED_ACCOUNT_STORAGE_KEY;
 use oi_server::Upstreams;
-use oi_server::config::{ServerSettings, env};
 use oi_server::fixture::{CLOCK_MS, upstreams, write_data_dir};
 use oi_steam::accounts::SESSIONS_DIR;
 use oi_steam::accounts::SavedSession;
@@ -182,11 +181,6 @@ impl World {
         let world = Self::with_data(scenario);
         world.choose(SELECTED_ACCOUNT_STORAGE_KEY, account);
         world
-    }
-
-    pub fn settings(&self) -> ServerSettings {
-        let own = self.data.path().to_str().unwrap().to_owned();
-        ServerSettings::read(|name| (name == env::DATA_DIR).then(|| own.clone())).unwrap()
     }
 
     /// What a server that starts now is connected to.

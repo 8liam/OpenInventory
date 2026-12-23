@@ -1,4 +1,4 @@
-//! The HTTP API and the web app's files.
+//! The HTTP API.
 //!
 //! Every request goes through [`router::router`]: the host and password checks, then the endpoint
 //! its path names. `GET` endpoints are in `reads`, `POST` ones in `writes`.
@@ -10,14 +10,12 @@ mod connections;
 mod events;
 mod failure;
 mod guard;
-mod page_policy;
 mod query;
 mod reads;
 mod recorder;
 mod respond;
 mod router;
 mod scopes;
-mod static_files;
 mod terminals;
 mod trade_ups;
 mod writes;
@@ -41,9 +39,6 @@ pub struct Server {
 
 impl Server {
     /// Opens the data directory, loads the item catalog and connects the first account.
-    ///
-    /// `settings.host` and `settings.port` are for whoever makes the listener; nothing here reads
-    /// them.
     pub async fn open(settings: ServerSettings, upstreams: Upstreams) -> Result<Self, StartError> {
         let app = Arc::new(App::open(settings, upstreams).await?);
         let recorder = Recorder::start(&app);

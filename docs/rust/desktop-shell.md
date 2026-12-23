@@ -16,8 +16,7 @@ logins keep their format, so somebody can go back to the old app.
 | Linux | `$XDG_CONFIG_HOME/openinventory/data`, or `~/.config/openinventory/data` |
 
 `OPENINVENTORY_DATA_DIR` still wins. With another folder in it, the app has nothing to do with the
-Electron app: it takes no settings from it and may run beside it. The other variables of the web server
-that set its address and its password have no effect here.
+Electron app: it takes no settings from it and may run beside it.
 
 The window signs in to its own server. Each start of the app makes a new random password for it, which only
 the app's memory holds, and a server that is started again keeps it. The server checks the host as well.
@@ -81,7 +80,7 @@ to, and Linux has none of them.
   message is closed.
 - The server dies later: it is started again on the same port, up to three times, half a second apart. After a
   minute without trouble the count starts over. The window shows that the connection is gone meanwhile. When it
-  does not help, a message says so and the app quits. `platform/supervisor.rs` is `server-supervisor.ts`.
+  does not help, a message says so and the app quits. `platform/supervisor.rs` does this.
 
 The log goes to stderr, like the Electron app's. It never holds a token.
 
@@ -122,5 +121,5 @@ Electron's default menu had more, which is left out:
 `crates/ui/tests/app/handover.mjs` downloads nothing itself. It gets the released Electron app and the new
 one, and goes through all of the above: settings in Chromium's own store, a login that is made up, a database
 with something in it, both orders of starting, quitting, and going back. `rust.yml` runs it on the three
-systems and uploads pictures of the windows. `release-rust.yml` runs it with the packaged Mac app. The login is
+systems and uploads pictures of the windows. `release.yml` runs it with the packaged Mac app. The login is
 of no use: the script points the address of Steam's directory at the machine itself first. It uses the real folder of whoever runs it, so it refuses to run outside CI.

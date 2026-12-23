@@ -1,4 +1,4 @@
-//! Starts the server again when it dies, as `electron/server-supervisor.ts` does.
+//! Starts the server again when it dies, as the Electron app did.
 
 use std::fmt::Display;
 use std::time::Duration;

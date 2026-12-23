@@ -1,5 +1,5 @@
 use axum::body::Body;
-use axum::http::header::{CACHE_CONTROL, CONTENT_ENCODING, CONTENT_TYPE, VARY};
+use axum::http::header::{CONTENT_ENCODING, CONTENT_TYPE, VARY};
 use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use bytes::Bytes;
@@ -21,22 +21,13 @@ impl Encoding {
         Self(header_text(headers, header::ACCEPT_ENCODING).filter(|_| compress))
     }
 
-    /// A body with its headers, gzipped when worthwhile.
-    pub(super) async fn body(
-        &self,
-        status: StatusCode,
-        content_type: &'static str,
-        cache_control: Option<&'static str>,
-        body: Bytes,
-    ) -> Response {
-        let encoded = encode_body(body, content_type, self.0.as_deref()).await;
+    /// JSON with its headers, gzipped when worthwhile.
+    async fn body(&self, status: StatusCode, json: Bytes) -> Response {
+        let encoded = encode_body(json, self.0.as_deref()).await;
         let mut response = (status, Body::from(encoded.body)).into_response();
         let headers = response.headers_mut();
-        headers.insert(CONTENT_TYPE, HeaderValue::from_static(content_type));
+        headers.insert(CONTENT_TYPE, HeaderValue::from_static(JSON_CONTENT_TYPE));
         headers.insert(VARY, HeaderValue::from_static("accept-encoding"));
-        if let Some(cache_control) = cache_control {
-            headers.insert(CACHE_CONTROL, HeaderValue::from_static(cache_control));
-        }
         if let Some(encoding) = encoded.encoding {
             headers.insert(CONTENT_ENCODING, HeaderValue::from_static(encoding));
         }
@@ -45,8 +36,7 @@ impl Encoding {
 
     /// A 200 with JSON that has been written already.
     pub(super) async fn json_text(&self, json: impl Into<Bytes>) -> Response {
-        self.body(StatusCode::OK, JSON_CONTENT_TYPE, None, json.into())
-            .await
+        self.body(StatusCode::OK, json.into()).await
     }
 
     pub(super) async fn json(&self, value: &impl Serialize) -> Result<Response, ApiFailure> {
@@ -60,8 +50,7 @@ impl Encoding {
         };
         // Text always has a JSON form.
         let json = serde_json::to_vec(&error).unwrap_or_default();
-        self.body(status, JSON_CONTENT_TYPE, None, json.into())
-            .await
+        self.body(status, json.into()).await
     }
 
     pub(super) async fn failure(&self, failure: ApiFailure) -> Response {

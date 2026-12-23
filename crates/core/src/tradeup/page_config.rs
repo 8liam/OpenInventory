@@ -1,14 +1,6 @@
-//! Classes and wording of the trade-up page.
+//! The views and wording of the trade-up page.
 
 use crate::utils::string_enum;
-
-pub mod classes {
-    pub const SCROLL_REGION: &str =
-        "flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pb-2 [&>*]:shrink-0";
-    pub const CALCULATOR: &str = "flex flex-col gap-4";
-    pub const MUTED: &str = "text-muted-foreground";
-    pub const NOTE: &str = "text-xs text-muted-foreground";
-}
 
 string_enum! {
     /// The page's two views.

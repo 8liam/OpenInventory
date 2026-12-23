@@ -1,4 +1,4 @@
-//! Trade-up rules (`TRADE_UP`, `TRADE_UP_FINDER` and `WEAR_BANDS` of `storage.config.ts`).
+//! Trade-up rules.
 
 use crate::items::tradeup_types::TradeUpStatTrakFilter;
 

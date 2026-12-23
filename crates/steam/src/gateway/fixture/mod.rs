@@ -1,4 +1,4 @@
-//! A stand-in for Steam that plays the parity harness's scenarios (`fixtures/parity`). It
+//! A stand-in for Steam that plays the scenarios in `fixtures/parity`. It
 //! follows the same rules as the harness's Node gateway: every change bumps the snapshot
 //! revision by exactly one, and nothing changes by itself.
 

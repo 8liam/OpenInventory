@@ -18,6 +18,22 @@ struct CopyGolden {
     calls: Vec<(String, Vec<Value>, String)>,
 }
 
+/// What the web version said and a desktop app cannot, with what it says now. `None` is gone.
+const CHANGED: [(&str, Option<&str>); 4] = [
+    ("brand.tagline", None),
+    (
+        "accounts.removeEffects.0",
+        Some(
+            "Its saved Steam login and cached storage unit contents are deleted from this computer.",
+        ),
+    ),
+    ("settings.description", Some("Stored on this computer.")),
+    (
+        "settings.data.resetWarning",
+        Some("This restores the defaults for this app."),
+    ),
+];
+
 /// `HIGHLIGHTS_ONLY` as the TypeScript key `highlightsOnly`.
 fn camel_case(name: &str) -> String {
     let mut words = name.split('_').map(str::to_lowercase);
@@ -140,15 +156,13 @@ fn rust_strings() -> HashMap<String, &'static str> {
 }
 
 #[test]
-fn every_string_matches_the_typescript() {
+fn every_string_matches_the_typescript_or_was_changed_on_purpose() {
     let golden: CopyGolden = load_golden("copy");
     let mut rust = rust_strings();
-    for (path, expected) in &golden.strings {
-        assert_eq!(
-            rust.remove(path.as_str()),
-            Some(expected.as_str()),
-            "{path}"
-        );
+    for (path, recorded) in &golden.strings {
+        let changed = CHANGED.iter().find(|(changed, _)| changed == path);
+        let expected = changed.map_or(Some(recorded.as_str()), |(_, now)| *now);
+        assert_eq!(rust.remove(path.as_str()), expected, "{path}");
     }
     assert!(rust.is_empty(), "not in the TypeScript: {:?}", rust.keys());
     assert_eq!(SEARCH_DEBOUNCE_MS, golden.search_debounce_ms);

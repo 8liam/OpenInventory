@@ -14,8 +14,8 @@ fn coverage(distance: f32) -> f32 {
     (0.5 - distance).clamp(0.0, 1.0)
 }
 
-/// The picture the reference has for this address (`scripts/parity/shots/browser.ts`): a card whose
-/// colour and dot depend on it, so a wrong picture shows.
+/// A made-up picture for this address: a card whose colour and dot depend on it, so a wrong picture
+/// shows.
 #[expect(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,

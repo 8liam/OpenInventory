@@ -1,4 +1,4 @@
-//! What the stickers and charms on a weapon are worth (`sticker-value.ts` and `charm-value.ts`).
+//! What the stickers and charms on a weapon are worth.
 
 use super::types::ItemView;
 

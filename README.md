@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="public/logo.svg" alt="OpenInventory logo" width="120" height="120" />
+  <img src="docs/logo.svg" alt="OpenInventory logo" width="120" height="120" />
 </p>
 
 <h1 align="center">OpenInventory</h1>
 
-<p align="center">Self-hosted CS2 inventory and storage unit tracker. Available for <b>macOS</b>, <b>Windows</b> and <b>Linux</b>.</p>
+<p align="center">A desktop app for your CS2 inventory and storage units, for <b>macOS</b>, <b>Windows</b> and <b>Linux</b>.</p>
 
 <p align="center">
   <a href="https://github.com/8liam/OpenInventory/releases/latest"><b>Download the latest release</b></a>
@@ -21,6 +21,8 @@
     <td align="center"><a href="docs/tradeup.png"><img src="docs/tradeup.png" alt="Trade-up" width="280" /></a><br /><sub>Trade-up</sub></td>
   </tr>
 </table>
+
+The pictures are from version 0.11.0, the last one made with Electron.
 
 Sign in with the Steam mobile app (as many accounts as you like) and OpenInventory shows what you own, where it is and what it's worth, with history that builds up over time. Everything is cached in a local SQLite file on your own machine.
 
@@ -40,52 +42,70 @@ Apart from moving items, renaming storage units and the Terminal actions above, 
 
 ## Download
 
-Get the installer for your OS from the [latest release](https://github.com/8liam/OpenInventory/releases/latest):
+Get the package for your system from the [latest release](https://github.com/8liam/OpenInventory/releases/latest):
 
-| OS      | File        |
-| ------- | ----------- |
-| macOS   | `.dmg`      |
-| Windows | `.exe`      |
-| Linux   | `.AppImage` |
+| System                                         | File        |
+| ---------------------------------------------- | ----------- |
+| macOS 13 or newer, Apple silicon or Intel      | `.dmg`      |
+| Windows, x64                                   | `.exe`      |
+| Linux, x64, with a graphics driver for Vulkan  | `.AppImage` |
 
-The app updates itself on Windows and Linux; on macOS it tells you when a new version is out. Builds aren't code-signed, so the first launch warns you: on Windows choose **More info → Run anyway**; on macOS right-click the app and choose **Open** (or run `xattr -cr /Applications/OpenInventory.app`). Releases are built by [GitHub Actions](.github/workflows/release.yml) straight from `main`.
+**The packages are not signed**, so the system warns you at the first start:
 
-## Run with Docker
+- Windows: choose **More info**, then **Run anyway**.
+- macOS: open the app once, then allow it in System Settings under **Privacy & Security**. Or run
+  `xattr -cr /Applications/OpenInventory.app`.
+- Linux: make the file executable with `chmod +x`.
 
-```sh
-docker compose up -d
-```
-
-Open <http://localhost:3000>, press **Show QR code**, and scan it in the Steam mobile app. Data lives in the `openinventory-data` volume.
-
-| Variable                      | Default                                         | Purpose                                                                                                                                                                                   |
-| ----------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `OPENINVENTORY_PASSWORD`      | unset                                           | Require HTTP basic auth (any username). Set it if anyone but you can reach the port.                                                                                                      |
-| `OPENINVENTORY_PORT`          | `3000` in Docker, `4174` otherwise              | Listen port.                                                                                                                                                                              |
-| `OPENINVENTORY_HOST`          | `0.0.0.0` in Docker, `127.0.0.1` otherwise      | Listen address.                                                                                                                                                                           |
-| `OPENINVENTORY_DATA_DIR`      | `/data` in Docker, `~/.openinventory` otherwise | SQLite database and Steam sessions.                                                                                                                                                       |
-| `OPENINVENTORY_WEB_DIR`       | set in Docker                                   | Built web app to serve. Unset in dev.                                                                                                                                                     |
-| `OPENINVENTORY_ALLOWED_HOSTS` | unset                                           | Extra hostnames accepted when no password is set (`nas.lan,.home.example`; a leading dot matches subdomains). IPs, `localhost`, `*.local`, `*.ts.net` and single-label names always work. |
+On Windows and Linux the app updates itself. On macOS it tells you when there is a new version and opens the
+download page. An update has to match the checksum in its release. There is no signature to check, so you trust
+this repository and [the workflow](.github/workflows/release.yml) that builds the packages.
 
 ## Good to know
 
-- **One session per account.** Steam allows one game session per account. If CS2, the Steam app or another OpenInventory is signed in to the same account, they take the session from each other. OpenInventory never forces it: close the other one, then press **Reconnect**.
-- **Protect your data.** Your Steam refresh token is stored per account in `sessions/<steamId>.json` (mode `0600`) in the data directory, and anyone who can read it can act as your account until you remove it in Settings. Without a password, anyone who can reach the port can see your inventory **and move your items**, so set one and use a VPN or TLS reverse proxy if you expose it.
-- State-changing requests are same-origin only with a JSON body, and unauthenticated instances check the `Host` header against DNS rebinding.
+- **One session per account.** Steam allows one game session per account. If CS2 or another OpenInventory is signed in to the same account, they take the session from each other. OpenInventory never forces it: close the other one, then press **Reconnect**.
+- **Protect your data.** Your Steam refresh token is stored per account in `sessions/<steamId>.json` in the data folder. On macOS and Linux only your user can read the file. Anyone who has it can act as your account until you remove the account in Settings.
+- **Only on your machine.** The app runs its own small server on `127.0.0.1` while it is open. Every start has a new random password that only the app knows, and requests for another host name or from another website are refused.
+
+The data folder is the one the Electron version used, so its accounts, history and settings are still there:
+
+| System  | Folder                                                     |
+| ------- | ---------------------------------------------------------- |
+| macOS   | `~/Library/Application Support/openinventory/data`         |
+| Windows | `%APPDATA%\openinventory\data`                             |
+| Linux   | `~/.config/openinventory/data`, or under `$XDG_CONFIG_HOME` |
+
+Set `OPENINVENTORY_DATA_DIR` to use another one.
 
 ## Develop
 
-Requires Node 24+ and pnpm 12 ([Vite+](https://viteplus.dev) provides `vp`).
+The app is written in Rust and draws with [GPUI](https://gpui.rs). [rustup](https://rustup.rs) installs the
+version in `rust-toolchain.toml` by itself. On a Mac you also need Xcode, on Windows the C++ build tools of
+Visual Studio, and on Ubuntu these packages:
 
 ```sh
-pnpm install
-pnpm api          # API on 127.0.0.1:4174
-pnpm dev          # web on :5173, proxying /api
-pnpm build        # type-check + production build
-vp check          # format, lint and type-check
+sudo apt-get install libfontconfig-dev libwayland-dev libxkbcommon-x11-dev libx11-xcb-dev
 ```
 
-Stack: React 19, TanStack Router and Virtual, Tailwind 4, Zustand, Vite+, plain Node with `node:sqlite`, and `steam-session`, `steam-user`, `globaloffensive` for Steam. `src/` and `server/` hold the app; `site/` is the [landing page](https://openinventory.unsurf.sh) ([details](site/README.md)).
+```sh
+cargo run -p oi-ui                          # the app, on your own data
+OPENINVENTORY_DATA_DIR=$(mktemp -d) \
+  cargo run -p oi-ui --features fixture -- --fixture fixtures/parity --scenario main   # made-up accounts
+cargo test --workspace --features oi-steam/fixture,oi-server/fixture,oi-ui/fixture
+```
+
+| Folder           | What is in it                                                               |
+| ---------------- | --------------------------------------------------------------------------- |
+| `crates/core`    | Types and calculations                                                      |
+| `crates/steam`   | The connection to Steam                                                     |
+| `crates/server`  | The local server, with the database                                         |
+| `crates/ui`      | The app, and what packs it                                                  |
+| `data`           | [Rare patterns and notable stickers](data/README.md), which you can correct |
+| `fixtures`       | [Recorded data](fixtures/README.md) for the tests                           |
+| `site`           | The [landing page](https://openinventory.unsurf.sh) ([details](site/README.md)), with its own packages |
+
+[docs/rust/architecture.md](docs/rust/architecture.md) is the place to start reading, and
+[CONTRIBUTING.md](CONTRIBUTING.md) has the checks and how a release is made.
 
 ## Data sources
 

@@ -1,7 +1,9 @@
-//! The numbers and words of `electron/electron.config.ts` that this app still needs.
+//! The numbers and words of the Electron app that this one still needs.
 
 use std::time::Duration;
 
+/// The environment variable that moves the data folder.
+pub const DATA_DIR: &str = "OPENINVENTORY_DATA_DIR";
 pub const APP_ID: &str = "openinventory";
 
 pub const WINDOW_SIZE: (f32, f32) = (1360.0, 900.0);

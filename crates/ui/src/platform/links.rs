@@ -1,4 +1,4 @@
-//! Which links may leave the app. The same rules as `electron/navigation.ts`.
+//! Which links may leave the app. The same rules as the Electron app's.
 
 use url::Url;
 
@@ -20,7 +20,7 @@ fn is_inspect_link(link: &str) -> bool {
     payload.is_some_and(|payload| !payload.is_empty() && payload.bytes().all(is_hex))
 }
 
-/// The cases of `electron/navigation.test.ts`.
+/// The cases of the Electron app's tests.
 #[cfg(test)]
 mod tests {
     use super::*;

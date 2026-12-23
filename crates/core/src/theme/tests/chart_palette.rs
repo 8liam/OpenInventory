@@ -86,7 +86,7 @@ fn the_wear_ramp_steps_apart_and_fades_toward_the_card() {
 
 #[test]
 fn css_tokens_match_the_default_palette() {
-    let css = repo_file("src/index.css").replace("\r\n", "\n");
+    let css = repo_file(super::REACT_STYLES).replace("\r\n", "\n");
     for (scheme, selector) in [
         (ResolvedScheme::Dark, "[data-theme=\"dark\"] {"),
         (ResolvedScheme::Light, ":root,\n[data-theme=\"light\"] {"),

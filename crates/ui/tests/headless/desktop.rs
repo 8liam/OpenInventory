@@ -4,7 +4,6 @@
 use crate::harness::Probe;
 use gpui::{AnyWindowHandle, TestAppContext};
 use oi_core::accounts::config::{ALL_ACCOUNTS, SELECTED_ACCOUNT_STORAGE_KEY};
-use oi_server::config::{ServerSettings, env};
 use oi_server::fixture::{CLOCK_MS, upstreams, write_data_dir};
 use oi_ui::app::{Launch, Outside, WorldError, is_quitting, react, set_up, start};
 use oi_ui::platform::RunningServer;
@@ -73,10 +72,8 @@ fn fixture() -> PathBuf {
 }
 
 fn launch(data_dir: &Path, electron: Option<PathBuf>) -> Launch {
-    let own = data_dir.to_str().unwrap();
-    let settings = ServerSettings::read(|name| (name == env::DATA_DIR).then(|| own.to_owned()));
     Launch {
-        settings: settings.unwrap(),
+        data_dir: data_dir.to_owned(),
         electron,
         upstreams: upstreams(&fixture(), "main", CLOCK_MS).unwrap(),
         updates: Box::new(|_| None),
@@ -236,12 +233,12 @@ fn a_server_that_is_gone_for_good_is_said(cx: &mut TestAppContext) {
 fn a_server_that_keeps_dying_is_given_up() {
     let folder = Folder::new();
     let Launch {
-        settings,
+        data_dir,
         upstreams,
         ..
     } = folder.launch();
     let (sender, given_up) = channel();
-    let server = RunningServer::start(settings, upstreams, move || sender.send(()).unwrap());
+    let server = RunningServer::start(data_dir, upstreams, move || sender.send(()).unwrap());
     let server = server.unwrap();
     let started = Instant::now();
     while given_up.recv_timeout(Duration::from_millis(100)).is_err() {

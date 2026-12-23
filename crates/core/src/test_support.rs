@@ -1,4 +1,4 @@
-//! Reads the output recorded from the TypeScript by `scripts/goldens/presentation.ts`.
+//! Reads the output recorded from the TypeScript app: see `fixtures/README.md`.
 
 use std::path::Path;
 use std::sync::OnceLock;

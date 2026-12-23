@@ -1,4 +1,4 @@
-//! The rules saved in the browser and the plan request, checked as the zod schemas did.
+//! The saved rules and the plan request, checked as the zod schemas did.
 
 use std::fmt::Display;
 

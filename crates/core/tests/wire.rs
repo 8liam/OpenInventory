@@ -1,4 +1,4 @@
-//! JSON recorded from the TypeScript app (`fixtures/golden/core/record-wire.ts`) against the wire
+//! JSON recorded from the TypeScript app (`fixtures/golden/core/wire`) against the wire
 //! types.
 #![allow(
     clippy::unwrap_used,

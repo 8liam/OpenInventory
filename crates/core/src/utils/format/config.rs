@@ -54,7 +54,7 @@ pub(super) struct CurrencyStyle {
     pub digits: usize,
 }
 
-/// The CLDR data behind every currency in `settings.config.ts` that differs from
+/// The CLDR data behind every currency of the settings that differs from
 /// "code, two digits".
 pub(super) fn currency_style(code: &str) -> CurrencyStyle {
     let (symbol, digits) = match code {

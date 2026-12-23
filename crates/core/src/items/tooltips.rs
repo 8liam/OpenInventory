@@ -1,5 +1,4 @@
-//! The line under a sticker's or charm's name in its hover tooltip (`sticker-tooltip.ts` and
-//! `charm-tooltip.ts`).
+//! The line under a sticker's or charm's name in its tooltip.
 
 use super::types::CharmView;
 use super::{charm_tooltip_config as charm_text, sticker_tooltip_config as sticker_text};

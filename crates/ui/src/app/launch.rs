@@ -16,7 +16,6 @@ use crate::updates;
 use futures::channel::mpsc::UnboundedSender;
 use gpui::{App, AsyncApp, Global, WindowHandle};
 use oi_server::Upstreams;
-use oi_server::config::ServerSettings;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use tokio::runtime::Handle;
@@ -27,7 +26,7 @@ pub type UpdatesFrom = Box<dyn FnOnce(Handle) -> Option<Rc<dyn updates::Outside>
 
 /// What a start needs to know.
 pub struct Launch {
-    pub settings: ServerSettings,
+    pub data_dir: PathBuf,
     /// The Electron app's folder, when it is that app's data which gets opened.
     pub electron: Option<PathBuf>,
     pub upstreams: Upstreams,
@@ -127,14 +126,14 @@ async fn open(
     cx: &mut AsyncApp,
 ) -> Result<(), StartError> {
     let Launch {
-        settings,
+        data_dir,
         electron,
         upstreams,
         updates,
     } = launch;
     let background = cx.background_executor().clone();
     let claimed = {
-        let data_dir = settings.data_dir.clone();
+        let data_dir = data_dir.clone();
         let started_again = tells(&outside, Outside::StartedAgain);
         background.spawn(async move { claim(&data_dir, started_again) })
     };
@@ -164,9 +163,9 @@ async fn open(
     }
     let starting = background.spawn(async move {
         if let Some(user_data) = electron {
-            StoredSettings::open(settings_file(&settings.data_dir)).bring_over(&user_data);
+            StoredSettings::open(settings_file(&data_dir)).bring_over(&user_data);
         }
-        RunningServer::start(settings, upstreams, tells(&outside, Outside::ServerGaveUp))
+        RunningServer::start(data_dir, upstreams, tells(&outside, Outside::ServerGaveUp))
     });
     let server = starting.await?;
     cx.update(|cx| {

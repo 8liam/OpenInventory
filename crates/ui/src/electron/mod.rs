@@ -11,10 +11,10 @@ pub mod storage;
 
 use std::path::{Path, PathBuf};
 
-/// Electron's `userData`: the name in `package.json`, in the folder where each system has the
+/// Electron's `userData`: the name in its `package.json`, in the folder where each system has the
 /// settings of its apps.
 const USER_DATA: &str = "openinventory";
-/// Where `electron/server-process.ts` puts the server's data in it.
+/// Where the Electron app puts its server's data in it.
 const DATA: &str = "data";
 
 const APP_DATA: &str = "APPDATA";
