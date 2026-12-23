@@ -1,4 +1,4 @@
-//! `gateway.json` and `scenarios.json` of the parity harness.
+//! `gateway.json` and `scenarios.json` in `fixtures/parity`.
 
 use std::collections::HashMap;
 use std::sync::Arc;

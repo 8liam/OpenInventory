@@ -208,7 +208,7 @@ mod tests {
     use super::*;
     use crate::test_support::utc_plus_ten;
 
-    const REAL_PAGE: &str = include_str!("../../../../server/cases/fixtures/history-page.json");
+    const REAL_PAGE: &str = include_str!("../../../../fixtures/steam-community/history-page.json");
 
     fn real_events() -> Vec<HistoryEvent> {
         parse_history_page(&serde_json::from_str(REAL_PAGE).unwrap(), &utc_plus_ten())

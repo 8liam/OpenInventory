@@ -1,5 +1,5 @@
-//! What the TypeScript server returned for the fixture in `fixtures/parity`, recorded by
-//! `scripts/goldens/record-server.ts`. Text is compared as text, so a number written another way
+//! What the TypeScript server returned for the fixture in `fixtures/parity`, in
+//! `fixtures/golden/server`. Text is compared as text, so a number written another way
 //! or a field out of place fails too.
 
 mod calculations;
@@ -23,7 +23,7 @@ use crate::items::{CollectCache, CollectRequest, Holdings, SharedItems, UnitCont
 use crate::prices::{PriceBook, PriceBooks};
 use crate::test_support::{TestClock, TestDb, TestFetch};
 
-/// `NOW` and the other constants of `scripts/goldens/server-setup.ts` and `record-server.ts`.
+/// The time and the item the recording was made with.
 const NOW: i64 = 1_794_994_200_000;
 const PILE_ACCOUNT: &str = "76561198000000000";
 const NOTED_ITEM: &str = "41000000119";

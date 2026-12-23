@@ -30,7 +30,7 @@ fn open_unit(screen: &mut Screen, count: &str, before: usize) {
     screen.click(count);
 }
 
-/// Opens the organiser with the first `count` rules of the reference.
+/// Opens the organiser with the first `count` rules of the pictures.
 fn organise(screen: &mut Screen, count: usize) {
     let mut rules = vec![
         json!({

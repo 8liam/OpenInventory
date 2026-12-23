@@ -1,5 +1,4 @@
-//! Every state there is a picture of. The names are those of `scripts/parity/shots/states/`, which
-//! is how a picture finds its reference.
+//! Every state there is a picture of.
 
 mod cases;
 mod items;
@@ -250,7 +249,7 @@ impl Shot<'_> {
         (width.into(), height.into())
     }
 
-    /// What the app has stored: the reference's settings in this theme.
+    /// What the app has stored: the settings with this theme.
     pub fn settings(&self) -> String {
         let (currency, marketplace) = self.state.prices;
         serde_json::json!({

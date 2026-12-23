@@ -26,7 +26,7 @@ fn schema(path: &Path) -> Vec<(String, Option<String>)> {
     rows.unwrap().map(Result::unwrap).collect()
 }
 
-/// The same shape as `readBack` in `scripts/goldens/server-database.ts`.
+/// In the shape the recording has.
 fn read_back(db: &Database) -> Result<Value, DbError> {
     let mut accounts = Vec::new();
     for account in db.list_accounts()? {

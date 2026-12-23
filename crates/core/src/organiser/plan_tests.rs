@@ -1,4 +1,4 @@
-//! The tests of `organiser.plan.test.ts`; its schema tests are in `validate.rs`.
+//! The tests of the plan. Those of what a request may hold are in `validate.rs`.
 
 use serde_json::json;
 

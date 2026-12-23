@@ -170,7 +170,7 @@ fn case_statistics_match_for_every_kind_of_opening() {
 
 #[test]
 fn a_real_history_page_reads_to_the_same_events() {
-    let page = include_str!("../../../../server/cases/fixtures/history-page.json");
+    let page = include_str!("../../../../fixtures/steam-community/history-page.json");
     let page: HistoryPage = serde_json::from_str(page).unwrap();
     for golden in parsed::<Value>("history-pages") {
         let zone = zone(golden["timeZone"].as_str().unwrap());

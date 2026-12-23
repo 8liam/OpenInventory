@@ -12,7 +12,7 @@ publish.workspace = true
 workspace = true
 
 [features]
-# Replaces Steam with the parity harness's recorded accounts. Debug builds only: a release build
+# Replaces Steam with the made-up accounts of `fixtures/parity`. Debug builds only: a release build
 # with it does not compile (see `gateway::fixture`).
 fixture = []
 

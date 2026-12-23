@@ -62,7 +62,6 @@ pub mod remote_data {
     /// cached.
     pub const UNCACHED_PATH_PREFIXES: [&str; 2] =
         [storage_api::TRADE_UP_ODDS, storage_api::TRADE_UP_FINDER];
-    pub const VISIBLE_STATE: &str = "visible";
     /// Responses at or above this status are server faults and worth retrying.
     pub const SERVER_ERROR_STATUS: u16 = 500;
     /// Wait before each automatic retry of a failed load; no retries once these are used up.

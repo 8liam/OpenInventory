@@ -4,7 +4,7 @@ use crate::parts::PartShot;
 use crate::states::Shot;
 use gpui::{HeadlessAppContext, PlatformTextSystem, TestAppContext, TextRenderingMode};
 use image::RgbaImage;
-use oi_ui::app::Fonts;
+use oi_ui::app::fonts;
 use oi_ui::assets::Assets;
 use std::error::Error;
 use std::rc::Rc;
@@ -17,9 +17,9 @@ pub struct Studio {
 }
 
 impl Studio {
-    pub fn new(fonts: Fonts) -> Result<Self, Box<dyn Error>> {
+    pub fn new() -> Result<Self, Box<dyn Error>> {
         let text = gpui_platform::current_platform(true).text_system();
-        text.add_fonts(fonts)?;
+        text.add_fonts(fonts())?;
         Ok(Self { text })
     }
 
@@ -35,7 +35,7 @@ impl Studio {
         cx.app = Rc::clone(&headless.app);
         cx.background_executor = headless.background_executor.clone();
         cx.foreground_executor = headless.foreground_executor.clone();
-        // The references have no coloured edges either.
+        // Without coloured edges, so that the pictures are the same on every machine.
         cx.update(|cx| cx.set_text_rendering_mode(TextRenderingMode::Grayscale));
         cx
     }

@@ -1,5 +1,4 @@
-//! An account's saved rules: what is stored, and the edits on them (the pure part of
-//! `organiser.store.ts`).
+//! An account's saved rules: what is stored, and the edits on them.
 
 use std::collections::HashSet;
 

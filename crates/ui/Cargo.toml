@@ -30,7 +30,7 @@ name = "headless"
 path = "tests/headless/main.rs"
 required-features = ["fixture"]
 
-# The app as pictures, beside the React app's: see docs/rust/ui.md.
+# The app as pictures: see docs/rust/ui.md.
 [[example]]
 name = "pictures"
 path = "examples/pictures/main.rs"

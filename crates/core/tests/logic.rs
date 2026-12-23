@@ -1,4 +1,4 @@
-//! Results recorded from the TypeScript app (`fixtures/golden/core/record-logic.ts`) against the
+//! Results recorded from the TypeScript app (`fixtures/golden/core/logic`) against the
 //! ported logic.
 #![allow(
     clippy::unwrap_used,
@@ -84,7 +84,7 @@ fn search_finds_the_same_items() {
         account: bool,
     }
     let items = export().items;
-    // What `makeItem` in `test/fixtures.ts` builds, as far as search can see.
+    // The item the TypeScript tests started from, as far as search can see.
     let plain = ItemView {
         id: "item-1".to_owned(),
         name: "AK-47 | Redline".to_owned(),

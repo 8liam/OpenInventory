@@ -2,9 +2,7 @@ use std::fmt::Write;
 
 use super::random_id_config::RANDOM_ID_BYTES;
 
-/// A hex id from random bytes the caller supplies. In the browser take them from
-/// `getRandomValues`, which (unlike `randomUUID`) also works on plain-HTTP origins such as a
-/// self-hosted `http://host.ts.net` address.
+/// A hex id from random bytes the caller supplies.
 pub fn random_id(bytes: [u8; RANDOM_ID_BYTES]) -> String {
     bytes.iter().fold(String::new(), |mut id, byte| {
         // Writing to a `String` cannot fail.

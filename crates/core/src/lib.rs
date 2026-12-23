@@ -4,7 +4,6 @@ pub mod accounts;
 pub mod cases;
 pub mod copy;
 pub mod items;
-pub mod layout;
 pub mod organiser;
 pub mod settings;
 pub mod storage;

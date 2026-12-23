@@ -1,4 +1,4 @@
-//! The numbers and words of `electron/electron.config.ts` that this app still needs.
+//! The numbers and words of the Electron app that this one still needs.
 
 use std::time::Duration;
 

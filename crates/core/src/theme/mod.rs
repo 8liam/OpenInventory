@@ -12,7 +12,6 @@ pub use types::{ColorScheme, Palette, PaletteId, ResolvedScheme, StyleProperty, 
 
 use crate::utils::contrast::ColorError;
 
-pub const DARK_MEDIA_QUERY: &str = "(prefers-color-scheme: dark)";
 const COLOR_SCHEME_PROPERTY: &str = "color-scheme";
 
 pub const fn resolve_color_scheme(

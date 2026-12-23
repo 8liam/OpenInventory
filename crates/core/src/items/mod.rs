@@ -3,7 +3,6 @@
 pub mod attached_value;
 pub mod attachments;
 pub mod charm_tooltip_config;
-pub mod dashboard_page_config;
 pub mod dashboard_types;
 pub mod export_csv;
 pub mod export_csv_config;
@@ -17,7 +16,6 @@ pub mod inspect;
 pub mod item_key;
 pub mod item_search;
 pub mod item_sort_config;
-pub mod items_page_config;
 pub mod listed_inventory;
 pub mod listed_item;
 pub mod patterns;

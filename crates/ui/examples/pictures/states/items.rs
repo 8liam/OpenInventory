@@ -32,7 +32,7 @@ fn grid(screen: &mut Screen) {
 }
 
 /// No skin gets a pattern tier in the React app: its lists are keyed by "Karambit | Fade", while real
-/// names end in the wear. The reference has names without it, so that there is a badge to see.
+/// names end in the wear. The pictures have names without it, so that there is a badge to see.
 fn tiered(screen: &mut Screen, query: &str) {
     let path = format!("{}?account={MAIN}", storage_api::ITEMS);
     let mut inventory: serde_json::Value = screen.host.fetch(&path);

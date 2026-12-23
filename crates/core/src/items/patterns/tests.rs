@@ -1,4 +1,4 @@
-//! The tests of `pattern-tiers.test.ts` and `pattern-data.test.ts`.
+//! The tiers, and the community data behind them.
 
 use std::fs;
 use std::path::{Path, PathBuf};

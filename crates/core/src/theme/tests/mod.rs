@@ -5,6 +5,9 @@ mod palettes;
 use super::{Palette, ResolvedScheme, ThemeVariant};
 use crate::utils::contrast::{Rgb, contrast_ratio, parse_color};
 
+/// The styles of the React app, whose colours the palettes have to keep.
+const REACT_STYLES: &str = "fixtures/golden/react.css";
+
 const RARITY_HUES: [&str; 7] = [
     "#b0c3d9", "#5e98d9", "#4b69ff", "#8847ff", "#d32ce6", "#eb4b4b", "#e4ae39",
 ];
