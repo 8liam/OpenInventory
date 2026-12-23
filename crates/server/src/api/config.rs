@@ -21,6 +21,7 @@ pub(super) const ACCEPT_RETRY: std::time::Duration = std::time::Duration::from_s
 
 pub(super) mod message {
     pub const INTERNAL: &str = "Internal error";
+    pub const HOST_NOT_ALLOWED: &str = "Host not allowed";
     pub const MALFORMED_TARGET: &str = "Malformed request target";
     pub const NOT_FOUND: &str = "Not found";
     pub const METHOD_NOT_ALLOWED: &str = "Method not allowed";

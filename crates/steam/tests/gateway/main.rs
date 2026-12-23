@@ -20,6 +20,7 @@ mod coordinator;
 mod fixture;
 mod items;
 mod late_answers;
+mod lost_session;
 mod memory_store;
 mod moves;
 mod races;

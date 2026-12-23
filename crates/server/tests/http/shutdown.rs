@@ -30,7 +30,7 @@ async fn a_request_that_never_finishes_is_cut_after_the_grace_period() {
     let server = TestServer::start(Setup::default()).await;
     let mut stuck = TcpStream::connect(server.address).await.unwrap();
     let head = "POST /api/accounts/login HTTP/1.1\r\nhost: localhost\r\n\
-        content-type: application/json\r\ncontent-length: 10\r\n\r\n{";
+        authorization: Basic Omh1bnRlcjI=\r\ncontent-type: application/json\r\ncontent-length: 10\r\n\r\n{";
     stuck.write_all(head.as_bytes()).await.unwrap();
     // Answered, so the server has read what came before it on the other connection.
     assert_eq!(

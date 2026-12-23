@@ -28,18 +28,6 @@ jobs:
       - run: cargo clippy -p oi-steam -p oi-server --all-targets --features oi-steam/fixture,oi-server/fixture --locked -- -D warnings
       - run: cargo test -p oi-steam --features fixture --locked
       - run: cargo test -p oi-server --features fixture --no-fail-fast --locked -- --nocapture
-      - name: Run the binary on the fixture
-        env:
-          OPENINVENTORY_DATA_DIR: ${{ runner.temp }}/data
-        run: |
-          cargo build -p oi-server --features fixture --locked
-          target/debug/openinventory --fixture fixtures/parity --scenario main &
-          for _ in $(seq 60); do target/debug/openinventory healthcheck && break; sleep 1; done
-          fetch() { curl --fail --silent --show-error --include --max-time 10 "http://127.0.0.1:4174$1"; echo; }
-          fetch /healthz | tee /dev/stderr | grep --quiet '^ok$'
-          fetch /api/state | tee /dev/stderr | grep --quiet '"displayName":"Parity Main"'
-          kill -TERM $!
-          wait $!
 
   # The desktop app: its tests without a screen.
   ui-test:

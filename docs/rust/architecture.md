@@ -35,6 +35,16 @@ an item:
   it names something else that was in the inventory before the activation, and not this Terminal. A late
   notice with ids the inventory does not know still confirms the wrong Terminal. A recorded notice of a
   real activation would settle whether the check can be stricter.
+- **A move ends when the CS2 session does.** The TypeScript waits out the time limit of the item under way
+  and goes on in the next session. The Rust server treats a lost session like a lost Steam connection: that
+  item is not confirmed, nothing more is sent, and the items left are not counted. When Steam itself stayed
+  connected, the units are read again in the next session.
+
+Two more differ to keep a login or a computer safe:
+
+- **Signing out deletes the saved login first.** When that fails, the account stays and a message says so.
+  The TypeScript shows it as signed out, and the next start signs it in again.
+- **A message from Steam is unpacked up to 64 MiB,** and never to more than the size it gives itself.
 
 ## Crates
 
@@ -42,7 +52,7 @@ an item:
 | ----------- | -------------------------------------------------------- | ----------------------------------------------------------------- |
 | `oi-core`   | Types, configuration and calculations, and `data/`       | No I/O, no clock.                                                 |
 | `oi-steam`  | Signing in, the connection to Steam, the Game Coordinator | Own websocket client (`steam-vent` hides the raw EResult and has no QR sign-in), its protobuf types. Gateway trait plus real gateway. |
-| `oi-server` | The API, the database, prices and history                | axum, rusqlite (bundled). A library, and the `openinventory` program for tests and development. |
+| `oi-server` | The API, the database, prices and history                | axum, rusqlite (bundled). A library: the app and the tests run it in their own process. |
 | `oi-ui`     | The app: window, pages, updates                          | GPUI. Runs `oi-server` in the same process.                       |
 
 `oi-core` depends on no other crate here. `oi-steam` depends on `oi-core`. `oi-server` depends on
@@ -58,6 +68,7 @@ TypeScript app had, so the recorded answers still test it. [ui.md](ui.md) has th
 The server listens on `127.0.0.1` only. Any program and any website on the machine can still send it requests,
 so it checks each one:
 
+- Without the password it answers 401. The app makes a new random one at each start and keeps it in memory.
 - `host_guard.rs` refuses a `Host` that is not the machine itself or a local name, against DNS rebinding.
 - A change has to be JSON, and a browser that names an `Origin` has to name this server.
 - A request target that is not a plain path is refused before any route sees it.
@@ -88,11 +99,11 @@ They are not left over from the web version. Keep them, and keep `crates/server/
 
 ## The made-up accounts
 
-With the `fixture` feature the app and the server run without Steam and the web:
+With the `fixture` feature the app runs without Steam and the web:
 
 ```sh
-cargo run -p oi-ui --features fixture -- --fixture fixtures/parity --scenario main
-cargo run -p oi-server --features fixture -- --fixture fixtures/parity --scenario main
+OPENINVENTORY_DATA_DIR=$(mktemp -d) \
+  cargo run -p oi-ui --features fixture -- --fixture fixtures/parity --scenario main
 ```
 
 The time is always 1794994200000, which is 2026-11-18T09:30:00Z, while timers run. Prices and the item catalog

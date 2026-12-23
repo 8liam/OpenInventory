@@ -65,7 +65,7 @@ this repository and [the workflow](.github/workflows/release.yml) that builds th
 
 - **One session per account.** Steam allows one game session per account. If CS2 or another OpenInventory is signed in to the same account, they take the session from each other. OpenInventory never forces it: close the other one, then press **Reconnect**.
 - **Protect your data.** Your Steam refresh token is stored per account in `sessions/<steamId>.json` in the data folder. On macOS and Linux only your user can read the file. Anyone who has it can act as your account until you remove the account in Settings.
-- **Only on your machine.** The app runs its own small server on `127.0.0.1` while it is open. It refuses requests for another host name, and changes that come from another website.
+- **Only on your machine.** The app runs its own small server on `127.0.0.1` while it is open. Every start has a new random password that only the app knows, and requests for another host name or from another website are refused.
 
 The data folder is the one the Electron version used, so its accounts, history and settings are still there:
 

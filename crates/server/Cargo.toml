@@ -12,13 +12,9 @@ publish.workspace = true
 workspace = true
 
 [features]
-# `openinventory --fixture` and the recorded requests: made-up accounts in place of Steam. Debug builds
+# For the recorded requests and `openinventory-app --fixture`: made-up accounts in place of Steam. Debug builds
 # only; a release build with it does not compile (see `oi_steam::gateway::fixture`).
 fixture = ["oi-steam/fixture"]
-
-[[bin]]
-name = "openinventory"
-path = "src/main.rs"
 
 [[test]]
 name = "http"
@@ -48,7 +44,6 @@ subtle = "2"
 thiserror.workspace = true
 tokio.workspace = true
 tracing.workspace = true
-tracing-subscriber = { version = "0.3", default-features = false, features = ["ansi", "fmt"] }
 url = "2"
 webpki-roots = "1"
 

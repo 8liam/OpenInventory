@@ -1,3 +1,5 @@
+use std::fs;
+use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -222,6 +224,19 @@ pub fn is_ready(snapshot: &StorageSnapshot) -> bool {
 pub fn refused<T: std::fmt::Debug>(result: Result<T, UserFacingError>) -> (u16, String) {
     let error = result.unwrap_err();
     (error.status, error.message)
+}
+
+/// Puts a folder where the saved login is, which nothing deletes as a file. The closure puts the
+/// login back.
+pub fn block_deletion(sessions: &Path, steam_id: &str) -> impl FnOnce() + use<> {
+    let login = sessions.join(format!("{steam_id}.json"));
+    let aside = sessions.join("aside");
+    fs::rename(&login, &aside).unwrap();
+    fs::create_dir(&login).unwrap();
+    move || {
+        fs::remove_dir(&login).unwrap();
+        fs::rename(aside, login).unwrap();
+    }
 }
 
 /// Long enough for everything already under way, too short for any retry.

@@ -1,5 +1,9 @@
+use super::client::Client;
 use super::supervisor::{Ended, SERVER_RESTART, keep_alive, stopped};
-use oi_server::config::{ServerSettings, SettingsError};
+use base64::Engine;
+use base64::prelude::BASE64_STANDARD;
+use hyper::header::InvalidHeaderValue;
+use oi_server::config::{Password, ServerSettings};
 use oi_server::http::Fetch;
 use oi_server::{Server, Upstreams, UpstreamsError};
 use std::net::{Ipv4Addr, SocketAddr};
@@ -14,17 +18,20 @@ use tokio::time::timeout;
 
 const SETTINGS_FILE: &str = "app-settings.json";
 const STARTUP_TIMEOUT: Duration = Duration::from_secs(20);
+const PASSWORD_BYTES: usize = 32;
 
 #[derive(Debug, thiserror::Error)]
 pub enum StartError {
-    #[error(transparent)]
-    Settings(#[from] SettingsError),
     #[error(transparent)]
     Upstreams(#[from] UpstreamsError),
     #[error(transparent)]
     Server(#[from] oi_server::StartError),
     #[error("cannot start the server's threads or its port: {0}")]
     Io(#[from] std::io::Error),
+    #[error("the system has no random numbers: {0}")]
+    NoRandomness(#[from] getrandom::Error),
+    #[error("the server's password does not fit in a request: {0}")]
+    Password(#[from] InvalidHeaderValue),
     #[error("Timed out waiting for the server to start")]
     TimedOut,
 }
@@ -34,9 +41,18 @@ pub fn settings_file(data_dir: &Path) -> PathBuf {
     data_dir.join(SETTINGS_FILE)
 }
 
+/// One nobody can guess, for this start of the app only.
+fn random_password() -> Result<Password, getrandom::Error> {
+    let mut bytes = [0; PASSWORD_BYTES];
+    getrandom::fill(&mut bytes)?;
+    Ok(Password::new(BASE64_STANDARD.encode(bytes)))
+}
+
 /// The server on its own threads, reachable from this machine only.
 pub struct RunningServer {
-    pub(super) address: SocketAddr,
+    pub(super) client: Client,
+    #[cfg(feature = "fixture")]
+    address: SocketAddr,
     pub(super) settings_file: PathBuf,
     /// The internet as the server has it, for the pictures the interface loads itself.
     pub(super) http: Arc<dyn Fetch>,
@@ -89,14 +105,18 @@ impl RunningServer {
     /// Returns once the server answers. When it dies later it is started again, and `on_give_up`
     /// is called when that does not help.
     pub fn start(
-        mut settings: ServerSettings,
+        data_dir: PathBuf,
         upstreams: Upstreams,
         on_give_up: impl FnOnce() + Send + 'static,
     ) -> Result<Self, StartError> {
-        // Nothing but this window uses it, whatever the environment says for the standalone server.
-        settings.password = None;
-        settings.compress = false;
-        let settings_file = settings_file(&settings.data_dir);
+        // Every server the launcher starts has the same password, so the window stays signed in.
+        let password = random_password()?;
+        let settings_file = settings_file(&data_dir);
+        let settings = ServerSettings {
+            data_dir,
+            password: password.clone(),
+            compress: false,
+        };
         let http = Arc::clone(&upstreams.http);
         let runtime = Runtime::new()?;
         let (stop, stopping) = watch::channel(false);
@@ -109,9 +129,10 @@ impl RunningServer {
             #[cfg(feature = "fixture")]
             crash: Arc::clone(&crash),
         };
-        // Any free port: a server the user runs beside this one keeps its own.
+        // Any free port, on this machine only.
         let any_port = SocketAddr::from((Ipv4Addr::LOCALHOST, 0));
         let (address, first) = runtime.block_on(launcher.launch(any_port))?;
+        let client = Client::new(address, &password)?;
         tracing::info!("[server] listening on http://{address}");
         let serving = runtime.spawn(async move {
             // The interface keeps using the address of the first one.
@@ -122,6 +143,8 @@ impl RunningServer {
             }
         });
         Ok(Self {
+            client,
+            #[cfg(feature = "fixture")]
             address,
             settings_file,
             http,
@@ -135,6 +158,12 @@ impl RunningServer {
 
     pub(crate) fn handle(&self) -> Handle {
         self.runtime.handle().clone()
+    }
+
+    /// Where a test can ask the server without this app's client.
+    #[cfg(feature = "fixture")]
+    pub const fn address(&self) -> SocketAddr {
+        self.address
     }
 
     /// Ends the server that runs now, as a bug in it would.
@@ -152,25 +181,81 @@ impl RunningServer {
     }
 }
 
-#[cfg(all(test, feature = "fixture"))]
+#[cfg(feature = "fixture")]
+#[cfg(test)]
 mod tests {
+    use super::super::{Request, RequestError};
     use super::*;
-    use oi_server::config::env;
+    use oi_core::storage::config::storage_api::STATE;
     use oi_server::fixture::{CLOCK_MS, upstreams, write_data_dir};
+    use std::fs;
+    use std::time::Instant;
+    use tempfile::TempDir;
+
+    const PATIENCE: Duration = Duration::from_secs(20);
+
+    fn start() -> (RunningServer, TempDir) {
+        let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/parity");
+        let data = tempfile::tempdir().unwrap();
+        write_data_dir(&fixture, "main", data.path(), "").unwrap();
+        let upstreams = upstreams(&fixture, "main", CLOCK_MS).unwrap();
+        let server = RunningServer::start(data.path().to_owned(), upstreams, || {}).unwrap();
+        (server, data)
+    }
+
+    fn ask(server: &RunningServer, client: &Client) -> Result<String, RequestError> {
+        let request = Request {
+            path: STATE.to_owned(),
+            body: None,
+        };
+        server.runtime.block_on(client.text(request))
+    }
 
     #[test]
-    fn only_this_machine_can_reach_the_server_whatever_the_environment_says() {
-        let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/parity");
-        let data_dir = tempfile::tempdir().unwrap();
-        write_data_dir(&fixture, "main", data_dir.path(), "").unwrap();
-        let settings = ServerSettings::read(|name| match name {
-            env::HOST => Some("0.0.0.0".to_owned()),
-            env::DATA_DIR => data_dir.path().to_str().map(str::to_owned),
-            _ => None,
-        });
-        let upstreams = upstreams(&fixture, "main", CLOCK_MS).unwrap();
-        let server = RunningServer::start(settings.unwrap(), upstreams, || {}).unwrap();
+    fn only_this_machine_can_reach_the_server() {
+        let (server, _data) = start();
         assert!(server.address.ip().is_loopback(), "{}", server.address);
-        server.stop();
+    }
+
+    #[test]
+    fn every_start_has_a_password_of_its_own() {
+        let ((one, _one), (two, _two)) = (start(), start());
+        assert!(ask(&one, &one.client).is_ok());
+        assert!(ask(&two, &two.client).is_ok());
+        let to_the_other = two.client.clone().at(one.address);
+        let refused = ask(&one, &to_the_other);
+        assert!(
+            matches!(refused, Err(RequestError::Refused { status: 401, .. })),
+            "{refused:?}"
+        );
+        for file in [one.settings_file.parent(), two.settings_file.parent()]
+            .into_iter()
+            .flatten()
+            .flat_map(|folder| fs::read_dir(folder).unwrap())
+        {
+            let path = file.unwrap().path();
+            let content = fs::read(&path).unwrap_or_default();
+            for server in [&one, &two] {
+                assert!(!server.client.is_known_from(&content), "{path:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_server_started_again_has_the_same_password() {
+        let (server, _data) = start();
+        server.crash();
+        let crashed = Instant::now();
+        let mut was_down = false;
+        loop {
+            match ask(&server, &server.client) {
+                Ok(_) if was_down => break,
+                Ok(_) => {}
+                Err(RequestError::Unreachable(_)) => was_down = true,
+                Err(error) => panic!("{error:?}"),
+            }
+            assert!(crashed.elapsed() < PATIENCE, "never came back");
+            std::thread::sleep(Duration::from_millis(20));
+        }
     }
 }

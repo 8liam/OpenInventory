@@ -5,6 +5,7 @@ use tokio::sync::mpsc;
 use tokio::time::Instant;
 
 use super::*;
+use crate::gc::GcConnectionStatus;
 use crate::{EResult, SteamEvent};
 
 const U1: ItemId = ItemId(101);
@@ -18,6 +19,10 @@ enum Answer {
     NotSent,
     /// Steam goes away with the move under way.
     Lost,
+    /// The GC session ends with the move under way, and Steam stays.
+    SessionLost,
+    /// The move is confirmed, and the session ends right after.
+    LastNotice(ItemId, u32),
 }
 
 type Behaviour = fn(&'static str, ItemId) -> Answer;
@@ -42,6 +47,15 @@ impl FakeGc {
             }),
             Answer::Silence => return Ok(()),
             Answer::NotSent => return Err(SteamError::NotLoggedOn),
+            Answer::SessionLost => session_lost(),
+            Answer::LastNotice(unit, kind) => {
+                let notice = GcEvent::Customization {
+                    kind,
+                    item_ids: vec![unit],
+                };
+                self.events.send(SteamEvent::Gc(notice)).unwrap();
+                session_lost()
+            }
             Answer::Lost => SteamEvent::Disconnected {
                 eresult: EResult::NO_CONNECTION,
             },
@@ -49,6 +63,10 @@ impl FakeGc {
         self.events.send(event).unwrap();
         Ok(())
     }
+}
+
+fn session_lost() -> SteamEvent {
+    SteamEvent::Gc(GcEvent::Disconnected(GcConnectionStatus::NoSession))
 }
 
 impl CasketGc for FakeGc {
@@ -246,6 +264,25 @@ async fn a_lost_connection_ends_it_at_once_and_leaves_the_item_in_doubt() {
     let reason = format!("{UNCONFIRMED}; the item was left in your inventory");
     assert_eq!(ran.reasons(), [reason]);
     assert!(ran.seconds < 0.1, "{}", ran.seconds);
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_lost_session_ends_it_like_a_lost_connection() {
+    let lost = |_, _| Answer::SessionLost;
+    let ran = run(lost, Place::Inventory, Place::Unit(U2), &[1, 2, 3]).await;
+    assert_eq!(ran.calls, ["add:102:1"]);
+    assert_eq!(ran.outcome.done, 0);
+    assert_eq!(ran.reasons(), [UNCONFIRMED]);
+    assert!(ran.seconds < 0.1, "{}", ran.seconds);
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_session_lost_between_two_items_leaves_the_next_unsent() {
+    let last = |_, unit| Answer::LastNotice(unit, 1013);
+    let ran = run(last, Place::Inventory, Place::Unit(U2), &[1, 2, 3]).await;
+    assert_eq!(ran.calls, ["add:102:1"]);
+    assert_eq!(ran.outcome.done, 1);
+    assert_eq!(ran.reasons(), ["Not connected to the CS2 Game Coordinator"]);
 }
 
 #[tokio::test(start_paused = true)]

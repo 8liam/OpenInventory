@@ -37,7 +37,8 @@ impl DerefMut for Running {
 impl Running {
     /// Starts the app on the world's data folder and waits for its first picture of the accounts.
     pub fn start(world: World, cx: &mut TestAppContext) -> Self {
-        let server = RunningServer::start(world.settings(), world.upstreams(), || {}).unwrap();
+        let server =
+            RunningServer::start(world.data_dir().to_owned(), world.upstreams(), || {}).unwrap();
         let host = Rc::new(LiveHost::new(NativeHost::shared(&server)));
         host.set_witness(world.witness());
         let shared: Rc<dyn Host> = host.clone();

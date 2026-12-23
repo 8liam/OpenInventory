@@ -21,7 +21,10 @@ Recorded on 2026-12-22 from the commits below. The Rust code has to give the sam
 | `react.css` | The React app's stylesheet, `src/index.css`. The palettes are compared with it | as at `0e82d69` |
 
 31 of the answers in `api/` are the web page and its files, which the server no longer has. The test expects for them what
-the TypeScript server said without a web folder (`no-web-dir.json`).
+the TypeScript server said without a web folder (`no-web-dir.json`). The recorded server had a password only when it was
+given one, let any host in with it, and could be told more names of its own. Today's server always has a password and always
+checks the host. So the replay signs in where the recording did not have to, and expects the refusal for five more hosts.
+`crates/server/tests/http/golden.rs` has all of these changes and counts them.
 
 ## `parity/`: the made-up accounts
 

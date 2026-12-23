@@ -4,7 +4,7 @@ import { UNIT_NAME } from "~/components/unit-name/unit-name.config";
 import { COPY } from "~/lib/copy/copy.config";
 import { MARKETPLACES } from "~/lib/settings/settings.config";
 import { STORAGE_LIMITS } from "~/lib/storage/storage.config";
-import type { BentoAccount, BentoAccountRow, BentoCard, BentoPlatform } from "./bento.types";
+import type { BentoAccount, BentoAccountRow, BentoCard, BentoFile, BentoPlatform } from "./bento.types";
 
 /**
  * Sample prices one item would show on each marketplace. Buff163 is the app's default and matches the
@@ -45,9 +45,9 @@ export const bento = {
     },
     {
       kind: "local",
-      eyebrow: "Self-hosted by design",
+      eyebrow: "On your own computer",
       title: "One SQLite file. All yours.",
-      body: "Your inventory and value history stay cached on your own machine. One Docker command starts it.",
+      body: "Your inventory and value history stay in a folder on your computer. There is no OpenInventory account and no cloud copy.",
     },
     {
       kind: "capacity",
@@ -76,8 +76,8 @@ export const bento = {
     {
       kind: "platforms",
       eyebrow: "Make yourself at home",
-      title: "Your desktop. Or your browser.",
-      body: "Desktop apps for macOS, Windows and Linux, or a self-hosted web app you start with Docker.",
+      title: "An app for your desktop.",
+      body: "For macOS 13 or newer on Apple Silicon and Intel, 64-bit Windows, and 64-bit x86 Linux with Vulkan.",
     },
   ] as const satisfies readonly BentoCard[],
 
@@ -105,15 +105,14 @@ export const bento = {
     caption: COPY.dashboard.pricesFrom,
   },
 
-  /** Docker start-up, with the server's real ready line. */
+  /** The app's data folder, with the names the app really uses. */
   local: {
-    shellPrompt: "$",
-    command: "docker compose up -d",
-    /** The line server/index.ts logs when it is ready. */
-    output: "[openinventory] listening on http://0.0.0.0:3000 (data: /data)",
-    dbPath: "/data/openinventory.db",
-    dbKind: "SQLite",
-    caption: "Stored on your machine",
+    folder: "openinventory/data",
+    files: [
+      { icon: "database", name: "openinventory.db", note: "Items and value history, SQLite" },
+      { icon: "lock", name: "sessions", note: "One Steam login per account" },
+      { icon: "sliders", name: "app-settings.json", note: "Your settings" },
+    ] as const satisfies readonly BentoFile[],
     /** Items whose thumbnails load in, in order. */
     thumbItems: [
       "★ Butterfly Knife | Vanilla",
@@ -209,10 +208,8 @@ export const bento = {
 
   platforms: {
     desktopTitle: "OpenInventory",
-    browserUrl: "localhost:3000",
-    webLabel: "Web, with Docker",
     imageAlt: "",
-    /** Widths the dashboard screenshot is optimised to; the frames never show it wider than ~720px. */
+    /** Widths the dashboard screenshot is optimised to; the window never shows it wider than ~720px. */
     imageWidths: [480, 720, 1080],
     imageSizes: "(min-width: 700px) 22rem, 80vw",
     items: [

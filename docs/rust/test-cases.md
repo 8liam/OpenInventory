@@ -48,7 +48,7 @@ Coordinator never answers takes the gateway's fifteen seconds.
 | A1 | Add another account from Settings; it stays after a restart | E2E `another_account_is_added_from_the_settings_and_stays` | e2e |
 | A2 | Signing in to an account that is there adds nothing, says "again" | E2E `signing_in_to_an_account_that_is_there_adds_nothing` | e2e |
 | A3 | Closing the dialog calls the code off at Steam | E2E `a_dialog_that_is_closed_calls_the_code_off_at_steam` | e2e |
-| A4 | Remove needs its tick; signs out at Steam once; login file and row gone; stays gone | E2E `removing_an_account_signs_it_out_…` | e2e |
+| A4 | Remove needs its tick; signs out at Steam once; login file and row gone; stays gone | E2E `removing_an_account_signs_it_out_…`; GW `an_account_whose_login_cannot_be_deleted_…`, `a_login_that_cannot_be_deleted_…` for a login that stays | e2e |
 | A5 | Switcher changes whose numbers show and remembers it | E2E `the_account_the_prices_the_label_…`; UI `the_switcher_changes_the_account_and_remembers_it` | e2e |
 | A6 | Switcher by keyboard, and inside a narrow window | E2E `an_account_chosen_from_the_keyboard_…` (stored, there after a restart). The narrow window is UI `…_narrow_window`: layout, no server part | e2e |
 | A7 | All accounts add up | E2E `all_accounts_are_worth_what_each_one_is_worth`; UI `all_accounts_add_up` | e2e |
@@ -77,7 +77,7 @@ Coordinator never answers takes the gateway's fifteen seconds.
 | C11 | Auto update (Electron `updater`): a check at the start and every six hours, the questions, install at a quit or with "Restart now", and nothing before the app is open | UI `updates.rs`, `desktop/updates.rs`; UNIT `updates/`; `packaging/tests/takeover.*` for the update from Electron, on each release, in `release.yml` | e2e |
 | C12 | In a low window the wheel and the keyboard reach the end of every list | UI `page_scroll.rs`; PIC at 390 | partial |
 | C13 | Moving over from the Electron app: same database, settings copied once, its files untouched, and back again | `tests/app/handover.mjs` with the released v0.11.0 on all three systems; UNIT `electron/storage.rs`, `platform/stored.rs` | e2e |
-| C14 | Old and new app never run together, in either order; a second start ends and brings the first window forward | `tests/app/handover.mjs`; UI `desktop.rs`; UNIT `electron/lock_*.rs`, `platform/instance.rs` | e2e |
+| C14 | Old and new app never run together, in either order; a second start ends and brings the first window forward | `tests/app/handover.mjs`; UI `desktop.rs`; UNIT `electron/lock_*.rs`, `platform/instance.rs`. An old app whose socket is gone: UNIT `electron/lock_unix.rs` | e2e |
 | C15 | A start that fails, and a server that dies for good, are said in a window, which then quits | UI `desktop.rs`; `tests/app/handover.mjs` for the start | partial |
 | C16 | A server that dies is started again and the window carries on (Electron `server-supervisor`) | E2E `a_server_that_dies_is_replaced_and_the_window_shows_what_changed`; UNIT `platform/supervisor.rs` | e2e |
 | C17 | Menu entries and their keys | UI `the_menus_keys_work_in_every_window`, `the_menu_bar_has_the_entries_of_the_electron_app` | partial |
@@ -149,7 +149,7 @@ Coordinator never answers takes the gateway's fifteen seconds.
 | --- | --- | --- | --- |
 | F1 | Two restarts change nothing and ask Steam for nothing | E2E `two_restarts_in_a_row_change_nothing_on_the_disk` | e2e |
 | F2 | Half-written saved login: the other account works, file untouched | E2E `a_half_written_login_leaves_the_other_account_working` | e2e |
-| F3 | Damaged choices file: defaults, stored again | E2E `damaged_choices_start_from_the_defaults_…` | e2e |
+| F3 | Damaged choices file: defaults, stored again | E2E `damaged_choices_start_from_the_defaults_…`; UNIT `platform/stored.rs` for the copy that is kept and a save that fails | e2e |
 | F4 | Corrupt database is set aside, accounts still signed in, history not invented | E2E `a_damaged_database_is_set_aside_…`, `a_database_that_is_not_one_at_all_…` | e2e |
 | F5 | A database written by the TypeScript app opens unchanged | UNIT `db/tests.rs` (golden database); E2E starts on the fixture's schema | partial |
 | F6 | Notes and watchlist rows survive a restart | E2E restart flow (row counts) | partial |
@@ -186,7 +186,7 @@ Coordinator never answers takes the gateway's fifteen seconds.
 | --- | --- | --- | --- |
 | U1 | Unit cards: count, value, meter, not loaded | HTTP replay | partial |
 | U2 | Move in and out: confirm, exact ids, once | E2E-GW `items_ticked_in_the_list_are_added_…`, `an_item_leaves_a_unit_for_the_inventory_…`; UI `item_transfer.rs` (gallery); GW `moves.rs` | e2e |
-| U3 | Stop midway; finished with failures; dismiss | E2E-GW `a_transfer_stopped_midway_…`, `a_connection_lost_during_a_move_…`, `a_move_steam_never_confirms_…`, `a_unit_that_fills_up_…`. After a relogin the units are read again only when the user reloads them, as in the TypeScript server; GW `moves.rs`, `races.rs`; HTTP replay | e2e |
+| U3 | Stop midway; finished with failures; dismiss | E2E-GW `a_transfer_stopped_midway_…`, `a_connection_lost_during_a_move_…`, `a_move_steam_never_confirms_…`, `a_unit_that_fills_up_…`. After a relogin the units are read again only when the user reloads them, as in the TypeScript server. A lost CS2 session: GW `lost_session.rs`, UNIT `transfer/tests.rs`; GW `moves.rs`, `races.rs`; HTTP replay | e2e |
 | U4 | Rename a unit | E2E-GW `a_new_name_for_a_unit_is_sent_once_and_is_there_after_a_restart`; GW `coordinator` rename; HTTP replay | e2e |
 | U5 | Organiser rules, plan preview, run plan | E2E-GW `the_plan_the_user_confirmed_is_the_one_steam_is_asked_for`, `an_item_that_left_after_the_dry_run_stops_the_plan_…` (rules are edited at the UI level only); UNIT `core/organiser`; GW `moves.rs` plans | e2e |
 | U6 | Two locations or two accounts cannot move together; full unit disabled | UI `item_transfer.rs` | partial |
@@ -209,14 +209,14 @@ Coordinator never answers takes the gateway's fifteen seconds.
 | R2 | Outcomes and odds, the Covert contract, a picked skin that leaves the inventory | E2E `e2e/tradeup.rs`, `e2e/wire_tradeup.rs`; UNIT `tradeup/odds.rs`, `outcomes.rs`; HTTP replay | e2e |
 | R3 | Finder: filters, results, open in Trade-up | E2E `e2e/tradeup_finder.rs`; UNIT `tradeup/finder.rs`; HTTP replay | e2e |
 
-## Server as a program
+## The server
 
 | # | Case | Covered by | Status |
 | --- | --- | --- | --- |
 | P1 | Every recorded request answers as the TypeScript server did, but for the web page and its files, which are gone | HTTP `replay.rs` | partial |
-| P2 | Host check, password, write guard, malformed request targets; only this machine can connect | HTTP `security.rs`; UNIT `ui/platform/server.rs` | partial |
+| P2 | Host check, password, write guard, malformed request targets; only this machine can connect | HTTP `security.rs`; the window signs in to its own server: UI `own_server.rs`, UNIT `platform/server.rs` | partial |
 | P3 | Shutdown finishes what is under way | HTTP `shutdown.rs` | partial |
-| P4 | Binary starts on the fixture and serves | `check` job, "Run the binary on the fixture", in `test.yml` | partial |
+| P4 | The program starts on the made-up accounts, runs and ends when asked to | `ui-macos` job, "Run it on the fixture" | partial |
 | P5 | Installers for macOS, Windows, Linux install and start | | person |
 
 ## Counts

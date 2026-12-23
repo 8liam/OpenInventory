@@ -122,7 +122,8 @@ async fn replay(address: SocketAddr, suite: &str, exchange: &Exchange) -> Vec<St
 async fn run(suite: Suite) -> (usize, Vec<String>) {
     let server = TestServer::start(Setup {
         scenario: &suite.scenario,
-        env: suite.env,
+        password: suite.password(),
+        compress: suite.compress(),
         sql: &suite.sql,
     })
     .await;

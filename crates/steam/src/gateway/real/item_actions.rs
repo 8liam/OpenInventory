@@ -41,7 +41,7 @@ impl GcTask {
             )
             .await
             .map_err(|unanswered| match unanswered {
-                Unanswered::NotSent => UserFacingError::not_connected(),
+                Unanswered::NotSent(reason) => UserFacingError::conflict(reason),
                 Unanswered::TimedOut | Unanswered::Lost => UserFacingError::conflict(unconfirmed),
             })
     }

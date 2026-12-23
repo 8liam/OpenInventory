@@ -1,92 +1,36 @@
-//! Server settings from the environment, and the constants of the HTTP layer.
+//! Server settings, and the constants of the HTTP layer.
 
+use std::fmt;
 use std::path::PathBuf;
 use std::time::Duration;
 
-const DEFAULT_PORT: &str = "4174";
-const DEFAULT_HOST: &str = "127.0.0.1";
-const DEFAULT_DATA_FOLDER: &str = ".openinventory";
-const ALLOWED_HOSTS_SEPARATOR: char = ',';
+/// What a request has to present. `Debug` hides it.
+#[derive(Clone, PartialEq, Eq)]
+pub struct Password(String);
 
-/// Everything configurable through the environment, in one place.
-pub mod env {
-    pub const HOST: &str = "OPENINVENTORY_HOST";
-    pub const PORT: &str = "OPENINVENTORY_PORT";
-    pub const DATA_DIR: &str = "OPENINVENTORY_DATA_DIR";
-    pub const PASSWORD: &str = "OPENINVENTORY_PASSWORD";
-    pub const ALLOWED_HOSTS: &str = "OPENINVENTORY_ALLOWED_HOSTS";
-    pub const COMPRESSION: &str = "OPENINVENTORY_COMPRESSION";
+impl Password {
+    pub const fn new(password: String) -> Self {
+        Self(password)
+    }
+
+    pub fn expose(&self) -> &str {
+        &self.0
+    }
 }
 
-/// [`env::COMPRESSION`] set to this sends every body uncompressed (the desktop app, over
-/// loopback).
-pub const COMPRESSION_OFF: &str = "off";
+impl fmt::Debug for Password {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("[redacted]")
+    }
+}
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug)]
 pub struct ServerSettings {
-    pub host: String,
-    pub port: u16,
     pub data_dir: PathBuf,
-    /// When set, every request must present it via HTTP basic auth.
-    pub password: Option<String>,
-    /// Extra hostnames accepted without a password; a leading dot matches subdomains.
-    pub allowed_hosts: Vec<String>,
-    /// Gzip large text bodies; off only where the client is on this machine.
+    /// Every request but the one for health must present it via HTTP basic auth.
+    pub password: Password,
+    /// Gzip large text bodies. Of no use where the client is on this machine.
     pub compress: bool,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, thiserror::Error)]
-pub enum SettingsError {
-    #[error("{} must be a positive integer", env::PORT)]
-    Port,
-    #[error("No home folder found. Set {}.", env::DATA_DIR)]
-    NoHome,
-}
-
-impl ServerSettings {
-    /// Reads the settings through `variable`, which returns an environment variable's value.
-    pub fn read(variable: impl Fn(&str) -> Option<String>) -> Result<Self, SettingsError> {
-        let filled = |name| variable(name).filter(|value| !value.is_empty());
-        let port = variable(env::PORT).unwrap_or_else(|| DEFAULT_PORT.to_owned());
-        let data_dir = match variable(env::DATA_DIR) {
-            Some(dir) => PathBuf::from(dir),
-            None => std::env::home_dir()
-                .ok_or(SettingsError::NoHome)?
-                .join(DEFAULT_DATA_FOLDER),
-        };
-        Ok(Self {
-            host: variable(env::HOST).unwrap_or_else(|| DEFAULT_HOST.to_owned()),
-            port: parse_port(&port).ok_or(SettingsError::Port)?,
-            data_dir,
-            password: filled(env::PASSWORD),
-            compress: variable(env::COMPRESSION).as_deref() != Some(COMPRESSION_OFF),
-            allowed_hosts: parse_hosts(&variable(env::ALLOWED_HOSTS).unwrap_or_default()),
-        })
-    }
-
-    pub fn from_env() -> Result<Self, SettingsError> {
-        // Lossy, as Node: dropping a password that isn't UTF-8 would leave the server open.
-        Self::read(|name| Some(std::env::var_os(name)?.to_string_lossy().into_owned()))
-    }
-}
-
-fn parse_port(text: &str) -> Option<u16> {
-    text.trim().parse().ok().filter(|port| *port > 0)
-}
-
-fn parse_hosts(list: &str) -> Vec<String> {
-    list.split(ALLOWED_HOSTS_SEPARATOR)
-        .map(|entry| without_port(&entry.trim().to_lowercase()).to_owned())
-        .filter(|entry| !entry.is_empty())
-        .collect()
-}
-
-/// Drops a `:port` written on an allowed-host entry; the guard compares hostnames only.
-fn without_port(entry: &str) -> &str {
-    match entry.rsplit_once(':') {
-        Some((host, port)) if !port.is_empty() && port.bytes().all(|b| b.is_ascii_digit()) => host,
-        _ => entry,
-    }
 }
 
 /// An ISO 4217 currency code as the price endpoints accept it.
@@ -125,7 +69,7 @@ pub mod server_limits {
     pub const BODY_TIMEOUT: Duration = Duration::from_secs(300);
 }
 
-/// Hostnames always accepted when no password is set. A DNS-rebinding page needs a name whose
+/// Hostnames that are accepted. A DNS-rebinding page needs a name whose
 /// public DNS it controls, so names that never resolve through public DNS are safe: loopback,
 /// mDNS (`.local`), RFC 8375 home networks, ICANN's private-use `.internal` and Tailscale
 /// MagicDNS. IP literals and single-label names (`nas`) are accepted
@@ -139,12 +83,6 @@ pub const DEFAULT_ALLOWED_HOSTS: [&str; 6] = [
     ".ts.net",
 ];
 
-/// Process exit codes: a drained shutdown versus one forced by a repeated signal.
-pub mod exit_code {
-    pub const CLEAN: u8 = 0;
-    pub const FORCED: u8 = 1;
-}
-
 /// Hardening headers set on every response at the top of the request handler.
 pub const SECURITY_HEADERS: [(&str, &str); 3] = [
     ("x-content-type-options", "nosniff"),
@@ -156,49 +94,9 @@ pub const SECURITY_HEADERS: [(&str, &str); 3] = [
 mod tests {
     use super::*;
 
-    fn with(name: &'static str, value: &'static str) -> Result<ServerSettings, SettingsError> {
-        ServerSettings::read(|asked| (asked == name).then(|| value.to_owned()))
-    }
-
     #[test]
-    fn an_empty_environment_gives_the_defaults() {
-        let settings = ServerSettings::read(|_| None).unwrap();
-        assert_eq!(settings.host, "127.0.0.1");
-        assert_eq!(settings.port, 4174);
-        assert!(settings.data_dir.ends_with(".openinventory"));
-        assert_eq!(settings.password, None);
-        assert!(settings.allowed_hosts.is_empty());
-        assert!(settings.compress);
-    }
-
-    #[test]
-    fn compression_is_on_unless_the_environment_turns_it_off() {
-        assert!(!with(env::COMPRESSION, "off").unwrap().compress);
-        assert!(with(env::COMPRESSION, "on").unwrap().compress);
-    }
-
-    #[test]
-    fn a_port_must_be_a_positive_integer() {
-        assert_eq!(with(env::PORT, "8080").unwrap().port, 8080);
-        for bad in ["", "0", "-1", "80.5", "http"] {
-            let error = with(env::PORT, bad).unwrap_err();
-            assert_eq!(
-                error.to_string(),
-                "OPENINVENTORY_PORT must be a positive integer"
-            );
-        }
-    }
-
-    #[test]
-    fn an_empty_password_is_no_password() {
-        assert_eq!(with(env::PASSWORD, "").unwrap().password, None);
-        let set = with(env::PASSWORD, "hunter2").unwrap();
-        assert_eq!(set.password.as_deref(), Some("hunter2"));
-    }
-
-    #[test]
-    fn allowed_hosts_are_trimmed_lowercased_and_stripped_of_a_port() {
-        let settings = with(env::ALLOWED_HOSTS, " NAS.lan:3000 , .Home.Example ,,").unwrap();
-        assert_eq!(settings.allowed_hosts, ["nas.lan", ".home.example"]);
+    fn a_password_is_not_printed() {
+        let password = Password::new("hunter2".to_owned());
+        assert!(!format!("{password:?}").contains("hunter2"));
     }
 }

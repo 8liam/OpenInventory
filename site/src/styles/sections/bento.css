@@ -432,94 +432,44 @@
   }
 }
 
-/* ── Local: the Docker start-up, the SQLite file, and the inventory loading in ── */
+/* ── Local: the app's data folder, and the inventory loading in ── */
 .bento__local {
   display: grid;
-  gap: 0.625rem;
+  gap: 0.75rem;
   max-width: 26rem;
   margin-inline: auto;
 }
-.bento__terminal {
+.bento__folder {
   overflow: hidden;
   border: 1px solid var(--c-line-strong);
   border-radius: 0.7rem;
   background: var(--c-bg);
   box-shadow: var(--shadow-card);
 }
-.bento__terminal-bar {
-  display: flex;
-  gap: 0.25rem;
-  padding: 0.45rem 0.65rem;
-  border-bottom: 1px solid var(--c-line);
-  background: var(--c-surface);
-}
-.bento__terminal-bar i {
-  width: 0.4rem;
-  height: 0.4rem;
-  border-radius: 50%;
-  background: var(--c-line-strong);
-}
-.bento__terminal-body {
-  padding: 0.6rem 0.75rem;
-  font-family: var(--f-mono);
-  font-size: 11px;
-  line-height: 1.6;
-}
-.bento__cmd {
-  color: var(--c-fg);
-  white-space: nowrap;
-}
-.bento__prompt {
-  color: var(--c-accent);
-}
-.bento__typed {
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: bottom;
-  white-space: nowrap;
-}
-.bento__caret {
-  display: inline-block;
-  width: 0.4rem;
-  height: 0.9em;
-  margin-left: 0.15rem;
-  vertical-align: -0.1em;
-  background: var(--c-accent);
-  border-radius: 1px;
-}
-.bento__out {
-  color: var(--c-muted);
-  overflow-wrap: anywhere;
-}
-.bento__db {
+.bento__file {
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--c-line);
-  border-radius: 0.7rem;
-  background: var(--c-surface-2);
+  padding: 0.6rem 0.75rem;
+  font-size: 11px;
 }
-.bento__db-icon {
+.bento__file + .bento__file {
+  border-top: 1px solid var(--c-line);
+}
+.bento__file-icon {
   display: grid;
   flex: none;
   color: var(--c-accent);
 }
-.bento__db-text {
-  min-width: 0;
-}
-.bento__db-text strong {
-  display: block;
-  overflow: hidden;
+.bento__file strong {
+  flex: 1;
   font-family: var(--f-mono);
-  font-size: 11px;
   font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
-.bento__db-text small {
+.bento__file small {
   color: var(--ui-muted);
-  font-size: 11px;
+  font-size: inherit;
+  text-align: right;
 }
 .bento__thumbs {
   display: flex;
@@ -878,32 +828,19 @@
   translate: 0 4px;
 }
 
-/* ── Platforms: the real dashboard in a desktop window and a browser tab ── */
+/* ── Platforms: the dashboard in a desktop window, and the three installers ── */
 .bento__desktop {
-  position: relative;
-  width: 100%;
+  display: grid;
+  gap: 1rem;
   max-width: 34rem;
   margin-inline: auto;
-  aspect-ratio: 1.15;
 }
 .bento__frame {
-  position: absolute;
   overflow: hidden;
   border: 1px solid var(--c-line-strong);
   border-radius: 0.65rem;
   background: var(--c-surface-2);
   box-shadow: var(--shadow-card);
-}
-.bento__frame--web {
-  top: 0;
-  right: 0;
-  width: 66%;
-}
-.bento__frame--app {
-  bottom: 2.6rem;
-  left: 0;
-  width: 72%;
-  box-shadow: var(--shadow-float);
 }
 .bento__chrome {
   display: flex;
@@ -927,12 +864,6 @@
   font-size: 0.5625rem;
   color: var(--c-muted);
 }
-.bento__chrome--web span {
-  margin: 0 0.2rem 0 0.4rem;
-  padding: 0.1rem 0.5rem;
-  border-radius: var(--radius-pill);
-  background: var(--c-bg);
-}
 .bento__shot {
   display: block;
   width: 100%;
@@ -940,23 +871,9 @@
   object-fit: cover;
   object-position: 0 0;
 }
-.bento__web-tag {
-  position: absolute;
-  right: 0.5rem;
-  bottom: 0.5rem;
-  padding: 0.15rem 0.5rem;
-  border-radius: var(--radius-pill);
-  background: var(--c-bg);
-  border: 1px solid rgb(var(--c-accent-rgb) / 0.4);
-  color: var(--c-accent);
-  font-size: 0.5625rem;
-  font-weight: 500;
-}
 .bento__os {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 0.4rem;
   margin: 0;
@@ -981,22 +898,6 @@
   color: var(--c-muted);
   font-family: var(--f-mono);
   font-size: 0.625rem;
-}
-@container bento-art (max-width: 31.99rem) {
-  .bento__web-tag {
-    display: none;
-  }
-}
-@container bento-art (min-width: 32rem) {
-  .bento__desktop {
-    aspect-ratio: 2.15;
-  }
-  .bento__frame--web {
-    width: 58%;
-  }
-  .bento__frame--app {
-    width: 62%;
-  }
 }
 
 /* ── Art heights (the three-up row needs the room for the unit cards and transfer bar) ── */
@@ -1087,14 +988,8 @@
       box-shadow 0.4s var(--ease-out),
       border-color 0.4s;
   }
-  .bento__caret {
-    animation: bento-blink 1.1s steps(1) infinite;
-  }
-  .bento__stage,
-  .bento__frame {
-    transition:
-      transform 0.5s var(--ease-out),
-      translate 0.5s var(--ease-out);
+  .bento__stage {
+    transition: transform 0.5s var(--ease-out);
   }
   .bento__select--live,
   .bento__unit--to {
@@ -1119,12 +1014,9 @@
     animation: bento-tap var(--step) 0.6s infinite;
   }
 
-  /* Local: type the command, print the ready line, then the inventory loads in. */
-  .bento__card--local:is(:hover, .is-play) .bento__typed {
-    animation: bento-type 6.5s steps(var(--len)) var(--loop, infinite) backwards;
-  }
-  .bento__card--local:is(:hover, .is-play) .bento__out {
-    animation: bento-line 6.5s var(--loop, infinite) backwards;
+  /* Local: the files appear one by one, then the inventory loads in. */
+  .bento__card--local:is(:hover, .is-play) .bento__file {
+    animation: bento-line 6.5s calc(var(--i) * 0.2s) var(--loop, infinite) backwards;
   }
   .bento__card--local:is(:hover, .is-play) .bento__thumb img {
     animation: bento-load-in 6.5s calc(var(--i) * 0.12s) var(--loop, infinite) backwards;
@@ -1239,13 +1131,7 @@
     animation-name: bento-ro-stop-pencil;
   }
 
-  /* Platforms: the two windows drift apart and the three installers light up in turn. */
-  .bento__card--platforms:hover .bento__frame--app {
-    translate: -4px 4px;
-  }
-  .bento__card--platforms:hover .bento__frame--web {
-    translate: 4px -4px;
-  }
+  /* Platforms: the three installers light up in turn. */
   .bento__card--platforms:is(:hover, .is-play) .bento__os li {
     animation: bento-os 3s calc(var(--i) * 1s) var(--loop, infinite);
   }
@@ -1265,11 +1151,6 @@
   }
 }
 
-@keyframes bento-blink {
-  50% {
-    opacity: 0;
-  }
-}
 @keyframes bento-shimmer {
   to {
     background-position-x: -200%;
@@ -1325,15 +1206,6 @@
 }
 
 /* Local */
-@keyframes bento-type {
-  0% {
-    width: 0;
-  }
-  18%,
-  100% {
-    width: calc(var(--len) * 1ch);
-  }
-}
 @keyframes bento-line {
   0%,
   18% {

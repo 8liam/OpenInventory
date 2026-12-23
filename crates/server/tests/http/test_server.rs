@@ -1,11 +1,10 @@
 //! A server in this process, on its own port and its own copy of the fixture.
 
-use std::collections::HashMap;
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
 
 use oi_server::Server;
-use oi_server::config::{ServerSettings, env};
+use oi_server::config::{Password, ServerSettings};
 use oi_server::fixture::{CLOCK_MS, upstreams, write_data_dir};
 use tempfile::TempDir;
 use tokio::net::TcpListener;
@@ -16,10 +15,13 @@ pub(crate) fn fixtures() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures")
 }
 
+/// The password of a server that is not asked for another one, which [`crate::client`] sends.
+pub(crate) const PASSWORD: &str = "hunter2";
+
 pub(crate) struct Setup<'a> {
     pub scenario: &'a str,
-    /// Besides the data directory, which is always one of the test's own.
-    pub env: HashMap<String, String>,
+    pub password: &'a str,
+    pub compress: bool,
     pub sql: &'a str,
 }
 
@@ -27,7 +29,8 @@ impl Default for Setup<'_> {
     fn default() -> Self {
         Self {
             scenario: "main",
-            env: HashMap::new(),
+            password: PASSWORD,
+            compress: true,
             sql: "",
         }
     }
@@ -45,10 +48,11 @@ impl TestServer {
         let data_dir = tempfile::tempdir().unwrap();
         let fixture = fixtures().join("parity");
         write_data_dir(&fixture, setup.scenario, data_dir.path(), setup.sql).unwrap();
-        let mut variables = setup.env;
-        let own = data_dir.path().to_str().unwrap().to_owned();
-        variables.insert(env::DATA_DIR.to_owned(), own);
-        let settings = ServerSettings::read(|name| variables.get(name).cloned()).unwrap();
+        let settings = ServerSettings {
+            data_dir: data_dir.path().to_owned(),
+            password: Password::new(setup.password.to_owned()),
+            compress: setup.compress,
+        };
         let upstreams = upstreams(&fixture, setup.scenario, CLOCK_MS).unwrap();
         let server = Server::open(settings, upstreams).await.unwrap();
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();

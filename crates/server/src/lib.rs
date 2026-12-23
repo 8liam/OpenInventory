@@ -4,8 +4,8 @@
 //! inventories and price them. A request handler gathers what it needs from the network first
 //! ([`prices::PriceBooks`]), then does the rest in one [`blocking::run`]. See that module for why.
 //!
-//! To run the whole server in a process, open a [`Server`] and hand it a listener. The
-//! `openinventory` binary does that, and so does the desktop app.
+//! To run the whole server in a process, open a [`Server`] and hand it a listener. The desktop
+//! app does that.
 
 mod api;
 pub mod blocking;
@@ -29,6 +29,7 @@ mod upstreams;
 pub mod watchlist;
 
 pub use api::{Server, StartError};
+pub use oi_steam::whole_file;
 pub use upstreams::{GatewayParts, SteamSource, Upstreams, UpstreamsError};
 
 #[cfg(test)]

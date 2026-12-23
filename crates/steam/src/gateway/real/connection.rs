@@ -31,8 +31,9 @@ pub(super) fn backoff(attempts: u32) -> Duration {
 struct Entry {
     task: Arc<Task>,
     replies: Vec<oneshot::Sender<TaskResult>>,
-    /// The sync that follows a logon. It is retried until it succeeds.
-    initial: bool,
+    /// A sync nobody asked for: the one that follows a logon or a lost session. It is retried until
+    /// it succeeds.
+    own_sync: bool,
 }
 
 impl Entry {
@@ -69,7 +70,11 @@ pub(super) struct Connection {
     logged_on: bool,
     /// Steam reports another device is playing, so we can't open a session.
     playing_blocked: bool,
-    /// The initial sync is waiting or running.
+    /// The GC session ended under the running task, while Steam stayed.
+    session_lost: bool,
+    /// The units could not be read to the end, so what we show of them may be out of date.
+    units_stale: bool,
+    /// Our own sync is waiting or running.
     sync_pending: bool,
     sync_attempts: u32,
     sync_at: Option<Instant>,
@@ -92,6 +97,8 @@ impl Connection {
             events,
             logged_on: false,
             playing_blocked: false,
+            session_lost: false,
+            units_stale: false,
             sync_pending: false,
             sync_attempts: 0,
             sync_at: None,
@@ -142,6 +149,7 @@ impl Connection {
             return;
         };
         self.release_at = None;
+        self.session_lost = false;
         let (events, receiver) = mpsc::unbounded_channel();
         let work = task::run(
             Arc::clone(context),
@@ -170,22 +178,23 @@ impl Connection {
             None => self.waiting.push_back(Entry {
                 task: Arc::new(task),
                 replies: reply.into_iter().collect(),
-                initial: false,
+                own_sync: false,
             }),
         }
     }
 
-    /// Reads the inventory for the first time on this connection.
-    pub(super) fn start_initial_sync(&mut self) {
+    /// Reads the inventory for the first time on this connection, or the units a lost session left
+    /// in doubt.
+    pub(super) fn start_own_sync(&mut self) {
         self.sync_at = None;
-        if self.live.is_synced() || self.sync_pending {
+        if (self.live.is_synced() && !self.units_stale) || self.sync_pending {
             return;
         }
         self.sync_pending = true;
         self.waiting.push_back(Entry {
             task: Arc::new(Task::Sync { force: false }),
             replies: Vec::new(),
-            initial: true,
+            own_sync: true,
         });
     }
 
@@ -195,21 +204,33 @@ impl Connection {
         let Some(Running { entry, .. }) = self.running.take() else {
             return;
         };
-        if entry.initial {
+        let is_cut_short = self.session_lost && entry.task.reads_units();
+        self.units_stale |= is_cut_short;
+        if entry.own_sync {
             self.sync_pending = false;
             match &result {
-                Ok(_) => self.sync_attempts = 0,
-                Err(error) => self.retry_sync(context, error),
+                Ok(_) if is_cut_short => self.retry_sync(),
+                Ok(_) => {
+                    self.sync_attempts = 0;
+                    self.units_stale = false;
+                }
+                Err(error) => {
+                    if !self.live.is_synced() {
+                        context.snapshot.set_auth(AuthState::Connecting {
+                            detail: error.message.clone(),
+                        });
+                    }
+                    self.retry_sync();
+                }
             }
+        } else if is_cut_short {
+            self.start_own_sync();
         }
         entry.answer(&result);
     }
 
     /// Retries with backoff, or straight away when Steam says the other device stopped playing.
-    fn retry_sync(&mut self, context: &Context, error: &UserFacingError) {
-        context.snapshot.set_auth(AuthState::Connecting {
-            detail: error.message.clone(),
-        });
+    fn retry_sync(&mut self) {
         if self.playing_blocked {
             return;
         }
@@ -233,6 +254,10 @@ impl Connection {
                 | GcEvent::ItemChanged { new: item, .. },
             ) => self.on_item(context, item),
             SteamEvent::Gc(GcEvent::Connected) => self.live.settle_offers(),
+            // When Steam went with it, the units wait until the user asks, as in the TypeScript.
+            SteamEvent::Gc(GcEvent::Disconnected(_)) => {
+                self.session_lost |= self.live.client.is_logged_on();
+            }
             SteamEvent::Gc(GcEvent::Customization { kind, item_ids })
                 if *kind == casket_notification::CONTENTS =>
             {
@@ -256,7 +281,7 @@ impl Connection {
         context.snapshot.set_auth(AuthState::Connecting {
             detail: message::CONNECTING_TO_CS2.to_owned(),
         });
-        self.start_initial_sync();
+        self.start_own_sync();
     }
 
     fn on_playing_state(&mut self, context: &Context, blocked: bool) {
@@ -276,7 +301,7 @@ impl Connection {
             }
         } else if was_blocked {
             context.snapshot.set_sync_error(None);
-            self.start_initial_sync();
+            self.start_own_sync();
         }
     }
 

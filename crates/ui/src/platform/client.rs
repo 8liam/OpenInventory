@@ -2,20 +2,26 @@
 
 use super::event_text::EventText;
 use super::{Request, RequestError};
+use base64::Engine;
+use base64::prelude::BASE64_STANDARD;
 use http_body_util::{BodyExt, Full};
 use hyper::body::{Bytes, Incoming};
 use hyper::client::conn::http1;
-use hyper::header::{CONTENT_TYPE, HOST};
+use hyper::header::{AUTHORIZATION, CONTENT_TYPE, HOST, HeaderValue, InvalidHeaderValue};
 use hyper::{Method, Response};
 use hyper_util::rt::TokioIo;
+use oi_server::config::Password;
 use std::net::SocketAddr;
 use tokio::net::TcpStream;
 
 const JSON_CONTENT_TYPE: &str = "application/json";
 
-#[derive(Clone, Copy)]
+/// Asks one server, and signs in to it with every request.
+#[derive(Clone)]
 pub struct Client {
     server: SocketAddr,
+    /// Marked as sensitive, so it prints as hidden.
+    credentials: HeaderValue,
 }
 
 fn unreachable(cause: impl std::fmt::Display) -> RequestError {
@@ -23,11 +29,36 @@ fn unreachable(cause: impl std::fmt::Display) -> RequestError {
 }
 
 impl Client {
-    pub const fn new(server: SocketAddr) -> Self {
-        Self { server }
+    pub fn new(server: SocketAddr, password: &Password) -> Result<Self, InvalidHeaderValue> {
+        // The server does not look at the name before the colon.
+        let pair = BASE64_STANDARD.encode(format!(":{}", password.expose()));
+        let mut credentials = HeaderValue::try_from(format!("Basic {pair}"))?;
+        credentials.set_sensitive(true);
+        Ok(Self {
+            server,
+            credentials,
+        })
     }
 
-    async fn send(self, request: Request) -> Result<Response<Incoming>, RequestError> {
+    /// The same client with another server.
+    #[cfg(feature = "fixture")]
+    #[cfg(test)]
+    pub fn at(self, server: SocketAddr) -> Self {
+        Self { server, ..self }
+    }
+
+    /// Whether the password is somewhere in `content`.
+    #[cfg(feature = "fixture")]
+    #[cfg(test)]
+    pub fn is_known_from(&self, content: &[u8]) -> bool {
+        let pair = self.credentials.as_bytes().strip_prefix(b"Basic ").unwrap();
+        let pair = BASE64_STANDARD.decode(pair).unwrap();
+        content
+            .windows(pair.len() - 1)
+            .any(|part| part == &pair[1..])
+    }
+
+    async fn send(&self, request: Request) -> Result<Response<Incoming>, RequestError> {
         let stream = TcpStream::connect(self.server).await.map_err(unreachable)?;
         let (mut sender, connection) = http1::handshake(TokioIo::new(stream))
             .await
@@ -36,7 +67,8 @@ impl Client {
         tokio::spawn(connection);
         let mut builder = hyper::Request::builder()
             .uri(request.path)
-            .header(HOST, self.server.to_string());
+            .header(HOST, self.server.to_string())
+            .header(AUTHORIZATION, &self.credentials);
         if request.body.is_some() {
             builder = builder
                 .method(Method::POST)
@@ -56,13 +88,13 @@ impl Client {
         ))
     }
 
-    pub async fn text(self, request: Request) -> Result<String, RequestError> {
+    pub async fn text(&self, request: Request) -> Result<String, RequestError> {
         let bytes = collect(self.send(request).await?).await?;
         String::from_utf8(bytes.into()).map_err(|cause| RequestError::Unreadable(cause.to_string()))
     }
 
     /// Hands every message of the event stream at `path` to `receive`, until the stream ends.
-    pub async fn follow(self, path: String, receive: impl Fn(String)) -> Result<(), RequestError> {
+    pub async fn follow(&self, path: String, receive: impl Fn(String)) -> Result<(), RequestError> {
         let mut response = self.send(Request { path, body: None }).await?;
         let mut text = EventText::default();
         while let Some(frame) = response.frame().await {

@@ -39,9 +39,6 @@ pub struct Server {
 
 impl Server {
     /// Opens the data directory, loads the item catalog and connects the first account.
-    ///
-    /// `settings.host` and `settings.port` are for whoever makes the listener; nothing here reads
-    /// them.
     pub async fn open(settings: ServerSettings, upstreams: Upstreams) -> Result<Self, StartError> {
         let app = Arc::new(App::open(settings, upstreams).await?);
         let recorder = Recorder::start(&app);

@@ -1,12 +1,6 @@
 //! What a hostile page, network or client may try.
 
-use std::collections::HashMap;
-
-use base64::Engine;
-use base64::prelude::BASE64_STANDARD;
-use oi_server::config::env;
-
-use crate::client::{Call, open, send};
+use crate::client::{Call, basic, open, send};
 use crate::test_server::{Setup, TestServer};
 
 const LABEL: &str = "/api/accounts/label";
@@ -75,13 +69,7 @@ async fn a_write_from_another_site_is_refused_and_changes_nothing() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn nothing_but_health_answers_without_the_password() {
-    let password = (env::PASSWORD.to_owned(), "hunter2".to_owned());
-    let server = TestServer::start(Setup {
-        env: HashMap::from([password]),
-        ..Setup::default()
-    })
-    .await;
-    let basic = |pair: &str| format!("Basic {}", BASE64_STANDARD.encode(pair));
+    let server = TestServer::start(Setup::default()).await;
     let refused = [
         String::new(),
         "Basic".to_owned(),
@@ -100,7 +88,7 @@ async fn nothing_but_health_answers_without_the_password() {
         "/assets/index-parity.js",
         "/nope.js",
     ] {
-        let answer = send(server.address, &Call::get(path)).await;
+        let answer = send(server.address, &Call::get(path).anonymous()).await;
         assert_eq!((answer.status, answer.text()), (401, ""), "{path}");
         for value in &refused {
             let call = Call::get(path).header("authorization", value);
@@ -111,11 +99,11 @@ async fn nothing_but_health_answers_without_the_password() {
             );
         }
     }
-    assert_eq!(send(server.address, &rename_to("alt")).await.status, 401);
-    assert_eq!(
-        send(server.address, &Call::get("/healthz")).await.status,
-        200
-    );
+    let write = rename_to("alt").anonymous();
+    assert_eq!(send(server.address, &write).await.status, 401);
+    let health = Call::get("/healthz").anonymous();
+    assert_eq!(send(server.address, &health).await.status, 200);
+    assert!(!state(&server).await.contains(ALT));
     let known = Call::get("/api/state").header("authorization", &basic("anyone:hunter2"));
     assert_eq!(send(server.address, &known).await.status, 200);
 }
@@ -163,36 +151,31 @@ async fn a_page_that_stops_reading_gets_the_latest_state_and_not_every_one_befor
 
 #[tokio::test(flavor = "multi_thread")]
 async fn malformed_request_targets_are_refused() {
-    let password = (env::PASSWORD.to_owned(), "hunter2".to_owned());
-    for env in [HashMap::new(), HashMap::from([password])] {
-        let server = TestServer::start(Setup {
-            env,
-            ..Setup::default()
-        })
-        .await;
-        for target in [
-            "//",
-            "///",
-            "//[",
-            "//:0/",
-            "//evil.example/api/state",
-            "/\\",
-            "/\\evil.example",
-            "*",
-            "?",
-            "items",
-            "http://",
-            "http://[/",
-            "/api/state HTTP/1.1 /",
-        ] {
-            for method in ["GET", "POST", "OPTIONS"] {
-                let mut call = Call::get(target);
-                call.method = Some(method.to_owned());
+    let server = TestServer::start(Setup::default()).await;
+    for target in [
+        "//",
+        "///",
+        "//[",
+        "//:0/",
+        "//evil.example/api/state",
+        "/\\",
+        "/\\evil.example",
+        "*",
+        "?",
+        "items",
+        "http://",
+        "http://[/",
+        "/api/state HTTP/1.1 /",
+    ] {
+        for method in ["GET", "POST", "OPTIONS"] {
+            let mut call = Call::get(target);
+            call.method = Some(method.to_owned());
+            for call in [call.clone(), call.anonymous()] {
                 let answer = send(server.address, &call).await;
                 assert_eq!(answer.status, 400, "{method} {target}");
             }
         }
-        let health = send(server.address, &Call::get("/healthz")).await;
-        assert_eq!((health.status, health.text()), (200, "ok"));
     }
+    let health = send(server.address, &Call::get("/healthz")).await;
+    assert_eq!((health.status, health.text()), (200, "ok"));
 }

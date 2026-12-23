@@ -34,7 +34,7 @@ fn is_single_label(hostname: &str) -> bool {
 /// Whether a request's Host header names this server. Without it, a web page can DNS-rebind its
 /// own domain to the server's address and become same-origin with it, defeating the Origin check.
 /// IP literals and single-label names can't be rebound from the internet, so they always pass.
-pub fn is_allowed_host(host_header: Option<&str>, extra_allowed: &[String]) -> bool {
+pub fn is_allowed_host(host_header: Option<&str>) -> bool {
     let Some(hostname) = host_header
         .filter(|header| !header.is_empty())
         .and_then(hostname_of)
@@ -44,10 +44,8 @@ pub fn is_allowed_host(host_header: Option<&str>, extra_allowed: &[String]) -> b
     if hostname.parse::<IpAddr>().is_ok() || is_single_label(&hostname) {
         return true;
     }
-    let extra = extra_allowed.iter().map(String::as_str);
     DEFAULT_ALLOWED_HOSTS
         .into_iter()
-        .chain(extra)
         .any(|entry| matches(&hostname, entry))
 }
 
@@ -55,9 +53,8 @@ pub fn is_allowed_host(host_header: Option<&str>, extra_allowed: &[String]) -> b
 mod tests {
     use super::*;
 
-    fn allowed(host: &str, extra: &[&str]) -> bool {
-        let extra: Vec<String> = extra.iter().map(|&entry| entry.to_owned()).collect();
-        is_allowed_host(Some(host), &extra)
+    fn allowed(host: &str) -> bool {
+        is_allowed_host(Some(host))
     }
 
     #[test]
@@ -71,7 +68,7 @@ mod tests {
             "box.tail1234.ts.net:5173",
             "app.localhost",
         ] {
-            assert!(allowed(host, &[]), "{host}");
+            assert!(allowed(host), "{host}");
         }
     }
 
@@ -84,7 +81,7 @@ mod tests {
             "router.home.arpa",
             "host.docker.internal:3000",
         ] {
-            assert!(allowed(host, &[]), "{host}");
+            assert!(allowed(host), "{host}");
         }
     }
 
@@ -103,16 +100,8 @@ mod tests {
             "",
             "bad host",
         ] {
-            assert!(!allowed(host, &[]), "{host}");
+            assert!(!allowed(host), "{host}");
         }
-        assert!(!is_allowed_host(None, &[]));
-    }
-
-    #[test]
-    fn honours_the_configured_extras_exact_and_suffix() {
-        assert!(!allowed("nas.lan:3000", &[]));
-        assert!(allowed("nas.lan:3000", &["nas.lan"]));
-        assert!(allowed("inv.home.example", &[".home.example"]));
-        assert!(!allowed("evil-home.example", &[".home.example"]));
+        assert!(!is_allowed_host(None));
     }
 }

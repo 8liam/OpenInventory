@@ -38,7 +38,7 @@ impl Drop for AbortOnDrop {
 impl NativeHost {
     pub fn shared(server: &RunningServer) -> Rc<dyn Host> {
         Rc::new(Self {
-            client: Client::new(server.address),
+            client: server.client.clone(),
             http: Arc::clone(&server.http),
             runtime: server.handle(),
             stored: StoredSettings::open(server.settings_file.clone()),
@@ -95,7 +95,7 @@ impl Host for NativeHost {
     }
 
     fn request(&self, request: Request) -> LocalFuture<Result<String, RequestError>> {
-        let client = self.client;
+        let client = self.client.clone();
         self.run(
             async move { client.text(request).await },
             RequestError::Unreachable,
@@ -104,7 +104,7 @@ impl Host for NativeHost {
 
     fn events(&self, path: &str) -> EventFeed {
         let (sender, events) = mpsc::unbounded();
-        let (client, path) = (self.client, path.to_owned());
+        let (client, path) = (self.client.clone(), path.to_owned());
         let reading = self.runtime.spawn(async move {
             // A send fails only once the feed is gone, and this task with it.
             let messages = sender.clone();

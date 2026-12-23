@@ -40,8 +40,8 @@ OPENINVENTORY_DATA_DIR=$(mktemp -d) \
 On Linux it needs the development files of fontconfig, Wayland, xkbcommon-x11 and X11-xcb. The
 `ui-test` job in `test.yml` has the package names for Ubuntu.
 
-The app runs the server in its own process, on a free loopback port, and opens the same database and
-saved logins as the `openinventory` program. Do not run both on one data folder.
+The app runs the server in its own process, on a free loopback port, and opens the database and the
+saved logins in the data folder.
 
 Which folder that is, and what happens around the pages, is in [desktop-shell.md](desktop-shell.md): the Electron app's
 data and settings, a second start, failures, the menu.

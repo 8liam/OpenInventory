@@ -11,7 +11,8 @@ use steam_vent_proto_csgo::econ_gcmessages::{
 };
 use steam_vent_proto_csgo::gcsdk_gcmessages::cmsg_socache_subscribed::SubscribedType;
 use steam_vent_proto_csgo::gcsdk_gcmessages::{
-    CMsgClientWelcome, CMsgSOCacheSubscribed, CMsgSOSingleObject,
+    CMsgClientWelcome, CMsgConnectionStatus, CMsgSOCacheSubscribed, CMsgSOSingleObject,
+    GCConnectionStatus,
 };
 use steam_vent_proto_csgo::gcsystemmsgs::{EGCBaseClientMsg, ESOMsg};
 use steam_vent_proto_steam::enums_clientserver::EMsg;
@@ -157,6 +158,17 @@ impl Coordinator {
             .unwrap()
             .send(Line::HangUp)
             .unwrap();
+    }
+
+    /// Ends the CS2 session and leaves the account logged on, as when Valve restarts the GC.
+    pub fn end_session(&self) {
+        let status = GCConnectionStatus::GCConnectionStatus_NO_SESSION;
+        let message = CMsgConnectionStatus {
+            status: Some(status.into()),
+            ..Default::default()
+        };
+        let kind = EGCBaseClientMsg::k_EMsgGCClientConnectionStatus.value();
+        self.gc_message(kind.cast_unsigned(), &message);
     }
 
     /// Lets in the logon that `answers_logons` kept waiting.
