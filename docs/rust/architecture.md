@@ -38,6 +38,16 @@ an item:
   it names something else that was in the inventory before the activation, and not this Terminal. A late
   notice with ids the inventory does not know still confirms the wrong Terminal. A recorded notice of a
   real activation would settle whether the check can be stricter.
+- **A move ends when the CS2 session does.** The TypeScript waits out the time limit of the item under way
+  and goes on in the next session. The Rust server treats a lost session like a lost Steam connection: that
+  item is not confirmed, nothing more is sent, and the items left are not counted. When Steam itself stayed
+  connected, the units are read again in the next session.
+
+Two more differ to keep a login or a computer safe:
+
+- **Signing out deletes the saved login first.** When that fails, the account stays and a message says so.
+  The TypeScript shows it as signed out, and the next start signs it in again.
+- **A message from Steam is unpacked up to 64 MiB,** and never to more than the size it gives itself.
 
 ## Crates
 
