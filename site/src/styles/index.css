@@ -12,7 +12,6 @@
 @import "./sections/how.css" layer(site);
 @import "./sections/features.css" layer(site);
 @import "./sections/bento.css" layer(site);
-@import "./sections/selfhost.css" layer(site);
 @import "./sections/faq.css" layer(site);
 @import "./sections/cta.css" layer(site);
 @import "./sections/footer.css" layer(site);
