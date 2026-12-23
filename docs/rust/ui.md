@@ -1,8 +1,9 @@
 # The GPUI app
 
-`crates/ui` (`oi-ui`) is the desktop app. So far it has the frame (sidebar, header and tabs of a
-narrow window, account switcher, banners, dialogs), every page of the React app, and the sign-in: the
-Dashboard, Items, Storage with its organiser, Cases, Terminals, Trade-up, the Watchlist and the Settings.
+`crates/ui` (`oi-ui`) is the desktop app. It has the frame (sidebar, header and tabs of a narrow window,
+account switcher, banners, dialogs), the sign-in, and these pages: the Dashboard, Items, Storage with its
+organiser, Cases, Terminals, Trade-up, the Watchlist and the Settings. "The React app" below is the one this
+replaced. Its code is at commit `0e82d69`.
 
 ## Why plain GPUI, and one library
 
@@ -37,10 +38,10 @@ OPENINVENTORY_DATA_DIR=$(mktemp -d) \
 ```
 
 On Linux it needs the development files of fontconfig, Wayland, xkbcommon-x11 and X11-xcb. The
-`ui-test` job in `rust.yml` has the package names for Ubuntu.
+`ui-test` job in `test.yml` has the package names for Ubuntu.
 
 The app runs the server in its own process, on a free loopback port, and opens the same database and
-saved logins as the standalone server. Do not run both on one data folder.
+saved logins as the `openinventory` program. Do not run both on one data folder.
 
 Which folder that is, and what happens around the pages, is in [desktop-shell.md](desktop-shell.md): the Electron app's
 data and settings, a second start, failures, the menu.
@@ -61,19 +62,16 @@ data and settings, a second start, failures, the menu.
 | `tests/headless/` | The tests that use it |
 | `tests/app/` | Moves from the released Electron app to this one, on CI |
 | `examples/pictures/` | The tool that takes pictures of every state |
-| `tools/` | Scripts that make the font files: `build-fonts.py` the app's, `stand-in-fonts.py` the ones for comparing |
+| `tools/` | `build-fonts.py`, which makes the font files |
 
-## Port a page
+## Add a page
 
-The steps, in the order that keeps the app running:
-
-1. Read the React page in `src/routes/<page>.tsx` and list its components. Compare them with
-   [the shared parts](#shared-parts): some exist here, others are still to be written.
+1. List what the page is made of and compare it with [the shared parts](#shared-parts).
 2. Look for the logic in `crates/core` before writing any. Types, sorting, filters, number formats and
-   every word on the page (`oi_core::copy`) are ported already.
+   the words on the pages (`oi_core::copy`) are there.
 3. Write the page's entity in `src/pages/<page>.rs`, with a `new(app, window, cx)` that the shell calls.
    Start with the skeleton of the page.
-4. Add its states to the pictures, compare, and write the headless tests.
+4. Add its states to the pictures and write the headless tests.
 
 `Page` in `components/app_shell/page.rs` has a variant for each route. The shell makes a new page when the
 route or the account in view changes, and only then, so a page starts with fresh choices and never has
@@ -500,17 +498,11 @@ CI runs them on Linux, Windows and macOS.
 ## Pictures
 
 `examples/pictures` draws the app into image files, with real text and without a screen or a graphics
-card. It uses the same `Screen` as the tests. The `ui-pictures` job runs it on Linux and uploads the
-artifact `ui-pictures`:
+card. It uses the same `Screen` as the tests. The `ui-pictures` job draws all of them on Linux and uploads them as the
+artifact `ui-pictures`. Nothing compares them, so look at the ones your change touches:
 
-- `<state>.<width>.<theme>.png` is the app. Its fonts are the ones the reference pictures ended up
-  with (DejaVu and Liberation), so what differs is the layout.
-- `compared/` has the React app, ours, and ours faded with the differences in red, side by side.
-- `report.md` lists the share of pixels that differ, the largest first. It is in the job's summary too.
-  Text is smoothed differently, so no page reaches zero.
-- `parts/` has the shared parts by themselves, from the gallery of the tests. React has no such page, so
-  there is nothing to compare them with. `--only parts` makes only these.
-- `own-fonts/` has the Dashboard with the fonts the app ships.
+- `<state>.<width>.<theme>.png` is the app, with the fonts it ships.
+- `parts/` has the shared parts by themselves, from the gallery of the tests. `--only parts` makes only these.
 
 To add a state, add an entry to the list of its page in `examples/pictures/states/`, or to `DASHBOARD` in
 `examples/pictures/states.rs`:
@@ -526,8 +518,7 @@ State {
 ```
 
 `BASE` is the main account at three widths in light and dark; `EVERY_WIDTH`, `ENDS` and `BOTH` are lists
-to choose from. The name has to be one from `scripts/parity/shots/states/`, because that is how the React picture is
-found; CI takes that one by itself. `scenario`, `account` and `answers` choose the data, `full` makes
+to choose from. The name becomes the file's. `scenario`, `account` and `answers` choose the data, `full` makes
 the window tall enough for the whole page, `arrange` scripts some answers before the page opens, and
 `prepare` clicks, hovers and presses keys through `Screen`.
 

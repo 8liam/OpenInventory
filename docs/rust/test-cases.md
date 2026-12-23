@@ -1,6 +1,6 @@
 # What a user can do, and what tests it
 
-Every user-facing case of the app, taken from the TypeScript app and its 844 tests, with what covers it in Rust today. Update the row when a test is added or a page merges.
+Every user-facing case of the app, with what covers it. The list began with the TypeScript app and its 844 tests. Update the row when a test is added.
 
 ## How to read it
 
@@ -13,7 +13,7 @@ Every user-facing case of the app, taken from the TypeScript app and its 844 tes
 | GW | `crates/steam/tests/gateway` | The real gateway against a fake Steam and Game Coordinator that speak the wire format |
 | WIRE | `crates/steam/tests/protocol` | The Steam client against recorded frames |
 | UNIT | `src/**` of each crate | One function |
-| PIC | `ui-pictures` job | A drawn state beside the React app's picture |
+| PIC | `ui-pictures` job | A drawn state, for a person to look at. Nothing compares it |
 
 Status: **e2e** has a whole-app test. **partial** is tested below that, or only in part. **missing**
 has no test. **person** needs real Steam, a real Mac or eyes; no test here can claim it.
@@ -74,7 +74,7 @@ Coordinator never answers takes the gateway's fifteen seconds.
 | C8 | Window title bar, traffic lights, drag region, real fonts on each system | `ui-macos` screenshot only | person |
 | C9 | Screen reader reads names, roles, live regions | | person |
 | C10 | External links open in the browser, not in the app (Electron `navigation`) | E2E `the_card_of_an_item_sends_that_item_to_the_game`, `a_reel_goes_to_the_browser_…`: the two links the app has go to the system with the address the server gave; UNIT `platform/links.rs` for what may be opened | e2e |
-| C11 | Auto update (Electron `updater`): a check at the start and every six hours, the questions, install at a quit or with "Restart now", and nothing before the app is open | UI `updates.rs`, `desktop/updates.rs`; UNIT `updates/`; `packaging/tests/takeover.*` for the update from Electron, by hand with `release-rust.yml` | e2e |
+| C11 | Auto update (Electron `updater`): a check at the start and every six hours, the questions, install at a quit or with "Restart now", and nothing before the app is open | UI `updates.rs`, `desktop/updates.rs`; UNIT `updates/`; `packaging/tests/takeover.*` for the update from Electron, on each release, in `release.yml` | e2e |
 | C12 | In a low window the wheel and the keyboard reach the end of every list | UI `page_scroll.rs`; PIC at 390 | partial |
 | C13 | Moving over from the Electron app: same database, settings copied once, its files untouched, and back again | `tests/app/handover.mjs` with the released v0.11.0 on all three systems; UNIT `electron/storage.rs`, `platform/stored.rs` | e2e |
 | C14 | Old and new app never run together, in either order; a second start ends and brings the first window forward | `tests/app/handover.mjs`; UI `desktop.rs`; UNIT `electron/lock_*.rs`, `platform/instance.rs` | e2e |
@@ -167,7 +167,7 @@ Coordinator never answers takes the gateway's fifteen seconds.
 | X6 | Real Steam maintenance, real network loss | | person |
 | X7 | A saved login connects: one logon, each unit read once, counts in the database | E2E-GW `the_account_logs_on_once_and_each_unit_is_read_once` | e2e |
 
-## Items (PR #140, not merged)
+## Items
 
 | # | Case | Covered by | Status |
 | --- | --- | --- | --- |
@@ -180,7 +180,7 @@ Coordinator never answers takes the gateway's fifteen seconds.
 | I7 | Export CSV and JSON | E2E `the_files_hold_the_rows_…` (both files against the server's own list, in its order whatever the screen sorts by, as in React); UNIT `core/items/export_csv` | e2e |
 | I8 | Pattern tiers and highlight reasons | UNIT `core/items/patterns`, `highlights` | partial |
 
-## Storage (PR #140, not merged)
+## Storage
 
 | # | Case | Covered by | Status |
 | --- | --- | --- | --- |
@@ -192,7 +192,7 @@ Coordinator never answers takes the gateway's fifteen seconds.
 | U6 | Two locations or two accounts cannot move together; full unit disabled | UI `item_transfer.rs` | partial |
 | U7 | A real move on real Steam | | person |
 
-## Watchlist (PR #141, not merged)
+## Watchlist
 
 | # | Case | Covered by | Status |
 | --- | --- | --- | --- |
@@ -213,10 +213,10 @@ Coordinator never answers takes the gateway's fifteen seconds.
 
 | # | Case | Covered by | Status |
 | --- | --- | --- | --- |
-| P1 | Every recorded request answers as the TypeScript server did | HTTP `replay.rs` | partial |
-| P2 | Host check, password, write guard, path traversal | HTTP `security.rs` | partial |
+| P1 | Every recorded request answers as the TypeScript server did, but for the web page and its files, which are gone | HTTP `replay.rs` | partial |
+| P2 | Host check, password, write guard, malformed request targets; only this machine can connect | HTTP `security.rs`; UNIT `ui/platform/server.rs` | partial |
 | P3 | Shutdown finishes what is under way | HTTP `shutdown.rs` | partial |
-| P4 | Binary starts on the fixture and serves | `check` job, "Run the binary on the fixture" | partial |
+| P4 | Binary starts on the fixture and serves | `check` job, "Run the binary on the fixture", in `test.yml` | partial |
 | P5 | Installers for macOS, Windows, Linux install and start | | person |
 
 ## Counts

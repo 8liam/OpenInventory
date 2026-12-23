@@ -1,8 +1,7 @@
 # Packages, updates and releases
 
-How the Rust app is packed, how it replaces the installed Electron versions, and how it updates itself.
+How the app is packed and released, how it replaces the installed Electron versions, and how it updates itself.
 Which data it opens then, and how it starts and ends, is in [desktop-shell.md](desktop-shell.md).
-`electron-builder.yml`, `electron/updater.ts` and `release.yml` are what this follows.
 
 ## Packages
 
@@ -113,58 +112,37 @@ app can update) and a release that needs the person who has it. It has to be dec
 the first Rust release or added in a later one, whose users are then the first to be protected. Signing
 certificates for Windows and macOS are something else. They stop the warnings on the first start.
 
-## Try the packages
+## Releases
 
-`release-rust.yml` builds everything, tries it and publishes nothing. Start it by hand under Actions once
-it is on the default branch, with a version above the newest release. The packages are the artifact
-`release`. `takeover-windows` and `takeover-linux` install the last Electron release, use it with a made-up
-account, a watched item and settings, let it find and install the new version, once as it quits and once
-with "Restart now", and look for all of that in the new one. `macos` does the same without the installing.
-The data is in `crates/ui/tests/app/data.mjs`. Their pictures are artifacts too.
+`.github/workflows/release.yml` starts when a tag like `v1.2.3` is pushed, and only then. The version is the tag's,
+and it has to be above the newest release, or no installed app takes it. In order, it
 
-## Swap the release workflow
+1. runs the tests of `test.yml`, the same that a pull request gets;
+2. reads the update manifests with electron-updater and collects the licences of the crates;
+3. builds the packages of the three systems;
+4. tries them. `takeover-windows` and `takeover-linux` install the last Electron release, use it with a made-up
+   account, a watched item and settings, let it find and install the new version, once as it quits and once
+   with "Restart now", and look for all of that in the new one. `macos` does the same without the installing.
+   The data is in `crates/ui/tests/app/data.mjs`. Their pictures are artifacts;
+5. publishes. The release is a draft until all files are uploaded, then it becomes the latest one.
 
-Do this in the pull request that removes the TypeScript, or in one before it.
+A build that fails publishes nothing, because the last job makes the release. If that job itself stops half way, delete
+the draft it left before you run it again. `ELECTRON_RELEASE` stays at the last release with Electron. Keep the two
+takeover jobs for as long as Electron versions may be updated.
 
-1. Replace `release.yml` with `release-rust.yml`, renamed to `release.yml`. One of them has to go: two
-   workflows on the same tag would make two releases.
-2. Replace its trigger, and take the version from the tag:
+### Try the packages without a release
 
-   ```yaml
-   on:
-     push:
-       tags: ["v[0-9]+.[0-9]+.[0-9]+"]
-   concurrency:
-     group: release
-     cancel-in-progress: false
-   ```
+Push a throwaway branch on which `release.yml` starts for that branch, and has a version above the newest release in
+place of the tag's:
 
-   GitHub has no function that cuts the `v` off, so each job that uses the version starts with this step
-   in place of the line in `env`:
+```yaml
+on:
+  push:
+    branches: [try-packages]
+# and in the step `version`:
+      - &version
+        run: echo "OPENINVENTORY_VERSION=0.99.0" >> "$GITHUB_ENV"
+```
 
-   ```yaml
-   - run: echo "OPENINVENTORY_VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
-   ```
-
-3. Add the `check` and `ui-test` jobs of `rust.yml` and let `notices` wait for them, as `verify` does now.
-4. Let the last job publish. It replaces `prepare`, `publish` and `discard-draft`: the draft is made only
-   when all packages are there and tried, so there is nothing to throw away when a build fails.
-
-   ```yaml
-   release-files:
-     needs: [linux, windows-installer, macos, takeover-linux, takeover-windows]
-     permissions:
-       contents: write
-     # The steps that are there, and then:
-       - env:
-           GH_TOKEN: ${{ github.token }}
-           GH_REPO: ${{ github.repository }}
-         run: |
-           gh release create "$GITHUB_REF_NAME" --draft --generate-notes --verify-tag --title "$GITHUB_REF_NAME" release/*
-           gh release edit "$GITHUB_REF_NAME" --draft=false --latest
-   ```
-
-5. `ELECTRON_RELEASE` stays at the last release with Electron. Keep the two takeover jobs for as long as
-   Electron versions may be updated.
-
-A tag is then all it takes, as today.
+The step that publishes is skipped, because it asks for a tag. The packages are the artifact `release`. Delete the
+branch afterwards.
