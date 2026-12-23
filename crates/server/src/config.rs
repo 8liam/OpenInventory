@@ -14,7 +14,6 @@ pub mod env {
     pub const PORT: &str = "OPENINVENTORY_PORT";
     pub const DATA_DIR: &str = "OPENINVENTORY_DATA_DIR";
     pub const PASSWORD: &str = "OPENINVENTORY_PASSWORD";
-    pub const WEB_DIR: &str = "OPENINVENTORY_WEB_DIR";
     pub const ALLOWED_HOSTS: &str = "OPENINVENTORY_ALLOWED_HOSTS";
     pub const COMPRESSION: &str = "OPENINVENTORY_COMPRESSION";
 }
@@ -30,8 +29,6 @@ pub struct ServerSettings {
     pub data_dir: PathBuf,
     /// When set, every request must present it via HTTP basic auth.
     pub password: Option<String>,
-    /// Directory of the built web app to serve; `None` in dev (Vite serves it).
-    pub web_dir: Option<PathBuf>,
     /// Extra hostnames accepted without a password; a leading dot matches subdomains.
     pub allowed_hosts: Vec<String>,
     /// Gzip large text bodies; off only where the client is on this machine.
@@ -62,7 +59,6 @@ impl ServerSettings {
             port: parse_port(&port).ok_or(SettingsError::Port)?,
             data_dir,
             password: filled(env::PASSWORD),
-            web_dir: filled(env::WEB_DIR).map(PathBuf::from),
             compress: variable(env::COMPRESSION).as_deref() != Some(COMPRESSION_OFF),
             allowed_hosts: parse_hosts(&variable(env::ALLOWED_HOSTS).unwrap_or_default()),
         })
@@ -103,28 +99,12 @@ pub fn is_control_character(character: char) -> bool {
     character.is_ascii_control()
 }
 
-/// Cache-control for responses that must be revalidated before every reuse.
-pub const NO_CACHE: &str = "no-cache";
-
-/// Cache-control for fingerprinted build assets, whose URL changes whenever their content does.
-pub const IMMUTABLE_CACHE: &str = "public, max-age=31536000, immutable";
-
-/// Content type for static files whose extension is not in [`MIME_TYPES`].
-pub const DEFAULT_CONTENT_TYPE: &str = "application/octet-stream";
-
-pub const TEXT_PLAIN: &str = "text/plain; charset=utf-8";
 pub const JSON_CONTENT_TYPE: &str = "application/json";
-
-pub const WASM_CONTENT_TYPE: &str = "application/wasm";
-pub const HTML_CONTENT_TYPE: &str = "text/html; charset=utf-8";
-
-/// Body of the 404 for a static path that resolves to no file.
-pub const STATIC_NOT_FOUND_BODY: &str = "Not found";
 
 /// Stops nginx-style reverse proxies from buffering the snapshot stream.
 pub const SSE_HEADERS: [(&str, &str); 4] = [
     ("content-type", "text/event-stream"),
-    ("cache-control", NO_CACHE),
+    ("cache-control", "no-cache"),
     ("connection", "keep-alive"),
     ("x-accel-buffering", "no"),
 ];
@@ -145,34 +125,10 @@ pub mod server_limits {
     pub const BODY_TIMEOUT: Duration = Duration::from_secs(300);
 }
 
-/// Content types for static files, keyed by lowercase extension; anything else is
-/// [`DEFAULT_CONTENT_TYPE`].
-pub const MIME_TYPES: [(&str, &str); 18] = [
-    (".html", HTML_CONTENT_TYPE),
-    (".js", "text/javascript; charset=utf-8"),
-    (".mjs", "text/javascript; charset=utf-8"),
-    (".css", "text/css; charset=utf-8"),
-    (".txt", TEXT_PLAIN),
-    (".json", JSON_CONTENT_TYPE),
-    (".map", JSON_CONTENT_TYPE),
-    (".webmanifest", "application/manifest+json"),
-    (".svg", "image/svg+xml"),
-    (".png", "image/png"),
-    (".jpg", "image/jpeg"),
-    (".jpeg", "image/jpeg"),
-    (".gif", "image/gif"),
-    (".webp", "image/webp"),
-    (".avif", "image/avif"),
-    (".ico", "image/x-icon"),
-    (".woff2", "font/woff2"),
-    // Browsers only compile a module while it downloads when it has this type.
-    (".wasm", WASM_CONTENT_TYPE),
-];
-
 /// Hostnames always accepted when no password is set. A DNS-rebinding page needs a name whose
 /// public DNS it controls, so names that never resolve through public DNS are safe: loopback,
 /// mDNS (`.local`), RFC 8375 home networks, ICANN's private-use `.internal` and Tailscale
-/// MagicDNS. IP literals and single-label names (`nas`, a Docker service) are accepted
+/// MagicDNS. IP literals and single-label names (`nas`) are accepted
 /// separately. A leading dot matches any subdomain.
 pub const DEFAULT_ALLOWED_HOSTS: [&str; 6] = [
     "localhost",
@@ -211,7 +167,6 @@ mod tests {
         assert_eq!(settings.port, 4174);
         assert!(settings.data_dir.ends_with(".openinventory"));
         assert_eq!(settings.password, None);
-        assert_eq!(settings.web_dir, None);
         assert!(settings.allowed_hosts.is_empty());
         assert!(settings.compress);
     }

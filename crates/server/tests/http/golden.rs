@@ -1,4 +1,4 @@
-//! The files `scripts/parity/api.ts` recorded from the TypeScript server.
+//! What the TypeScript server answered, as recorded in `fixtures/golden/api`.
 
 use std::collections::{BTreeMap, HashMap};
 use std::fs;
@@ -8,6 +8,14 @@ use serde_json::value::RawValue;
 
 use crate::client::Call;
 use crate::test_server::fixtures;
+
+/// The suite of a server without the web app's files, which is the only kind there is now.
+const WITHOUT_FILES: &str = "no-web-dir";
+/// How many recorded answers came out of the web app's files.
+const FILE_ANSWERS: usize = 31;
+/// A file, no such file, and a folder without an index.
+const FILE_STATUSES: [u16; 3] = [200, 404, 500];
+const NOT_FILES: [&str; 2] = ["/api/", "/healthz"];
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -59,7 +67,7 @@ pub(crate) struct Stream {
     pub keep_alive: bool,
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Response {
     pub status: u16,
@@ -112,6 +120,15 @@ impl Request {
     }
 }
 
+impl Exchange {
+    /// Whether the answer came out of the web app's files, in a suite that had them.
+    fn is_file(&self) -> bool {
+        let path = &self.request.path;
+        !NOT_FILES.iter().any(|start| path.starts_with(start))
+            && FILE_STATUSES.contains(&self.response.status)
+    }
+}
+
 impl Response {
     /// The recorded body as it was on the wire.
     pub(crate) fn text(&self) -> String {
@@ -136,10 +153,31 @@ impl Response {
     }
 }
 
+/// Every suite. Where the TypeScript server sent a file of the web app, the answer is the one it gave
+/// without them, so those paths are still asked for and have to be refused.
 pub(crate) fn suites() -> Vec<Suite> {
     let files = fs::read_dir(fixtures().join("golden/api")).unwrap();
     let texts = files.map(|file| fs::read_to_string(file.unwrap().path()).unwrap());
-    texts
+    let mut suites: Vec<Suite> = texts
         .map(|text| serde_json::from_str(&text).unwrap())
-        .collect()
+        .collect();
+    let without = suites.iter().find(|suite| suite.name == WITHOUT_FILES);
+    let refusals: Vec<_> = without
+        .unwrap()
+        .exchanges
+        .iter()
+        .map(|exchange| (exchange.request.method.clone(), exchange.response.clone()))
+        .collect();
+    let with_files = suites.iter_mut().filter(|suite| suite.serves_static_site);
+    let mut replaced = 0;
+    for exchange in with_files.flat_map(|suite| &mut suite.exchanges) {
+        if exchange.is_file() {
+            let method = &exchange.request.method;
+            let refusal = refusals.iter().find(|(asked, _)| asked == method);
+            exchange.response = refusal.unwrap().1.clone();
+            replaced += 1;
+        }
+    }
+    assert_eq!(replaced, FILE_ANSWERS);
+    suites
 }

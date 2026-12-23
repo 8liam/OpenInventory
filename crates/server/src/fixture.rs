@@ -1,4 +1,4 @@
-//! Runs the server on the parity harness's fixture (`fixtures/parity`) in place of the outside
+//! Runs the server on the fixture in `fixtures/parity` in place of the outside
 //! world: made-up Steam accounts, a clock that stands still, and price and item files from disk.
 
 use std::collections::HashMap;
@@ -162,7 +162,7 @@ fn fill_cache(
 }
 
 /// Fills an empty `data_dir` with the database and saved logins `scenario` starts from, then runs
-/// `extra_sql`. The same as `scripts/parity/fixture.ts`.
+/// `extra_sql`.
 pub fn write_data_dir(
     directory: &Path,
     scenario: &str,

@@ -8,20 +8,13 @@ use tokio::task::JoinSet;
 
 use crate::client::{open, send};
 use crate::golden::{Exchange, Stream, Suite, suites};
-use crate::test_server::{Setup, TestServer, static_site};
+use crate::test_server::{Setup, TestServer};
 
 /// Set by the HTTP stack of whichever server answers. The recorder left them out too.
 const TRANSPORT_HEADERS: [&str; 4] = ["date", "connection", "keep-alive", "transfer-encoding"];
 const SUITES: usize = 38;
 const EXCHANGES: usize = 403;
 const SHOWN: usize = 240;
-
-const POLICY_HEADER: &str = "content-security-policy";
-/// The one thing this server adds: its pages say what they may load. The recorded pages have no
-/// inline script, so theirs has no hash.
-const POLICY: &str = "default-src 'self'; style-src 'self' 'unsafe-inline'; \
-    img-src 'self' data: https:; media-src 'self' https:; object-src 'none'; base-uri 'none'; \
-    form-action 'self'; frame-ancestors 'none'; script-src 'self' 'wasm-unsafe-eval'";
 
 /// Answers whose recorded key order comes from the harness, not from the app: the first is a state
 /// typed into `scenarios.json`, the second is put together by the harness's own fake gateway. Both
@@ -47,15 +40,6 @@ fn recorded(headers: Vec<(String, String)>) -> BTreeMap<String, String> {
         kept.remove("content-length");
     }
     kept
-}
-
-fn expected_headers(exchange: &Exchange) -> BTreeMap<String, String> {
-    let mut headers = exchange.response.headers.clone();
-    let is_page = |kind: &String| kind.starts_with("text/html");
-    if headers.get("content-type").is_some_and(is_page) {
-        headers.insert(POLICY_HEADER.to_owned(), POLICY.to_owned());
-    }
-    headers
 }
 
 /// Where two texts part, with a little of what comes before.
@@ -118,8 +102,8 @@ async fn replay(address: SocketAddr, suite: &str, exchange: &Exchange) -> Vec<St
         let recorded = exchange.response.status;
         differences.push(format!("status {}, not {recorded}", seen.status));
     }
-    let (headers, wanted) = (recorded(seen.headers), expected_headers(exchange));
-    if headers != wanted {
+    let (headers, wanted) = (recorded(seen.headers), &exchange.response.headers);
+    if headers != *wanted {
         differences.push(format!(
             "headers\n  expected {wanted:?}\n  got      {headers:?}"
         ));
@@ -140,7 +124,6 @@ async fn run(suite: Suite) -> (usize, Vec<String>) {
         scenario: &suite.scenario,
         env: suite.env,
         sql: &suite.sql,
-        web_dir: suite.serves_static_site.then(static_site),
     })
     .await;
     let mut failures = Vec::new();

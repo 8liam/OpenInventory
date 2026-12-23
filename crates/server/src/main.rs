@@ -1,4 +1,5 @@
-//! `openinventory`: the server with the web app, configured through `OPENINVENTORY_*`.
+//! `openinventory`: the server by itself, for development and CI. The desktop app does not start it.
+//! It is configured through `OPENINVENTORY_*`.
 
 mod cli;
 mod healthcheck;

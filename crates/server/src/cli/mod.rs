@@ -20,14 +20,7 @@ pub(crate) struct UsageError(String);
 
 /// The command this process was started with.
 pub(crate) fn from_env() -> Result<Command, UsageError> {
-    let command = parse(std::env::args().skip(1))?;
-    #[cfg(feature = "fixture")]
-    if command == Command::Serve
-        && let Some(options) = fixture::from_env()
-    {
-        return Ok(Command::Fixture(options));
-    }
-    Ok(command)
+    parse(std::env::args().skip(1))
 }
 
 fn parse(arguments: impl IntoIterator<Item = String>) -> Result<Command, UsageError> {

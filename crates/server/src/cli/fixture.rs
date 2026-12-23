@@ -1,7 +1,4 @@
-//! `openinventory --fixture <dir> [--scenario <name>]`, for the parity tools.
-//!
-//! Those tools start one command for many scenarios and say the rest in variables, so the folder,
-//! the scenario and the time can also come from there (see `docs/rust/architecture.md`).
+//! `openinventory --fixture <dir> [--scenario <name>]`: the server on made-up accounts.
 
 use std::path::PathBuf;
 
@@ -12,9 +9,6 @@ use oi_steam::gateway::fixture::FixtureError;
 
 const FIXTURE_FLAG: &str = "--fixture";
 const SCENARIO_FLAG: &str = "--scenario";
-const DIRECTORY_VARIABLE: &str = "PARITY_FIXTURE_DIR";
-const SCENARIO_VARIABLE: &str = "PARITY_SCENARIO";
-const CLOCK_VARIABLE: &str = "PARITY_CLOCK_MS";
 const DEFAULT_SCENARIO: &str = "main";
 
 #[derive(Debug, PartialEq, Eq)]
@@ -31,8 +25,6 @@ pub(crate) enum FixtureRunError {
         settings_env::DATA_DIR
     )]
     NoDataDir,
-    #[error("{CLOCK_VARIABLE} must be a time in milliseconds")]
-    Clock,
     #[error(transparent)]
     Steam(#[from] FixtureError),
     #[error("the data directory could not be filled: {0}")]
@@ -53,14 +45,6 @@ pub(super) fn parse(arguments: &[String]) -> Option<FixtureOptions> {
     })
 }
 
-/// The run the parity tools' variables ask for, if they are set.
-pub(super) fn from_env() -> Option<FixtureOptions> {
-    Some(FixtureOptions {
-        directory: std::env::var_os(DIRECTORY_VARIABLE)?.into(),
-        scenario: None,
-    })
-}
-
 /// The scenario's outside world, and its data directory filled if it is empty.
 pub(crate) fn prepare(
     options: &FixtureOptions,
@@ -69,13 +53,7 @@ pub(crate) fn prepare(
     if std::env::var_os(settings_env::DATA_DIR).is_none() {
         return Err(FixtureRunError::NoDataDir);
     }
-    let from_environment = || std::env::var(SCENARIO_VARIABLE).ok();
-    let scenario = options.scenario.clone().or_else(from_environment);
-    let scenario = scenario.as_deref().unwrap_or(DEFAULT_SCENARIO);
-    let clock_ms = match std::env::var(CLOCK_VARIABLE) {
-        Ok(text) => text.parse().map_err(|_| FixtureRunError::Clock)?,
-        Err(_) => CLOCK_MS,
-    };
+    let scenario = options.scenario.as_deref().unwrap_or(DEFAULT_SCENARIO);
     let is_empty = settings
         .data_dir
         .read_dir()
@@ -83,5 +61,5 @@ pub(crate) fn prepare(
     if is_empty {
         write_data_dir(&options.directory, scenario, &settings.data_dir, "")?;
     }
-    Ok(upstreams(&options.directory, scenario, clock_ms)?)
+    Ok(upstreams(&options.directory, scenario, CLOCK_MS)?)
 }

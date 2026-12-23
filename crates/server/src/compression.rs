@@ -1,4 +1,4 @@
-//! Gzip for large text bodies.
+//! Gzip for large JSON bodies.
 
 use std::io::Write;
 
@@ -7,20 +7,11 @@ use flate2::Compression;
 use flate2::write::GzEncoder;
 
 use crate::blocking;
-use crate::config::WASM_CONTENT_TYPE;
 
 /// Bodies at or below this size cost more to compress than they save.
 const MIN_BYTES: usize = 1024;
 const ENCODING: &str = "gzip";
 const ANY_ENCODING: &str = "*";
-/// Text-like payloads shrink, and so does the web app's WebAssembly; images and fonts are already
-/// compressed.
-const COMPRESSIBLE_TYPES: [&str; 4] = [
-    "text/",
-    "application/json",
-    "image/svg+xml",
-    WASM_CONTENT_TYPE,
-];
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct EncodedBody {
@@ -58,27 +49,15 @@ fn is_nonzero_weight(parameters: &str) -> bool {
     })
 }
 
-fn is_compressible(content_type: &str) -> bool {
-    COMPRESSIBLE_TYPES
-        .iter()
-        .any(|prefix| content_type.starts_with(prefix))
-}
-
 fn gzip(body: &[u8]) -> std::io::Result<Vec<u8>> {
     let mut encoder = GzEncoder::new(Vec::new(), Compression::default());
     encoder.write_all(body)?;
     encoder.finish()
 }
 
-/// Gzips `body` when the client accepts it and it is a large, compressible payload.
-pub async fn encode_body(
-    body: Bytes,
-    content_type: &str,
-    accept_encoding: Option<&str>,
-) -> EncodedBody {
-    let wanted =
-        body.len() > MIN_BYTES && is_compressible(content_type) && accepts_gzip(accept_encoding);
-    if !wanted {
+/// Gzips `body` when the client accepts it and it is large enough.
+pub async fn encode_body(body: Bytes, accept_encoding: Option<&str>) -> EncodedBody {
+    if body.len() <= MIN_BYTES || !accepts_gzip(accept_encoding) {
         return EncodedBody {
             body,
             encoding: None,
@@ -108,8 +87,6 @@ mod tests {
 
     use super::*;
 
-    const JSON_TYPE: &str = "application/json";
-
     fn big() -> Bytes {
         format!("{{\"rows\":\"{}\"}}", "x".repeat(4000)).into()
     }
@@ -132,8 +109,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn large_compressible_bodies_are_gzipped() {
-        let out = encode_body(big(), JSON_TYPE, Some("gzip")).await;
+    async fn large_bodies_are_gzipped() {
+        let out = encode_body(big(), Some("gzip")).await;
         assert_eq!(out.encoding, Some("gzip"));
         assert!(out.body.len() < big().len());
         let mut plain = Vec::new();
@@ -144,14 +121,13 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn small_unaccepted_and_image_bodies_are_left_alone() {
-        for (body, content_type, accepted) in [
-            (Bytes::from("{}"), JSON_TYPE, Some("gzip")),
-            (big(), JSON_TYPE, Some("br")),
-            (big(), "image/png", Some("gzip")),
-            (big(), JSON_TYPE, None),
+    async fn small_and_unaccepted_bodies_are_left_alone() {
+        for (body, accepted) in [
+            (Bytes::from("{}"), Some("gzip")),
+            (big(), Some("br")),
+            (big(), None),
         ] {
-            let out = encode_body(body.clone(), content_type, accepted).await;
+            let out = encode_body(body.clone(), accepted).await;
             assert_eq!(
                 out,
                 EncodedBody {

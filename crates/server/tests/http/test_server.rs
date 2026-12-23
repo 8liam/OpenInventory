@@ -16,16 +16,11 @@ pub(crate) fn fixtures() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures")
 }
 
-pub(crate) fn static_site() -> PathBuf {
-    fixtures().join("parity/static-site")
-}
-
 pub(crate) struct Setup<'a> {
     pub scenario: &'a str,
     /// Besides the data directory, which is always one of the test's own.
     pub env: HashMap<String, String>,
     pub sql: &'a str,
-    pub web_dir: Option<PathBuf>,
 }
 
 impl Default for Setup<'_> {
@@ -34,7 +29,6 @@ impl Default for Setup<'_> {
             scenario: "main",
             env: HashMap::new(),
             sql: "",
-            web_dir: Some(static_site()),
         }
     }
 }
@@ -54,10 +48,6 @@ impl TestServer {
         let mut variables = setup.env;
         let own = data_dir.path().to_str().unwrap().to_owned();
         variables.insert(env::DATA_DIR.to_owned(), own);
-        if let Some(web_dir) = setup.web_dir {
-            let web_dir = web_dir.to_str().unwrap().to_owned();
-            variables.insert(env::WEB_DIR.to_owned(), web_dir);
-        }
         let settings = ServerSettings::read(|name| variables.get(name).cloned()).unwrap();
         let upstreams = upstreams(&fixture, setup.scenario, CLOCK_MS).unwrap();
         let server = Server::open(settings, upstreams).await.unwrap();

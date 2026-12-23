@@ -13,13 +13,13 @@ use super::app::App;
 use super::config::{API_PREFIX, HEALTH_BODY, HEALTH_PATH, URL_BASE, message};
 use super::failure::ApiFailure;
 use super::respond::Encoding;
-use super::{body, guard, reads, static_files, writes};
+use super::{body, guard, reads, writes};
 use crate::blocking::BlockingError;
 use crate::config::SECURITY_HEADERS;
 use crate::config::server_limits::BASIC_AUTH_REALM;
 
-/// One handler answers every path. Which checks run, and whether an unknown path is JSON or a
-/// page, depends on the order below, which axum's own routing can't express.
+/// One handler answers every path. Which checks run, and how an unknown path is refused, depends
+/// on the order below, which axum's own routing can't express.
 pub(super) fn router(app: Arc<App>) -> Router {
     Router::new().fallback(handle).with_state(app)
 }
@@ -30,7 +30,7 @@ async fn handle(State(app): State<Arc<App>>, request: Request) -> Response {
         Ok(response) => response,
         Err(failure) => encoding.failure(failure).await,
     };
-    // Every response carries them: health, the password challenge, streams, files and errors.
+    // Every response carries them: health, the password challenge, streams and errors.
     for (name, value) in SECURITY_HEADERS {
         let headers = response.headers_mut();
         headers.insert(
@@ -103,10 +103,7 @@ async fn answer(
         let refused = encoding.error(StatusCode::METHOD_NOT_ALLOWED, message::METHOD_NOT_ALLOWED);
         return Ok(refused.await);
     }
-    match &app.settings.web_dir {
-        Some(web_dir) => static_files::answer(web_dir, url.path(), encoding).await,
-        None => Ok(not_found.await),
-    }
+    Ok(not_found.await)
 }
 
 async fn write(

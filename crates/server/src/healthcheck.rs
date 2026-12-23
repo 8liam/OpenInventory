@@ -1,4 +1,4 @@
-//! `openinventory healthcheck`, so the container image needs no curl.
+//! `openinventory healthcheck`, which a script can wait with.
 
 use std::io::{self, BufRead, BufReader, Write};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, TcpStream, ToSocketAddrs};
@@ -62,7 +62,7 @@ mod tests {
             assert!(request[..length].starts_with(b"GET /healthz "));
             stream.write_all(answer.as_bytes()).unwrap();
         });
-        // 0.0.0.0 is what the container listens on.
+        // A server that listens on every address is asked on this machine.
         let checked = check("0.0.0.0", port);
         server.join().unwrap();
         checked

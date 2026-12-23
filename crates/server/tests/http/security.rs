@@ -1,7 +1,6 @@
 //! What a hostile page, network or client may try.
 
 use std::collections::HashMap;
-use std::fs;
 
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
@@ -119,54 +118,6 @@ async fn nothing_but_health_answers_without_the_password() {
     );
     let known = Call::get("/api/state").header("authorization", &basic("anyone:hunter2"));
     assert_eq!(send(server.address, &known).await.status, 200);
-}
-
-#[tokio::test(flavor = "multi_thread")]
-async fn no_path_reaches_a_file_outside_the_web_folder() {
-    const SECRET: &str = "outside the web folder";
-    let folder = tempfile::tempdir().unwrap();
-    let web = folder.path().join("web");
-    fs::create_dir_all(web.join("assets")).unwrap();
-    fs::create_dir_all(folder.path().join("web-private")).unwrap();
-    fs::write(web.join("index.html"), "<!doctype html>shell").unwrap();
-    fs::write(folder.path().join("secret.txt"), SECRET).unwrap();
-    fs::write(folder.path().join("web-private/secret.txt"), SECRET).unwrap();
-    let server = TestServer::start(Setup {
-        web_dir: Some(web),
-        ..Setup::default()
-    })
-    .await;
-    let absolute = folder.path().join("secret.txt");
-    let paths = [
-        "/../secret.txt",
-        "/assets/../../secret.txt",
-        "/%2e%2e/secret.txt",
-        "/%2E%2E%2Fsecret.txt",
-        "/..%2fsecret.txt",
-        "/assets/..%2f..%2fsecret.txt",
-        "/%252e%252e%252fsecret.txt",
-        "/..%5csecret.txt",
-        "/..\\secret.txt",
-        "/..%00/secret.txt",
-        "/../web-private/secret.txt",
-        "/..%2fweb-private%2fsecret.txt",
-        &format!("/{}", absolute.display()),
-        &format!("/%2f{}", absolute.display()),
-        "/%",
-        "/%ff%fe.txt",
-    ];
-    for path in paths {
-        let answer = send(server.address, &Call::get(path)).await;
-        assert!(!answer.text().contains(SECRET), "{path}");
-        assert!(
-            [200, 400, 403, 404].contains(&answer.status),
-            "{path} {}",
-            answer.status
-        );
-        if answer.status == 200 {
-            assert_eq!(answer.text(), "<!doctype html>shell", "{path}");
-        }
-    }
 }
 
 #[tokio::test(flavor = "multi_thread")]

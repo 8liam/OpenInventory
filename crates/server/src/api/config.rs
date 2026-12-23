@@ -2,11 +2,7 @@ pub(super) const HEALTH_PATH: &str = "/healthz";
 pub(super) const HEALTH_BODY: &str = "ok";
 pub(super) const API_PREFIX: &str = "/api/";
 
-pub(super) const INDEX_FILE: &str = "index.html";
-/// Trunk and Vite both put a hash in the name of every file in here.
-pub(super) const ASSETS_FOLDER: &str = "assets";
-
-/// Pages are asked for by path alone, so any origin does for reading a URL.
+/// Requests name a path alone, so any origin does for reading a URL.
 pub(super) const URL_BASE: &str = "http://localhost";
 
 /// The most digits a Game Coordinator item id has.

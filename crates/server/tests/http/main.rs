@@ -1,4 +1,4 @@
-//! Tests of the whole server over a real connection, on the fixture the parity harness uses.
+//! Tests of the whole server over a real connection, on the fixture in `fixtures/parity`.
 
 #![expect(
     clippy::unwrap_used,
