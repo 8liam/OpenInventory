@@ -38,6 +38,17 @@ jobs:
   tests:
     uses: ./.github/workflows/test.yml
 
+  # `main` only takes a pull request with a passed check of this name. GitHub calls the ones in `tests`
+  # "tests / check". It has to run when they fail too, because a skipped check counts as passed.
+  check:
+    needs: tests
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: '[ "$RESULT" = success ]'
+        env:
+          RESULT: ${{ needs.tests.result }}
+
   # Every state of the app as a picture, for whoever reviews a change. Mesa draws them on the processor.
   ui-pictures:
     runs-on: ubuntu-latest

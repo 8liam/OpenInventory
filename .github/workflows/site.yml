@@ -10,7 +10,8 @@ on:
     paths: ["site/**", ".github/workflows/site.yml"]
 
 jobs:
-  build:
+  # The name `main` asks for before it takes a pull request.
+  check:
     runs-on: ubuntu-latest
     defaults:
       run:
