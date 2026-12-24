@@ -525,3 +525,6 @@ the window tall enough for the whole page, `arrange` scripts some answers before
 ```sh
 cargo run -p oi-ui --features fixture --example pictures -- --out pictures --only items-search
 ```
+
+The tool draws on one processor core. `--share 1/4` to `--share 4/4`, started side by side, take all the pictures in
+about a quarter of the time. CI does that.

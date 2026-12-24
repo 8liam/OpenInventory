@@ -64,7 +64,16 @@ jobs:
             libfontconfig-dev libwayland-dev libxkbcommon-x11-dev libx11-xcb-dev \
             libvulkan1 mesa-vulkan-drivers
       - run: cargo build -p oi-ui --features fixture --example pictures --locked
-      - run: target/debug/examples/pictures --out pictures
+      # The tool draws on one core.
+      - run: |
+          cores=$(nproc)
+          for share in $(seq "$cores"); do
+            target/debug/examples/pictures --out pictures --share "$share/$cores" &
+          done
+          # A plain `wait` forgets that one of them failed.
+          failed=0
+          for job in $(jobs -p); do wait "$job" || failed=1; done
+          exit "$failed"
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:

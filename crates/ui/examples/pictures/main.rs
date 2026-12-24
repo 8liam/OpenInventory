@@ -1,10 +1,13 @@
 //! The app as pictures, drawn without a screen.
 //!
 //!     cargo run -p oi-ui --features fixture --example pictures -- --out <folder>
-//!         [--only <state,state>]
+//!         [--only <state,state>] [--share <number>/<of>]
 //!
 //! Each picture is `<state>.<width>.<theme>.png`. `parts/` has the shared parts by themselves. To add a
 //! state, add it to `states.rs`.
+//!
+//! It draws on one processor core. `--share 2/4` takes the second quarter of the pictures, so four of them
+//! at once take all.
 //!
 //! `--measure` takes no pictures. It says how long sorting, filtering and drawing long lists take;
 //! build it with `CARGO_PROFILE_DEV_OPT_LEVEL=3` for that.
@@ -51,7 +54,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     create_dir_all(&options.out)?;
     let studio = Studio::new()?;
     let mut unreachable = Vec::new();
-    for shot in &shots {
+    for shot in shots_of(&options, &shots) {
         let name = shot.name();
         println!("{name}");
         // The states after one that cannot be reached still get their pictures.
@@ -65,9 +68,10 @@ fn main() -> Result<(), Box<dyn Error>> {
     if options.wants(PARTS) {
         let folder = options.out.join(PARTS);
         create_dir_all(&folder)?;
-        for shot in part_shots() {
+        let parts: Vec<_> = part_shots().collect();
+        for shot in shots_of(&options, &parts) {
             println!("{PARTS} {}", shot.name);
-            let picture = studio.shoot_part(&shot)?;
+            let picture = studio.shoot_part(shot)?;
             picture.save(folder.join(format!("{}.png", shot.name)))?;
         }
     }
@@ -76,4 +80,11 @@ fn main() -> Result<(), Box<dyn Error>> {
     } else {
         Err(format!("cannot reach {}", unreachable.join(", ")).into())
     }
+}
+
+/// The ones that this process takes.
+fn shots_of<'a, T>(options: &'a Options, all: &'a [T]) -> impl Iterator<Item = &'a T> {
+    let own = all.iter().enumerate();
+    own.filter(|(index, _)| options.takes(*index))
+        .map(|(_, shot)| shot)
 }
