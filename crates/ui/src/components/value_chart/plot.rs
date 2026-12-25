@@ -4,8 +4,9 @@ use super::config::{
     DATE_TICK_SPACING, HAIRLINE_OFFSET, HEIGHT, MAX_X_TICKS, PADDING_BOTTOM, PADDING_LEFT,
     PADDING_RIGHT, PADDING_TOP, RANGE_PADDING, TIME_LABEL_SPAN_MS, TIME_TICK_SPACING, Y_TICKS,
 };
+use super::line::Line;
 use oi_core::utils::format::format_compact_money_ticks;
-use oi_core::utils::smooth_path::{CurveStep, PlotPoint, monotone_curve};
+use oi_core::utils::smooth_path::PlotPoint;
 
 pub const PLOT_HEIGHT: f64 = HEIGHT as f64 - PADDING_TOP - PADDING_BOTTOM;
 
@@ -45,8 +46,7 @@ pub struct Plot {
     pub x_ticks: Vec<XTick>,
     /// Every point of the series, placed.
     pub dots: Vec<PlotPoint>,
-    /// The line from the first point on.
-    pub curve: Vec<CurveStep>,
+    pub line: Line,
     start: f64,
     span: f64,
 }
@@ -100,7 +100,7 @@ impl Plot {
                 y: y(point.value),
             })
             .collect();
-        let curve = monotone_curve(&dots);
+        let line = Line::through(&dots, inner_width);
 
         let y_values: Vec<f64> = (0..=Y_TICKS)
             .map(|tick| low + ((high - low) * f64::from(tick)) / f64::from(Y_TICKS))
@@ -119,7 +119,7 @@ impl Plot {
             y_ticks,
             x_ticks: x_ticks(start, end, inner_width, show_time, labels, x),
             dots,
-            curve,
+            line,
             start,
             span: end - start,
         })
