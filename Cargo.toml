@@ -33,9 +33,36 @@ panic = "deny"
 todo = "deny"
 dbg_macro = "deny"
 
-# Dependencies are built once and optimised a little; workspace code stays quick to rebuild.
 [profile.dev]
 debug = "line-tables-only"
+
+# The tests and the pictures spend much of their time in these: they lay out, draw, and read and write images.
+# Optimising every crate made a build without a cache three times as long. The level is the one that
+# `pictures --measure` is run with.
+[profile.dev.package.crc32fast]
+opt-level = 3
+[profile.dev.package.fdeflate]
+opt-level = 3
+[profile.dev.package.gpui]
+opt-level = 3
+[profile.dev.package.image]
+opt-level = 3
+[profile.dev.package.miniz_oxide]
+opt-level = 3
+[profile.dev.package.png]
+opt-level = 3
+[profile.dev.package.resvg]
+opt-level = 3
+[profile.dev.package.simd-adler32]
+opt-level = 3
+[profile.dev.package.taffy]
+opt-level = 3
+[profile.dev.package.tiny-skia]
+opt-level = 3
+[profile.dev.package.tiny-skia-path]
+opt-level = 3
+[profile.dev.package.usvg]
+opt-level = 3
 
 # docs/rust/desktop.md has the measurements.
 [profile.release]
