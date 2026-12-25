@@ -10,10 +10,11 @@ use crate::theme::{TypeScale, colors};
 use gpui::{App, Div, FontWeight, Pixels, Role, Stateful, canvas, div, prelude::*, px, relative};
 use oi_core::utils::format::format_money;
 use oi_core::utils::smooth_path::PlotPoint;
+use std::rc::Rc;
 
 /// The chart at the width its plot was made for. `active` is the point under the pointer.
 pub fn value_chart(
-    plot: Plot,
+    plot: Rc<Plot>,
     active: Option<ChartPoint>,
     dot: Option<PlotPoint>,
     width: Pixels,
