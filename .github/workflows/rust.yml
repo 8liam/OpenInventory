@@ -98,6 +98,8 @@ jobs:
       - uses: actions/checkout@v7
       - run: rustup toolchain install
       - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo build --release -p oi-ui --locked
       - name: Move over from the Electron app
         shell: bash
@@ -156,6 +158,8 @@ jobs:
       - uses: actions/checkout@v7
       - run: rustup toolchain install
       - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Build the app
         run: |
           cargo build --release -p oi-ui --bin openinventory-app --locked
