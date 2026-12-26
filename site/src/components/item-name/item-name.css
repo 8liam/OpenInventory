@@ -1,0 +1,23 @@
+@layer parts {
+  .item-name {
+    display: inline-block;
+    max-width: calc(100% - 4.2em);
+    margin-left: 0.9em;
+    vertical-align: middle;
+  }
+  .item-name small {
+    display: block;
+    color: #929692;
+    font-size: 0.84em;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  .item-name b {
+    display: block;
+    overflow: hidden;
+    color: #f5f5f5;
+    font-weight: 450;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

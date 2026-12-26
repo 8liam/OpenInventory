@@ -1,0 +1,29 @@
+---
+import { byPrice, itemsIn } from "../../lib/sample-items/sample-items";
+import { usd } from "../../utils/format/format";
+import ItemName from "../item-name/item-name.component.astro";
+import { APP_HOLDINGS } from "./app-holdings.config";
+
+const { title, columns, shown } = APP_HOLDINGS;
+const holdings = byPrice(itemsIn("inventory")).slice(0, shown);
+---
+
+<div class="app-card">
+  <p class="app-card__title">{title}</p>
+  <table>
+    <thead>
+      <tr><th>{columns.item}</th><th class="number wide-only">{columns.quantity}</th><th class="number">{columns.total}</th></tr>
+    </thead>
+    <tbody>
+      {
+        holdings.map((item) => (
+          <tr>
+            <td><ItemName item={item} /></td>
+            <td class="number wide-only">1</td>
+            <td class="number">{usd(item.price)}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>

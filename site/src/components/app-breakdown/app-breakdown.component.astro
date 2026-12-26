@@ -1,0 +1,22 @@
+---
+import { ACCOUNT, VALUE_BY_TYPE } from "../../data/sample/sample.config";
+import { usd } from "../../utils/format/format";
+import DonutChart from "../donut-chart/donut-chart.component.astro";
+import { APP_BREAKDOWN } from "./app-breakdown.config";
+import "./app-breakdown.css";
+---
+
+<div class="app-card">
+  <div class="app-breakdown__head">
+    <p class="app-card__title">{APP_BREAKDOWN.title}</p>
+    <p class="app-breakdown__groups">
+      {APP_BREAKDOWN.groups.map((group, index) => <span class:list={{ "is-on": index === 0 }}>{group}</span>)}
+    </p>
+  </div>
+  <div class="app-breakdown__body">
+    <DonutChart slices={VALUE_BY_TYPE} label={APP_BREAKDOWN.total} value={usd(ACCOUNT.total)} />
+    <ul class="app-breakdown__legend">
+      {VALUE_BY_TYPE.map(({ label, value, color }) => <li><i style={`background:${color}`}></i>{label}<b>{usd(value)}</b></li>)}
+    </ul>
+  </div>
+</div>

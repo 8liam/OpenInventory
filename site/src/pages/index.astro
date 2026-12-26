@@ -1,21 +1,31 @@
 ---
-import Base from '../layouts/Base.astro';
-import SiteHeader from '../components/site-header/site-header.astro';
-import Hero from '../components/hero/hero.astro';
-import How from '../components/how/how.astro';
-import Features from '../components/features/features.astro';
-import Bento from '../components/bento/bento.astro';
-import Faq from '../components/faq/faq.astro';
-import Cta from '../components/cta/cta.astro';
-import SiteFooter from '../components/site-footer/site-footer.astro';
+import AppTour from "../components/app-tour/app-tour.component.astro";
+import Download from "../components/download/download.component.astro";
+import Faq from "../components/faq/faq.component.astro";
+import Hero from "../components/hero/hero.component.astro";
+import NoScript from "../components/no-script/no-script.component.astro";
+import Privacy from "../components/privacy/privacy.component.astro";
+import { SCENE_SIZES, SCENES } from "../components/scene/scene.config";
+import SiteFooter from "../components/site-footer/site-footer.component.astro";
+import SiteHeader from "../components/site-header/site-header.component.astro";
+import Units from "../components/units/units.component.astro";
+import BaseLayout from "../layouts/base-layout/base-layout.component.astro";
+
+const { src, srcset } = SCENES.hall;
 ---
-<Base>
-  <SiteHeader slot="header" />
+
+<BaseLayout>
+  <link slot="head" rel="preload" as="image" href={src} imagesrcset={srcset} imagesizes={SCENE_SIZES} fetchpriority="high" />
+  <NoScript slot="head" />
+  <SiteHeader slot="header" home />
   <Hero />
-  <How />
-  <Features />
-  <Bento />
+  <AppTour />
+  <Units />
+  <Privacy />
+  <Download />
   <Faq />
-  <Cta />
   <SiteFooter slot="footer" />
-</Base>
+  <script>
+    import "../scripts/landing";
+  </script>
+</BaseLayout>

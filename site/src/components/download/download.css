@@ -1,0 +1,96 @@
+@layer sections {
+  .download {
+    isolation: isolate;
+    padding: clamp(110px, 10.5vw, 200px) 0 clamp(60px, 7vw, 130px);
+    text-align: center;
+  }
+  .download .scene {
+    top: 0;
+  }
+  .download .scene img {
+    mask-image: linear-gradient(#0000, #000 9%, #000 70%, #0000);
+  }
+  .download :is(h2, .lede) {
+    text-shadow: var(--halo);
+  }
+  .download .lede {
+    margin-inline: auto;
+    color: #e3ece5;
+  }
+  .download__systems {
+    max-width: 940px;
+    margin: clamp(36px, 3.6vw, 70px) auto 0;
+    padding: 6px clamp(20px, 2.2vw, 36px);
+    border: 1px solid #ffffff3d;
+    border-radius: clamp(16px, 1.6vw, 26px);
+    background: #161d1af2;
+    box-shadow:
+      0 0 0 7px #ffffff14,
+      0 30px 70px -20px #000;
+    text-align: left;
+  }
+  .download__systems li {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 20px 0;
+  }
+  .download__systems li + li {
+    border-top: 1px solid var(--line);
+  }
+  .download__systems .button {
+    min-width: 158px;
+    margin-left: auto;
+  }
+  .download__systems h3 {
+    font-size: clamp(20px, 1.6vw, 26px);
+  }
+  .download__systems p {
+    margin-top: 2px;
+    font-size: clamp(14px, 1.05vw, 17px);
+  }
+  .download__logo {
+    width: 28px;
+    height: 28px;
+  }
+  .download__launch {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px clamp(28px, 4vw, 72px);
+    margin-top: clamp(52px, 5vw, 100px);
+    text-align: left;
+  }
+  .download__launch dt {
+    font-size: clamp(19px, 1.5vw, 24px);
+    font-weight: 590;
+    letter-spacing: -0.04em;
+  }
+  .download__launch dd {
+    margin-top: 10px;
+    color: var(--soft);
+    font-size: clamp(15px, 1.1vw, 18px);
+    line-height: 1.5;
+  }
+  @media (max-width: 680px) {
+    .download {
+      text-align: left;
+    }
+    .download__systems li {
+      flex-wrap: wrap;
+    }
+    /* Keeps the logo beside the name, whatever the length of the text. */
+    .download__systems li > div {
+      flex: 1 1 0;
+    }
+    .download__systems .button {
+      width: 100%;
+      margin: 4px 0 0;
+    }
+    .download__logo {
+      width: 24px;
+    }
+    .download__launch {
+      grid-template-columns: 1fr;
+    }
+  }
+}

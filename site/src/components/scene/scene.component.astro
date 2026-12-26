@@ -1,0 +1,11 @@
+---
+import { SCENE_SIZES, SCENES } from "./scene.config";
+import "./scene.css";
+import type { SceneProps } from "./scene.types";
+
+type Props = SceneProps;
+const { name, first = false } = Astro.props;
+const loading = first ? ({ fetchpriority: "high" } as const) : ({ loading: "lazy", decoding: "async" } as const);
+---
+
+<div class="scene"><img {...SCENES[name]} sizes={SCENE_SIZES} alt="" {...loading} /></div>

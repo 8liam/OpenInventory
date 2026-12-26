@@ -1,0 +1,56 @@
+---
+import { UNITS } from "../../data/sample/sample.config";
+import type { UnitId } from "../../data/sample/sample.types";
+import { itemsIn } from "../../lib/sample-items/sample-items";
+import { usd } from "../../utils/format/format";
+import AppHead from "../app-head/app-head.component.astro";
+import AppUnit from "../app-unit/app-unit.component.astro";
+import ItemName from "../item-name/item-name.component.astro";
+import { itemsText, STORAGE_VIEW } from "./storage-view.config";
+import "./storage-view.css";
+
+const { title, text, action, unitsLabel, columns, noFloat, floatDigits, open, rows } = STORAGE_VIEW;
+const ids: UnitId[] = ["miscellaneous", "longTerm", "tradeStock", "stickers"];
+---
+
+<div data-storage-view>
+  <AppHead title={title} text={text} action={action} />
+  <div class="storage-view">
+    <div class="app-units" role="group" aria-label={unitsLabel}>
+      {ids.map((id) => <AppUnit id={id} pressed={id === open} />)}
+    </div>
+    <div>
+      {
+        ids.map((id) => (
+          <div data-contents={id} hidden={id !== open}>
+            <p class="storage-view__name">
+              <b>{UNITS[id].name}</b> <span>{itemsText(UNITS[id].count)}</span>
+            </p>
+            <div class="app-card app-card--table">
+              <table class="app-table">
+                <thead>
+                  <tr>
+                    <th>{columns.item}</th>
+                    <th class="wide-only">{columns.type}</th>
+                    <th class="number">{columns.float}</th>
+                    <th class="number">{columns.price}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {itemsIn(id).slice(0, rows).map((item) => (
+                    <tr>
+                      <td><ItemName item={item} /></td>
+                      <td class="wide-only">{item.type}</td>
+                      <td class="number">{item.float?.toFixed(floatDigits) ?? noFloat}</td>
+                      <td class="number">{usd(item.price)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</div>
