@@ -1,0 +1,13 @@
+---
+import ButtonLink from "../button-link/button-link.component.astro";
+import Scene from "../scene/scene.component.astro";
+import { NOT_FOUND } from "./not-found.config";
+import "./not-found.css";
+---
+
+<section class="not-found wrap">
+  <Scene name="units" first />
+  <h1>{NOT_FOUND.title}</h1>
+  <p class="lede">{NOT_FOUND.text}</p>
+  <ButtonLink href="/" label={NOT_FOUND.home} />
+</section>

@@ -1,0 +1,56 @@
+---
+import { MOVE_ITEMS } from "../../data/sample/items.config";
+import { UNITS } from "../../data/sample/sample.config";
+import { usd } from "../../utils/format/format";
+import AppHead from "../app-head/app-head.component.astro";
+import AppUnit from "../app-unit/app-unit.component.astro";
+import AppWindow from "../app-window/app-window.component.astro";
+import Icon from "../icon/icon.component.astro";
+import ItemName from "../item-name/item-name.component.astro";
+import { MOVE_DEMO, moveText } from "./move-demo.config";
+import "./move-demo.css";
+
+const { inventory, units, ticked, floatDigits, noFloat } = MOVE_DEMO;
+const [first] = units.ids;
+---
+
+<div class="move-demo" data-move-demo>
+  <AppWindow label={inventory.windowLabel}>
+    <div class="app-page move-demo__inventory">
+      <AppHead title={inventory.title}><span data-left>{inventory.items}</span> {inventory.itemsLabel}</AppHead>
+      <div class="app-card app-card--table">
+        <table class="app-table">
+          <tbody>
+            {
+              MOVE_ITEMS.map((item, index) => (
+                <tr data-row>
+                  <td class="move-demo__tick">
+                    <label>
+                      <input type="checkbox" checked={index < ticked} autocomplete="off" aria-label={`${item.weapon} ${item.skin}`} />
+                      <i><Icon name="check" /></i>
+                    </label>
+                  </td>
+                  <td><ItemName item={item} /></td>
+                  <td class="number wide-only">{item.float?.toFixed(floatDigits) ?? noFloat}</td>
+                  <td class="number">{usd(item.price)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="move-demo__bar needs-script">
+        <p role="status">{moveText.selected(ticked)}</p>
+        <button type="button" class="move-demo__go">{moveText.move(UNITS[first].name)}</button>
+      </div>
+    </div>
+  </AppWindow>
+  <AppWindow label={units.windowLabel}>
+    <div class="app-page">
+      <AppHead title={units.title} text={units.text} />
+      <div class="app-units" role="group" aria-label={units.title}>
+        {units.ids.map((id) => <AppUnit id={id} pressed={id === first} />)}
+      </div>
+    </div>
+  </AppWindow>
+</div>

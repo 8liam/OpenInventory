@@ -1,0 +1,26 @@
+@layer parts {
+  .storage-view {
+    display: grid;
+    grid-template-columns: 18.5em 1fr;
+    gap: 1.1em;
+  }
+  .storage-view__name {
+    margin: 0.3em 0 0.9em;
+    color: #929692;
+  }
+  .storage-view__name b {
+    color: #f5f5f5;
+    font-weight: 600;
+  }
+  @container (max-width: 700px) {
+    .storage-view {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .storage-view .app-units {
+      grid-template-columns: 1fr 1fr;
+    }
+    .storage-view :is(.app-unit__dots, .app-unit__thumbs) {
+      display: none;
+    }
+  }
+}

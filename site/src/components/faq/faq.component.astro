@@ -1,0 +1,19 @@
+---
+import { SECTIONS } from "../../data/site.config";
+import { FAQ } from "./faq.config";
+import "./faq.css";
+---
+
+<section class="faq wrap" id={SECTIONS.faq}>
+  <h2>{FAQ.title}</h2>
+  <div class="faq__list">
+    {
+      FAQ.questions.map(({ question, answer }) => (
+        <div>
+          <h3>{question}</h3>
+          <p>{answer}</p>
+        </div>
+      ))
+    }
+  </div>
+</section>

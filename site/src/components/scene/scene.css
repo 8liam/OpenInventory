@@ -1,0 +1,20 @@
+@layer parts {
+  .scene {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .scene img {
+    width: 100%;
+    height: auto;
+  }
+  @media (max-width: 680px) {
+    .scene img {
+      width: 830px;
+      max-width: none;
+      margin-left: calc(50vw - 415px);
+    }
+  }
+}

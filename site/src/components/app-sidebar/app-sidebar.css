@@ -1,0 +1,83 @@
+@layer parts {
+  .app-sidebar {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 0.15em;
+    width: 15.2em;
+    padding: 1.1em 0.6em;
+    border-right: 1px solid #ffffff14;
+  }
+  .app-sidebar__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    padding: 0 0.6em 1em;
+    font-size: 1.12em;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .app-sidebar__brand .logo {
+    width: 1.5em;
+  }
+  .app-sidebar__entry {
+    display: flex;
+    align-items: center;
+    gap: 0.85em;
+    height: 2.45em;
+    padding: 0 0.85em;
+    border-radius: 0.45em;
+    color: #929692;
+    cursor: default;
+  }
+  .app-sidebar__entry[data-opens-tab] {
+    cursor: pointer;
+  }
+  .app-sidebar__entry[data-opens-tab]:hover {
+    background: #ffffff0d;
+    color: #fff;
+  }
+  .app-sidebar__entry.is-open,
+  .app-sidebar__entry.is-open:hover {
+    background: var(--lime);
+    color: #0a0a0a;
+    font-weight: 600;
+  }
+  .app-sidebar__entry .icon {
+    width: 1.15em;
+    height: 1.15em;
+  }
+  .app-sidebar__account {
+    position: relative;
+    margin: auto -0.6em 0;
+    padding: 1em 1em 0.1em 2.2em;
+    border-top: 1px solid #ffffff14;
+    font-weight: 600;
+  }
+  .app-sidebar__account::before {
+    content: "";
+    position: absolute;
+    top: 1.55em;
+    left: 1em;
+    width: 0.5em;
+    height: 0.5em;
+    border-radius: 50%;
+    background: #10b981;
+  }
+  .app-sidebar__account small {
+    display: block;
+    color: #929692;
+    font-size: 0.92em;
+    font-weight: 400;
+  }
+  @container (max-width: 800px) {
+    .app-sidebar {
+      width: 12.6em;
+    }
+  }
+  @container (max-width: 700px) {
+    .app-sidebar {
+      display: none;
+    }
+  }
+}

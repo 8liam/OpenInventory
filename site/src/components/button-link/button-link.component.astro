@@ -1,0 +1,12 @@
+---
+import Icon from "../icon/icon.component.astro";
+import "./button-link.css";
+import type { ButtonLinkProps } from "./button-link.types";
+
+type Props = ButtonLinkProps;
+const { label, labelId, icon, look = "primary", size = "regular", ...link } = Astro.props;
+---
+
+<a class:list={["button", { "button--secondary": look === "secondary", "button--small": size === "small" }]} {...link}>
+  {icon && <Icon name={icon} />}<span id={labelId}>{label}</span>
+</a>

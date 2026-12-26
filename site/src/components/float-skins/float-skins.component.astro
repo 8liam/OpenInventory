@@ -1,0 +1,16 @@
+---
+import { FLOAT_SKINS } from "./float-skins.config";
+import "./float-skins.css";
+
+// Lazy, so the ones a small screen hides are never loaded there.
+---
+
+<div class="float-skins" aria-hidden="true">
+  {
+    FLOAT_SKINS.map(({ name, picture }) => (
+      <span class={`float-skin float-skin--${name}`}>
+        <img src={picture.src} width={picture.width} height={picture.height} alt="" loading="lazy" decoding="async" />
+      </span>
+    ))
+  }
+</div>

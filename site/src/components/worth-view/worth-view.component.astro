@@ -1,0 +1,29 @@
+---
+import { byFloat, itemsIn } from "../../lib/sample-items/sample-items";
+import AppBreakdown from "../app-breakdown/app-breakdown.component.astro";
+import AppHoldings from "../app-holdings/app-holdings.component.astro";
+import ItemName from "../item-name/item-name.component.astro";
+import { WORTH_VIEW } from "./worth-view.config";
+
+const lowest = byFloat(itemsIn("inventory")).slice(0, WORTH_VIEW.floatsShown);
+---
+
+<div class="app-cards">
+  <AppBreakdown />
+  <div class="app-card">
+    <p class="app-card__title">{WORTH_VIEW.floats}</p>
+    <table>
+      <tbody>
+        {
+          lowest.map(({ item, float }) => (
+            <tr>
+              <td><ItemName item={item} /></td>
+              <td class="number">{float.toFixed(WORTH_VIEW.floatDigits)}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+<AppHoldings />

@@ -1,16 +1,8 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "include": [".astro/types.d.ts", "src/**/*", "plugins/**/*"],
+  "include": ["astro.config.ts", "src/**/*"],
   "exclude": ["dist"],
   "compilerOptions": {
-    "jsx": "react-jsx",
-    "jsxImportSource": "react",
-    "paths": {
-      "~/lib/storage/storage.client": ["./src/mock/data/storage-client.mock.ts"],
-      "~/*": ["./src/app-ui/src/*"],
-      "@demo/*": ["./src/mock/*"],
-      "@tanstack/react-router": ["./src/mock/stubs/react-router.tsx"]
-    },
-    "types": ["node"]
+    "types": ["node", "astro/client"]
   }
 }

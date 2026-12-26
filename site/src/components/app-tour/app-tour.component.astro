@@ -1,0 +1,48 @@
+---
+import { SECTIONS } from "../../data/site.config";
+import { tabIds } from "../../lib/tabs/tabs";
+import AppPanel from "../app-panel/app-panel.component.astro";
+import AppWindow from "../app-window/app-window.component.astro";
+import CasesView from "../cases-view/cases-view.component.astro";
+import ItemsView from "../items-view/items-view.component.astro";
+import TradeUpView from "../trade-up-view/trade-up-view.component.astro";
+import WorthView from "../worth-view/worth-view.component.astro";
+import { APP_TOUR } from "./app-tour.config";
+import "./app-tour.css";
+
+const { title, lede, group, listLabel, windowLabel, itemRows, parts } = APP_TOUR;
+---
+
+<section class="app-tour" id={SECTIONS.app}>
+  <header class="wrap">
+    <h2>{title}</h2>
+    <p class="lede">{lede}</p>
+  </header>
+  <div class="app-tour__picker" data-tabs={group}>
+    <div class="app-tour__list" role="tablist" aria-label={listLabel} aria-orientation="vertical">
+      {
+        parts.map((part, index) => {
+          const { tab, panel } = tabIds(group, part.view);
+          return (
+            <a
+              id={tab}
+              role="tab"
+              href={`#${panel}`}
+              aria-controls={panel}
+              aria-selected={index === 0}
+            >
+              <b>{part.title}</b>
+              <small>{part.text}</small>
+            </a>
+          );
+        })
+      }
+    </div>
+    <AppWindow label={windowLabel} tall bleed>
+      <AppPanel group={group} view="items" open><ItemsView rows={itemRows} /></AppPanel>
+      <AppPanel group={group} view="worth"><WorthView /></AppPanel>
+      <AppPanel group={group} view="cases"><CasesView /></AppPanel>
+      <AppPanel group={group} view="tradeup"><TradeUpView /></AppPanel>
+    </AppWindow>
+  </div>
+</section>
