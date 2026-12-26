@@ -1,5 +1,13 @@
 use crate::harness::{Screen, Start};
 use gpui::{TestAppContext, point, px};
+use oi_core::items::dashboard_types::Dashboard;
+use oi_core::storage::config::storage_api;
+use oi_server::fixture::CLOCK_MS;
+use std::time::Duration;
+
+const WEEK_MS: i64 = 7 * 86_400_000;
+/// Longer than the app gathers changes before it asks again.
+const REFETCH_DELAY: Duration = Duration::from_secs(1);
 
 #[gpui::test]
 fn the_page_says_what_the_accounts_are_worth(cx: &mut TestAppContext) {
@@ -60,6 +68,30 @@ fn the_chart_tells_the_value_under_the_pointer(cx: &mut TestAppContext) {
     screen.shows(&POINT);
     screen.hover(screen_corner());
     screen.hides(&POINT);
+}
+
+#[gpui::test]
+fn the_chart_is_drawn_anew_for_other_data_and_another_width(cx: &mut TestAppContext) {
+    let mut screen = Screen::open(&Start::default(), cx);
+    screen.shows(&["Nov 23, 2025", "$336K"]);
+    let end = screen.at("Nov 18, 2026").right();
+    screen.resize((1100.0, 2400.0));
+    let narrower = screen.at("Nov 18, 2026").right();
+    assert!(narrower < end - px(200.0), "{end:?} {narrower:?}");
+
+    let asked = screen.host.asked_for(storage_api::DASHBOARD);
+    let mut dashboard: Dashboard = screen.host.fetch(asked.last().unwrap());
+    dashboard
+        .history
+        .retain(|point| point.taken_at > CLOCK_MS - WEEK_MS);
+    let body = serde_json::to_string(&dashboard).unwrap();
+    screen.host.replace(storage_api::DASHBOARD, body);
+    let mut state = screen.host.state();
+    state.accounts[0].snapshot.revision += 1;
+    screen.show(&state);
+    screen.wait(REFETCH_DELAY);
+    screen.hides(&["Nov 23, 2025"]);
+    screen.shows(&["Nov 18, 2026"]);
 }
 
 const fn screen_corner() -> gpui::Point<gpui::Pixels> {
