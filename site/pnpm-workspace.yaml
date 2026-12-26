@@ -1,3 +1,2 @@
-# The site is its own workspace root: it installs only its own dependencies, never the app's
-# toolchain (which pins Vite to vite-plus), so `site/` builds on Vercel without the root install.
+# The site is its own workspace root, so `site/` builds on Vercel with only its own dependencies.
 packages: []

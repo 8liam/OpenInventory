@@ -1,0 +1,23 @@
+---
+import { tabIds } from "../../lib/tabs/tabs";
+import Icon from "../icon/icon.component.astro";
+import "./view-tabs.css";
+import type { ViewTabsProps } from "./view-tabs.types";
+
+type Props = ViewTabsProps;
+const { group, label, tabs } = Astro.props;
+---
+
+<div class="view-tabs" role="tablist" aria-label={label}>
+  {
+    tabs.map(({ view, label: name, icon }, index) => {
+      const { tab, panel } = tabIds(group, view);
+      return (
+        <a id={tab} role="tab" href={`#${panel}`} aria-controls={panel} aria-selected={index === 0}>
+          <Icon name={icon} />
+          <span>{name}</span>
+        </a>
+      );
+    })
+  }
+</div>

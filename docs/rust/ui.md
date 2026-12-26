@@ -419,6 +419,8 @@ Drawing:
 - Text cannot be selected or copied.
 - `Picture` fetches an item's picture once and keeps it by address, size and scheme. Use `ItemThumb` and
   not `img(url)`, which would ask any host the data names. See `platform/picture_file.rs`.
+- `window.use_asset` keeps what it loads until the app ends. Item pictures go through `use_picture`, which lets go of
+  the ones drawn longest ago once they take more than 96 MB.
 - Pixels for GPUI are BGRA, not RGBA.
 - `gpui_base::init` asks the system whether it wants less motion, which GPUI itself does not. Everything that
   moves has to look at `cx.reduce_motion()`. The tests and pictures turn it on.
@@ -525,3 +527,6 @@ the window tall enough for the whole page, `arrange` scripts some answers before
 ```sh
 cargo run -p oi-ui --features fixture --example pictures -- --out pictures --only items-search
 ```
+
+The tool draws on one processor core. `--share 1/4` to `--share 4/4`, started side by side, take all the pictures in
+about a quarter of the time. CI does that.

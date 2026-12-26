@@ -1,10 +1,12 @@
 use super::config::{
     AREA_OPACITY, DOT_RADIUS, HAIRLINE_OFFSET, PADDING_LEFT, PADDING_TOP, STROKE_WIDTH,
 };
+use super::line::Line;
 use super::plot::{PLOT_HEIGHT, Plot, hairline};
 use crate::theme::Colors;
 use gpui::{
-    BorderStyle, Bounds, Hsla, PathBuilder, Pixels, Point, Window, fill, point, px, quad, size,
+    BorderStyle, Bounds, Hsla, LineJoin, PathBuilder, PathStyle, Pixels, Point, StrokeOptions,
+    Window, fill, point, px, quad, size,
 };
 use oi_core::utils::smooth_path::PlotPoint;
 
@@ -53,10 +55,17 @@ fn paint_line(
     let (Some(&first), Some(&last)) = (plot.dots.first(), plot.dots.last()) else {
         return;
     };
-    let follow = |path: &mut PathBuilder| {
-        for step in &plot.curve {
-            let (from, to) = (place(step.control_from), place(step.control_to));
-            path.cubic_bezier_to(place(step.to), from, to);
+    let follow = |path: &mut PathBuilder| match &plot.line {
+        Line::Curve(steps) => {
+            for step in steps {
+                let (from, to) = (place(step.control_from), place(step.control_to));
+                path.cubic_bezier_to(place(step.to), from, to);
+            }
+        }
+        Line::Straight(dots) => {
+            for &dot in dots.iter().skip(1) {
+                path.line_to(place(dot));
+            }
         }
     };
     let bottom = |dot: PlotPoint| PlotPoint {
@@ -71,7 +80,16 @@ fn paint_line(
     area.close();
     paint(area, colors.accent.opacity(AREA_OPACITY), window);
 
-    let mut line = PathBuilder::stroke(px(STROKE_WIDTH));
+    let line_join = match plot.line {
+        Line::Curve(_) => LineJoin::Miter,
+        // A sharp corner would reach past the point it is at.
+        Line::Straight(_) => LineJoin::Bevel,
+    };
+    let mut line = PathBuilder::default().with_style(PathStyle::Stroke(StrokeOptions {
+        line_width: STROKE_WIDTH,
+        line_join,
+        ..StrokeOptions::default()
+    }));
     line.move_to(place(first));
     follow(&mut line);
     paint(line, colors.accent_ink, window);

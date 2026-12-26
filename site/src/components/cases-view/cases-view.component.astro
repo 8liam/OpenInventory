@@ -1,0 +1,60 @@
+---
+import { CASE_RARITIES, CASES_OPENED, CASES_PER_MONTH } from "../../data/sample/cases.config";
+import { RARITIES } from "../../data/sample/sample.config";
+import AppHead from "../app-head/app-head.component.astro";
+import DonutChart from "../donut-chart/donut-chart.component.astro";
+import { CASES_VIEW, expectedText, pulledText, SMALLEST_BAR } from "./cases-view.config";
+import "./cases-view.css";
+
+const rarities = CASE_RARITIES.map(({ rarity, ...numbers }) => ({ ...RARITIES[rarity], ...numbers }));
+const slices = rarities.map(({ label, color, pulled }) => ({ label, color, value: pulled }));
+const busiest = Math.max(...CASES_PER_MONTH);
+const bars = CASES_PER_MONTH.map((month) => Math.max(SMALLEST_BAR, (month / busiest) * 100).toFixed(1));
+---
+
+<AppHead title={CASES_VIEW.title} text={CASES_VIEW.text} action={CASES_VIEW.action} />
+<div class="app-tools">
+  <p class="app-pills">
+    {CASES_VIEW.kinds.map(({ label, wideOnly }, index) => <span class:list={{ "is-on": index === 0, "wide-only": wideOnly }}>{label}</span>)}
+  </p>
+</div>
+<div class="app-totals">
+  <div>
+    <p class="app-label">{CASES_VIEW.opened}</p>
+    <p class="app-figure">{CASES_OPENED}</p>
+  </div>
+  <dl>{CASES_VIEW.facts.map(({ label, value }) => <><dt>{label}</dt><dd>{value}</dd></>)}</dl>
+</div>
+<div class="app-cards cases-view__cards">
+  <div class="app-card">
+    <p class="app-card__title">{CASES_VIEW.sinceLast}</p>
+    <ul class="cases-view__since">
+      {rarities.map(({ label, color, sinceLast }) => <li><i style={`background:${color}`}></i>{label}<b>{sinceLast}</b></li>)}
+    </ul>
+  </div>
+  <div class="app-card">
+    <p class="app-card__title">{CASES_VIEW.odds}</p>
+    <ul class="cases-view__odds">
+      {
+        rarities.map(({ label, color, pulled, expected, luck }) => (
+          <li>
+            <i style={`background:${color}`}></i>
+            <span>{label}</span>
+            <span><b>{pulledText(pulled)}</b><small>{expectedText(expected)}</small></span>
+            <span class="cases-view__luck" style={`--luck:${luck}%;--rarity:${color}`}></span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</div>
+<div class="app-cards cases-view__cards">
+  <div class="app-card">
+    <p class="app-card__title">{CASES_VIEW.pulled}</p>
+    <DonutChart slices={slices} label={CASES_VIEW.opened} value={String(CASES_OPENED)} />
+  </div>
+  <div class="app-card">
+    <p class="app-card__title">{CASES_VIEW.perMonth}</p>
+    <p class="cases-view__months">{bars.map((height) => <i style={`height:${height}%`}></i>)}</p>
+  </div>
+</div>

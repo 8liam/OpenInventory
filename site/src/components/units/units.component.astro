@@ -1,0 +1,17 @@
+---
+import { SECTIONS } from "../../data/site.config";
+import MoveDemo from "../move-demo/move-demo.component.astro";
+import Scene from "../scene/scene.component.astro";
+import { UNITS_SECTION } from "./units.config";
+import "./units.css";
+---
+
+<section class="units" id={SECTIONS.units}>
+  <Scene name="units" />
+  <header class="units__head wrap">
+    <h2>{UNITS_SECTION.title}</h2>
+    <p class="lede">{UNITS_SECTION.lede}</p>
+  </header>
+  <div class="wrap"><MoveDemo /></div>
+  <p class="units__note wrap needs-script">{UNITS_SECTION.note}</p>
+</section>

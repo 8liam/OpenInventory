@@ -38,7 +38,7 @@ required-features = ["fixture"]
 
 [dependencies]
 # What a release's files are checked against comes in base64.
-base64 = "0.22"
+base64 = "0.23"
 futures = "0.3"
 # The password of the server in this process.
 getrandom = "0.4"
@@ -62,7 +62,7 @@ rusty-leveldb = "4"
 semver = "1"
 serde.workspace = true
 serde_json.workspace = true
-sha2 = "0.10"
+sha2 = "0.11"
 tempfile = "3"
 thiserror.workspace = true
 tokio.workspace = true

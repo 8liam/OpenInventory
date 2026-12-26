@@ -1,0 +1,29 @@
+---
+import { SITE } from "../../data/site.config";
+import { tabIds } from "../../lib/tabs/tabs";
+import Icon from "../icon/icon.component.astro";
+import Logo from "../logo/logo.component.astro";
+import { APP_SIDEBAR } from "./app-sidebar.config";
+import "./app-sidebar.css";
+import type { AppSidebarProps } from "./app-sidebar.types";
+
+type Props = AppSidebarProps;
+const { group, open } = Astro.props;
+// A shortcut for the mouse. The tabs above the window do the same for everyone.
+---
+
+<div class="app-sidebar" aria-hidden="true">
+  <p class="app-sidebar__brand"><Logo />{SITE.name}</p>
+  {
+    APP_SIDEBAR.entries.map(({ icon, label, view }) => (
+      <span
+        class:list={["app-sidebar__entry", { "is-open": view === open }]}
+        data-opens-tab={view && tabIds(group, view).tab}
+      >
+        <Icon name={icon} />
+        {label}
+      </span>
+    ))
+  }
+  <p class="app-sidebar__account">{APP_SIDEBAR.account}<small>{APP_SIDEBAR.status}</small></p>
+</div>
