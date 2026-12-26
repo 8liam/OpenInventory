@@ -3,6 +3,7 @@
 
 mod config;
 mod draw;
+mod line;
 mod plot;
 mod view;
 

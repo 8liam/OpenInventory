@@ -36,3 +36,5 @@ pub const TOOLTIP_BOX: f32 = 320.0;
 pub const HAIRLINE_OFFSET: f64 = 0.5;
 /// The area under the line is a flat wash of the accent, never a gradient.
 pub const AREA_OPACITY: f32 = 0.09;
+/// The line is thinned in strips this wide, in px. The line itself is wider, so nothing is lost.
+pub const STRIP_WIDTH: f64 = 1.0;

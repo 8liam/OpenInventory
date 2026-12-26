@@ -1,7 +1,7 @@
 use super::icon::icon;
 use super::skeleton::Skeleton;
 use crate::assets::icons;
-use crate::platform::{Picture, PictureSource};
+use crate::platform::{PictureSource, use_picture};
 use crate::theme::{Theme, ThumbColors, colors};
 use gpui::{
     AnyElement, App, Pixels, SharedString, Size, Svg, Window, div, img, prelude::*, px, size,
@@ -105,7 +105,7 @@ pub fn picture(
         height: device_pixels(art.height, window.scale_factor()),
         is_dark: cx.global::<Theme>().is_dark(),
     };
-    match window.use_asset::<Picture>(&source, cx) {
+    match use_picture(&source, window, cx) {
         Some(Ok(picture)) => img(picture)
             .flex_none()
             .w(art.width)
