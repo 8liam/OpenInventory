@@ -12,7 +12,7 @@ use oi_steam::GcItem;
 use serde::{Serialize, Serializer};
 
 use super::catalog::Catalog;
-use super::collect::{CollectedItem, Collector, Holdings};
+use super::collect::{CollectedItem, Collector, Holdings, Known};
 use crate::clock::Clock;
 use crate::db::{Database, DbError};
 use crate::prices::PriceBook;
@@ -23,8 +23,9 @@ const MAX_ENTRIES: usize = 16;
 /// Serialised item lists are several MB each at 11k items, so only a few are kept.
 const MAX_BODIES: usize = 2;
 
-/// One account's items, shared between requests.
-pub type SharedItems = Arc<Vec<CollectedItem>>;
+/// One account's items, shared between requests. The list is new after every change; the items in it
+/// that did not change are the same ones as before.
+pub type SharedItems = Arc<Vec<Arc<CollectedItem>>>;
 
 /// What one request wants items for.
 #[derive(Clone)]
@@ -108,6 +109,25 @@ impl Entry {
             && same_holdings(&self.holdings, holdings)
             && self.notes == *notes
     }
+
+    /// The items a new entry for the same account may take over.
+    fn known(&self, request: &CollectRequest, now_ms: i64) -> Known<'_> {
+        let is_usable = now_ms >= self.built_at
+            && Arc::ptr_eq(&self.request.catalog, &request.catalog)
+            && Arc::ptr_eq(&self.request.book, &request.book);
+        if is_usable {
+            Known::new(&self.holdings, &self.items)
+        } else {
+            Known::none()
+        }
+    }
+}
+
+/// Whether two lists hold the very same items, though they may have been collected apart.
+fn same_items(then: &SharedItems, now: &SharedItems) -> bool {
+    Arc::ptr_eq(then, now)
+        || (then.len() == now.len()
+            && iter::zip(&**then, &**now).all(|(then, now)| Arc::ptr_eq(then, now)))
 }
 
 /// Stores `value` as the most recently used and drops the oldest beyond `max`.
@@ -155,10 +175,14 @@ impl CollectCache {
         let now_ms = self.clock.now_ms();
         let key = format!("{} {}", holdings.steam_id, request.scope);
         let mut entries = lock(&self.entries);
-        let known = entries.items.shift_remove(&key);
-        let entry = known
-            .filter(|entry| entry.is_current(request, &holdings, &notes, now_ms))
-            .unwrap_or_else(|| build_entry(request.clone(), holdings, notes, now_ms));
+        let entry = match entries.items.shift_remove(&key) {
+            Some(entry) if entry.is_current(request, &holdings, &notes, now_ms) => entry,
+            Some(old) => {
+                let known = old.known(request, now_ms);
+                build_entry(request.clone(), holdings, notes, now_ms, &known)
+            }
+            None => build_entry(request.clone(), holdings, notes, now_ms, &Known::none()),
+        };
         let items = Arc::clone(&entry.items);
         remember(&mut entries.items, key, entry, MAX_ENTRIES);
         Ok(items)
@@ -194,7 +218,7 @@ impl CollectCache {
         let known = entries.bodies.shift_remove(&key).filter(|body| {
             body.currency == currency
                 && body.price_updated_at == price_updated_at
-                && iter::zip(&body.parts, &parts).all(|(then, now)| Arc::ptr_eq(then, now))
+                && iter::zip(&body.parts, &parts).all(|(then, now)| same_items(then, now))
         });
         let body = match known {
             Some(body) => body,
@@ -221,6 +245,7 @@ fn build_entry(
     holdings: Holdings,
     notes: HashMap<String, String>,
     now_ms: i64,
+    known: &Known<'_>,
 ) -> Entry {
     let collector = Collector {
         catalog: &request.catalog,
@@ -228,7 +253,7 @@ fn build_entry(
         notes: &notes,
         now_ms,
     };
-    let items = collector.collect(&holdings);
+    let items = collector.collect(&holdings, known);
     let expires_at = items
         .iter()
         .filter_map(|item| item.view.tradable_after)

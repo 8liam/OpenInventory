@@ -75,7 +75,7 @@ pub struct Remote<T> {
     retry: Option<Task<()>>,
 }
 
-impl<T: DeserializeOwned + 'static> Remote<T> {
+impl<T: DeserializeOwned + Send + 'static> Remote<T> {
     pub fn new(app: Entity<AppState>, cx: &mut Context<Self>) -> Self {
         // Data that goes away no longer has anything stale to report.
         let key = cx.entity_id();
@@ -172,8 +172,15 @@ impl<T: DeserializeOwned + 'static> Remote<T> {
                 path: path.clone(),
                 body: None,
             };
-            let answer = host.request(request).await;
-            let answer = answer.and_then(|body| decode::<T>(&body));
+            let answer = match host.request(request).await {
+                // The items of a large account are megabytes. Reading them here would hold up the
+                // window, and they arrive again after every change.
+                Ok(body) => {
+                    let reading = async move { decode::<T>(&body) };
+                    cx.background_executor().spawn(reading).await
+                }
+                Err(error) => Err(error),
+            };
             // The page may be gone by now.
             let _ = this.update(cx, |this, cx| {
                 match answer {
