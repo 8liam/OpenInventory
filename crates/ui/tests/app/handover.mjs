@@ -14,13 +14,16 @@ import { close, originOf } from "./browser.mjs";
 import { APP_SETTINGS, checkClosedServer, checkData, checkOldSettings, checkSettingsCameOver, fill, saveLogin } from "./data.mjs";
 
 const DEBUG_PORT = 9333;
+/** Where the old app looks for updates. */
+const UPDATE_HOST = "github.com";
 const DATABASE = join(USER_DATA, "Local Storage", "leveldb");
 const LOCKS = ["SingletonLock", "SingletonSocket", "SingletonCookie", "lockfile"];
 
 const [oldApp, newApp] = process.argv.slice(2);
 
 function startOld() {
-  const args = [`--remote-debugging-port=${DEBUG_PORT}`];
+  // It would find the newest release of this app, and on Windows install it over itself as it quits.
+  const args = [`--remote-debugging-port=${DEBUG_PORT}`, `--host-resolver-rules=MAP ${UPDATE_HOST} ~NOTFOUND`];
   // Unpacked from its AppImage it cannot use Chromium's sandbox.
   if (process.platform === "linux") args.push("--no-sandbox");
   return start(oldApp, { args });

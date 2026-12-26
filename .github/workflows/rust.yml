@@ -52,6 +52,20 @@ jobs:
         env:
           RESULT: ${{ needs.tests.result }}
 
+  # The other jobs take up to 45 minutes and start beside the tests. Once those fail, there will be another push,
+  # so what still runs is stopped. A pull request from a fork may not do that, and then runs on.
+  stop:
+    needs: tests
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh run cancel "$GITHUB_RUN_ID"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+
   # Every state of the app as a picture, for whoever reviews a change. Mesa draws them on the processor.
   ui-pictures:
     runs-on: ubuntu-latest
@@ -71,7 +85,16 @@ jobs:
             libfontconfig-dev libwayland-dev libxkbcommon-x11-dev libx11-xcb-dev \
             libvulkan1 mesa-vulkan-drivers
       - run: cargo build -p oi-ui --features fixture --example pictures --locked
-      - run: target/debug/examples/pictures --out pictures
+      # The tool draws on one core.
+      - run: |
+          cores=$(nproc)
+          for share in $(seq "$cores"); do
+            target/debug/examples/pictures --out pictures --share "$share/$cores" &
+          done
+          # A plain `wait` forgets that one of them failed.
+          failed=0
+          for job in $(jobs -p); do wait "$job" || failed=1; done
+          exit "$failed"
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:

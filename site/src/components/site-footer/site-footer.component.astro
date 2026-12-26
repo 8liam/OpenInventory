@@ -1,0 +1,18 @@
+---
+import { SITE } from "../../data/site.config";
+import Logo from "../logo/logo.component.astro";
+import Scene from "../scene/scene.component.astro";
+import { SITE_FOOTER } from "./site-footer.config";
+import "./site-footer.css";
+---
+
+<footer class="site-footer">
+  <Scene name="hall" />
+  <p class="site-footer__wordmark wrap" aria-hidden="true"><Logo />{SITE.name}</p>
+  <div class="site-footer__row wrap">
+    <nav class="site-footer__nav" aria-label={SITE_FOOTER.navLabel}>
+      {SITE_FOOTER.links.map(({ label, href }) => <a href={href}>{label}</a>)}
+    </nav>
+    <p class="site-footer__legal">{SITE_FOOTER.legal}</p>
+  </div>
+</footer>

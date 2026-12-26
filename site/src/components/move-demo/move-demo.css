@@ -1,0 +1,128 @@
+@layer parts {
+  .move-demo {
+    display: grid;
+    grid-template-columns: 7.4fr 4.6fr;
+    gap: clamp(20px, 2.4vw, 44px);
+  }
+  .move-demo__inventory {
+    display: flex;
+    flex-direction: column;
+  }
+  .move-demo__inventory .app-card {
+    flex: 1;
+    padding: 0;
+    overflow: hidden;
+  }
+  .move-demo__inventory .app-table {
+    height: 100%;
+  }
+  .move-demo tr {
+    transition: opacity 0.3s;
+  }
+  .move-demo tr:has(:checked) {
+    background: #a0ff6914;
+  }
+  .move-demo tr.is-moved {
+    opacity: 0.28;
+  }
+  .app .move-demo__inventory tr:first-child td {
+    border-top: 0;
+  }
+  .app .move-demo__inventory tr > :last-child {
+    padding-right: 1em;
+  }
+  .app .move-demo__tick {
+    width: 3.6em;
+    padding-left: 1em;
+  }
+  .move-demo__tick label {
+    position: relative;
+    display: block;
+    width: 1.35em;
+    height: 1.35em;
+  }
+  .move-demo__tick input {
+    position: absolute;
+    z-index: 1;
+    inset: -0.5em;
+    width: 2.35em;
+    height: 2.35em;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .move-demo__tick i {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border: 1.5px solid #8a8d8a;
+    border-radius: 0.3em;
+    color: #0a0a0a;
+  }
+  .move-demo__tick .icon {
+    width: 1em;
+    height: 1em;
+    stroke-width: 3;
+    opacity: 0;
+  }
+  .move-demo__tick :checked + i {
+    border-color: var(--lime);
+    background: var(--lime);
+  }
+  .move-demo__tick :checked + i .icon {
+    opacity: 1;
+  }
+  .move-demo__tick :focus-visible + i {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  .move-demo__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+    margin-top: 1em;
+  }
+  .move-demo__bar p {
+    color: #c5cac5;
+  }
+  .move-demo__go {
+    height: 2.7em;
+    padding: 0 1.2em;
+    border-radius: 0.5em;
+    background: var(--lime);
+    color: #0a0a0a;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .move-demo__go:hover {
+    background: #b9ff90;
+  }
+  .move-demo__go[aria-disabled="true"] {
+    background: #2b302b;
+    color: #a5aaa5;
+    cursor: default;
+  }
+  .move-demo__flying {
+    position: fixed;
+    z-index: 9;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    transform-origin: 0 0;
+  }
+  .app-unit.is-landed {
+    animation: move-demo-land 0.5s;
+  }
+  @media (max-width: 900px) {
+    .move-demo {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+@keyframes move-demo-land {
+  40% {
+    transform: scale(1.025);
+  }
+}

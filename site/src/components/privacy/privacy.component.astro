@@ -1,0 +1,23 @@
+---
+import { SECTIONS } from "../../data/site.config";
+import { PRIVACY } from "./privacy.config";
+import "./privacy.css";
+---
+
+<section class="privacy wrap" id={SECTIONS.privacy}>
+  <h2>{PRIVACY.title}</h2>
+  <p class="lede">{PRIVACY.lede}</p>
+  <ul class="privacy__rows">
+    {
+      PRIVACY.rows.map(({ label, color, tags, text }) => (
+        <li style={`--tag:${color}`}>
+          <h3>{label}</h3>
+          <div>
+            <ul class="privacy__tags">{tags.map((tag) => <li>{tag}</li>)}</ul>
+            <p>{text}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</section>

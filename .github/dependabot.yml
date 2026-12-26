@@ -2,14 +2,16 @@ version: 2
 updates:
   - package-ecosystem: cargo
     directory: /
-    target-branch: develop
     schedule:
       interval: weekly
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+  # Every change to a workflow runs the whole Rust matrix, so all actions come in one pull request.
   - package-ecosystem: github-actions
     directory: /
-    target-branch: develop
     schedule:
       interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

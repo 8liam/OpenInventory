@@ -1,0 +1,91 @@
+@layer parts {
+  .cases-view__cards {
+    --columns: 4fr 6fr;
+  }
+  .cases-view__since li,
+  .cases-view__odds li {
+    border-top: 1px solid #ffffff12;
+    color: #b5b9b5;
+  }
+  .cases-view__since li:first-child,
+  .cases-view__odds li:first-child {
+    border: 0;
+  }
+  .cases-view__since li {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    padding: 0.78em 0;
+  }
+  .cases-view__odds li {
+    display: grid;
+    grid-template-columns: 0.65em 7em 7.5em 1fr;
+    align-items: center;
+    gap: 0.6em;
+    padding: 0.55em 0;
+  }
+  .cases-view__since i,
+  .cases-view__odds i {
+    flex: none;
+    width: 0.65em;
+    height: 0.65em;
+    border-radius: 50%;
+  }
+  .cases-view__since b {
+    margin-left: auto;
+    color: #f5f5f5;
+    font-size: 1.35em;
+    font-weight: 600;
+  }
+  .cases-view__odds b {
+    display: block;
+    color: #f5f5f5;
+    font-weight: 500;
+  }
+  .cases-view__odds small {
+    font-size: 0.92em;
+  }
+  .cases-view__luck {
+    position: relative;
+    height: 1.35em;
+    border-radius: 0.4em;
+    background: #242824;
+  }
+  .cases-view__luck::before {
+    content: "";
+    position: absolute;
+    top: -0.25em;
+    bottom: -0.25em;
+    left: 50%;
+    width: 1px;
+    background: #818681;
+  }
+  .cases-view__luck::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: var(--luck);
+    width: 0.8em;
+    height: 0.8em;
+    margin: -0.4em;
+    border-radius: 50%;
+    background: var(--rarity);
+    box-shadow: 0 0 0 2px #111;
+  }
+  .cases-view__months {
+    display: flex;
+    align-items: end;
+    gap: 2px;
+    height: 11em;
+  }
+  .cases-view__months i {
+    flex: 1;
+    border-radius: 3px 3px 0 0;
+    background: #78a2dd;
+  }
+  @container (max-width: 880px) {
+    .cases-view__odds li {
+      grid-template-columns: 0.65em 6em 6.6em 1fr;
+    }
+  }
+}

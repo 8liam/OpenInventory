@@ -1,0 +1,67 @@
+@layer sections {
+  /* Lies over the first picture, so it takes no room of its own. */
+  .site-header {
+    position: relative;
+    z-index: 5;
+    margin-bottom: -80px;
+  }
+  .site-header__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 1560px;
+    height: 80px;
+    margin: auto;
+    padding: 0 3vw;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+  .site-header__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 21px;
+    font-weight: 640;
+    letter-spacing: -0.05em;
+  }
+  .site-header__brand .logo {
+    width: 29px;
+  }
+  .site-header__nav {
+    position: absolute;
+    left: 50%;
+    display: flex;
+    gap: 0.6vw;
+    transform: translateX(-50%);
+  }
+  .site-header__nav a {
+    padding: 9px 13px;
+    border-radius: 7px;
+    color: #d5ddd6;
+  }
+  .site-header__nav a:hover {
+    background: #ffffff14;
+    color: #fff;
+  }
+  @media (max-width: 900px) {
+    .site-header__nav {
+      display: none;
+    }
+  }
+  @media (max-width: 680px) {
+    .site-header {
+      margin-bottom: -64px;
+    }
+    .site-header__row {
+      height: 64px;
+      padding: 0 5.5vw;
+    }
+    .site-header__brand {
+      font-size: 19px;
+    }
+    .site-header__brand .logo {
+      width: 25px;
+    }
+  }
+}
