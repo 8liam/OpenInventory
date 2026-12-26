@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
 use super::config::gc_actions_per_move;
-use super::matching::matches_rule;
+use super::matching::{ItemTexts, RuleMatcher};
 use super::schedule::{Schedule, schedule};
 use super::types::{
     MovePlan, OrganiserRule, PlanInput, PlanProblem, PlannerItem, ProblemSeverity, RuleReport,
@@ -41,19 +41,21 @@ struct Claims<'a> {
 
 fn claim_items<'a>(input: &PlanInput<'a>) -> Claims<'a> {
     let unit_ids: HashSet<&str> = input.units.iter().map(|unit| unit.id.as_str()).collect();
-    let usable: Vec<(usize, &'a OrganiserRule)> = input
+    let usable: Vec<(usize, &'a OrganiserRule, RuleMatcher)> = input
         .rules
         .iter()
         .enumerate()
         .filter(|(_, rule)| unit_ids.contains(rule.target_unit_id.as_str()))
+        .map(|(index, rule)| (index, rule, RuleMatcher::new(rule)))
         .collect();
     let mut claims = Claims {
         candidates: Vec::new(),
         tallies: HashMap::new(),
     };
     for (order, item) in input.items.iter().enumerate() {
-        let hit = usable.iter().find(|(_, rule)| matches_rule(item, rule));
-        let Some(&(rule_index, rule)) = hit else {
+        let texts = ItemTexts::new(item);
+        let hit = usable.iter().find(|(_, _, rule)| rule.matches(&texts));
+        let Some(&(rule_index, rule, _)) = hit else {
             continue;
         };
         let tally = claims.tallies.entry(&rule.id).or_default();
@@ -79,12 +81,19 @@ fn reject_overflow<'a>(
     input: &PlanInput<'a>,
     candidates: &mut Vec<Candidate<'a>>,
 ) -> Vec<Candidate<'a>> {
-    let mut rejected = Vec::new();
     let mut delta: HashMap<&str, i64> = HashMap::new();
+    // What each unit still gets, lowest priority last. A full unit can turn thousands away, so
+    // finding the next one must not mean going through all of them.
+    let mut incoming: HashMap<&str, Vec<Candidate<'a>>> = HashMap::new();
     for candidate in &*candidates {
         *delta.entry(candidate.to).or_default() += 1;
         *delta.entry(candidate.item.location_id).or_default() -= 1;
+        incoming.entry(candidate.to).or_default().push(*candidate);
     }
+    for waiting in incoming.values_mut() {
+        waiting.sort_unstable_by_key(Candidate::priority);
+    }
+    let mut rejected = Vec::new();
     loop {
         let lowest = input
             .units
@@ -93,22 +102,17 @@ fn reject_overflow<'a>(
                 let change = delta.get(unit.id.as_str()).copied().unwrap_or_default();
                 i64::from(unit.item_count) + change > i64::from(UNIT_CAPACITY)
             })
-            .find_map(|unit| {
-                candidates
-                    .iter()
-                    .enumerate()
-                    .filter(|(_, candidate)| candidate.to == unit.id)
-                    .max_by_key(|(_, candidate)| candidate.priority())
-                    .map(|(at, _)| at)
-            });
-        let Some(at) = lowest else {
-            return rejected;
+            .find_map(|unit| incoming.get_mut(unit.id.as_str())?.pop());
+        let Some(dropped) = lowest else {
+            break;
         };
-        let dropped = candidates.remove(at);
         *delta.entry(dropped.to).or_default() -= 1;
         *delta.entry(dropped.item.location_id).or_default() += 1;
         rejected.push(dropped);
     }
+    let dropped: HashSet<usize> = rejected.iter().map(|candidate| candidate.order).collect();
+    candidates.retain(|candidate| !dropped.contains(&candidate.order));
+    rejected
 }
 
 /// One problem per unit that had no room, in the order they first turned an item away.
