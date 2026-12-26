@@ -135,6 +135,43 @@ fn a_new_revision_decodes_again() {
 }
 
 #[test]
+fn a_change_decodes_only_the_items_it_touches() {
+    let mut setup = Setup::new();
+    let before = setup.collect(&setup.request);
+    let reused = |now: &SharedItems| {
+        let is_known = |item: &_| before.iter().any(|known| Arc::ptr_eq(known, item));
+        now.iter().map(is_known).collect::<Vec<_>>()
+    };
+    // Items 1 and 2 are loose, item 3 is in a unit.
+    setup.account.revision += 1;
+    assert_eq!(reused(&setup.collect(&setup.request)), [true, true, true]);
+    setup.note(Some("keep"));
+    assert_eq!(reused(&setup.collect(&setup.request)), [false, true, true]);
+    setup.note(None);
+    let moved = setup.account.inventory.remove(0);
+    setup.account.units[0].items.push(moved);
+    assert_eq!(reused(&setup.collect(&setup.request)), [true, true, false]);
+    setup.request.book = book_at(12.0, NOW + 1);
+    let repriced = setup.collect(&setup.request);
+    assert_eq!(reused(&repriced), [false, false, false]);
+}
+
+#[test]
+fn the_body_is_written_once_for_a_revision_that_changes_no_item() {
+    let mut setup = Setup::new();
+    let body = |setup: &Setup| {
+        let accounts = vec![setup.account.clone()];
+        let body = setup.cache.items_body(accounts, &setup.request, "USD");
+        body.unwrap()
+    };
+    let before = body(&setup);
+    setup.account.revision += 1;
+    assert_eq!(before.as_ptr(), body(&setup).as_ptr());
+    setup.account.inventory.swap(0, 1);
+    assert_ne!(before, body(&setup));
+}
+
+#[test]
 fn a_price_refresh_shows_in_the_same_scope() {
     let mut setup = Setup::new();
     assert_eq!(setup.items()[0]["price"], 10);

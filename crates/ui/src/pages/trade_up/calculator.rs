@@ -255,7 +255,7 @@ fn act(
 }
 
 /// Asks again for what could not be loaded.
-pub fn retry<T: serde::de::DeserializeOwned + 'static>(
+pub fn retry<T: serde::de::DeserializeOwned + Send + 'static>(
     remote: &Entity<Remote<T>>,
 ) -> impl Fn(&ClickEvent, &mut Window, &mut App) + 'static {
     let remote = remote.clone();

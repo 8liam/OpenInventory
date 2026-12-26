@@ -1,7 +1,8 @@
 # Performance
 
 Measure before and after a change that is meant to make something faster, on the same machine. This prints how long
-sorting, filtering and drawing a frame take with 5000 and 20000 items, and how long the pages take to open:
+sorting, filtering and drawing a frame take with 5000 and 20000 items, how long the pages take to open, and how long the
+dashboard takes to draw with up to two years of value history:
 
 ```sh
 CARGO_PROFILE_DEV_OPT_LEVEL=3 cargo run -p oi-ui --features fixture --example pictures -- --measure
