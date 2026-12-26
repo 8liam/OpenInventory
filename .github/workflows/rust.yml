@@ -88,7 +88,7 @@ jobs:
           failed=0
           for job in $(jobs -p); do wait "$job" || failed=1; done
           exit "$failed"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: ui-pictures
@@ -133,7 +133,7 @@ jobs:
           ./electron-app/*.exe //S
           node crates/ui/tests/app/handover.mjs \
             "$LOCALAPPDATA\\Programs\\openinventory\\OpenInventory.exe" target/release/openinventory-app.exe
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: ui-windows-window
@@ -166,7 +166,7 @@ jobs:
           kill -0 $!
           osascript -e 'tell application "System Events" to get name of every window of (processes whose name is "openinventory-app")' || true
           kill $!
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         with:
           name: ui-macos-window
@@ -195,7 +195,7 @@ jobs:
           mkdir pictures
           ditto -c -k --keepParent "$(dirname "$app")" pictures/OpenInventory-preview-macos.zip
           ls -l target/release/openinventory-app pictures | tee -a "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ui-macos-app
           path: pictures/OpenInventory-preview-macos.zip
@@ -208,7 +208,7 @@ jobs:
           node crates/ui/tests/app/handover.mjs \
             electron-app/OpenInventory.app/Contents/MacOS/OpenInventory \
             "$RUNNER_TEMP/OpenInventory preview.app/Contents/MacOS/openinventory-app"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: ui-macos-app-window
