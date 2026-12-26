@@ -22,7 +22,7 @@ required-features = ["fixture"]
 
 [dependencies]
 axum = { version = "0.8", default-features = false }
-base64 = "0.22"
+base64 = "0.23"
 bytes = "1"
 flate2 = "1"
 futures-util = { version = "0.3", default-features = false, features = ["std"] }

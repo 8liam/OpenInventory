@@ -1,0 +1,24 @@
+---
+import { UNIT_CAPACITY, UNITS } from "../../data/sample/sample.config";
+import { itemsIn } from "../../lib/sample-items/sample-items";
+import { count, usd } from "../../utils/format/format";
+import ItemThumb from "../item-thumb/item-thumb.component.astro";
+import { UNIT_THUMBS } from "./app-unit.config";
+import "./app-unit.css";
+import { dotRows } from "./app-unit";
+import type { AppUnitProps } from "./app-unit.types";
+
+type Props = AppUnitProps;
+const { id, pressed } = Astro.props;
+const unit = UNITS[id];
+const { full, rest } = dotRows(unit.count);
+---
+
+<button type="button" class="app-unit" data-unit={id} aria-pressed={pressed}>
+  <span class="app-unit__line"><b>{unit.name}</b><em data-value>{usd(unit.value)}</em></span>
+  <span class="app-unit__dots" style={`--full:${full};--rest:${rest}`} data-dots><i></i><i></i></span>
+  <span class="app-unit__line">
+    <em><span data-count>{unit.count}</span> / {count(UNIT_CAPACITY)}</em>
+    <span class="app-unit__thumbs">{itemsIn(id).slice(0, UNIT_THUMBS).map((item) => <ItemThumb item={item} />)}</span>
+  </span>
+</button>

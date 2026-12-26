@@ -1,0 +1,60 @@
+---
+import Analytics from "@vercel/analytics/astro";
+import geistMono from "../../assets/fonts/geist-mono.woff2?url";
+import geist from "../../assets/fonts/geist.woff2?url";
+import IconSprite from "../../components/icon-sprite/icon-sprite.component.astro";
+import { SITE } from "../../data/site.config";
+import "../../styles/base.css";
+import { LAYER_ORDER, LAYOUT, STRUCTURED_DATA } from "./base-layout.config";
+import type { BaseLayoutProps } from "./base-layout.types";
+
+type Props = BaseLayoutProps;
+const { title = SITE.title, description = SITE.description, noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const shareImage = new URL(SITE.shareImage.path, SITE.url).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content={SITE.themeColor} />
+    <meta name="color-scheme" content="dark" />
+    <style is:inline set:html={LAYER_ORDER}></style>
+    <slot name="head" />
+    <link rel="preload" href={geist} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={geistMono} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:type" content={SITE.shareImage.type} />
+    <meta property="og:image:width" content={String(SITE.shareImage.width)} />
+    <meta property="og:image:height" content={String(SITE.shareImage.height)} />
+    <meta property="og:image:alt" content={SITE.shareImage.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={shareImage} />
+    <meta name="twitter:image:alt" content={SITE.shareImage.alt} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(STRUCTURED_DATA)} />
+  </head>
+  <body>
+    <a class="skip-link" href={`#${LAYOUT.mainId}`}>{LAYOUT.skip}</a>
+    <IconSprite />
+    <slot name="header" />
+    <main id={LAYOUT.mainId} tabindex="-1"><slot /></main>
+    <slot name="footer" />
+    <Analytics />
+  </body>
+</html>

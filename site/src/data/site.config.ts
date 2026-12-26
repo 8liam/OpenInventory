@@ -1,199 +1,35 @@
-import type { Chapter, Faq, Lens, Step } from "./site.types";
+const REPO = "https://github.com/8liam/OpenInventory";
 
-export const site = {
+export const SITE = {
   name: "OpenInventory",
   url: "https://openinventory.unsurf.sh",
-  title: "OpenInventory | CS2 inventory and storage unit tracker",
+  title: "OpenInventory: CS2 inventory and storage units on desktop",
   description:
-    "Track every CS2 skin, sticker and storage unit you own, with value history. A desktop app for Windows, macOS and Linux that keeps its data on your computer.",
-  repo: "https://github.com/8liam/OpenInventory",
-  themeColor: "#0a0a0a",
-  themeColorLight: "#0a0a0a",
-  ogImage: "/og.png",
-  ogAlt: "OpenInventory dashboard showing a $4,045.19 CS2 inventory value chart",
+    "Free CS2 desktop app for macOS, Windows and Linux. Browse storage units, check floats and Buff163 prices, and move items without launching the game.",
+  themeColor: "#020403",
+  shareImage: {
+    path: "/og.jpg",
+    type: "image/jpeg",
+    width: 1200,
+    height: 630,
+    alt: "OpenInventory dashboard in a dark storage hall, showing total CS2 inventory value, value history and storage units.",
+  },
 } as const;
 
-export const nav = [
-  { label: "Views", href: "#lenses" },
-  { label: "How it works", href: "#how" },
-  { label: "Features", href: "#features" },
-] as const;
-
-export const hero = {
-  headline: "Your inventory. Open.",
-  lede: "OpenInventory is a desktop app that tracks your CS2 inventory and storage units. Sign in once with the Steam mobile app and it keeps the history for you.",
-  ledeBadge: { after: "CS2", src: "/cs2.webp" },
-  secondary: { label: "View on GitHub", href: site.repo },
-  stat: { label: "Tracked across inventory and storage", value: 4045.19 },
-  screenshotAlt:
-    "OpenInventory dashboard: total value of $4,045.19, a value history chart, top holdings and a breakdown by type.",
+export const LINKS = {
+  repo: REPO,
+  releases: `${REPO}/releases`,
+  latestRelease: `${REPO}/releases/latest`,
+  issues: `${REPO}/issues`,
+  license: `${REPO}/blob/main/LICENSE`,
 } as const;
 
-/** The hero segmented control. Each lens swaps the framed live view below it. */
-export const lenses = {
-  id: "lenses",
-  heading: "Try the views right here.",
-  note: "Not screenshots. Pick a view of the app and try it on a sample account. Click, sort, search and move things around. Nothing leaves the page.",
-  items: [
-    {
-      id: "dashboard",
-      label: "Dashboard",
-      caption: "Total value, history and breakdown for the whole account.",
-    },
-    {
-      id: "items",
-      label: "Items",
-      caption: "One searchable table over every item you own or store.",
-    },
-    {
-      id: "storage",
-      label: "Storage",
-      caption: "Open a unit without launching CS2 and see what is inside.",
-    },
-    {
-      id: "cases",
-      label: "Cases",
-      caption: "What you have opened, and what it cost you, in numbers.",
-    },
-    {
-      id: "tradeup",
-      label: "Trade-up",
-      caption: "Expected value from your cheapest tradable skins.",
-    },
-  ] satisfies readonly Lens[],
-} as const;
-
-export const how = {
-  id: "how",
-  heading: "Running in three steps.",
-  body: "Sign in once from your phone. After that it keeps the history on its own.",
-  steps: [
-    {
-      title: "Sign in once",
-      body: "Press Show QR code and scan it in the Steam mobile app. No password stored, no browser extension.",
-    },
-    {
-      title: "It reads and remembers",
-      body: "Inventory and storage units sync from the Game Coordinator into one SQLite file, with hourly value snapshots.",
-    },
-    {
-      title: "Move, never sell",
-      body: "Reorganise items between your own containers. It reads and moves. It never lists, trades or sells.",
-    },
-  ] satisfies readonly Step[],
-} as const;
-
-export const faq = {
-  id: "faq",
-  heading: "Questions, answered.",
-  items: [
-    {
-      q: "Does it ever sell or trade my items?",
-      a: "No. OpenInventory reads your inventory and moves items between your own containers. It has no listing, pricing-post or trade feature, and it never will.",
-    },
-    {
-      q: "Where does my Steam login live?",
-      a: "In a file on your own computer, one per account. It is deleted when you remove the account in Settings. It is never sent to us, because there is no us to send it to.",
-    },
-    {
-      q: "What does it run on?",
-      a: "64-bit Windows, macOS 13 or newer on Apple Silicon and Intel, and 64-bit x86 Linux with Vulkan. The apps are not code-signed, so Windows and macOS warn you the first time you open one.",
-    },
-    {
-      q: "What if CS2 is already running?",
-      a: "Steam allows one game session per account. OpenInventory waits politely and connects when you close the game. It never forces the session.",
-    },
-    {
-      q: "Where do the prices come from?",
-      a: "Seven marketplaces, with Buff163 as the default. Skinport, Steam, CSFloat, CS.MONEY, Youpin898 and LIS-SKINS can be enabled in Settings.",
-    },
-  ] satisfies readonly Faq[],
-} as const;
-
-export const story = {
-  id: "features",
-  heading: "Five views of one ledger.",
-  note: "Not screenshots. These are working copies of the app’s views with a sample account. Click, sort, search and move things around. Nothing leaves the page.",
-  chapters: [
-    {
-      id: "dashboard",
-      hint: "Hover the chart. Switch the range.",
-      figure: { label: "Total value", value: 4045.19, prefix: "$", suffix: "", decimals: 2 },
-      view: "Dashboard",
-      route: "/dashboard",
-      title: "A value you can watch move.",
-      body: "Total value with 24h, 7d and 30d change. Switch the history chart between total, inventory and storage units, from one day to all time.",
-      points: [
-        "Breakdown by type, rarity, wear and location",
-        "Lowest floats, highest floats and largest stacks",
-      ],
-    },
-    {
-      id: "items",
-      hint: "Search, filter and select rows.",
-      figure: {
-        label: "Items on the sample account",
-        value: 1675,
-        prefix: "",
-        suffix: "",
-        decimals: 0,
-      },
-      view: "Items",
-      route: "/items",
-      title: "One search box over every item.",
-      body: "Inventory and every storage unit in a single table, with images, floats, stickers, charms with pattern ids, and prices.",
-      points: ["Filter by location and type", "Sort by float or price"],
-    },
-    {
-      id: "storage",
-      hint: "Pick a unit.",
-      figure: {
-        label: "Value in 4 storage units",
-        value: 364.16,
-        prefix: "$",
-        suffix: "",
-        decimals: 2,
-      },
-      view: "Storage units",
-      route: "/storage-units",
-      title: "Open every unit without launching CS2.",
-      body: "All units load on their own and their contents are cached, so a restart is instant. Capacity of 1,000 items is checked before a move begins.",
-      points: ["Per-unit value and item count", "Contents copied from the Game Coordinator"],
-    },
-    {
-      id: "cases",
-      hint: "Switch the kind.",
-      figure: { label: "Cases opened", value: 412, prefix: "", suffix: "", decimals: 0 },
-      view: "Cases",
-      route: "/cases",
-      title: "Your gold drought, in numbers.",
-      body: "Case, souvenir, capsule, trade-up and drop stats read from your Steam inventory history, stored locally after a background sync.",
-      points: ["Rarity split and rarest pulls", "Most opened and per-month volume"],
-    },
-    {
-      id: "tradeup",
-      hint: "Swap the inputs.",
-      figure: { label: "Expected return", value: -20.03, prefix: "", suffix: "%", decimals: 2 },
-      view: "Trade-up",
-      route: "/trade-up",
-      title: "Do the math before you trade up.",
-      body: "A read-only estimate of expected value from your cheapest tradable skins and their collections. OpenInventory cannot perform trade-ups.",
-      points: [
-        "Input cost, average float, expected return",
-        "Chance to profit and every possible outcome",
-      ],
-    },
-  ] satisfies readonly Chapter[],
-} as const;
-
-export const footer = {
-  wordmark: "OpenInventory",
-  cta: "Read the source",
-  links: [
-    { label: "OpenInventory on GitHub", href: site.repo },
-    { label: "Item data: ByMykel/CSGO-API", href: "https://github.com/ByMykel/CSGO-API" },
-    { label: "Prices: CSGOTrader", href: "https://prices.csgotrader.app" },
-  ],
-  legal:
-    "OpenInventory is not affiliated with or endorsed by Valve, Steam or Skinport. The demo runs on a sample account.",
+/** Ids of the page's sections, so links and sections cannot drift apart. */
+export const SECTIONS = {
+  top: "top",
+  app: "app",
+  units: "units",
+  privacy: "privacy",
+  download: "download",
+  faq: "faq",
 } as const;

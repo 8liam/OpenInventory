@@ -1,0 +1,42 @@
+---
+import { SECTIONS } from "../../data/site.config";
+import AppSidebar from "../app-sidebar/app-sidebar.component.astro";
+import AppPanel from "../app-panel/app-panel.component.astro";
+import AppWindow from "../app-window/app-window.component.astro";
+import ButtonLink from "../button-link/button-link.component.astro";
+import CasesView from "../cases-view/cases-view.component.astro";
+import DashboardView from "../dashboard-view/dashboard-view.component.astro";
+import FloatSkins from "../float-skins/float-skins.component.astro";
+import ItemsView from "../items-view/items-view.component.astro";
+import Scene from "../scene/scene.component.astro";
+import StorageView from "../storage-view/storage-view.component.astro";
+import TradeUpView from "../trade-up-view/trade-up-view.component.astro";
+import ViewTabs from "../view-tabs/view-tabs.component.astro";
+import { HERO, HERO_TABS } from "./hero.config";
+import "./hero.css";
+
+const { group } = HERO_TABS;
+---
+
+<section class="hero" id={SECTIONS.top} data-tabs={group}>
+  <Scene name="hall" first />
+  <FloatSkins />
+  <div class="hero__intro">
+    <h1>{HERO.title.join(" ")}</h1>
+    <p class="lede">{HERO.lede}</p>
+    <div class="hero__actions">
+      <ButtonLink href={`#${SECTIONS.download}`} label={HERO.download} icon="download" />
+      <ButtonLink href={HERO.github.href} label={HERO.github.label} icon="github" look="secondary" />
+    </div>
+    <p class="hero__platforms">{HERO.platforms.map((platform) => <span>{platform}</span>)}</p>
+  </div>
+  <ViewTabs {...HERO_TABS} />
+  <AppWindow label={HERO.windowLabel} tall>
+    <AppSidebar group={group} open="dashboard" />
+    <AppPanel group={group} view="dashboard" open><DashboardView /></AppPanel>
+    <AppPanel group={group} view="items"><ItemsView rows={HERO.itemRows} /></AppPanel>
+    <AppPanel group={group} view="storage"><StorageView /></AppPanel>
+    <AppPanel group={group} view="cases"><CasesView /></AppPanel>
+    <AppPanel group={group} view="tradeup"><TradeUpView /></AppPanel>
+  </AppWindow>
+</section>
