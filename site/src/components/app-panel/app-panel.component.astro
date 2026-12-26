@@ -1,0 +1,10 @@
+---
+import { tabIds } from "../../lib/tabs/tabs";
+import type { AppPanelProps } from "./app-panel.types";
+
+type Props = AppPanelProps;
+const { group, view, open = false } = Astro.props;
+const { tab, panel } = tabIds(group, view);
+---
+
+<div class="app-page" id={panel} role="tabpanel" aria-labelledby={tab} tabindex="0" hidden={!open}><slot /></div>

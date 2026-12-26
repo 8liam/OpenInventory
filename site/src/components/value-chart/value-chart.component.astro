@@ -1,0 +1,30 @@
+---
+import { CHART } from "../../lib/value-history/value-history.config";
+import { historyChart } from "../../lib/value-history/value-history";
+import { RANGES, SERIES, START, VALUE_CHART } from "./value-chart.config";
+import "./value-chart.css";
+
+const chart = historyChart(START.series.share, START.range.days);
+---
+
+<div class="value-chart" data-value-chart>
+  <div class="app-tools needs-script">
+    <div class="app-pills" role="group" aria-label={VALUE_CHART.seriesLabel}>
+      {SERIES.map(({ id, label }) => <button type="button" data-series={id} aria-pressed={id === START.series.id}>{label}</button>)}
+    </div>
+    <div class="app-pills" role="group" aria-label={VALUE_CHART.rangeLabel}>
+      {RANGES.map(({ days, label }) => <button type="button" data-range={days} aria-pressed={days === START.range.days}>{label}</button>)}
+    </div>
+  </div>
+  <div class="value-chart__plot">
+    <div class="value-chart__ticks">{chart.ticks.map((tick) => <span>{tick}</span>)}</div>
+    <div class="value-chart__canvas">
+      <svg viewBox={`0 0 ${CHART.width} ${CHART.height}`} preserveAspectRatio="none" role="img" aria-label={VALUE_CHART.chartLabel}>
+        <path class="value-chart__area" d={chart.area}></path>
+        <path class="value-chart__line" d={chart.line}></path>
+      </svg>
+      <i class="value-chart__rule"></i><i class="value-chart__dot"></i><span class="value-chart__readout"></span>
+    </div>
+    <div class="value-chart__dates">{chart.dates.map((date) => <span>{date}</span>)}</div>
+  </div>
+</div>

@@ -1,0 +1,10 @@
+---
+import "./icon.css";
+import { ICON_ID_PREFIX } from "./icon.config";
+import type { IconProps } from "./icon.types";
+
+type Props = IconProps;
+const { name, class: className } = Astro.props;
+---
+
+<svg class:list={["icon", className]} aria-hidden="true"><use href={`#${ICON_ID_PREFIX}${name}`}></use></svg>

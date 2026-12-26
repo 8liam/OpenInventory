@@ -1,0 +1,19 @@
+---
+import { donutArcs } from "../../lib/donut/donut";
+import "./donut-chart.css";
+import type { DonutChartProps } from "./donut-chart.types";
+
+type Props = DonutChartProps;
+const { slices, label, value } = Astro.props;
+---
+
+<div class="donut">
+  <svg viewBox="0 0 120 120" aria-hidden="true">
+    {
+      donutArcs(slices).map(({ color, dash, offset }) => (
+        <circle cx="60" cy="60" r="50" pathLength="100" stroke={color} stroke-dasharray={dash} stroke-dashoffset={offset} />
+      ))
+    }
+  </svg>
+  <p><small>{label}</small>{value}</p>
+</div>

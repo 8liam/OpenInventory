@@ -1,0 +1,10 @@
+---
+import ItemThumb from "../item-thumb/item-thumb.component.astro";
+import "./item-name.css";
+import type { ItemNameProps } from "./item-name.types";
+
+type Props = ItemNameProps;
+const { item } = Astro.props;
+---
+
+<ItemThumb item={item} /><span class="item-name"><small>{item.weapon}</small><b>{item.skin}</b></span>

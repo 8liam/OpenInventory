@@ -1,0 +1,32 @@
+@layer parts {
+  .donut {
+    position: relative;
+    width: 12em;
+    margin: auto;
+  }
+  .donut svg {
+    overflow: visible;
+    transform: rotate(-90deg);
+  }
+  .donut circle {
+    fill: none;
+    stroke-width: 15;
+  }
+  .donut p {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    font:
+      1.35em ui-serif,
+      "New York",
+      Charter,
+      Georgia,
+      serif;
+    text-align: center;
+  }
+  .donut small {
+    color: #929692;
+    font: 0.66em var(--sans);
+  }
+}

@@ -1,0 +1,67 @@
+@layer sections {
+  .app-tour {
+    padding: clamp(70px, 7vw, 130px) 0 clamp(70px, 8vw, 150px);
+    background: linear-gradient(#020403, #0a1512 20%, #0a1512 78%, #020403);
+  }
+  .app-tour h2 {
+    max-width: 15ch;
+  }
+  .app-tour__picker {
+    display: grid;
+    grid-template-columns: minmax(280px, 3.7fr) 8.3fr;
+    align-items: center;
+    gap: 0 3.4vw;
+    margin-top: clamp(48px, 5vw, 96px);
+    padding-left: var(--gutter);
+  }
+  .app-tour__picker .window {
+    min-width: 0;
+  }
+  .app-tour__list {
+    display: grid;
+  }
+  .app-tour__list a {
+    padding: 20px 2px;
+    border-top: 1px solid var(--line);
+  }
+  .app-tour__list a:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .app-tour__list a:focus-visible {
+    outline-color: #fff;
+    outline-offset: 2px;
+  }
+  .app-tour__list b {
+    display: block;
+    color: #a9b4ab;
+    font-size: clamp(22px, 2vw, 34px);
+    font-weight: 590;
+    letter-spacing: -0.045em;
+    transition: color 0.2s;
+  }
+  .app-tour__list :is(a:hover, [aria-selected="true"]) b {
+    color: var(--text);
+  }
+  .app-tour__list small {
+    display: block;
+    max-height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    color: var(--soft);
+    font-size: clamp(16px, 1.2vw, 20px);
+    line-height: 1.45;
+  }
+  .app-tour__list [aria-selected="true"] small {
+    max-height: 12em;
+    margin-top: 8px;
+    visibility: visible;
+  }
+  @media (max-width: 900px) {
+    .app-tour__picker {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .app-tour__picker .window {
+      margin-top: 32px;
+    }
+  }
+}

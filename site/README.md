@@ -1,6 +1,6 @@
 # OpenInventory site
 
-The landing page at <https://openinventory.unsurf.sh>. Astro, with copies of the app's views running on sample data.
+The landing page at <https://openinventory.unsurf.sh>. Astro, plain CSS and about 8 KB of script. No UI framework.
 
 ```sh
 cd site
@@ -10,27 +10,35 @@ pnpm typecheck
 pnpm build
 ```
 
-## How the demos work
+## Where things are
 
-The app is written in Rust and has no web version. The demos are React: `src/app-ui/` is a copy of the UI the app had before the rewrite, in its old layout (`src/app-ui/src/`, `src/app-ui/data/`). `~` points at `src/app-ui/src/`. Nothing is imported from outside `site/`, so an app change does not show up here until someone makes it here too.
+- `src/data/site.config.ts` has the name, the links and the search and share texts.
+- `src/data/sample/` is the sample account. Every number and item on the page comes from it.
+- `src/components/<name>/` has one folder per part: markup in `.component.astro`, styles in `.css`, texts and constants in `.config.ts`.
+- `src/lib/` has the logic: tabs, chart, trade-up maths, download links. The page is built with it, and the browser uses the same functions.
+- `src/scripts/landing.ts` starts the script of each part.
 
-- `plugins/app-source.ts` applies the landing-only patches listed in `plugins/app-source.config.ts` at build time. If a patch no longer matches the copy, the build fails and names the patch.
-- `src/mock/data/` is the sample account, typed with the types in `src/app-ui/`, so a breaking type change fails `pnpm typecheck`.
-- `src/mock/data/storage-client.mock.ts` replaces the copied `storage.client` (it would call the app's server) and `src/mock/stubs/` replaces the router.
-- `src/mock/demo/` composes the copied components into the five views.
+The app views are drawn by hand in HTML. The app is written in Rust, has no web version and shares no code with them, so an app change does not show up here until someone makes it here too.
 
-The site is its own pnpm workspace (`pnpm-workspace.yaml`) and has its own dependencies. A new library imported by a copied component must be added to `package.json` here.
+[DESIGN.md](DESIGN.md) has the design rules.
+
+## Without JavaScript
+
+The build writes the finished page, all rows and charts included. Tabs are links to their panels, and `src/components/no-script/` holds the styles that switch them when no script runs. Download buttons point at the releases page until the script finds the file for each system.
+
+## Share picture
+
+`public/og.jpg` is taken from the real page. Make it again after a change to the hero:
+
+```sh
+pnpm dev
+node scripts/share-image.mjs
+```
+
+It needs Playwright's Chromium (`pnpm exec playwright install chromium`).
 
 ## Deploy
 
 Vercel project settings: Root Directory `site`. `vercel.json` skips builds that do not touch `site/`.
 
-### Static asset caching
-
-`/_astro/`, `/fonts/`, and `/demo/` have one-year immutable browser caching. Files in
-these directories must have content-hashed names: never replace bytes at an existing
-URL. Demo thumbnails are named by `scripts/fetch-item-images.mjs`; when replacing a
-font, use the first 12 hex characters of its SHA-256 and update both the font-face
-URL and matching preload. The glow skins resolve URLs from the demo manifest.
-HTML, robots, sitemaps, and unversioned root assets retain Vercel's revalidation
-policy so deployments can update them immediately.
+Pictures and fonts belong in `src/assets/`. The build puts a hash in their names and serves them from `/_astro/`, which browsers cache for a year. Files in `public/` keep their name and Vercel's normal caching, so only put a file there when its address must stay the same.

@@ -1,0 +1,60 @@
+---
+import { LINKS, SECTIONS } from "../../data/site.config";
+import { PLATFORMS } from "../../lib/download/download.config";
+import { fetchReleaseFiles } from "../../lib/download/download.releases";
+import type { SystemId } from "../../lib/download/download.types";
+import ButtonLink from "../button-link/button-link.component.astro";
+import Icon from "../icon/icon.component.astro";
+import Scene from "../scene/scene.component.astro";
+import { DOWNLOAD, SYSTEMS } from "./download.config";
+import "./download.css";
+
+// The buttons go to the releases page. The script turns them into links to the files.
+const files = await fetchReleaseFiles();
+const filesFor = (system: SystemId) =>
+  Object.fromEntries(
+    PLATFORMS.filter((platform) => platform.system === system).map(({ id }) => [`data-${id}`, files[id]]),
+  );
+---
+
+<section class="download" id={SECTIONS.download} data-download>
+  <Scene name="floor" />
+  <div class="wrap">
+    <h2>{DOWNLOAD.title}</h2>
+    <p class="lede">{DOWNLOAD.lede}</p>
+    <ul class="download__systems">
+      {
+        SYSTEMS.map(({ id, icon, name, needs, file }, index) => (
+          <li>
+            <Icon name={icon} class="download__logo" />
+            <div>
+              <h3 id={`download-${id}`}>{name}</h3>
+              <p>{needs}</p>
+            </div>
+            <ButtonLink
+              href={LINKS.latestRelease}
+              icon="download"
+              label={file}
+              labelId={`download-${id}-file`}
+              look={index === 0 ? "primary" : "secondary"}
+              data-system={id}
+              {...filesFor(id)}
+              aria-labelledby={`download-${id} download-${id}-file`}
+            />
+          </li>
+        ))
+      }
+    </ul>
+    <h3 class="sr-only">{DOWNLOAD.firstLaunch}</h3>
+    <dl class="download__launch">
+      {
+        SYSTEMS.map(({ launchTitle, launch }) => (
+          <div>
+            <dt>{launchTitle}</dt>
+            <dd>{launch}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
