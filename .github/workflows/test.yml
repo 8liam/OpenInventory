@@ -72,7 +72,7 @@ jobs:
           dbus-run-session -- xvfb-run --auto-servernum --server-args "-screen 0 1600x1000x24" \
             node crates/ui/tests/app/handover.mjs "$PWD/electron-app/squashfs-root/AppRun" \
             target/debug/openinventory-app
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: ui-linux-window
