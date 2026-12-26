@@ -1,0 +1,24 @@
+---
+import Icon from "../icon/icon.component.astro";
+import "./app-head.css";
+import type { AppHeadProps } from "./app-head.types";
+
+type Props = AppHeadProps;
+const { title, text, action } = Astro.props;
+---
+
+<div class="app-head">
+  <div>
+    <p class="app-head__title">{title}</p>
+    <p class="app-head__text"><slot>{text}</slot></p>
+  </div>
+  {
+    action && (
+      <span class:list={["app-button", { "wide-only": action.wideOnly }]}>
+        <Icon name={action.icon} />
+        {action.label}
+      </span>
+    )
+  }
+  <slot name="aside" />
+</div>

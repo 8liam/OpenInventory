@@ -1,0 +1,47 @@
+@layer sections {
+  .privacy {
+    padding-block: clamp(80px, 8vw, 150px) clamp(80px, 9vw, 170px);
+    background: linear-gradient(#020403, #0b1719 24%, #0b1719 70%, #020403);
+  }
+  .privacy h2 {
+    max-width: 13ch;
+  }
+  .privacy__rows {
+    margin-top: clamp(44px, 5vw, 92px);
+  }
+  .privacy__rows > li {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) 3fr;
+    gap: 16px clamp(24px, 3vw, 56px);
+    padding: clamp(24px, 2.3vw, 42px) 0;
+    border-top: 1px solid var(--line);
+  }
+  .privacy h3 {
+    font-size: clamp(22px, 1.9vw, 32px);
+  }
+  .privacy__rows p {
+    max-width: 62ch;
+    margin-top: 16px;
+    color: var(--soft);
+    font-size: clamp(16px, 1.2vw, 19px);
+    line-height: 1.5;
+  }
+  .privacy__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .privacy__tags li {
+    padding: 9px 15px;
+    border-radius: 7px;
+    background: var(--tag);
+    color: #10170f;
+    font-size: clamp(15px, 1.15vw, 19px);
+    font-weight: 550;
+  }
+  @media (max-width: 900px) {
+    .privacy__rows > li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

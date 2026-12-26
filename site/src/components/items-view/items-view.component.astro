@@ -1,0 +1,72 @@
+---
+import { SAMPLE_ITEMS } from "../../data/sample/items.config";
+import { PLACES } from "../../data/sample/sample.config";
+import { byPrice } from "../../lib/sample-items/sample-items";
+import { usd } from "../../utils/format/format";
+import AppHead from "../app-head/app-head.component.astro";
+import Icon from "../icon/icon.component.astro";
+import ItemName from "../item-name/item-name.component.astro";
+import { ITEMS_VIEW } from "./items-view.config";
+import "./items-view.css";
+import type { ItemsViewProps } from "./items-view.types";
+
+type Props = ItemsViewProps;
+const { rows } = Astro.props;
+const { columns, search, place, type } = ITEMS_VIEW;
+---
+
+<div data-items-view data-rows={rows}>
+  <AppHead title={ITEMS_VIEW.title} text={ITEMS_VIEW.text} />
+  <div class="app-tools needs-script">
+    <label class="app-search">
+      <span class="sr-only">{search.label}</span>
+      <input type="search" placeholder={search.placeholder} autocomplete="off" spellcheck="false" />
+    </label>
+    <label class="app-select">
+      <span class="sr-only">{place.label}</span>
+      <select data-filter="place" autocomplete="off">
+        <option value="">{place.all}</option>
+        {Object.entries(PLACES).map(([id, name]) => <option value={id}>{name}</option>)}
+      </select>
+      <Icon name="chevrons" />
+    </label>
+    <label class="app-select wide-only">
+      <span class="sr-only">{type.label}</span>
+      <select data-filter="type" autocomplete="off">
+        <option value="">{type.all}</option>
+        {ITEMS_VIEW.types.map((name) => <option value={name}>{name}</option>)}
+      </select>
+      <Icon name="chevrons" />
+    </label>
+    <span class="items-view__gap"></span>
+    <span class="app-button wide-only"><Icon name={ITEMS_VIEW.export.icon} />{ITEMS_VIEW.export.label}</span>
+  </div>
+  <div class="app-card app-card--table">
+    <table class="app-table">
+      <thead>
+        <tr>
+          <th>{columns.item}</th>
+          <th class="wide-only app-table__place">{columns.place}</th>
+          <th class="wide-only">{columns.type}</th>
+          <th class="number"><button type="button" data-sort="float">{columns.float}</button></th>
+          <th class="number" aria-sort="descending"><button type="button" data-sort="price">{columns.price}</button></th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          byPrice(SAMPLE_ITEMS).map((item, index) => (
+            <tr data-item={SAMPLE_ITEMS.indexOf(item)} hidden={index >= rows}>
+              <td><ItemName item={item} /></td>
+              <td class="wide-only app-table__place">{PLACES[item.place]}</td>
+              <td class="wide-only">{item.type}</td>
+              <td class="number">{item.float?.toFixed(ITEMS_VIEW.floatDigits) ?? ITEMS_VIEW.noFloat}</td>
+              <td class="number">{usd(item.price)}</td>
+            </tr>
+          ))
+        }
+        <tr data-none hidden><td colspan="5">{ITEMS_VIEW.none}</td></tr>
+      </tbody>
+    </table>
+    <p class="items-view__count" role="status">{ITEMS_VIEW.total}</p>
+  </div>
+</div>

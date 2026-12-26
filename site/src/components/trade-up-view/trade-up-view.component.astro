@@ -1,0 +1,70 @@
+---
+import { TRADE_ITEMS } from "../../data/sample/items.config";
+import { TRADE_OUTCOMES } from "../../data/sample/outcomes.config";
+import { TRADE_UP } from "../../lib/trade-up/trade-up.config";
+import { tradeUp } from "../../lib/trade-up/trade-up";
+import { percent, usd } from "../../utils/format/format";
+import AppHead from "../app-head/app-head.component.astro";
+import ItemName from "../item-name/item-name.component.astro";
+import { pickedText, statTexts, TRADE_STATS, TRADE_UP_VIEW } from "./trade-up-view.config";
+import "./trade-up-view.css";
+
+const { title, text, rarity, rarityColors, inputs, inputsLabel, outcomes, columns } = TRADE_UP_VIEW;
+const picked = TRADE_ITEMS.slice(0, TRADE_UP.inputs);
+const result = tradeUp(picked, TRADE_OUTCOMES);
+const stats = statTexts(picked, result);
+---
+
+<div data-trade-up-view>
+  <AppHead title={title} text={text}>
+    <p slot="aside" class="trade-up-view__rarity wide-only">
+      {rarity.label}
+      {rarityColors.map((color) => <i style={`background:${color}`}></i>)}
+      {rarity.chosen}
+    </p>
+  </AppHead>
+  <div class="trade-up-view__stats">
+    {TRADE_STATS.map(({ id, label }) => <p>{label}<b data-stat={id}>{stats[id]}</b></p>)}
+  </div>
+  <div class="app-cards trade-up-view__cards">
+    <div class="app-card">
+      <p class="app-card__title">{inputs}{" "}<span data-picked>{pickedText(picked.length)}</span></p>
+      <div class="trade-up-view__inputs" role="group" aria-label={inputsLabel}>
+        {
+          TRADE_ITEMS.map((item, index) => (
+            <button type="button" aria-pressed={index < TRADE_UP.inputs}>
+              <ItemName item={item} />
+              <span class="number">{usd(item.price)}</span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+    <div class="app-card">
+      <p class="app-card__title">{outcomes}</p>
+      <table class="trade-up-view__outcomes">
+        <thead>
+          <tr>
+            <th>{columns.skin}</th>
+            <th class="number">{columns.odds}</th>
+            <th class="number">{columns.price}</th>
+            <th class="number wide-only">{columns.profit}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            TRADE_OUTCOMES.map((outcome, index) => (
+              <tr data-outcome>
+                <td><ItemName item={outcome} /></td>
+                <td class="number">{percent(outcome.odds, 1)}</td>
+                <td class="number" data-price>{usd(result?.outcomes[index]?.price ?? 0)}</td>
+                <td class="number wide-only" data-profit>{usd(result?.outcomes[index]?.profit ?? 0)}</td>
+              </tr>
+            ))
+          }
+          <tr data-missing hidden><td colspan="4"></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

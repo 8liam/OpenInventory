@@ -115,17 +115,17 @@ certificates for Windows and macOS are something else. They stop the warnings on
 ## Releases
 
 `.github/workflows/release.yml` starts when a tag like `v1.2.3` is pushed, and only then. The version is the tag's,
-and it has to be above the newest release, or no installed app takes it. In order, it
+and it has to be above the newest release, or no installed app takes it. It
 
 1. stops if the tag's commit is not on `main`;
 2. runs the tests of `test.yml`, the same that a pull request gets;
 3. reads the update manifests with electron-updater and collects the licences of the crates;
-4. builds the packages of the three systems;
+4. builds the packages of the three systems, while the tests run;
 5. tries them. `takeover-windows` and `takeover-linux` install the last Electron release, use it with a made-up
    account, a watched item and settings, let it find and install the new version, once as it quits and once
    with "Restart now", and look for all of that in the new one. `macos` does the same without the installing.
    The data is in `crates/ui/tests/app/data.mjs`. Their pictures are artifacts;
-6. publishes. The release is a draft until all files are uploaded, then it becomes the latest one.
+6. publishes once all of that has passed. The release is a draft until all files are uploaded, then it becomes the latest one.
 
 A build that fails publishes nothing, because the last job makes the release. If that job itself stops half way, delete
 the draft it left before you run it again. `ELECTRON_RELEASE` stays at the last release with Electron. Keep the two

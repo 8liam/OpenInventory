@@ -1,0 +1,11 @@
+---
+import "./app-window.css";
+import type { AppWindowProps } from "./app-window.types";
+
+type Props = AppWindowProps;
+const { label, tall = false, bleed = false } = Astro.props;
+---
+
+<div class:list={["window", { "window--tall": tall, "window--bleed": bleed }]}>
+  <div class="app" role="group" aria-label={label}><slot /></div>
+</div>

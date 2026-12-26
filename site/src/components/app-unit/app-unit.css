@@ -1,0 +1,66 @@
+@layer parts {
+  .app-units {
+    display: grid;
+    align-content: start;
+    gap: 0.6em;
+  }
+  .app-unit {
+    display: grid;
+    gap: 0.65em;
+    padding: 0.9em 1em;
+    border: 1px solid #5a5e5a;
+    border-radius: 0.7em;
+    background: #0d0f0d;
+    text-align: left;
+  }
+  .app-unit:hover {
+    border-color: #929692;
+  }
+  .app-unit[aria-pressed="true"] {
+    border-color: var(--lime);
+    box-shadow: inset 0 0 0 1px var(--lime);
+  }
+  .app-unit__line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .app-unit__line b {
+    font-weight: 600;
+  }
+  .app-unit em {
+    font: 0.95em var(--mono);
+  }
+  .app-unit__thumbs {
+    display: flex;
+    gap: 0.35em;
+  }
+  .app-unit__thumbs .item-thumb {
+    width: 2em;
+    height: 2em;
+  }
+  /* 20 rows of 50 dots. The first child fills whole rows, the second starts the next one. */
+  .app-unit__dots {
+    position: relative;
+    display: block;
+    aspect-ratio: 5 / 2;
+    background: radial-gradient(circle, #343834 34%, #0000 38%) 0 0 / 2% 5%;
+  }
+  .app-unit__dots i {
+    position: absolute;
+    left: 0;
+    background: radial-gradient(circle, #dfe5df 38%, #0000 42%) 0 0;
+  }
+  .app-unit__dots i:first-child {
+    top: 0;
+    width: 100%;
+    height: calc(var(--full) * 5%);
+    background-size: 2% calc(100% / var(--full));
+  }
+  .app-unit__dots i:last-child {
+    top: calc(var(--full) * 5%);
+    width: calc(var(--rest) * 2%);
+    height: 5%;
+    background-size: calc(100% / var(--rest)) 100%;
+  }
+}

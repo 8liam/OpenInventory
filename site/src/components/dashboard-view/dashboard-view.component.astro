@@ -1,0 +1,27 @@
+---
+import AppBreakdown from "../app-breakdown/app-breakdown.component.astro";
+import AppHead from "../app-head/app-head.component.astro";
+import AppHoldings from "../app-holdings/app-holdings.component.astro";
+import ValueChart from "../value-chart/value-chart.component.astro";
+import { DASHBOARD_VIEW } from "./dashboard-view.config";
+import "./dashboard-view.css";
+
+const { title, text, action, totalLabel, total, changes, parts } = DASHBOARD_VIEW;
+---
+
+<AppHead title={title} text={text} action={action} />
+<div class="app-totals">
+  <div>
+    <p class="app-label">{totalLabel}</p>
+    <p class="app-figure"><sup>$</sup>{total.dollars}<span>{total.cents}</span></p>
+    <div class="dashboard-view__changes">
+      {changes.map(({ amount, period, direction }) => <p><span class={direction}>{amount}</span>{" "}{period}</p>)}
+    </div>
+  </div>
+  <dl>{parts.map(({ label, value }) => <><dt>{label}</dt><dd>{value}</dd></>)}</dl>
+</div>
+<ValueChart />
+<div class="app-cards">
+  <AppHoldings />
+  <AppBreakdown />
+</div>
