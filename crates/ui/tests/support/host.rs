@@ -13,8 +13,9 @@ use oi_ui::platform::{
 };
 use serde::de::DeserializeOwned;
 use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
 use std::rc::Rc;
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock, Mutex};
 use std::thread::sleep;
 use std::time::{Duration, Instant};
 
@@ -28,6 +29,21 @@ pub enum Answers {
     Failure,
     /// Only once [`TestHost::fail_held`] or [`TestHost::pass_held`] is called.
     Held,
+}
+
+/// The made-up pictures drawn so far. Every test asks for the same few, and in a debug build drawing them
+/// took longer than most of what the tests are about.
+static DRAWN: LazyLock<Mutex<HashMap<PictureSource, Arc<RenderImage>>>> =
+    LazyLock::new(Mutex::default);
+
+fn drawn(source: PictureSource) -> Arc<RenderImage> {
+    if let Some(known) = DRAWN.lock().unwrap().get(&source) {
+        return Arc::clone(known);
+    }
+    // Not under the lock, so that tests draw different pictures at the same time.
+    let picture = source.render(&placeholder(&source.url).into());
+    let mut all = DRAWN.lock().unwrap();
+    Arc::clone(all.entry(source).or_insert(picture))
 }
 
 fn failure() -> Answer {
@@ -272,7 +288,7 @@ impl Host for TestHost {
         &self,
         source: PictureSource,
     ) -> LocalFuture<Result<Arc<RenderImage>, PictureError>> {
-        let picture = self.wait_for(|| source.render(&placeholder(&source.url).into()));
+        let picture = self.wait_for(|| drawn(source));
         Box::pin(std::future::ready(Ok(picture)))
     }
 

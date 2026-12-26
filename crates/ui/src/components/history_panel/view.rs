@@ -24,6 +24,15 @@ const MINUTE_MS: i64 = 60_000;
 /// The day in an ISO time.
 const ISO_DAY_LENGTH: usize = 10;
 
+/// The points in range and where they go, for a chart of this width.
+#[derive(Clone)]
+struct Chart {
+    width: Pixels,
+    points: Rc<[ChartPoint]>,
+    /// `None` when there is nothing to draw.
+    plot: Option<Rc<Plot>>,
+}
+
 /// The history chart with its two filters: which series, and how far back.
 pub struct HistoryPanel {
     dashboard: Rc<Dashboard>,
@@ -32,6 +41,10 @@ pub struct HistoryPanel {
     series: HistorySeries,
     /// Which point the pointer is nearest to.
     hovered: Option<usize>,
+    /// Kept between frames: the page is drawn again for every step it scrolls and every point the
+    /// pointer passes, and a long history takes a while to place. Whatever it was made from has to
+    /// clear it.
+    chart: Option<Chart>,
 }
 
 /// The box around the filters and the chart.
@@ -70,6 +83,7 @@ impl HistoryPanel {
             range: DEFAULT_RANGE,
             series: DEFAULT_SERIES,
             hovered: None,
+            chart: None,
         }
     }
 
@@ -81,8 +95,27 @@ impl HistoryPanel {
     ) {
         self.dashboard = dashboard;
         self.currency = currency;
+        self.redraw(cx);
+    }
+
+    /// Draws the chart from other data.
+    fn redraw(&mut self, cx: &mut Context<Self>) {
         self.hovered = None;
+        self.chart = None;
         cx.notify();
+    }
+
+    fn chart_at(&mut self, width: Pixels, cx: &App) -> Chart {
+        if let Some(chart) = self.chart.as_ref().filter(|chart| chart.width == width) {
+            return chart.clone();
+        }
+        let points = self.points(cx);
+        let chart = Chart {
+            width,
+            plot: self.plot(&points, width, cx).map(Rc::new),
+            points: points.into(),
+        };
+        self.chart.insert(chart).clone()
     }
 
     fn points(&self, cx: &App) -> Vec<ChartPoint> {
@@ -105,9 +138,8 @@ impl HistoryPanel {
     /// Puts the crosshair on the point nearest to `x`, which counts from the window's left edge.
     fn point_at(&mut self, x: Pixels, window: &Window, cx: &mut Context<Self>) {
         let viewport = Viewport::of(window);
-        let points = self.points(cx);
         let offset = f32::from(x - viewport.content_left());
-        let plot = self.plot(&points, viewport.content_width(), cx);
+        let Chart { points, plot, .. } = self.chart_at(viewport.content_width(), cx);
         self.set_hovered(plot.map(|plot| plot.nearest(&points, offset.into())), cx);
     }
 
@@ -146,8 +178,7 @@ impl HistoryPanel {
         let series = HistorySeries::ALL.map(|series| {
             let choose = cx.listener(move |this, _, _, cx| {
                 this.series = series;
-                this.hovered = None;
-                cx.notify();
+                this.redraw(cx);
             });
             pill(
                 series.label(),
@@ -170,8 +201,7 @@ impl HistoryPanel {
             let too_short = shown.count() < MIN_POINTS;
             let choose = cx.listener(move |this, _, _, cx| {
                 this.range = range;
-                this.hovered = None;
-                cx.notify();
+                this.redraw(cx);
             });
             pill(
                 range.label(),
@@ -188,10 +218,10 @@ impl HistoryPanel {
             .child(pills().children(ranges))
     }
 
-    fn chart(&self, window: &Window, cx: &mut Context<Self>) -> gpui::AnyElement {
-        let points = self.points(cx);
+    fn chart(&mut self, window: &Window, cx: &mut Context<Self>) -> gpui::AnyElement {
         let width = Viewport::of(window).content_width();
-        let Some(plot) = self.plot(&points, width, cx) else {
+        let Chart { points, plot, .. } = self.chart_at(width, cx);
+        let Some(plot) = plot else {
             return div()
                 .py(px(64.0))
                 .text_center()

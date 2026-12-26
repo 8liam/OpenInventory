@@ -1,4 +1,5 @@
-//! Item pictures, fetched once per size and kept as pixels.
+//! Item pictures, fetched once per size and kept as pixels for as long as
+//! [`PictureCache`](super::PictureCache) has room.
 
 use super::host;
 use futures::channel::oneshot;

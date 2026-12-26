@@ -1,7 +1,7 @@
 use super::icon::icon;
 use super::item_thumb::device_pixels;
 use crate::assets::icons;
-use crate::platform::{Picture, PictureSource};
+use crate::platform::{PictureSource, use_picture};
 use crate::theme::colors;
 use gpui::{App, Role, SharedString, Window, div, img, prelude::*, px};
 
@@ -38,7 +38,7 @@ impl RenderOnce for AttachmentImage {
             .items_center()
             .justify_center()
             .size(px(self.side));
-        match window.use_asset::<Picture>(&source, cx) {
+        match use_picture(&source, window, cx) {
             Some(Ok(picture)) => place.child(img(picture).size(px(self.side))),
             Some(Err(_)) => place
                 .rounded_sm()
