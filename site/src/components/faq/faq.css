@@ -1,0 +1,30 @@
+@layer sections {
+  .faq {
+    padding-block: clamp(50px, 6vw, 110px) clamp(70px, 8vw, 150px);
+  }
+  .faq__list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0 clamp(32px, 5vw, 90px);
+    margin-top: clamp(36px, 4vw, 76px);
+  }
+  .faq__list > div {
+    padding: clamp(24px, 2.3vw, 40px) 0;
+    border-top: 1px solid var(--line);
+  }
+  .faq h3 {
+    font-size: clamp(19px, 1.5vw, 25px);
+    letter-spacing: -0.035em;
+  }
+  .faq p {
+    max-width: 56ch;
+    margin-top: 10px;
+    font-size: clamp(16px, 1.15vw, 19px);
+    line-height: 1.5;
+  }
+  @media (max-width: 900px) {
+    .faq__list {
+      grid-template-columns: 1fr;
+    }
+  }
+}

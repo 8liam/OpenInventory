@@ -1,0 +1,147 @@
+/* The places are tuned so that no skin comes near the title, the text or the buttons at any width. */
+@layer sections {
+  .float-skins {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    max-width: 1900px;
+    height: 56vw;
+    margin: auto;
+  }
+  .float-skin {
+    position: absolute;
+  }
+  .float-skin img {
+    width: 100%;
+    height: auto;
+  }
+  .float-skin--karambit {
+    --float-time: 11s;
+    --scroll-by: -120px;
+    top: 21%;
+    left: 4.5%;
+    width: 14.5%;
+    rotate: -14deg;
+  }
+  .float-skin--awp {
+    --float-time: 13s;
+    --scroll-by: -120px;
+    top: 16%;
+    right: 3.5%;
+    width: 20%;
+    rotate: 8deg;
+  }
+  .float-skin--gloves {
+    --float-time: 12s;
+    --scroll-by: -50px;
+    top: 53%;
+    left: 8%;
+    width: 11.5%;
+    rotate: -8deg;
+  }
+  .float-skin--ak {
+    --float-time: 10s;
+    --scroll-by: -50px;
+    top: 52%;
+    right: 6.5%;
+    width: 13.5%;
+    rotate: 9deg;
+  }
+  .float-skin--falchion {
+    --float-time: 15s;
+    top: 47%;
+    left: 20.5%;
+    width: 6.4%;
+    rotate: 12deg;
+  }
+  .float-skin--temukau {
+    --float-time: 16s;
+    --scroll-by: -30px;
+    top: 9%;
+    left: 19%;
+    width: 6%;
+    rotate: -10deg;
+  }
+  .float-skin--butterfly {
+    --float-time: 14s;
+    top: 41%;
+    right: 19%;
+    width: 7%;
+    rotate: -12deg;
+  }
+  @media (max-width: 1100px) {
+    .float-skin--falchion,
+    .float-skin--temukau,
+    .float-skin--butterfly {
+      display: none;
+    }
+  }
+  @media (max-width: 900px) {
+    .float-skin--awp {
+      top: 21%;
+      right: 2%;
+      width: 17%;
+    }
+    .float-skin--gloves {
+      left: 3%;
+    }
+    .float-skin--ak {
+      right: 2%;
+    }
+  }
+  /* On a phone the skins get a row of their own, under the buttons. */
+  @media (max-width: 680px) {
+    .float-skins {
+      position: relative;
+      inset: auto;
+      width: 100%;
+      height: 150px;
+      margin: 0;
+    }
+    /* Moving up would bring them into the line above. */
+    .float-skin--karambit,
+    .float-skin--awp {
+      --scroll-by: 0px;
+    }
+    .float-skin--karambit {
+      top: 16px;
+      left: 5%;
+      width: 27%;
+    }
+    .float-skin--awp {
+      top: 28px;
+      right: 4%;
+      width: min(35%, 170px);
+    }
+    .float-skin--gloves,
+    .float-skin--ak {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .float-skin img {
+      animation: float-skin-float var(--float-time) ease-in-out infinite alternate;
+    }
+    @supports (animation-timeline: scroll()) {
+      .float-skin {
+        animation: float-skin-scroll linear both;
+        animation-timeline: scroll();
+        animation-range: 0 100vh;
+      }
+    }
+  }
+}
+@keyframes float-skin-float {
+  from {
+    transform: translateY(-7px) rotate(-1.5deg);
+  }
+  to {
+    transform: translateY(9px) rotate(1.5deg);
+  }
+}
+@keyframes float-skin-scroll {
+  to {
+    transform: translateY(var(--scroll-by, 30px));
+  }
+}

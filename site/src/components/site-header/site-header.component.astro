@@ -1,0 +1,23 @@
+---
+import { SECTIONS, SITE } from "../../data/site.config";
+import ButtonLink from "../button-link/button-link.component.astro";
+import Logo from "../logo/logo.component.astro";
+import { SITE_HEADER } from "./site-header.config";
+import "./site-header.css";
+import type { SiteHeaderProps } from "./site-header.types";
+
+type Props = SiteHeaderProps;
+const { home = false } = Astro.props;
+const page = home ? "" : "/";
+---
+
+<header class="site-header">
+  <div class="site-header__row">
+    <a class="site-header__brand" href={home ? `#${SECTIONS.top}` : "/"}><Logo /><span>{SITE.name}</span></a>
+    <nav class="site-header__nav" aria-label={SITE_HEADER.navLabel}>
+      {SITE_HEADER.sections.map(({ label, id }) => <a href={`${page}#${id}`}>{label}</a>)}
+      <a href={SITE_HEADER.github.href}>{SITE_HEADER.github.label}</a>
+    </nav>
+    <ButtonLink href={`${page}#${SECTIONS.download}`} label={SITE_HEADER.download} size="small" />
+  </div>
+</header>

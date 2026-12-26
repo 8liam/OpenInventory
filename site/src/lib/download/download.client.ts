@@ -1,42 +1,44 @@
-import { RELEASE_API, PLATFORMS } from "./download.config";
-import { detectPlatform } from "./download.detect";
-import { parseRelease } from "./download.releases";
-import type { PlatformLink } from "./download.types";
+import { findAll } from "../../utils/dom/dom";
+import { LOOKUP_MARGIN, PLATFORMS } from "./download.config";
+import { detectMac } from "./download.detect";
+import { fetchReleaseFiles } from "./download.releases";
+import type { ReleaseFiles } from "./download.types";
 
-const SEL = {
-  button: "[data-dl]",
-  icon: "[data-dl-icon]",
-} as const;
-
-const readLinks = (button: HTMLElement): PlatformLink[] => {
-  try {
-    return JSON.parse(button.dataset.dlLinks ?? "[]") as PlatformLink[];
-  } catch {
-    return [];
+/** The links found when the page was built. */
+const builtFiles = (button: HTMLElement): ReleaseFiles => {
+  const files: ReleaseFiles = {};
+  for (const { id } of PLATFORMS) {
+    const file = button.getAttribute(`data-${id}`);
+    if (file) files[id] = file;
   }
+  return files;
 };
 
-/** Looks up the newest release, so the page never serves a stale version after a publish. */
-async function latestLinks(): Promise<PlatformLink[] | null> {
-  try {
-    const res = await fetch(RELEASE_API, { headers: { Accept: "application/vnd.github+json" } });
-    return res.ok ? parseRelease(await res.json()).links : null;
-  } catch {
-    return null;
-  }
+async function linkFiles(buttons: readonly HTMLAnchorElement[]): Promise<void> {
+  const mac = await detectMac();
+  const link = (button: HTMLAnchorElement, files: ReleaseFiles): void => {
+    for (const { id, system } of PLATFORMS) {
+      const file = files[id];
+      // There are two macOS files, so that button only changes on a Mac.
+      const fits = system !== "macos" || id === mac;
+      if (file && fits && button.dataset.system === system) button.href = file;
+    }
+  };
+  for (const button of buttons) link(button, builtFiles(button));
+  // The page may be older than the newest release.
+  const files = await fetchReleaseFiles();
+  for (const button of buttons) link(button, files);
 }
 
-export async function initDownload(): Promise<void> {
-  const button = document.querySelector<HTMLAnchorElement>(SEL.button);
-  if (!button) return;
-  const [id, fresh] = await Promise.all([detectPlatform(), latestLinks()]);
-  const spec = PLATFORMS.find((p) => p.id === id);
-  const href = (fresh ?? readLinks(button)).find((l) => l.id === id)?.href;
-  if (!spec || !href) return;
-  button.href = href;
-  button.dataset.dlPlatform = spec.id;
-  button.setAttribute("aria-label", `Download OpenInventory for ${spec.label}`);
-  button
-    .querySelectorAll<HTMLElement>(SEL.icon)
-    .forEach((el) => el.toggleAttribute("hidden", el.dataset.dlIcon !== spec.icon));
+/** Points the download buttons straight at the files once the section comes near. */
+export function startDownload(section: HTMLElement): void {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some(({ isIntersecting }) => isIntersecting)) return;
+      observer.disconnect();
+      void linkFiles(findAll(section, "[data-system]", HTMLAnchorElement));
+    },
+    { rootMargin: LOOKUP_MARGIN },
+  );
+  observer.observe(section);
 }

@@ -1,0 +1,11 @@
+@layer parts {
+  .dashboard-view__changes {
+    display: flex;
+    gap: 1.6em;
+    color: #929692;
+    font-size: 0.98em;
+  }
+  .dashboard-view__changes span {
+    font-family: var(--mono);
+  }
+}

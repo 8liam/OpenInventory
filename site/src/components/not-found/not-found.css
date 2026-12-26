@@ -1,0 +1,35 @@
+@layer sections {
+  .not-found {
+    isolation: isolate;
+    min-height: 56vw;
+    padding-top: clamp(150px, 15vw, 290px);
+  }
+  .not-found .scene {
+    top: 0;
+  }
+  .not-found .scene img {
+    mask-image: linear-gradient(#000 70%, #0000);
+  }
+  .not-found h1 {
+    max-width: 6em;
+  }
+  .not-found .lede {
+    max-width: 34ch;
+  }
+  .not-found .button {
+    margin-top: 28px;
+  }
+  @media (max-width: 680px) {
+    .not-found {
+      min-height: 640px;
+    }
+    .not-found .scene {
+      top: 150px;
+    }
+    .not-found .scene img {
+      width: 900px;
+      margin-left: calc(100vw - 850px);
+      mask-image: linear-gradient(#0000, #000 40% 76%, #0000);
+    }
+  }
+}
