@@ -29,7 +29,7 @@ export const FAQ = {
     {
       question: "How much does it cost?",
       answer:
-        "Free for noncommercial use. The source is available on GitHub under the PolyForm Noncommercial license.",
+        "Nothing. It is open source under the MIT license, and the code is on GitHub.",
     },
   ],
 } as const;
