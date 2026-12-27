@@ -121,4 +121,4 @@ The Steam support builds on years of work by [Alex Corn (DoctorMcKay)](https://g
 
 ## License
 
-[PolyForm Noncommercial 1.0.0](LICENSE): use, modify, fork and share for any noncommercial purpose. Source-available, not OSI open source. For commercial use, open an issue.
+[MIT](LICENSE).

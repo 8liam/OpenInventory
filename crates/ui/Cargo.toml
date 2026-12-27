@@ -4,7 +4,7 @@ description = "The OpenInventory desktop app, in GPUI."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-license-file.workspace = true
+license.workspace = true
 repository.workspace = true
 publish.workspace = true
 

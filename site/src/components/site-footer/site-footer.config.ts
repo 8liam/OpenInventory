@@ -8,5 +8,5 @@ export const SITE_FOOTER = {
     { label: "Report an issue", href: LINKS.issues },
     { label: "License", href: LINKS.license },
   ],
-  legal: "Not affiliated with or endorsed by Valve or Steam. Free for noncommercial use.",
+  legal: "Not affiliated with or endorsed by Valve or Steam. Open source under the MIT license.",
 } as const;

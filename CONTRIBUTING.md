@@ -33,4 +33,4 @@ tries the packages, and publishes them when all of that worked. Merging publishe
 
 ## License
 
-By contributing you agree your work is licensed under the project's [PolyForm Noncommercial 1.0.0](LICENSE) license.
+By contributing you agree your work is licensed under the project's [MIT](LICENSE) license.
